@@ -1,0 +1,5477 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
+
+[node name="Props" type="Node2D"]
+y_sort_enabled = true
+
+[node name="tent_0" parent="." instance=ExtResource("1")]
+position = Vector2(-96, -52)
+kind = &"tent"
+
+[node name="tent_1" parent="." instance=ExtResource("1")]
+position = Vector2(100, -66)
+kind = &"tent"
+flip = true
+
+[node name="campfire_2" parent="." instance=ExtResource("1")]
+position = Vector2(0, 38)
+kind = &"campfire"
+
+[node name="log_3" parent="." instance=ExtResource("1")]
+position = Vector2(-46, 62)
+kind = &"log"
+
+[node name="log_4" parent="." instance=ExtResource("1")]
+position = Vector2(48, 60)
+kind = &"log"
+flip = true
+
+[node name="crate_5" parent="." instance=ExtResource("1")]
+position = Vector2(-136, -22)
+kind = &"crate"
+
+[node name="crate_6" parent="." instance=ExtResource("1")]
+position = Vector2(-122, -10)
+kind = &"crate"
+
+[node name="crate_7" parent="." instance=ExtResource("1")]
+position = Vector2(142, -34)
+kind = &"crate"
+
+[node name="lantern_8" parent="." instance=ExtResource("1")]
+position = Vector2(-34, -96)
+kind = &"lantern"
+
+[node name="lantern_9" parent="." instance=ExtResource("1")]
+position = Vector2(66, -104)
+kind = &"lantern"
+flip = true
+
+[node name="lantern_10" parent="." instance=ExtResource("1")]
+position = Vector2(-52, 118)
+kind = &"lantern"
+
+[node name="rock_a_11" parent="." instance=ExtResource("1")]
+position = Vector2(188, 28)
+kind = &"rock_a"
+
+[node name="bush_flower_12" parent="." instance=ExtResource("1")]
+position = Vector2(-190, 30)
+kind = &"bush_flower"
+
+[node name="bush_13" parent="." instance=ExtResource("1")]
+position = Vector2(178, 58)
+kind = &"bush"
+
+[node name="lantern_14" parent="." instance=ExtResource("1")]
+position = Vector2(-62, -236)
+kind = &"lantern"
+
+[node name="lantern_15" parent="." instance=ExtResource("1")]
+position = Vector2(60, -300)
+kind = &"lantern"
+flip = true
+
+[node name="pillar_16" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -392)
+kind = &"pillar"
+
+[node name="pillar_17" parent="." instance=ExtResource("1")]
+position = Vector2(64, -392)
+kind = &"pillar"
+
+[node name="bush_flower_18" parent="." instance=ExtResource("1")]
+position = Vector2(104, -330)
+kind = &"bush_flower"
+
+[node name="rock_b_19" parent="." instance=ExtResource("1")]
+position = Vector2(-112, -210)
+kind = &"rock_b"
+
+[node name="monolith_spore_20" parent="." instance=ExtResource("1")]
+position = Vector2(-440, -302)
+kind = &"monolith_spore"
+
+[node name="pillar_21" parent="." instance=ExtResource("1")]
+position = Vector2(-544, -328)
+kind = &"pillar"
+
+[node name="pillar_broken_22" parent="." instance=ExtResource("1")]
+position = Vector2(-336, -322)
+kind = &"pillar_broken"
+
+[node name="pillar_broken_23" parent="." instance=ExtResource("1")]
+position = Vector2(-540, -188)
+kind = &"pillar_broken"
+
+[node name="pillar_24" parent="." instance=ExtResource("1")]
+position = Vector2(-340, -184)
+kind = &"pillar"
+
+[node name="wall_25" parent="." instance=ExtResource("1")]
+position = Vector2(-488, -350)
+kind = &"wall"
+
+[node name="wall_26" parent="." instance=ExtResource("1")]
+position = Vector2(-378, -354)
+kind = &"wall"
+flip = true
+
+[node name="mushroom_big_27" parent="." instance=ExtResource("1")]
+position = Vector2(-588, -260)
+kind = &"mushroom_big"
+
+[node name="mushroom_big_28" parent="." instance=ExtResource("1")]
+position = Vector2(-298, -238)
+kind = &"mushroom_big"
+flip = true
+
+[node name="mushroom_big_29" parent="." instance=ExtResource("1")]
+position = Vector2(-400, -142)
+kind = &"mushroom_big"
+
+[node name="mushroom_small_30" parent="." instance=ExtResource("1")]
+position = Vector2(-500, -220)
+kind = &"mushroom_small"
+
+[node name="mushroom_small_31" parent="." instance=ExtResource("1")]
+position = Vector2(-374, -278)
+kind = &"mushroom_small"
+
+[node name="mushroom_small_32" parent="." instance=ExtResource("1")]
+position = Vector2(-568, -204)
+kind = &"mushroom_small"
+
+[node name="mushroom_small_33" parent="." instance=ExtResource("1")]
+position = Vector2(-426, -176)
+kind = &"mushroom_small"
+
+[node name="crystal_aether_34" parent="." instance=ExtResource("1")]
+position = Vector2(-476, -152)
+kind = &"crystal_aether"
+
+[node name="bush_violet_35" parent="." instance=ExtResource("1")]
+position = Vector2(-288, -294)
+kind = &"bush_violet"
+
+[node name="bush_violet_36" parent="." instance=ExtResource("1")]
+position = Vector2(-586, -306)
+kind = &"bush_violet"
+
+[node name="wall_37" parent="." instance=ExtResource("1")]
+position = Vector2(-460, -158)
+kind = &"wall"
+
+[node name="monolith_frost_38" parent="." instance=ExtResource("1")]
+position = Vector2(385, -318)
+kind = &"monolith_frost"
+
+[node name="crystal_39" parent="." instance=ExtResource("1")]
+position = Vector2(312, -300)
+kind = &"crystal"
+
+[node name="crystal_40" parent="." instance=ExtResource("1")]
+position = Vector2(458, -318)
+kind = &"crystal"
+flip = true
+
+[node name="crystal_41" parent="." instance=ExtResource("1")]
+position = Vector2(300, -190)
+kind = &"crystal"
+
+[node name="crystal_42" parent="." instance=ExtResource("1")]
+position = Vector2(592, -262)
+kind = &"crystal"
+
+[node name="pine_frost_43" parent="." instance=ExtResource("1")]
+position = Vector2(330, -350)
+kind = &"pine_frost"
+
+[node name="pine_frost_44" parent="." instance=ExtResource("1")]
+position = Vector2(520, -330)
+kind = &"pine_frost"
+
+[node name="pine_frost_45" parent="." instance=ExtResource("1")]
+position = Vector2(560, -345)
+kind = &"pine_frost"
+
+[node name="rock_a_46" parent="." instance=ExtResource("1")]
+position = Vector2(390, -148)
+kind = &"rock_a"
+
+[node name="reeds_47" parent="." instance=ExtResource("1")]
+position = Vector2(412, -212)
+kind = &"reeds"
+
+[node name="reeds_48" parent="." instance=ExtResource("1")]
+position = Vector2(430, -168)
+kind = &"reeds"
+
+[node name="reeds_49" parent="." instance=ExtResource("1")]
+position = Vector2(520, -266)
+kind = &"reeds"
+
+[node name="bush_frost_50" parent="." instance=ExtResource("1")]
+position = Vector2(348, -160)
+kind = &"bush_frost"
+
+[node name="bush_frost_51" parent="." instance=ExtResource("1")]
+position = Vector2(490, -300)
+kind = &"bush_frost"
+
+[node name="rock_b_52" parent="." instance=ExtResource("1")]
+position = Vector2(604, -190)
+kind = &"rock_b"
+
+[node name="great_tree_53" parent="." instance=ExtResource("1")]
+position = Vector2(0, -834)
+kind = &"great_tree"
+
+[node name="pillar_broken_54" parent="." instance=ExtResource("1")]
+position = Vector2(155, -609)
+kind = &"pillar_broken"
+
+[node name="pillar_55" parent="." instance=ExtResource("1")]
+position = Vector2(64, -524)
+kind = &"pillar"
+
+[node name="pillar_56" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -524)
+kind = &"pillar"
+
+[node name="pillar_broken_57" parent="." instance=ExtResource("1")]
+position = Vector2(-155, -609)
+kind = &"pillar_broken"
+
+[node name="pillar_58" parent="." instance=ExtResource("1")]
+position = Vector2(-155, -730)
+kind = &"pillar"
+
+[node name="pillar_59" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -815)
+kind = &"pillar"
+
+[node name="pillar_broken_60" parent="." instance=ExtResource("1")]
+position = Vector2(64, -815)
+kind = &"pillar_broken"
+
+[node name="pillar_61" parent="." instance=ExtResource("1")]
+position = Vector2(155, -730)
+kind = &"pillar"
+
+[node name="tree_b_62" parent="." instance=ExtResource("1")]
+position = Vector2(192, -418)
+kind = &"tree_b"
+
+[node name="tree_coral_63" parent="." instance=ExtResource("1")]
+position = Vector2(-407, -13)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_64" parent="." instance=ExtResource("1")]
+position = Vector2(419, -737)
+kind = &"tree_b"
+
+[node name="pine_65" parent="." instance=ExtResource("1")]
+position = Vector2(-384, -982)
+kind = &"pine"
+
+[node name="tree_a_66" parent="." instance=ExtResource("1")]
+position = Vector2(-668, -612)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_67" parent="." instance=ExtResource("1")]
+position = Vector2(646, -561)
+kind = &"tree_b"
+
+[node name="pine_68" parent="." instance=ExtResource("1")]
+position = Vector2(-495, 19)
+kind = &"pine"
+
+[node name="pine_69" parent="." instance=ExtResource("1")]
+position = Vector2(-538, 161)
+kind = &"pine"
+flip = true
+
+[node name="pine_70" parent="." instance=ExtResource("1")]
+position = Vector2(-226, -411)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_71" parent="." instance=ExtResource("1")]
+position = Vector2(-449, -989)
+kind = &"tree_a"
+
+[node name="pine_72" parent="." instance=ExtResource("1")]
+position = Vector2(523, -733)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_73" parent="." instance=ExtResource("1")]
+position = Vector2(400, -767)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_74" parent="." instance=ExtResource("1")]
+position = Vector2(670, 118)
+kind = &"tree_b"
+flip = true
+
+[node name="bush_frost_75" parent="." instance=ExtResource("1")]
+position = Vector2(364, -52)
+kind = &"bush_frost"
+
+[node name="tree_a_76" parent="." instance=ExtResource("1")]
+position = Vector2(467, -777)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_77" parent="." instance=ExtResource("1")]
+position = Vector2(605, 109)
+kind = &"pine"
+
+[node name="tree_a_78" parent="." instance=ExtResource("1")]
+position = Vector2(-678, -916)
+kind = &"tree_a"
+
+[node name="tree_b_79" parent="." instance=ExtResource("1")]
+position = Vector2(311, 245)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_80" parent="." instance=ExtResource("1")]
+position = Vector2(-458, -817)
+kind = &"pine"
+
+[node name="pine_81" parent="." instance=ExtResource("1")]
+position = Vector2(-218, 160)
+kind = &"pine"
+flip = true
+
+[node name="pine_82" parent="." instance=ExtResource("1")]
+position = Vector2(-278, -903)
+kind = &"pine"
+
+[node name="pine_83" parent="." instance=ExtResource("1")]
+position = Vector2(-623, 14)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_84" parent="." instance=ExtResource("1")]
+position = Vector2(395, -553)
+kind = &"tree_a"
+flip = true
+
+[node name="bush_frost_85" parent="." instance=ExtResource("1")]
+position = Vector2(261, -164)
+kind = &"bush_frost"
+flip = true
+
+[node name="tree_a_86" parent="." instance=ExtResource("1")]
+position = Vector2(570, 201)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_87" parent="." instance=ExtResource("1")]
+position = Vector2(-134, 240)
+kind = &"tree_a"
+
+[node name="pine_88" parent="." instance=ExtResource("1")]
+position = Vector2(659, -274)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_89" parent="." instance=ExtResource("1")]
+position = Vector2(537, -827)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_90" parent="." instance=ExtResource("1")]
+position = Vector2(481, -969)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_91" parent="." instance=ExtResource("1")]
+position = Vector2(-347, -662)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_92" parent="." instance=ExtResource("1")]
+position = Vector2(-617, -600)
+kind = &"tree_b"
+
+[node name="tree_a_93" parent="." instance=ExtResource("1")]
+position = Vector2(-356, 201)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_94" parent="." instance=ExtResource("1")]
+position = Vector2(-676, -763)
+kind = &"tree_a"
+
+[node name="tree_a_95" parent="." instance=ExtResource("1")]
+position = Vector2(483, -10)
+kind = &"tree_a"
+
+[node name="tree_a_96" parent="." instance=ExtResource("1")]
+position = Vector2(499, -639)
+kind = &"tree_a"
+
+[node name="pine_97" parent="." instance=ExtResource("1")]
+position = Vector2(264, 195)
+kind = &"pine"
+flip = true
+
+[node name="tree_violet_98" parent="." instance=ExtResource("1")]
+position = Vector2(-683, -270)
+kind = &"tree_violet"
+flip = true
+
+[node name="fern_99" parent="." instance=ExtResource("1")]
+position = Vector2(205, 63)
+kind = &"fern"
+flip = true
+
+[node name="pine_100" parent="." instance=ExtResource("1")]
+position = Vector2(-136, 201)
+kind = &"pine"
+flip = true
+
+[node name="pine_101" parent="." instance=ExtResource("1")]
+position = Vector2(579, -864)
+kind = &"pine"
+
+[node name="tree_b_102" parent="." instance=ExtResource("1")]
+position = Vector2(-581, -915)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_103" parent="." instance=ExtResource("1")]
+position = Vector2(-515, 83)
+kind = &"tree_a"
+
+[node name="tree_b_104" parent="." instance=ExtResource("1")]
+position = Vector2(221, -873)
+kind = &"tree_b"
+
+[node name="tree_b_105" parent="." instance=ExtResource("1")]
+position = Vector2(301, 92)
+kind = &"tree_b"
+
+[node name="tree_a_106" parent="." instance=ExtResource("1")]
+position = Vector2(391, -16)
+kind = &"tree_a"
+
+[node name="tree_a_107" parent="." instance=ExtResource("1")]
+position = Vector2(-705, -438)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_108" parent="." instance=ExtResource("1")]
+position = Vector2(-626, -50)
+kind = &"tree_b"
+flip = true
+
+[node name="bush_violet_109" parent="." instance=ExtResource("1")]
+position = Vector2(-355, -137)
+kind = &"bush_violet"
+
+[node name="tree_a_110" parent="." instance=ExtResource("1")]
+position = Vector2(-268, -982)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_111" parent="." instance=ExtResource("1")]
+position = Vector2(572, -656)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_a_112" parent="." instance=ExtResource("1")]
+position = Vector2(640, -909)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_113" parent="." instance=ExtResource("1")]
+position = Vector2(144, -380)
+kind = &"tree_b"
+
+[node name="tree_b_114" parent="." instance=ExtResource("1")]
+position = Vector2(335, 212)
+kind = &"tree_b"
+
+[node name="bush_violet_115" parent="." instance=ExtResource("1")]
+position = Vector2(-273, -134)
+kind = &"bush_violet"
+
+[node name="tree_b_116" parent="." instance=ExtResource("1")]
+position = Vector2(681, -578)
+kind = &"tree_b"
+
+[node name="tree_coral_117" parent="." instance=ExtResource("1")]
+position = Vector2(-261, 246)
+kind = &"tree_coral"
+
+[node name="tree_a_118" parent="." instance=ExtResource("1")]
+position = Vector2(371, -458)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_119" parent="." instance=ExtResource("1")]
+position = Vector2(206, -465)
+kind = &"tree_a"
+
+[node name="rock_b_120" parent="." instance=ExtResource("1")]
+position = Vector2(453, -102)
+kind = &"rock_b"
+
+[node name="tree_a_121" parent="." instance=ExtResource("1")]
+position = Vector2(-165, -408)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_122" parent="." instance=ExtResource("1")]
+position = Vector2(188, 207)
+kind = &"tree_a"
+
+[node name="tree_a_123" parent="." instance=ExtResource("1")]
+position = Vector2(-594, -417)
+kind = &"tree_a"
+
+[node name="pine_frost_124" parent="." instance=ExtResource("1")]
+position = Vector2(558, -30)
+kind = &"pine_frost"
+
+[node name="fern_125" parent="." instance=ExtResource("1")]
+position = Vector2(239, 72)
+kind = &"fern"
+
+[node name="pine_126" parent="." instance=ExtResource("1")]
+position = Vector2(-365, 147)
+kind = &"pine"
+flip = true
+
+[node name="pine_127" parent="." instance=ExtResource("1")]
+position = Vector2(464, 208)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_128" parent="." instance=ExtResource("1")]
+position = Vector2(-269, -634)
+kind = &"tree_a"
+
+[node name="tree_b_129" parent="." instance=ExtResource("1")]
+position = Vector2(-157, -849)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_130" parent="." instance=ExtResource("1")]
+position = Vector2(-283, 182)
+kind = &"tree_a"
+
+[node name="tree_b_131" parent="." instance=ExtResource("1")]
+position = Vector2(-562, 198)
+kind = &"tree_b"
+
+[node name="tree_a_132" parent="." instance=ExtResource("1")]
+position = Vector2(291, -771)
+kind = &"tree_a"
+flip = true
+
+[node name="mushroom_small_133" parent="." instance=ExtResource("1")]
+position = Vector2(-237, -208)
+kind = &"mushroom_small"
+flip = true
+
+[node name="tree_a_134" parent="." instance=ExtResource("1")]
+position = Vector2(259, -700)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_135" parent="." instance=ExtResource("1")]
+position = Vector2(645, -621)
+kind = &"tree_coral"
+
+[node name="tree_b_136" parent="." instance=ExtResource("1")]
+position = Vector2(-353, 55)
+kind = &"tree_b"
+
+[node name="tree_a_137" parent="." instance=ExtResource("1")]
+position = Vector2(-320, -547)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_138" parent="." instance=ExtResource("1")]
+position = Vector2(630, -434)
+kind = &"tree_b"
+
+[node name="tree_coral_139" parent="." instance=ExtResource("1")]
+position = Vector2(-315, -811)
+kind = &"tree_coral"
+
+[node name="tree_a_140" parent="." instance=ExtResource("1")]
+position = Vector2(-447, 204)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_141" parent="." instance=ExtResource("1")]
+position = Vector2(-667, 10)
+kind = &"tree_a"
+
+[node name="bush_frost_142" parent="." instance=ExtResource("1")]
+position = Vector2(621, -127)
+kind = &"bush_frost"
+flip = true
+
+[node name="tree_b_143" parent="." instance=ExtResource("1")]
+position = Vector2(-689, -389)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_144" parent="." instance=ExtResource("1")]
+position = Vector2(286, -726)
+kind = &"tree_b"
+
+[node name="tree_b_145" parent="." instance=ExtResource("1")]
+position = Vector2(-706, -334)
+kind = &"tree_b"
+
+[node name="tree_b_146" parent="." instance=ExtResource("1")]
+position = Vector2(-581, -638)
+kind = &"tree_b"
+
+[node name="tree_a_147" parent="." instance=ExtResource("1")]
+position = Vector2(-187, -862)
+kind = &"tree_a"
+
+[node name="tree_a_148" parent="." instance=ExtResource("1")]
+position = Vector2(416, 25)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_149" parent="." instance=ExtResource("1")]
+position = Vector2(-448, -516)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_150" parent="." instance=ExtResource("1")]
+position = Vector2(-601, 125)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_151" parent="." instance=ExtResource("1")]
+position = Vector2(428, -600)
+kind = &"tree_coral"
+
+[node name="tree_a_152" parent="." instance=ExtResource("1")]
+position = Vector2(-331, -581)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_153" parent="." instance=ExtResource("1")]
+position = Vector2(557, -945)
+kind = &"tree_a"
+
+[node name="mushroom_big_154" parent="." instance=ExtResource("1")]
+position = Vector2(-620, -376)
+kind = &"mushroom_big"
+flip = true
+
+[node name="tree_a_155" parent="." instance=ExtResource("1")]
+position = Vector2(254, -791)
+kind = &"tree_a"
+
+[node name="tree_b_156" parent="." instance=ExtResource("1")]
+position = Vector2(-330, -961)
+kind = &"tree_b"
+
+[node name="tree_a_157" parent="." instance=ExtResource("1")]
+position = Vector2(-490, -902)
+kind = &"tree_a"
+
+[node name="tree_coral_158" parent="." instance=ExtResource("1")]
+position = Vector2(182, -812)
+kind = &"tree_coral"
+
+[node name="pine_frost_159" parent="." instance=ExtResource("1")]
+position = Vector2(299, -399)
+kind = &"pine_frost"
+
+[node name="tree_b_160" parent="." instance=ExtResource("1")]
+position = Vector2(-485, 62)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_161" parent="." instance=ExtResource("1")]
+position = Vector2(438, 134)
+kind = &"tree_b"
+
+[node name="pine_162" parent="." instance=ExtResource("1")]
+position = Vector2(256, -756)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_163" parent="." instance=ExtResource("1")]
+position = Vector2(396, 129)
+kind = &"tree_coral"
+
+[node name="pine_164" parent="." instance=ExtResource("1")]
+position = Vector2(672, -533)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_165" parent="." instance=ExtResource("1")]
+position = Vector2(631, 173)
+kind = &"tree_coral"
+
+[node name="tree_b_166" parent="." instance=ExtResource("1")]
+position = Vector2(545, -769)
+kind = &"tree_b"
+
+[node name="bush_frost_167" parent="." instance=ExtResource("1")]
+position = Vector2(393, -81)
+kind = &"bush_frost"
+flip = true
+
+[node name="tree_b_168" parent="." instance=ExtResource("1")]
+position = Vector2(547, -569)
+kind = &"tree_b"
+
+[node name="tree_a_169" parent="." instance=ExtResource("1")]
+position = Vector2(-598, -513)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_170" parent="." instance=ExtResource("1")]
+position = Vector2(450, -569)
+kind = &"tree_a"
+
+[node name="tree_violet_171" parent="." instance=ExtResource("1")]
+position = Vector2(-679, -177)
+kind = &"tree_violet"
+
+[node name="pine_172" parent="." instance=ExtResource("1")]
+position = Vector2(-415, -898)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_173" parent="." instance=ExtResource("1")]
+position = Vector2(-541, -727)
+kind = &"tree_a"
+flip = true
+
+[node name="bush_174" parent="." instance=ExtResource("1")]
+position = Vector2(-109, -209)
+kind = &"bush"
+flip = true
+
+[node name="tree_coral_175" parent="." instance=ExtResource("1")]
+position = Vector2(215, -710)
+kind = &"tree_coral"
+flip = true
+
+[node name="rock_b_176" parent="." instance=ExtResource("1")]
+position = Vector2(337, -93)
+kind = &"rock_b"
+flip = true
+
+[node name="tree_b_177" parent="." instance=ExtResource("1")]
+position = Vector2(108, 251)
+kind = &"tree_b"
+
+[node name="pine_178" parent="." instance=ExtResource("1")]
+position = Vector2(-435, -743)
+kind = &"pine"
+
+[node name="tree_a_179" parent="." instance=ExtResource("1")]
+position = Vector2(334, 12)
+kind = &"tree_a"
+flip = true
+
+[node name="rock_b_180" parent="." instance=ExtResource("1")]
+position = Vector2(522, -67)
+kind = &"rock_b"
+
+[node name="pine_181" parent="." instance=ExtResource("1")]
+position = Vector2(612, -780)
+kind = &"pine"
+
+[node name="tree_coral_182" parent="." instance=ExtResource("1")]
+position = Vector2(497, 113)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_a_183" parent="." instance=ExtResource("1")]
+position = Vector2(190, -848)
+kind = &"tree_a"
+
+[node name="tree_b_184" parent="." instance=ExtResource("1")]
+position = Vector2(473, -695)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_185" parent="." instance=ExtResource("1")]
+position = Vector2(260, -655)
+kind = &"tree_coral"
+
+[node name="tree_b_186" parent="." instance=ExtResource("1")]
+position = Vector2(-404, -769)
+kind = &"tree_b"
+
+[node name="tree_a_187" parent="." instance=ExtResource("1")]
+position = Vector2(-190, -787)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_188" parent="." instance=ExtResource("1")]
+position = Vector2(-515, -962)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_a_189" parent="." instance=ExtResource("1")]
+position = Vector2(280, -502)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_190" parent="." instance=ExtResource("1")]
+position = Vector2(-81, -390)
+kind = &"pine"
+
+[node name="bush_191" parent="." instance=ExtResource("1")]
+position = Vector2(-193, -589)
+kind = &"bush"
+
+[node name="tree_b_192" parent="." instance=ExtResource("1")]
+position = Vector2(-579, -774)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_193" parent="." instance=ExtResource("1")]
+position = Vector2(-704, -646)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_194" parent="." instance=ExtResource("1")]
+position = Vector2(-261, 143)
+kind = &"tree_a"
+
+[node name="tree_coral_195" parent="." instance=ExtResource("1")]
+position = Vector2(609, -933)
+kind = &"tree_coral"
+flip = true
+
+[node name="pine_196" parent="." instance=ExtResource("1")]
+position = Vector2(664, -34)
+kind = &"pine"
+flip = true
+
+[node name="pine_197" parent="." instance=ExtResource("1")]
+position = Vector2(-482, -596)
+kind = &"pine"
+flip = true
+
+[node name="rock_b_198" parent="." instance=ExtResource("1")]
+position = Vector2(234, -190)
+kind = &"rock_b"
+
+[node name="pine_199" parent="." instance=ExtResource("1")]
+position = Vector2(-640, -666)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_200" parent="." instance=ExtResource("1")]
+position = Vector2(-503, -638)
+kind = &"tree_a"
+
+[node name="tree_b_201" parent="." instance=ExtResource("1")]
+position = Vector2(-450, 143)
+kind = &"tree_b"
+
+[node name="tree_b_202" parent="." instance=ExtResource("1")]
+position = Vector2(526, -602)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_203" parent="." instance=ExtResource("1")]
+position = Vector2(494, -848)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_204" parent="." instance=ExtResource("1")]
+position = Vector2(255, -40)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_205" parent="." instance=ExtResource("1")]
+position = Vector2(-173, 224)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_206" parent="." instance=ExtResource("1")]
+position = Vector2(-334, -11)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_207" parent="." instance=ExtResource("1")]
+position = Vector2(414, 89)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_208" parent="." instance=ExtResource("1")]
+position = Vector2(562, 26)
+kind = &"tree_a"
+
+[node name="pine_209" parent="." instance=ExtResource("1")]
+position = Vector2(684, -392)
+kind = &"pine"
+flip = true
+
+[node name="pine_210" parent="." instance=ExtResource("1")]
+position = Vector2(671, -191)
+kind = &"pine"
+
+[node name="pine_211" parent="." instance=ExtResource("1")]
+position = Vector2(-295, -869)
+kind = &"pine"
+
+[node name="tree_violet_212" parent="." instance=ExtResource("1")]
+position = Vector2(-647, -215)
+kind = &"tree_violet"
+flip = true
+
+[node name="tree_b_213" parent="." instance=ExtResource("1")]
+position = Vector2(-551, -586)
+kind = &"tree_b"
+
+[node name="tree_b_214" parent="." instance=ExtResource("1")]
+position = Vector2(288, 41)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_215" parent="." instance=ExtResource("1")]
+position = Vector2(685, -705)
+kind = &"tree_b"
+
+[node name="tree_b_216" parent="." instance=ExtResource("1")]
+position = Vector2(433, -813)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_217" parent="." instance=ExtResource("1")]
+position = Vector2(499, 57)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_218" parent="." instance=ExtResource("1")]
+position = Vector2(372, -911)
+kind = &"tree_coral"
+
+[node name="tree_b_219" parent="." instance=ExtResource("1")]
+position = Vector2(612, -638)
+kind = &"tree_b"
+
+[node name="tree_a_220" parent="." instance=ExtResource("1")]
+position = Vector2(-355, -757)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_221" parent="." instance=ExtResource("1")]
+position = Vector2(327, -721)
+kind = &"tree_a"
+
+[node name="tree_a_222" parent="." instance=ExtResource("1")]
+position = Vector2(165, 231)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_223" parent="." instance=ExtResource("1")]
+position = Vector2(543, 140)
+kind = &"tree_b"
+
+[node name="bush_violet_224" parent="." instance=ExtResource("1")]
+position = Vector2(-595, -114)
+kind = &"bush_violet"
+
+[node name="tree_coral_225" parent="." instance=ExtResource("1")]
+position = Vector2(-544, 2)
+kind = &"tree_coral"
+flip = true
+
+[node name="pine_226" parent="." instance=ExtResource("1")]
+position = Vector2(317, -996)
+kind = &"pine"
+
+[node name="pine_227" parent="." instance=ExtResource("1")]
+position = Vector2(-627, 191)
+kind = &"pine"
+
+[node name="fern_228" parent="." instance=ExtResource("1")]
+position = Vector2(151, -522)
+kind = &"fern"
+
+[node name="tree_b_229" parent="." instance=ExtResource("1")]
+position = Vector2(-450, -651)
+kind = &"tree_b"
+
+[node name="pine_230" parent="." instance=ExtResource("1")]
+position = Vector2(-488, -506)
+kind = &"pine"
+flip = true
+
+[node name="pine_231" parent="." instance=ExtResource("1")]
+position = Vector2(-268, -699)
+kind = &"pine"
+
+[node name="tree_b_232" parent="." instance=ExtResource("1")]
+position = Vector2(-643, -935)
+kind = &"tree_b"
+
+[node name="tree_b_233" parent="." instance=ExtResource("1")]
+position = Vector2(-228, -660)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_234" parent="." instance=ExtResource("1")]
+position = Vector2(189, 161)
+kind = &"tree_a"
+
+[node name="pine_frost_235" parent="." instance=ExtResource("1")]
+position = Vector2(681, -355)
+kind = &"pine_frost"
+
+[node name="tree_b_236" parent="." instance=ExtResource("1")]
+position = Vector2(579, -914)
+kind = &"tree_b"
+
+[node name="tree_a_237" parent="." instance=ExtResource("1")]
+position = Vector2(-551, -658)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_238" parent="." instance=ExtResource("1")]
+position = Vector2(669, -774)
+kind = &"tree_coral"
+
+[node name="tree_a_239" parent="." instance=ExtResource("1")]
+position = Vector2(243, 245)
+kind = &"tree_a"
+
+[node name="bush_flower_240" parent="." instance=ExtResource("1")]
+position = Vector2(123, 117)
+kind = &"bush_flower"
+
+[node name="tree_a_241" parent="." instance=ExtResource("1")]
+position = Vector2(-631, -569)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_242" parent="." instance=ExtResource("1")]
+position = Vector2(-381, -797)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_243" parent="." instance=ExtResource("1")]
+position = Vector2(-657, -822)
+kind = &"tree_b"
+
+[node name="fern_244" parent="." instance=ExtResource("1")]
+position = Vector2(-226, -169)
+kind = &"fern"
+
+[node name="tree_a_245" parent="." instance=ExtResource("1")]
+position = Vector2(-235, -888)
+kind = &"tree_a"
+
+[node name="bush_246" parent="." instance=ExtResource("1")]
+position = Vector2(-171, -194)
+kind = &"bush"
+
+[node name="tree_b_247" parent="." instance=ExtResource("1")]
+position = Vector2(324, -517)
+kind = &"tree_b"
+flip = true
+
+[node name="bush_frost_248" parent="." instance=ExtResource("1")]
+position = Vector2(451, -53)
+kind = &"bush_frost"
+flip = true
+
+[node name="tree_b_249" parent="." instance=ExtResource("1")]
+position = Vector2(297, -694)
+kind = &"tree_b"
+
+[node name="tree_a_250" parent="." instance=ExtResource("1")]
+position = Vector2(578, -792)
+kind = &"tree_a"
+
+[node name="tree_b_251" parent="." instance=ExtResource("1")]
+position = Vector2(366, -671)
+kind = &"tree_b"
+flip = true
+
+[node name="fern_252" parent="." instance=ExtResource("1")]
+position = Vector2(-78, 205)
+kind = &"fern"
+flip = true
+
+[node name="tree_a_253" parent="." instance=ExtResource("1")]
+position = Vector2(-587, -683)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_254" parent="." instance=ExtResource("1")]
+position = Vector2(234, 135)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_255" parent="." instance=ExtResource("1")]
+position = Vector2(414, 219)
+kind = &"tree_b"
+
+[node name="tree_b_256" parent="." instance=ExtResource("1")]
+position = Vector2(-245, -743)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_257" parent="." instance=ExtResource("1")]
+position = Vector2(183, -352)
+kind = &"pine"
+
+[node name="pine_258" parent="." instance=ExtResource("1")]
+position = Vector2(360, -849)
+kind = &"pine"
+
+[node name="tree_a_259" parent="." instance=ExtResource("1")]
+position = Vector2(434, -521)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_260" parent="." instance=ExtResource("1")]
+position = Vector2(670, 207)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_261" parent="." instance=ExtResource("1")]
+position = Vector2(-392, -680)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_262" parent="." instance=ExtResource("1")]
+position = Vector2(-422, -819)
+kind = &"tree_a"
+
+[node name="tree_a_263" parent="." instance=ExtResource("1")]
+position = Vector2(610, -673)
+kind = &"tree_a"
+
+[node name="tree_a_264" parent="." instance=ExtResource("1")]
+position = Vector2(-331, 239)
+kind = &"tree_a"
+
+[node name="tree_coral_265" parent="." instance=ExtResource("1")]
+position = Vector2(-223, -554)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_coral_266" parent="." instance=ExtResource("1")]
+position = Vector2(300, 138)
+kind = &"tree_coral"
+
+[node name="pine_267" parent="." instance=ExtResource("1")]
+position = Vector2(183, -972)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_268" parent="." instance=ExtResource("1")]
+position = Vector2(348, -641)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_269" parent="." instance=ExtResource("1")]
+position = Vector2(313, -866)
+kind = &"tree_b"
+
+[node name="tree_a_270" parent="." instance=ExtResource("1")]
+position = Vector2(-664, -696)
+kind = &"tree_a"
+
+[node name="tree_a_271" parent="." instance=ExtResource("1")]
+position = Vector2(498, -535)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_272" parent="." instance=ExtResource("1")]
+position = Vector2(192, -776)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_273" parent="." instance=ExtResource("1")]
+position = Vector2(631, 65)
+kind = &"tree_a"
+
+[node name="tree_b_274" parent="." instance=ExtResource("1")]
+position = Vector2(-267, 80)
+kind = &"tree_b"
+
+[node name="tree_a_275" parent="." instance=ExtResource("1")]
+position = Vector2(-420, 21)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_276" parent="." instance=ExtResource("1")]
+position = Vector2(538, -692)
+kind = &"tree_b"
+
+[node name="bush_flower_277" parent="." instance=ExtResource("1")]
+position = Vector2(110, -511)
+kind = &"bush_flower"
+flip = true
+
+[node name="tree_b_278" parent="." instance=ExtResource("1")]
+position = Vector2(246, -451)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_279" parent="." instance=ExtResource("1")]
+position = Vector2(-656, -415)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_280" parent="." instance=ExtResource("1")]
+position = Vector2(637, 227)
+kind = &"tree_coral"
+flip = true
+
+[node name="pine_281" parent="." instance=ExtResource("1")]
+position = Vector2(-691, -718)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_282" parent="." instance=ExtResource("1")]
+position = Vector2(325, -592)
+kind = &"tree_a"
+
+[node name="pine_283" parent="." instance=ExtResource("1")]
+position = Vector2(-178, -938)
+kind = &"pine"
+
+[node name="pine_284" parent="." instance=ExtResource("1")]
+position = Vector2(381, 73)
+kind = &"pine"
+
+[node name="bush_285" parent="." instance=ExtResource("1")]
+position = Vector2(72, 247)
+kind = &"bush"
+
+[node name="tree_b_286" parent="." instance=ExtResource("1")]
+position = Vector2(-601, -548)
+kind = &"tree_b"
+
+[node name="bush_287" parent="." instance=ExtResource("1")]
+position = Vector2(-552, -51)
+kind = &"bush"
+
+[node name="mushroom_small_288" parent="." instance=ExtResource("1")]
+position = Vector2(-476, -108)
+kind = &"mushroom_small"
+flip = true
+
+[node name="pine_289" parent="." instance=ExtResource("1")]
+position = Vector2(-613, -769)
+kind = &"pine"
+flip = true
+
+[node name="fern_290" parent="." instance=ExtResource("1")]
+position = Vector2(206, -591)
+kind = &"fern"
+
+[node name="pine_291" parent="." instance=ExtResource("1")]
+position = Vector2(401, -636)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_292" parent="." instance=ExtResource("1")]
+position = Vector2(699, -20)
+kind = &"tree_a"
+
+[node name="pine_293" parent="." instance=ExtResource("1")]
+position = Vector2(-579, -808)
+kind = &"pine"
+
+[node name="tree_a_294" parent="." instance=ExtResource("1")]
+position = Vector2(-205, -525)
+kind = &"tree_a"
+
+[node name="pine_295" parent="." instance=ExtResource("1")]
+position = Vector2(-532, 124)
+kind = &"pine"
+
+[node name="pine_296" parent="." instance=ExtResource("1")]
+position = Vector2(-587, 73)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_297" parent="." instance=ExtResource("1")]
+position = Vector2(-270, -416)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_frost_298" parent="." instance=ExtResource("1")]
+position = Vector2(523, -104)
+kind = &"pine_frost"
+flip = true
+
+[node name="mushroom_small_299" parent="." instance=ExtResource("1")]
+position = Vector2(-431, -92)
+kind = &"mushroom_small"
+
+[node name="tree_b_300" parent="." instance=ExtResource("1")]
+position = Vector2(142, -460)
+kind = &"tree_b"
+
+[node name="tree_b_301" parent="." instance=ExtResource("1")]
+position = Vector2(-546, -460)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_302" parent="." instance=ExtResource("1")]
+position = Vector2(506, -944)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_303" parent="." instance=ExtResource("1")]
+position = Vector2(698, -735)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_304" parent="." instance=ExtResource("1")]
+position = Vector2(435, -648)
+kind = &"tree_b"
+flip = true
+
+[node name="bush_frost_305" parent="." instance=ExtResource("1")]
+position = Vector2(245, -130)
+kind = &"bush_frost"
+
+[node name="tree_b_306" parent="." instance=ExtResource("1")]
+position = Vector2(-577, 16)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_307" parent="." instance=ExtResource("1")]
+position = Vector2(596, 227)
+kind = &"pine"
+
+[node name="tree_b_308" parent="." instance=ExtResource("1")]
+position = Vector2(-524, -773)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_309" parent="." instance=ExtResource("1")]
+position = Vector2(-517, 207)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_310" parent="." instance=ExtResource("1")]
+position = Vector2(-203, -741)
+kind = &"tree_a"
+
+[node name="pine_311" parent="." instance=ExtResource("1")]
+position = Vector2(-460, -559)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_312" parent="." instance=ExtResource("1")]
+position = Vector2(-704, 84)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_313" parent="." instance=ExtResource("1")]
+position = Vector2(687, -663)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_314" parent="." instance=ExtResource("1")]
+position = Vector2(370, 149)
+kind = &"tree_a"
+
+[node name="tree_b_315" parent="." instance=ExtResource("1")]
+position = Vector2(278, -433)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_316" parent="." instance=ExtResource("1")]
+position = Vector2(-400, -951)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_317" parent="." instance=ExtResource("1")]
+position = Vector2(-677, -873)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_318" parent="." instance=ExtResource("1")]
+position = Vector2(689, -994)
+kind = &"pine"
+
+[node name="tree_a_319" parent="." instance=ExtResource("1")]
+position = Vector2(309, -448)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_320" parent="." instance=ExtResource("1")]
+position = Vector2(597, -835)
+kind = &"tree_a"
+
+[node name="tree_b_321" parent="." instance=ExtResource("1")]
+position = Vector2(631, -721)
+kind = &"tree_b"
+
+[node name="tree_a_322" parent="." instance=ExtResource("1")]
+position = Vector2(416, -868)
+kind = &"tree_a"
+
+[node name="pine_frost_323" parent="." instance=ExtResource("1")]
+position = Vector2(227, -356)
+kind = &"pine_frost"
+flip = true
+
+[node name="tree_b_324" parent="." instance=ExtResource("1")]
+position = Vector2(-313, 124)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_325" parent="." instance=ExtResource("1")]
+position = Vector2(-407, 69)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_326" parent="." instance=ExtResource("1")]
+position = Vector2(511, 204)
+kind = &"pine"
+flip = true
+
+[node name="bush_327" parent="." instance=ExtResource("1")]
+position = Vector2(127, 157)
+kind = &"bush"
+
+[node name="pine_328" parent="." instance=ExtResource("1")]
+position = Vector2(-426, -604)
+kind = &"pine"
+
+[node name="tree_b_329" parent="." instance=ExtResource("1")]
+position = Vector2(597, 153)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_330" parent="." instance=ExtResource("1")]
+position = Vector2(387, -729)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_331" parent="." instance=ExtResource("1")]
+position = Vector2(681, -429)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_332" parent="." instance=ExtResource("1")]
+position = Vector2(530, 102)
+kind = &"tree_a"
+
+[node name="tree_coral_333" parent="." instance=ExtResource("1")]
+position = Vector2(-616, -711)
+kind = &"tree_coral"
+
+[node name="tree_b_334" parent="." instance=ExtResource("1")]
+position = Vector2(-480, -955)
+kind = &"tree_b"
+
+[node name="pine_335" parent="." instance=ExtResource("1")]
+position = Vector2(-631, -858)
+kind = &"pine"
+
+[node name="tree_b_336" parent="." instance=ExtResource("1")]
+position = Vector2(-611, -963)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_337" parent="." instance=ExtResource("1")]
+position = Vector2(-698, 206)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_338" parent="." instance=ExtResource("1")]
+position = Vector2(468, -876)
+kind = &"pine"
+
+[node name="tree_b_339" parent="." instance=ExtResource("1")]
+position = Vector2(182, -502)
+kind = &"tree_b"
+flip = true
+
+[node name="bush_340" parent="." instance=ExtResource("1")]
+position = Vector2(78, 183)
+kind = &"bush"
+flip = true
+
+[node name="pine_341" parent="." instance=ExtResource("1")]
+position = Vector2(-329, 23)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_342" parent="." instance=ExtResource("1")]
+position = Vector2(303, -911)
+kind = &"tree_a"
+
+[node name="pine_343" parent="." instance=ExtResource("1")]
+position = Vector2(-672, -86)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_344" parent="." instance=ExtResource("1")]
+position = Vector2(-209, 195)
+kind = &"tree_coral"
+
+[node name="pine_345" parent="." instance=ExtResource("1")]
+position = Vector2(-622, -451)
+kind = &"pine"
+
+[node name="bush_346" parent="." instance=ExtResource("1")]
+position = Vector2(-149, 99)
+kind = &"bush"
+
+[node name="tree_b_347" parent="." instance=ExtResource("1")]
+position = Vector2(301, -832)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_348" parent="." instance=ExtResource("1")]
+position = Vector2(472, 146)
+kind = &"tree_a"
+
+[node name="pine_349" parent="." instance=ExtResource("1")]
+position = Vector2(-646, 158)
+kind = &"pine"
+
+[node name="tree_b_350" parent="." instance=ExtResource("1")]
+position = Vector2(-462, -926)
+kind = &"tree_b"
+
+[node name="tree_b_351" parent="." instance=ExtResource("1")]
+position = Vector2(278, -4)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_352" parent="." instance=ExtResource("1")]
+position = Vector2(-307, -754)
+kind = &"pine"
+
+[node name="bush_353" parent="." instance=ExtResource("1")]
+position = Vector2(-402, -49)
+kind = &"bush"
+
+[node name="tree_b_354" parent="." instance=ExtResource("1")]
+position = Vector2(-537, -814)
+kind = &"tree_b"
+
+[node name="pine_355" parent="." instance=ExtResource("1")]
+position = Vector2(-201, -386)
+kind = &"pine"
+
+[node name="tree_a_356" parent="." instance=ExtResource("1")]
+position = Vector2(-684, -529)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_357" parent="." instance=ExtResource("1")]
+position = Vector2(-386, -612)
+kind = &"tree_b"
+
+[node name="tree_b_358" parent="." instance=ExtResource("1")]
+position = Vector2(-523, -893)
+kind = &"tree_b"
+
+[node name="tree_a_359" parent="." instance=ExtResource("1")]
+position = Vector2(673, -143)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_360" parent="." instance=ExtResource("1")]
+position = Vector2(-653, 115)
+kind = &"tree_coral"
+flip = true
+
+[node name="pine_361" parent="." instance=ExtResource("1")]
+position = Vector2(-371, -531)
+kind = &"pine"
+
+[node name="pine_362" parent="." instance=ExtResource("1")]
+position = Vector2(359, -565)
+kind = &"pine"
+
+[node name="pine_363" parent="." instance=ExtResource("1")]
+position = Vector2(608, -898)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_364" parent="." instance=ExtResource("1")]
+position = Vector2(582, -755)
+kind = &"tree_b"
+
+[node name="tree_a_365" parent="." instance=ExtResource("1")]
+position = Vector2(549, 250)
+kind = &"tree_a"
+
+[node name="tree_b_366" parent="." instance=ExtResource("1")]
+position = Vector2(-575, -849)
+kind = &"tree_b"
+
+[node name="pine_frost_367" parent="." instance=ExtResource("1")]
+position = Vector2(614, -77)
+kind = &"pine_frost"
+flip = true
+
+[node name="tree_a_368" parent="." instance=ExtResource("1")]
+position = Vector2(-607, -883)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_violet_369" parent="." instance=ExtResource("1")]
+position = Vector2(-651, -288)
+kind = &"tree_violet"
+
+[node name="tree_a_370" parent="." instance=ExtResource("1")]
+position = Vector2(-684, -140)
+kind = &"tree_a"
+
+[node name="bush_flower_371" parent="." instance=ExtResource("1")]
+position = Vector2(-119, 132)
+kind = &"bush_flower"
+flip = true
+
+[node name="tree_a_372" parent="." instance=ExtResource("1")]
+position = Vector2(690, -815)
+kind = &"tree_a"
+
+[node name="pine_373" parent="." instance=ExtResource("1")]
+position = Vector2(538, 174)
+kind = &"pine"
+flip = true
+
+[node name="pine_374" parent="." instance=ExtResource("1")]
+position = Vector2(177, -939)
+kind = &"pine"
+
+[node name="tree_a_375" parent="." instance=ExtResource("1")]
+position = Vector2(263, 155)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_376" parent="." instance=ExtResource("1")]
+position = Vector2(-120, -443)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_377" parent="." instance=ExtResource("1")]
+position = Vector2(545, -533)
+kind = &"tree_b"
+
+[node name="tree_b_378" parent="." instance=ExtResource("1")]
+position = Vector2(-470, -687)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_379" parent="." instance=ExtResource("1")]
+position = Vector2(451, 53)
+kind = &"tree_coral"
+
+[node name="tree_coral_380" parent="." instance=ExtResource("1")]
+position = Vector2(225, 207)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_381" parent="." instance=ExtResource("1")]
+position = Vector2(436, -981)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_382" parent="." instance=ExtResource("1")]
+position = Vector2(225, -521)
+kind = &"tree_a"
+
+[node name="pine_383" parent="." instance=ExtResource("1")]
+position = Vector2(-258, -601)
+kind = &"pine"
+
+[node name="tree_a_384" parent="." instance=ExtResource("1")]
+position = Vector2(-315, -672)
+kind = &"tree_a"
+flip = true
+
+[node name="bush_flower_385" parent="." instance=ExtResource("1")]
+position = Vector2(79, -178)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_violet_386" parent="." instance=ExtResource("1")]
+position = Vector2(-296, -97)
+kind = &"bush_violet"
+flip = true
+
+[node name="tree_a_387" parent="." instance=ExtResource("1")]
+position = Vector2(220, 173)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_388" parent="." instance=ExtResource("1")]
+position = Vector2(-547, -916)
+kind = &"tree_a"
+
+[node name="tree_b_389" parent="." instance=ExtResource("1")]
+position = Vector2(97, -382)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_390" parent="." instance=ExtResource("1")]
+position = Vector2(-352, -934)
+kind = &"tree_a"
+
+[node name="bush_frost_391" parent="." instance=ExtResource("1")]
+position = Vector2(299, -137)
+kind = &"bush_frost"
+flip = true
+
+[node name="pine_frost_392" parent="." instance=ExtResource("1")]
+position = Vector2(319, -55)
+kind = &"pine_frost"
+
+[node name="tree_b_393" parent="." instance=ExtResource("1")]
+position = Vector2(-691, -796)
+kind = &"tree_b"
+flip = true
+
+[node name="rock_b_394" parent="." instance=ExtResource("1")]
+position = Vector2(611, -176)
+kind = &"rock_b"
+
+[node name="tree_b_395" parent="." instance=ExtResource("1")]
+position = Vector2(-428, -865)
+kind = &"tree_b"
+
+[node name="tree_a_396" parent="." instance=ExtResource("1")]
+position = Vector2(246, 38)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_397" parent="." instance=ExtResource("1")]
+position = Vector2(667, -948)
+kind = &"tree_a"
+
+[node name="tree_b_398" parent="." instance=ExtResource("1")]
+position = Vector2(692, 63)
+kind = &"tree_b"
+
+[node name="tree_b_399" parent="." instance=ExtResource("1")]
+position = Vector2(437, -705)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_400" parent="." instance=ExtResource("1")]
+position = Vector2(-650, -515)
+kind = &"pine"
+
+[node name="pine_401" parent="." instance=ExtResource("1")]
+position = Vector2(-307, -621)
+kind = &"pine"
+
+[node name="bush_402" parent="." instance=ExtResource("1")]
+position = Vector2(-196, 117)
+kind = &"bush"
+
+[node name="pine_403" parent="." instance=ExtResource("1")]
+position = Vector2(705, 153)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_404" parent="." instance=ExtResource("1")]
+position = Vector2(248, -957)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_405" parent="." instance=ExtResource("1")]
+position = Vector2(-232, -847)
+kind = &"pine"
+flip = true
+
+[node name="pine_406" parent="." instance=ExtResource("1")]
+position = Vector2(399, 252)
+kind = &"pine"
+flip = true
+
+[node name="pine_407" parent="." instance=ExtResource("1")]
+position = Vector2(578, -415)
+kind = &"pine"
+flip = true
+
+[node name="bush_violet_408" parent="." instance=ExtResource("1")]
+position = Vector2(-540, -112)
+kind = &"bush_violet"
+flip = true
+
+[node name="pine_409" parent="." instance=ExtResource("1")]
+position = Vector2(552, -625)
+kind = &"pine"
+
+[node name="tree_violet_410" parent="." instance=ExtResource("1")]
+position = Vector2(-488, -458)
+kind = &"tree_violet"
+
+[node name="rock_b_411" parent="." instance=ExtResource("1")]
+position = Vector2(208, -164)
+kind = &"rock_b"
+flip = true
+
+[node name="tree_a_412" parent="." instance=ExtResource("1")]
+position = Vector2(435, -17)
+kind = &"tree_a"
+
+[node name="tree_b_413" parent="." instance=ExtResource("1")]
+position = Vector2(424, 167)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_414" parent="." instance=ExtResource("1")]
+position = Vector2(207, -916)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_415" parent="." instance=ExtResource("1")]
+position = Vector2(-301, -499)
+kind = &"tree_b"
+
+[node name="tree_b_416" parent="." instance=ExtResource("1")]
+position = Vector2(-256, -781)
+kind = &"tree_b"
+
+[node name="pine_417" parent="." instance=ExtResource("1")]
+position = Vector2(393, -693)
+kind = &"pine"
+
+[node name="bush_flower_418" parent="." instance=ExtResource("1")]
+position = Vector2(82, 131)
+kind = &"bush_flower"
+flip = true
+
+[node name="tree_b_419" parent="." instance=ExtResource("1")]
+position = Vector2(466, -629)
+kind = &"tree_b"
+
+[node name="tree_b_420" parent="." instance=ExtResource("1")]
+position = Vector2(-193, -432)
+kind = &"tree_b"
+
+[node name="pine_421" parent="." instance=ExtResource("1")]
+position = Vector2(-381, -848)
+kind = &"pine"
+
+[node name="tree_b_422" parent="." instance=ExtResource("1")]
+position = Vector2(-422, 231)
+kind = &"tree_b"
+
+[node name="tree_a_423" parent="." instance=ExtResource("1")]
+position = Vector2(597, 36)
+kind = &"tree_a"
+
+[node name="bush_violet_424" parent="." instance=ExtResource("1")]
+position = Vector2(-274, -168)
+kind = &"bush_violet"
+flip = true
+
+[node name="pine_frost_425" parent="." instance=ExtResource("1")]
+position = Vector2(524, -434)
+kind = &"pine_frost"
+
+[node name="tree_coral_426" parent="." instance=ExtResource("1")]
+position = Vector2(275, -982)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_427" parent="." instance=ExtResource("1")]
+position = Vector2(-547, -541)
+kind = &"tree_b"
+
+[node name="pine_428" parent="." instance=ExtResource("1")]
+position = Vector2(-235, -986)
+kind = &"pine"
+flip = true
+
+[node name="fern_429" parent="." instance=ExtResource("1")]
+position = Vector2(-177, 150)
+kind = &"fern"
+
+[node name="tree_coral_430" parent="." instance=ExtResource("1")]
+position = Vector2(-328, -896)
+kind = &"tree_coral"
+
+[node name="tree_coral_431" parent="." instance=ExtResource("1")]
+position = Vector2(275, -877)
+kind = &"tree_coral"
+flip = true
+
+[node name="bush_flower_432" parent="." instance=ExtResource("1")]
+position = Vector2(-88, 148)
+kind = &"bush_flower"
+flip = true
+
+[node name="tree_a_433" parent="." instance=ExtResource("1")]
+position = Vector2(-403, 108)
+kind = &"tree_a"
+
+[node name="tree_coral_434" parent="." instance=ExtResource("1")]
+position = Vector2(-685, -220)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_435" parent="." instance=ExtResource("1")]
+position = Vector2(582, -979)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_436" parent="." instance=ExtResource("1")]
+position = Vector2(-643, -102)
+kind = &"tree_b"
+
+[node name="pine_437" parent="." instance=ExtResource("1")]
+position = Vector2(-510, -14)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_438" parent="." instance=ExtResource("1")]
+position = Vector2(-624, 240)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_439" parent="." instance=ExtResource("1")]
+position = Vector2(681, -300)
+kind = &"pine"
+flip = true
+
+[node name="pine_frost_440" parent="." instance=ExtResource("1")]
+position = Vector2(703, -204)
+kind = &"pine_frost"
+
+[node name="tree_b_441" parent="." instance=ExtResource("1")]
+position = Vector2(-207, -687)
+kind = &"tree_b"
+
+[node name="tree_coral_442" parent="." instance=ExtResource("1")]
+position = Vector2(-230, -945)
+kind = &"tree_coral"
+flip = true
+
+[node name="pine_443" parent="." instance=ExtResource("1")]
+position = Vector2(566, -93)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_444" parent="." instance=ExtResource("1")]
+position = Vector2(-470, 172)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_445" parent="." instance=ExtResource("1")]
+position = Vector2(-561, 254)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_a_446" parent="." instance=ExtResource("1")]
+position = Vector2(-207, -918)
+kind = &"tree_a"
+
+[node name="pine_447" parent="." instance=ExtResource("1")]
+position = Vector2(-269, -513)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_448" parent="." instance=ExtResource("1")]
+position = Vector2(105, 216)
+kind = &"tree_coral"
+
+[node name="tree_a_449" parent="." instance=ExtResource("1")]
+position = Vector2(-260, -827)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_450" parent="." instance=ExtResource("1")]
+position = Vector2(335, 119)
+kind = &"tree_b"
+
+[node name="tree_coral_451" parent="." instance=ExtResource("1")]
+position = Vector2(-433, -946)
+kind = &"tree_coral"
+
+[node name="mushroom_small_452" parent="." instance=ExtResource("1")]
+position = Vector2(-627, -159)
+kind = &"mushroom_small"
+flip = true
+
+[node name="tree_b_453" parent="." instance=ExtResource("1")]
+position = Vector2(-239, -492)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_454" parent="." instance=ExtResource("1")]
+position = Vector2(588, -553)
+kind = &"tree_b"
+
+[node name="pine_455" parent="." instance=ExtResource("1")]
+position = Vector2(264, -390)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_456" parent="." instance=ExtResource("1")]
+position = Vector2(-292, 232)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_457" parent="." instance=ExtResource("1")]
+position = Vector2(-399, 180)
+kind = &"pine"
+
+[node name="bush_frost_458" parent="." instance=ExtResource("1")]
+position = Vector2(300, -103)
+kind = &"bush_frost"
+
+[node name="mushroom_big_459" parent="." instance=ExtResource("1")]
+position = Vector2(-309, -425)
+kind = &"mushroom_big"
+flip = true
+
+[node name="pine_460" parent="." instance=ExtResource("1")]
+position = Vector2(701, -890)
+kind = &"pine"
+flip = true
+
+[node name="pine_461" parent="." instance=ExtResource("1")]
+position = Vector2(266, -96)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_462" parent="." instance=ExtResource("1")]
+position = Vector2(436, -913)
+kind = &"tree_b"
+flip = true
+
+[node name="bush_flower_463" parent="." instance=ExtResource("1")]
+position = Vector2(199, -123)
+kind = &"bush_flower"
+flip = true
+
+[node name="tree_a_464" parent="." instance=ExtResource("1")]
+position = Vector2(572, 121)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_465" parent="." instance=ExtResource("1")]
+position = Vector2(-676, 177)
+kind = &"tree_b"
+
+[node name="tree_a_466" parent="." instance=ExtResource("1")]
+position = Vector2(639, -398)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_467" parent="." instance=ExtResource("1")]
+position = Vector2(-421, -538)
+kind = &"tree_a"
+
+[node name="tree_a_468" parent="." instance=ExtResource("1")]
+position = Vector2(-235, 116)
+kind = &"tree_a"
+
+[node name="tree_a_469" parent="." instance=ExtResource("1")]
+position = Vector2(-459, -780)
+kind = &"tree_a"
+
+[node name="bush_violet_470" parent="." instance=ExtResource("1")]
+position = Vector2(-332, -111)
+kind = &"bush_violet"
+
+[node name="tree_b_471" parent="." instance=ExtResource("1")]
+position = Vector2(268, -607)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_472" parent="." instance=ExtResource("1")]
+position = Vector2(592, -519)
+kind = &"tree_b"
+
+[node name="pine_473" parent="." instance=ExtResource("1")]
+position = Vector2(-337, -46)
+kind = &"pine"
+
+[node name="tree_b_474" parent="." instance=ExtResource("1")]
+position = Vector2(-680, 57)
+kind = &"tree_b"
+
+[node name="tree_a_475" parent="." instance=ExtResource("1")]
+position = Vector2(-592, -43)
+kind = &"tree_a"
+flip = true
+
+[node name="bush_476" parent="." instance=ExtResource("1")]
+position = Vector2(181, -554)
+kind = &"bush"
+flip = true
+
+[node name="tree_a_477" parent="." instance=ExtResource("1")]
+position = Vector2(-501, -715)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_478" parent="." instance=ExtResource("1")]
+position = Vector2(-626, 57)
+kind = &"tree_b"
+
+[node name="tree_b_479" parent="." instance=ExtResource("1")]
+position = Vector2(198, 252)
+kind = &"tree_b"
+
+[node name="tree_a_480" parent="." instance=ExtResource("1")]
+position = Vector2(584, -6)
+kind = &"tree_a"
+
+[node name="tree_coral_481" parent="." instance=ExtResource("1")]
+position = Vector2(112, -429)
+kind = &"tree_coral"
+
+[node name="pine_482" parent="." instance=ExtResource("1")]
+position = Vector2(222, -99)
+kind = &"pine"
+
+[node name="bush_483" parent="." instance=ExtResource("1")]
+position = Vector2(-70, -194)
+kind = &"bush"
+flip = true
+
+[node name="bush_frost_484" parent="." instance=ExtResource("1")]
+position = Vector2(363, -137)
+kind = &"bush_frost"
+flip = true
+
+[node name="tree_a_485" parent="." instance=ExtResource("1")]
+position = Vector2(668, -847)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_486" parent="." instance=ExtResource("1")]
+position = Vector2(292, -947)
+kind = &"tree_b"
+
+[node name="tree_b_487" parent="." instance=ExtResource("1")]
+position = Vector2(-469, 107)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_488" parent="." instance=ExtResource("1")]
+position = Vector2(362, -758)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_a_489" parent="." instance=ExtResource("1")]
+position = Vector2(665, -100)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_490" parent="." instance=ExtResource("1")]
+position = Vector2(-338, -512)
+kind = &"tree_a"
+flip = true
+
+[node name="bush_491" parent="." instance=ExtResource("1")]
+position = Vector2(166, 71)
+kind = &"bush"
+flip = true
+
+[node name="tree_a_492" parent="." instance=ExtResource("1")]
+position = Vector2(307, -637)
+kind = &"tree_a"
+
+[node name="tree_b_493" parent="." instance=ExtResource("1")]
+position = Vector2(-176, -898)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_494" parent="." instance=ExtResource("1")]
+position = Vector2(560, 78)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_495" parent="." instance=ExtResource("1")]
+position = Vector2(-694, -495)
+kind = &"tree_b"
+
+[node name="pine_496" parent="." instance=ExtResource("1")]
+position = Vector2(323, 170)
+kind = &"pine"
+
+[node name="mushroom_small_497" parent="." instance=ExtResource("1")]
+position = Vector2(-453, -55)
+kind = &"mushroom_small"
+flip = true
+
+[node name="mushroom_big_498" parent="." instance=ExtResource("1")]
+position = Vector2(-652, -356)
+kind = &"mushroom_big"
+
+[node name="tree_b_499" parent="." instance=ExtResource("1")]
+position = Vector2(288, -546)
+kind = &"tree_b"
+
+[node name="tree_b_500" parent="." instance=ExtResource("1")]
+position = Vector2(-344, -845)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_501" parent="." instance=ExtResource("1")]
+position = Vector2(-371, 88)
+kind = &"tree_b"
+
+[node name="tree_a_502" parent="." instance=ExtResource("1")]
+position = Vector2(-546, -867)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_503" parent="." instance=ExtResource("1")]
+position = Vector2(650, 9)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_504" parent="." instance=ExtResource("1")]
+position = Vector2(-325, 88)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_505" parent="." instance=ExtResource("1")]
+position = Vector2(337, -950)
+kind = &"tree_b"
+
+[node name="pine_506" parent="." instance=ExtResource("1")]
+position = Vector2(-526, 32)
+kind = &"pine"
+
+[node name="tree_coral_507" parent="." instance=ExtResource("1")]
+position = Vector2(384, 17)
+kind = &"tree_coral"
+
+[node name="bush_508" parent="." instance=ExtResource("1")]
+position = Vector2(165, 111)
+kind = &"bush"
+flip = true
+
+[node name="tree_a_509" parent="." instance=ExtResource("1")]
+position = Vector2(-467, -868)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_510" parent="." instance=ExtResource("1")]
+position = Vector2(663, 151)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_511" parent="." instance=ExtResource("1")]
+position = Vector2(-643, -786)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_512" parent="." instance=ExtResource("1")]
+position = Vector2(523, -913)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_513" parent="." instance=ExtResource("1")]
+position = Vector2(-116, -394)
+kind = &"tree_coral"
+flip = true
+
+[node name="pine_514" parent="." instance=ExtResource("1")]
+position = Vector2(-338, -727)
+kind = &"pine"
+
+[node name="tree_b_515" parent="." instance=ExtResource("1")]
+position = Vector2(-536, -624)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_516" parent="." instance=ExtResource("1")]
+position = Vector2(607, -603)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_517" parent="." instance=ExtResource("1")]
+position = Vector2(328, -791)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_518" parent="." instance=ExtResource("1")]
+position = Vector2(-692, -302)
+kind = &"tree_coral"
+flip = true
+
+[node name="bush_flower_519" parent="." instance=ExtResource("1")]
+position = Vector2(133, -179)
+kind = &"bush_flower"
+
+[node name="tree_b_520" parent="." instance=ExtResource("1")]
+position = Vector2(-215, -626)
+kind = &"tree_b"
+
+[node name="tree_a_521" parent="." instance=ExtResource("1")]
+position = Vector2(-557, 48)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_522" parent="." instance=ExtResource("1")]
+position = Vector2(505, -771)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_a_523" parent="." instance=ExtResource("1")]
+position = Vector2(-495, -555)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_524" parent="." instance=ExtResource("1")]
+position = Vector2(-640, -995)
+kind = &"pine"
+
+[node name="mushroom_small_525" parent="." instance=ExtResource("1")]
+position = Vector2(-517, -80)
+kind = &"mushroom_small"
+
+[node name="bush_flower_526" parent="." instance=ExtResource("1")]
+position = Vector2(-115, -529)
+kind = &"bush_flower"
+
+[node name="bush_flower_527" parent="." instance=ExtResource("1")]
+position = Vector2(-212, 62)
+kind = &"bush_flower"
+flip = true
+
+[node name="tree_a_528" parent="." instance=ExtResource("1")]
+position = Vector2(529, -14)
+kind = &"tree_a"
+
+[node name="bush_529" parent="." instance=ExtResource("1")]
+position = Vector2(174, -189)
+kind = &"bush"
+flip = true
+
+[node name="pine_530" parent="." instance=ExtResource("1")]
+position = Vector2(-174, -973)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_531" parent="." instance=ExtResource("1")]
+position = Vector2(-657, -732)
+kind = &"tree_b"
+
+[node name="pine_532" parent="." instance=ExtResource("1")]
+position = Vector2(369, -808)
+kind = &"pine"
+flip = true
+
+[node name="pine_533" parent="." instance=ExtResource("1")]
+position = Vector2(466, -927)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_534" parent="." instance=ExtResource("1")]
+position = Vector2(-568, -947)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_535" parent="." instance=ExtResource("1")]
+position = Vector2(369, -981)
+kind = &"tree_a"
+
+[node name="tree_b_536" parent="." instance=ExtResource("1")]
+position = Vector2(-283, -22)
+kind = &"tree_b"
+
+[node name="tree_b_537" parent="." instance=ExtResource("1")]
+position = Vector2(403, -826)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_538" parent="." instance=ExtResource("1")]
+position = Vector2(-373, -31)
+kind = &"pine"
+flip = true
+
+[node name="pine_539" parent="." instance=ExtResource("1")]
+position = Vector2(358, 182)
+kind = &"pine"
+
+[node name="pine_540" parent="." instance=ExtResource("1")]
+position = Vector2(-477, 223)
+kind = &"pine"
+
+[node name="fern_541" parent="." instance=ExtResource("1")]
+position = Vector2(-164, -561)
+kind = &"fern"
+
+[node name="tree_a_542" parent="." instance=ExtResource("1")]
+position = Vector2(-383, -722)
+kind = &"tree_a"
+
+[node name="tree_a_543" parent="." instance=ExtResource("1")]
+position = Vector2(182, -883)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_544" parent="." instance=ExtResource("1")]
+position = Vector2(342, -889)
+kind = &"tree_b"
+
+[node name="tree_a_545" parent="." instance=ExtResource("1")]
+position = Vector2(319, 64)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_546" parent="." instance=ExtResource("1")]
+position = Vector2(466, -730)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_547" parent="." instance=ExtResource("1")]
+position = Vector2(659, 44)
+kind = &"tree_a"
+
+[node name="tree_a_548" parent="." instance=ExtResource("1")]
+position = Vector2(402, -955)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_549" parent="." instance=ExtResource("1")]
+position = Vector2(-511, -675)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_550" parent="." instance=ExtResource("1")]
+position = Vector2(216, -391)
+kind = &"tree_coral"
+
+[node name="tree_coral_551" parent="." instance=ExtResource("1")]
+position = Vector2(255, -924)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_552" parent="." instance=ExtResource("1")]
+position = Vector2(-159, -440)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_553" parent="." instance=ExtResource("1")]
+position = Vector2(-639, -902)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_554" parent="." instance=ExtResource("1")]
+position = Vector2(-277, -947)
+kind = &"tree_a"
+
+[node name="tree_coral_555" parent="." instance=ExtResource("1")]
+position = Vector2(229, -561)
+kind = &"tree_coral"
+
+[node name="pine_556" parent="." instance=ExtResource("1")]
+position = Vector2(-507, 249)
+kind = &"pine"
+
+[node name="tree_a_557" parent="." instance=ExtResource("1")]
+position = Vector2(394, -602)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_coral_558" parent="." instance=ExtResource("1")]
+position = Vector2(-665, -30)
+kind = &"tree_coral"
+flip = true
+
+[node name="mushroom_small_559" parent="." instance=ExtResource("1")]
+position = Vector2(-571, -81)
+kind = &"mushroom_small"
+flip = true
+
+[node name="tree_b_560" parent="." instance=ExtResource("1")]
+position = Vector2(549, -987)
+kind = &"tree_b"
+
+[node name="bush_violet_561" parent="." instance=ExtResource("1")]
+position = Vector2(-368, -95)
+kind = &"bush_violet"
+flip = true
+
+[node name="pine_562" parent="." instance=ExtResource("1")]
+position = Vector2(-294, 45)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_563" parent="." instance=ExtResource("1")]
+position = Vector2(704, 247)
+kind = &"tree_coral"
+
+[node name="pine_564" parent="." instance=ExtResource("1")]
+position = Vector2(652, -810)
+kind = &"pine"
+
+[node name="tree_a_565" parent="." instance=ExtResource("1")]
+position = Vector2(-669, -570)
+kind = &"tree_a"
+
+[node name="pine_566" parent="." instance=ExtResource("1")]
+position = Vector2(515, -668)
+kind = &"pine"
+flip = true
+
+[node name="pine_567" parent="." instance=ExtResource("1")]
+position = Vector2(149, 193)
+kind = &"pine"
+
+[node name="tree_a_568" parent="." instance=ExtResource("1")]
+position = Vector2(494, -593)
+kind = &"tree_a"
+
+[node name="tree_b_569" parent="." instance=ExtResource("1")]
+position = Vector2(266, 119)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_570" parent="." instance=ExtResource("1")]
+position = Vector2(-253, 209)
+kind = &"tree_b"
+
+[node name="tree_a_571" parent="." instance=ExtResource("1")]
+position = Vector2(-565, -982)
+kind = &"tree_a"
+
+[node name="tree_b_572" parent="." instance=ExtResource("1")]
+position = Vector2(-704, -680)
+kind = &"tree_b"
+
+[node name="pine_573" parent="." instance=ExtResource("1")]
+position = Vector2(603, -40)
+kind = &"pine"
+
+[node name="bush_flower_574" parent="." instance=ExtResource("1")]
+position = Vector2(200, 122)
+kind = &"bush_flower"
+
+[node name="tree_b_575" parent="." instance=ExtResource("1")]
+position = Vector2(-592, 164)
+kind = &"tree_b"
+
+[node name="tree_a_576" parent="." instance=ExtResource("1")]
+position = Vector2(217, -655)
+kind = &"tree_a"
+
+[node name="tree_coral_577" parent="." instance=ExtResource("1")]
+position = Vector2(-375, -579)
+kind = &"tree_coral"
+
+[node name="tree_violet_578" parent="." instance=ExtResource("1")]
+position = Vector2(-387, -447)
+kind = &"tree_violet"
+
+[node name="tree_b_579" parent="." instance=ExtResource("1")]
+position = Vector2(499, 236)
+kind = &"tree_b"
+
+[node name="tree_a_580" parent="." instance=ExtResource("1")]
+position = Vector2(-196, 248)
+kind = &"tree_a"
+
+[node name="tree_a_581" parent="." instance=ExtResource("1")]
+position = Vector2(301, 200)
+kind = &"tree_a"
+flip = true
+
+[node name="bush_582" parent="." instance=ExtResource("1")]
+position = Vector2(-113, -175)
+kind = &"bush"
+flip = true
+
+[node name="tree_violet_583" parent="." instance=ExtResource("1")]
+position = Vector2(-260, -375)
+kind = &"tree_violet"
+
+[node name="tree_violet_584" parent="." instance=ExtResource("1")]
+position = Vector2(-290, -55)
+kind = &"tree_violet"
+flip = true
+
+[node name="tree_b_585" parent="." instance=ExtResource("1")]
+position = Vector2(-676, 254)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_586" parent="." instance=ExtResource("1")]
+position = Vector2(-371, 243)
+kind = &"tree_a"
+flip = true
+
+[node name="mushroom_small_587" parent="." instance=ExtResource("1")]
+position = Vector2(-580, -145)
+kind = &"mushroom_small"
+flip = true
+
+[node name="tree_b_588" parent="." instance=ExtResource("1")]
+position = Vector2(-699, -34)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_589" parent="." instance=ExtResource("1")]
+position = Vector2(-415, -704)
+kind = &"tree_a"
+
+[node name="tree_b_590" parent="." instance=ExtResource("1")]
+position = Vector2(-498, -799)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_591" parent="." instance=ExtResource("1")]
+position = Vector2(238, -829)
+kind = &"tree_a"
+
+[node name="pine_592" parent="." instance=ExtResource("1")]
+position = Vector2(355, 244)
+kind = &"pine"
+flip = true
+
+[node name="pine_593" parent="." instance=ExtResource("1")]
+position = Vector2(-346, -614)
+kind = &"pine"
+
+[node name="tree_b_594" parent="." instance=ExtResource("1")]
+position = Vector2(-588, -733)
+kind = &"tree_b"
+
+[node name="tree_a_595" parent="." instance=ExtResource("1")]
+position = Vector2(555, -723)
+kind = &"tree_a"
+
+[node name="fern_596" parent="." instance=ExtResource("1")]
+position = Vector2(-87, -447)
+kind = &"fern"
+flip = true
+
+[node name="tree_a_597" parent="." instance=ExtResource("1")]
+position = Vector2(649, -69)
+kind = &"tree_a"
+
+[node name="tree_a_598" parent="." instance=ExtResource("1")]
+position = Vector2(-341, -438)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_599" parent="." instance=ExtResource("1")]
+position = Vector2(407, -447)
+kind = &"pine"
+
+[node name="tree_b_600" parent="." instance=ExtResource("1")]
+position = Vector2(-283, -544)
+kind = &"tree_b"
+
+[node name="tree_a_601" parent="." instance=ExtResource("1")]
+position = Vector2(-378, -882)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_602" parent="." instance=ExtResource("1")]
+position = Vector2(505, 151)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_603" parent="." instance=ExtResource("1")]
+position = Vector2(-564, 114)
+kind = &"tree_coral"
+
+[node name="pine_604" parent="." instance=ExtResource("1")]
+position = Vector2(-509, -834)
+kind = &"pine"
+
+[node name="tree_b_605" parent="." instance=ExtResource("1")]
+position = Vector2(-412, -647)
+kind = &"tree_b"
+
+[node name="bush_frost_606" parent="." instance=ExtResource("1")]
+position = Vector2(413, -52)
+kind = &"bush_frost"
+
+[node name="tree_b_607" parent="." instance=ExtResource("1")]
+position = Vector2(-318, 204)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_608" parent="." instance=ExtResource("1")]
+position = Vector2(-455, 43)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_609" parent="." instance=ExtResource("1")]
+position = Vector2(357, 47)
+kind = &"tree_coral"
+
+[node name="tree_b_610" parent="." instance=ExtResource("1")]
+position = Vector2(131, -346)
+kind = &"tree_b"
+
+[node name="tree_b_611" parent="." instance=ExtResource("1")]
+position = Vector2(-297, -581)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_612" parent="." instance=ExtResource("1")]
+position = Vector2(-446, 78)
+kind = &"tree_b"
+flip = true
+
+[node name="bush_flower_613" parent="." instance=ExtResource("1")]
+position = Vector2(-191, -158)
+kind = &"bush_flower"
+flip = true
+
+[node name="tree_a_614" parent="." instance=ExtResource("1")]
+position = Vector2(706, 111)
+kind = &"tree_a"
+
+[node name="tree_b_615" parent="." instance=ExtResource("1")]
+position = Vector2(-461, 10)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_616" parent="." instance=ExtResource("1")]
+position = Vector2(498, -812)
+kind = &"tree_a"
+
+[node name="pine_frost_617" parent="." instance=ExtResource("1")]
+position = Vector2(698, -245)
+kind = &"pine_frost"
+flip = true
+
+[node name="pine_618" parent="." instance=ExtResource("1")]
+position = Vector2(-206, -816)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_619" parent="." instance=ExtResource("1")]
+position = Vector2(451, 92)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_620" parent="." instance=ExtResource("1")]
+position = Vector2(539, -869)
+kind = &"tree_b"
+
+[node name="bush_flower_621" parent="." instance=ExtResource("1")]
+position = Vector2(-164, -526)
+kind = &"bush_flower"
+
+[node name="pine_622" parent="." instance=ExtResource("1")]
+position = Vector2(392, -509)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_623" parent="." instance=ExtResource("1")]
+position = Vector2(-479, -740)
+kind = &"tree_a"
+
+[node name="tree_a_624" parent="." instance=ExtResource("1")]
+position = Vector2(-315, -994)
+kind = &"tree_a"
+
+[node name="tree_b_625" parent="." instance=ExtResource("1")]
+position = Vector2(629, -530)
+kind = &"tree_b"
+
+[node name="tree_a_626" parent="." instance=ExtResource("1")]
+position = Vector2(673, -915)
+kind = &"tree_a"
+
+[node name="tree_a_627" parent="." instance=ExtResource("1")]
+position = Vector2(645, -657)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_628" parent="." instance=ExtResource("1")]
+position = Vector2(-98, 246)
+kind = &"tree_b"
+
+[node name="bush_violet_629" parent="." instance=ExtResource("1")]
+position = Vector2(-324, -77)
+kind = &"bush_violet"
+
+[node name="tree_a_630" parent="." instance=ExtResource("1")]
+position = Vector2(633, -854)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_631" parent="." instance=ExtResource("1")]
+position = Vector2(635, -755)
+kind = &"tree_b"
+
+[node name="tree_b_632" parent="." instance=ExtResource("1")]
+position = Vector2(634, 128)
+kind = &"tree_b"
+
+[node name="pine_633" parent="." instance=ExtResource("1")]
+position = Vector2(-517, -582)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_634" parent="." instance=ExtResource("1")]
+position = Vector2(329, -677)
+kind = &"tree_a"
+
+[node name="tree_coral_635" parent="." instance=ExtResource("1")]
+position = Vector2(525, 29)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_636" parent="." instance=ExtResource("1")]
+position = Vector2(-613, -811)
+kind = &"tree_b"
+
+[node name="tree_b_637" parent="." instance=ExtResource("1")]
+position = Vector2(570, -597)
+kind = &"tree_b"
+
+[node name="tree_b_638" parent="." instance=ExtResource("1")]
+position = Vector2(-410, 146)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_639" parent="." instance=ExtResource("1")]
+position = Vector2(-260, 24)
+kind = &"tree_b"
+
+[node name="tree_b_640" parent="." instance=ExtResource("1")]
+position = Vector2(-246, -444)
+kind = &"tree_b"
+
+[node name="tree_a_641" parent="." instance=ExtResource("1")]
+position = Vector2(-483, -38)
+kind = &"tree_a"
+flip = true
+
+[node name="bush_violet_642" parent="." instance=ExtResource("1")]
+position = Vector2(-207, -232)
+kind = &"bush_violet"
+flip = true
+
+[node name="tree_a_643" parent="." instance=ExtResource("1")]
+position = Vector2(-231, -49)
+kind = &"tree_a"
+
+[node name="pine_frost_644" parent="." instance=ExtResource("1")]
+position = Vector2(656, -225)
+kind = &"pine_frost"
+flip = true
+
+[node name="tree_b_645" parent="." instance=ExtResource("1")]
+position = Vector2(-649, -249)
+kind = &"tree_b"
+
+[node name="tree_b_646" parent="." instance=ExtResource("1")]
+position = Vector2(586, -702)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_647" parent="." instance=ExtResource("1")]
+position = Vector2(655, -499)
+kind = &"tree_a"
+flip = true
+
+[node name="bush_flower_648" parent="." instance=ExtResource("1")]
+position = Vector2(-222, 26)
+kind = &"bush_flower"
+flip = true
+
+[node name="tree_b_649" parent="." instance=ExtResource("1")]
+position = Vector2(-296, -717)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_650" parent="." instance=ExtResource("1")]
+position = Vector2(666, 253)
+kind = &"tree_a"
+
+[node name="tree_coral_651" parent="." instance=ExtResource("1")]
+position = Vector2(-325, 169)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_652" parent="." instance=ExtResource("1")]
+position = Vector2(157, -424)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_653" parent="." instance=ExtResource("1")]
+position = Vector2(440, 246)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_654" parent="." instance=ExtResource("1")]
+position = Vector2(503, -886)
+kind = &"tree_coral"
+flip = true
+
+[node name="bush_frost_655" parent="." instance=ExtResource("1")]
+position = Vector2(576, -128)
+kind = &"bush_frost"
+
+[node name="bush_flower_656" parent="." instance=ExtResource("1")]
+position = Vector2(146, -558)
+kind = &"bush_flower"
+
+[node name="tree_b_657" parent="." instance=ExtResource("1")]
+position = Vector2(-449, 253)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_658" parent="." instance=ExtResource("1")]
+position = Vector2(-374, 5)
+kind = &"tree_b"
+flip = true
+
+[node name="bush_659" parent="." instance=ExtResource("1")]
+position = Vector2(-146, 167)
+kind = &"bush"
+flip = true
+
+[node name="tree_coral_660" parent="." instance=ExtResource("1")]
+position = Vector2(76, -410)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_coral_661" parent="." instance=ExtResource("1")]
+position = Vector2(260, -575)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_662" parent="." instance=ExtResource("1")]
+position = Vector2(629, -961)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_663" parent="." instance=ExtResource("1")]
+position = Vector2(277, 232)
+kind = &"tree_coral"
+flip = true
+
+[node name="pine_664" parent="." instance=ExtResource("1")]
+position = Vector2(482, 28)
+kind = &"pine"
+flip = true
+
+[node name="tree_coral_665" parent="." instance=ExtResource("1")]
+position = Vector2(-583, -597)
+kind = &"tree_coral"
+
+[node name="tree_a_666" parent="." instance=ExtResource("1")]
+position = Vector2(446, -843)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_667" parent="." instance=ExtResource("1")]
+position = Vector2(-346, -795)
+kind = &"tree_a"
+
+[node name="bush_flower_668" parent="." instance=ExtResource("1")]
+position = Vector2(-111, 175)
+kind = &"bush_flower"
+
+[node name="tree_coral_669" parent="." instance=ExtResource("1")]
+position = Vector2(515, -987)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_670" parent="." instance=ExtResource("1")]
+position = Vector2(-548, -692)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_671" parent="." instance=ExtResource("1")]
+position = Vector2(-583, -454)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_672" parent="." instance=ExtResource("1")]
+position = Vector2(-241, -122)
+kind = &"tree_coral"
+
+[node name="tree_coral_673" parent="." instance=ExtResource("1")]
+position = Vector2(222, -64)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_a_674" parent="." instance=ExtResource("1")]
+position = Vector2(231, -621)
+kind = &"tree_a"
+
+[node name="mushroom_small_675" parent="." instance=ExtResource("1")]
+position = Vector2(-317, -143)
+kind = &"mushroom_small"
+flip = true
+
+[node name="pine_676" parent="." instance=ExtResource("1")]
+position = Vector2(624, -12)
+kind = &"pine"
+
+[node name="tree_b_677" parent="." instance=ExtResource("1")]
+position = Vector2(-597, 210)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_frost_678" parent="." instance=ExtResource("1")]
+position = Vector2(648, -356)
+kind = &"pine_frost"
+flip = true
+
+[node name="tree_b_679" parent="." instance=ExtResource("1")]
+position = Vector2(-626, -634)
+kind = &"tree_b"
+flip = true
+
+[node name="pine_680" parent="." instance=ExtResource("1")]
+position = Vector2(404, -901)
+kind = &"pine"
+flip = true
+
+[node name="tree_a_681" parent="." instance=ExtResource("1")]
+position = Vector2(222, -755)
+kind = &"tree_a"
+
+[node name="tree_b_682" parent="." instance=ExtResource("1")]
+position = Vector2(359, -531)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_683" parent="." instance=ExtResource("1")]
+position = Vector2(-502, 153)
+kind = &"tree_b"
+
+[node name="tree_a_684" parent="." instance=ExtResource("1")]
+position = Vector2(-448, -713)
+kind = &"tree_a"
+
+[node name="tree_b_685" parent="." instance=ExtResource("1")]
+position = Vector2(484, 178)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_686" parent="." instance=ExtResource("1")]
+position = Vector2(-525, -514)
+kind = &"tree_b"
+
+[node name="tree_a_687" parent="." instance=ExtResource("1")]
+position = Vector2(288, -67)
+kind = &"tree_a"
+
+[node name="bush_frost_688" parent="." instance=ExtResource("1")]
+position = Vector2(487, -83)
+kind = &"bush_frost"
+flip = true
+
+[node name="pine_frost_689" parent="." instance=ExtResource("1")]
+position = Vector2(552, -454)
+kind = &"pine_frost"
+flip = true
+
+[node name="tree_b_690" parent="." instance=ExtResource("1")]
+position = Vector2(-697, -968)
+kind = &"tree_b"
+
+[node name="tree_b_691" parent="." instance=ExtResource("1")]
+position = Vector2(358, -19)
+kind = &"tree_b"
+
+[node name="tree_coral_692" parent="." instance=ExtResource("1")]
+position = Vector2(696, -119)
+kind = &"tree_coral"
+
+[node name="mushroom_small_693" parent="." instance=ExtResource("1")]
+position = Vector2(-399, -109)
+kind = &"mushroom_small"
+
+[node name="tree_a_694" parent="." instance=ExtResource("1")]
+position = Vector2(326, -552)
+kind = &"tree_a"
+
+[node name="tree_a_695" parent="." instance=ExtResource("1")]
+position = Vector2(403, -993)
+kind = &"tree_a"
+
+[node name="tree_b_696" parent="." instance=ExtResource("1")]
+position = Vector2(680, -629)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_a_697" parent="." instance=ExtResource("1")]
+position = Vector2(-654, 226)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_698" parent="." instance=ExtResource("1")]
+position = Vector2(-290, -783)
+kind = &"pine"
+
+[node name="tree_violet_699" parent="." instance=ExtResource("1")]
+position = Vector2(-440, -22)
+kind = &"tree_violet"
+flip = true
+
+[node name="bush_frost_700" parent="." instance=ExtResource("1")]
+position = Vector2(176, -152)
+kind = &"bush_frost"
+flip = true
+
+[node name="pine_701" parent="." instance=ExtResource("1")]
+position = Vector2(-384, 40)
+kind = &"pine"
+
+[node name="rock_b_702" parent="." instance=ExtResource("1")]
+position = Vector2(494, -47)
+kind = &"rock_b"
+
+[node name="bush_frost_703" parent="." instance=ExtResource("1")]
+position = Vector2(635, -251)
+kind = &"bush_frost"
+
+[node name="tree_a_704" parent="." instance=ExtResource("1")]
+position = Vector2(319, -19)
+kind = &"tree_a"
+
+[node name="tree_coral_705" parent="." instance=ExtResource("1")]
+position = Vector2(-422, -571)
+kind = &"tree_coral"
+
+[node name="tree_a_706" parent="." instance=ExtResource("1")]
+position = Vector2(358, -601)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_707" parent="." instance=ExtResource("1")]
+position = Vector2(682, -65)
+kind = &"tree_b"
+
+[node name="tree_coral_708" parent="." instance=ExtResource("1")]
+position = Vector2(-223, -782)
+kind = &"tree_coral"
+
+[node name="tree_b_709" parent="." instance=ExtResource("1")]
+position = Vector2(-356, -695)
+kind = &"tree_b"
+
+[node name="tree_a_710" parent="." instance=ExtResource("1")]
+position = Vector2(-403, -503)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_a_711" parent="." instance=ExtResource("1")]
+position = Vector2(396, 190)
+kind = &"tree_a"
+flip = true
+
+[node name="tree_b_712" parent="." instance=ExtResource("1")]
+position = Vector2(-662, -965)
+kind = &"tree_b"
+
+[node name="tree_a_713" parent="." instance=ExtResource("1")]
+position = Vector2(380, -876)
+kind = &"tree_a"
+
+[node name="tree_violet_714" parent="." instance=ExtResource("1")]
+position = Vector2(-456, -446)
+kind = &"tree_violet"
+
+[node name="pine_715" parent="." instance=ExtResource("1")]
+position = Vector2(512, -566)
+kind = &"pine"
+
+[node name="pine_716" parent="." instance=ExtResource("1")]
+position = Vector2(-649, 81)
+kind = &"pine"
+flip = true
+
+[node name="pine_717" parent="." instance=ExtResource("1")]
+position = Vector2(-225, -716)
+kind = &"pine"
+
+[node name="tree_a_718" parent="." instance=ExtResource("1")]
+position = Vector2(598, 70)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_719" parent="." instance=ExtResource("1")]
+position = Vector2(665, -741)
+kind = &"pine"
+
+[node name="tree_coral_720" parent="." instance=ExtResource("1")]
+position = Vector2(176, -387)
+kind = &"tree_coral"
+flip = true
+
+[node name="tree_b_721" parent="." instance=ExtResource("1")]
+position = Vector2(-174, 190)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_b_722" parent="." instance=ExtResource("1")]
+position = Vector2(216, -973)
+kind = &"tree_b"
+flip = true
+
+[node name="tree_coral_723" parent="." instance=ExtResource("1")]
+position = Vector2(-279, -666)
+kind = &"tree_coral"
+
+[node name="bush_flower_724" parent="." instance=ExtResource("1")]
+position = Vector2(-604, -82)
+kind = &"bush_flower"
+
+[node name="pine_725" parent="." instance=ExtResource("1")]
+position = Vector2(656, -323)
+kind = &"pine"
+flip = true
+
+[node name="tree_b_726" parent="." instance=ExtResource("1")]
+position = Vector2(-228, 235)
+kind = &"tree_b"
+
+[node name="pine_frost_727" parent="." instance=ExtResource("1")]
+position = Vector2(642, -159)
+kind = &"pine_frost"
+flip = true
+
+[node name="tree_a_728" parent="." instance=ExtResource("1")]
+position = Vector2(-616, 90)
+kind = &"tree_a"
+flip = true
+
+[node name="pine_729" parent="." instance=ExtResource("1")]
+position = Vector2(-349, 115)
+kind = &"pine"
+
+[node name="tree_b_730" parent="." instance=ExtResource("1")]
+position = Vector2(-312, -927)
+kind = &"tree_b"
+flip = true
+
+[node name="fern_731" parent="." instance=ExtResource("1")]
+position = Vector2(216, -590)
+kind = &"fern"
+flip = true
+
+[node name="bush_frost_732" parent="." instance=ExtResource("1")]
+position = Vector2(659, -305)
+kind = &"bush_frost"
+
+[node name="fern_733" parent="." instance=ExtResource("1")]
+position = Vector2(-347, 199)
+kind = &"fern"
+
+[node name="rock_b_734" parent="." instance=ExtResource("1")]
+position = Vector2(-269, -28)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_735" parent="." instance=ExtResource("1")]
+position = Vector2(650, -196)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_736" parent="." instance=ExtResource("1")]
+position = Vector2(-513, 29)
+kind = &"fern"
+flip = true
+
+[node name="fern_737" parent="." instance=ExtResource("1")]
+position = Vector2(-670, 158)
+kind = &"fern"
+
+[node name="bush_flower_738" parent="." instance=ExtResource("1")]
+position = Vector2(595, -640)
+kind = &"bush_flower"
+
+[node name="bush_frost_739" parent="." instance=ExtResource("1")]
+position = Vector2(247, -355)
+kind = &"bush_frost"
+flip = true
+
+[node name="bush_740" parent="." instance=ExtResource("1")]
+position = Vector2(-140, 163)
+kind = &"bush"
+
+[node name="bush_741" parent="." instance=ExtResource("1")]
+position = Vector2(702, -76)
+kind = &"bush"
+
+[node name="rock_b_742" parent="." instance=ExtResource("1")]
+position = Vector2(-690, -391)
+kind = &"rock_b"
+
+[node name="fern_743" parent="." instance=ExtResource("1")]
+position = Vector2(192, -597)
+kind = &"fern"
+
+[node name="rock_b_744" parent="." instance=ExtResource("1")]
+position = Vector2(523, -803)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_745" parent="." instance=ExtResource("1")]
+position = Vector2(607, 40)
+kind = &"fern"
+
+[node name="rock_b_746" parent="." instance=ExtResource("1")]
+position = Vector2(380, -1031)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_flower_747" parent="." instance=ExtResource("1")]
+position = Vector2(454, -1025)
+kind = &"bush_flower"
+
+[node name="bush_flower_748" parent="." instance=ExtResource("1")]
+position = Vector2(-465, 0)
+kind = &"bush_flower"
+flip = true
+
+[node name="rock_b_749" parent="." instance=ExtResource("1")]
+position = Vector2(-319, -831)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_750" parent="." instance=ExtResource("1")]
+position = Vector2(280, 19)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_751" parent="." instance=ExtResource("1")]
+position = Vector2(677, -791)
+kind = &"bush"
+flip = true
+
+[node name="fern_752" parent="." instance=ExtResource("1")]
+position = Vector2(-136, 92)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_753" parent="." instance=ExtResource("1")]
+position = Vector2(-485, -971)
+kind = &"rock_b"
+
+[node name="bush_flower_754" parent="." instance=ExtResource("1")]
+position = Vector2(-621, -806)
+kind = &"bush_flower"
+
+[node name="crystal_755" parent="." instance=ExtResource("1")]
+position = Vector2(631, -98)
+kind = &"crystal"
+
+[node name="bush_flower_756" parent="." instance=ExtResource("1")]
+position = Vector2(447, -640)
+kind = &"bush_flower"
+flip = true
+
+[node name="mushroom_small_757" parent="." instance=ExtResource("1")]
+position = Vector2(58, 97)
+kind = &"mushroom_small"
+
+[node name="bush_758" parent="." instance=ExtResource("1")]
+position = Vector2(5, -947)
+kind = &"bush"
+flip = true
+
+[node name="mushroom_small_759" parent="." instance=ExtResource("1")]
+position = Vector2(-647, -151)
+kind = &"mushroom_small"
+
+[node name="bush_flower_760" parent="." instance=ExtResource("1")]
+position = Vector2(184, -1010)
+kind = &"bush_flower"
+
+[node name="bush_flower_761" parent="." instance=ExtResource("1")]
+position = Vector2(-383, -868)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_762" parent="." instance=ExtResource("1")]
+position = Vector2(-343, -1025)
+kind = &"bush"
+flip = true
+
+[node name="fern_763" parent="." instance=ExtResource("1")]
+position = Vector2(-491, 178)
+kind = &"fern"
+flip = true
+
+[node name="mushroom_small_764" parent="." instance=ExtResource("1")]
+position = Vector2(-596, -389)
+kind = &"mushroom_small"
+
+[node name="fern_765" parent="." instance=ExtResource("1")]
+position = Vector2(-459, 72)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_766" parent="." instance=ExtResource("1")]
+position = Vector2(-644, -878)
+kind = &"bush_flower"
+
+[node name="bush_flower_767" parent="." instance=ExtResource("1")]
+position = Vector2(-616, 30)
+kind = &"bush_flower"
+flip = true
+
+[node name="mushroom_small_768" parent="." instance=ExtResource("1")]
+position = Vector2(-611, -237)
+kind = &"mushroom_small"
+flip = true
+
+[node name="rock_b_769" parent="." instance=ExtResource("1")]
+position = Vector2(507, -534)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_770" parent="." instance=ExtResource("1")]
+position = Vector2(-265, 38)
+kind = &"fern"
+flip = true
+
+[node name="mushroom_small_771" parent="." instance=ExtResource("1")]
+position = Vector2(-277, -179)
+kind = &"mushroom_small"
+flip = true
+
+[node name="bush_flower_772" parent="." instance=ExtResource("1")]
+position = Vector2(332, -562)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_773" parent="." instance=ExtResource("1")]
+position = Vector2(-399, -793)
+kind = &"fern"
+
+[node name="fern_774" parent="." instance=ExtResource("1")]
+position = Vector2(-701, 124)
+kind = &"fern"
+flip = true
+
+[node name="fern_775" parent="." instance=ExtResource("1")]
+position = Vector2(-390, -582)
+kind = &"fern"
+
+[node name="bush_776" parent="." instance=ExtResource("1")]
+position = Vector2(225, -724)
+kind = &"bush"
+flip = true
+
+[node name="fern_777" parent="." instance=ExtResource("1")]
+position = Vector2(-381, -87)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_778" parent="." instance=ExtResource("1")]
+position = Vector2(-209, -124)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_779" parent="." instance=ExtResource("1")]
+position = Vector2(-414, -835)
+kind = &"bush"
+flip = true
+
+[node name="fern_780" parent="." instance=ExtResource("1")]
+position = Vector2(120, -892)
+kind = &"fern"
+
+[node name="bush_781" parent="." instance=ExtResource("1")]
+position = Vector2(-715, -109)
+kind = &"bush"
+flip = true
+
+[node name="bush_flower_782" parent="." instance=ExtResource("1")]
+position = Vector2(-576, -892)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_783" parent="." instance=ExtResource("1")]
+position = Vector2(382, -915)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_784" parent="." instance=ExtResource("1")]
+position = Vector2(499, 75)
+kind = &"bush_flower"
+
+[node name="fern_785" parent="." instance=ExtResource("1")]
+position = Vector2(-613, -82)
+kind = &"fern"
+
+[node name="fern_786" parent="." instance=ExtResource("1")]
+position = Vector2(624, -2)
+kind = &"fern"
+
+[node name="fern_787" parent="." instance=ExtResource("1")]
+position = Vector2(54, 237)
+kind = &"fern"
+flip = true
+
+[node name="fern_788" parent="." instance=ExtResource("1")]
+position = Vector2(-150, -495)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_789" parent="." instance=ExtResource("1")]
+position = Vector2(650, -124)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_flower_790" parent="." instance=ExtResource("1")]
+position = Vector2(262, -675)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_791" parent="." instance=ExtResource("1")]
+position = Vector2(-160, 85)
+kind = &"fern"
+
+[node name="fern_792" parent="." instance=ExtResource("1")]
+position = Vector2(-416, -759)
+kind = &"fern"
+
+[node name="fern_793" parent="." instance=ExtResource("1")]
+position = Vector2(-589, -925)
+kind = &"fern"
+
+[node name="fern_794" parent="." instance=ExtResource("1")]
+position = Vector2(333, 216)
+kind = &"fern"
+flip = true
+
+[node name="fern_795" parent="." instance=ExtResource("1")]
+position = Vector2(-531, -937)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_796" parent="." instance=ExtResource("1")]
+position = Vector2(692, 18)
+kind = &"rock_b"
+
+[node name="bush_flower_797" parent="." instance=ExtResource("1")]
+position = Vector2(-530, -515)
+kind = &"bush_flower"
+
+[node name="fern_798" parent="." instance=ExtResource("1")]
+position = Vector2(-35, -191)
+kind = &"fern"
+
+[node name="bush_frost_799" parent="." instance=ExtResource("1")]
+position = Vector2(408, -393)
+kind = &"bush_frost"
+
+[node name="bush_800" parent="." instance=ExtResource("1")]
+position = Vector2(675, -113)
+kind = &"bush"
+
+[node name="fern_801" parent="." instance=ExtResource("1")]
+position = Vector2(680, -766)
+kind = &"fern"
+flip = true
+
+[node name="bush_frost_802" parent="." instance=ExtResource("1")]
+position = Vector2(188, -350)
+kind = &"bush_frost"
+
+[node name="rock_b_803" parent="." instance=ExtResource("1")]
+position = Vector2(283, -525)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_804" parent="." instance=ExtResource("1")]
+position = Vector2(426, -997)
+kind = &"fern"
+flip = true
+
+[node name="bush_violet_805" parent="." instance=ExtResource("1")]
+position = Vector2(-589, -149)
+kind = &"bush_violet"
+flip = true
+
+[node name="fern_806" parent="." instance=ExtResource("1")]
+position = Vector2(-138, 236)
+kind = &"fern"
+flip = true
+
+[node name="bush_frost_807" parent="." instance=ExtResource("1")]
+position = Vector2(581, -52)
+kind = &"bush_frost"
+flip = true
+
+[node name="mushroom_small_808" parent="." instance=ExtResource("1")]
+position = Vector2(-659, -219)
+kind = &"mushroom_small"
+flip = true
+
+[node name="bush_flower_809" parent="." instance=ExtResource("1")]
+position = Vector2(239, 117)
+kind = &"bush_flower"
+
+[node name="rock_b_810" parent="." instance=ExtResource("1")]
+position = Vector2(694, 243)
+kind = &"rock_b"
+
+[node name="fern_811" parent="." instance=ExtResource("1")]
+position = Vector2(-538, -111)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_812" parent="." instance=ExtResource("1")]
+position = Vector2(512, -836)
+kind = &"rock_b"
+
+[node name="fern_813" parent="." instance=ExtResource("1")]
+position = Vector2(-299, -1035)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_814" parent="." instance=ExtResource("1")]
+position = Vector2(-368, -517)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_815" parent="." instance=ExtResource("1")]
+position = Vector2(-461, 139)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_816" parent="." instance=ExtResource("1")]
+position = Vector2(-704, -160)
+kind = &"bush_flower"
+
+[node name="bush_flower_817" parent="." instance=ExtResource("1")]
+position = Vector2(-299, 86)
+kind = &"bush_flower"
+
+[node name="fern_818" parent="." instance=ExtResource("1")]
+position = Vector2(-650, -34)
+kind = &"fern"
+
+[node name="bush_flower_819" parent="." instance=ExtResource("1")]
+position = Vector2(-530, 66)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_820" parent="." instance=ExtResource("1")]
+position = Vector2(-270, 234)
+kind = &"fern"
+
+[node name="bush_flower_821" parent="." instance=ExtResource("1")]
+position = Vector2(508, 238)
+kind = &"bush_flower"
+
+[node name="rock_b_822" parent="." instance=ExtResource("1")]
+position = Vector2(663, -49)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_823" parent="." instance=ExtResource("1")]
+position = Vector2(316, -832)
+kind = &"fern"
+
+[node name="bush_824" parent="." instance=ExtResource("1")]
+position = Vector2(168, -846)
+kind = &"bush"
+flip = true
+
+[node name="bush_flower_825" parent="." instance=ExtResource("1")]
+position = Vector2(-703, -350)
+kind = &"bush_flower"
+
+[node name="bush_826" parent="." instance=ExtResource("1")]
+position = Vector2(376, -652)
+kind = &"bush"
+flip = true
+
+[node name="fern_827" parent="." instance=ExtResource("1")]
+position = Vector2(88, 224)
+kind = &"fern"
+flip = true
+
+[node name="fern_828" parent="." instance=ExtResource("1")]
+position = Vector2(687, -392)
+kind = &"fern"
+
+[node name="bush_829" parent="." instance=ExtResource("1")]
+position = Vector2(623, -889)
+kind = &"bush"
+flip = true
+
+[node name="rock_b_830" parent="." instance=ExtResource("1")]
+position = Vector2(604, -1000)
+kind = &"rock_b"
+
+[node name="fern_831" parent="." instance=ExtResource("1")]
+position = Vector2(-693, -26)
+kind = &"fern"
+
+[node name="bush_832" parent="." instance=ExtResource("1")]
+position = Vector2(-195, 139)
+kind = &"bush"
+
+[node name="fern_833" parent="." instance=ExtResource("1")]
+position = Vector2(409, -733)
+kind = &"fern"
+flip = true
+
+[node name="bush_834" parent="." instance=ExtResource("1")]
+position = Vector2(-702, -435)
+kind = &"bush"
+
+[node name="fern_835" parent="." instance=ExtResource("1")]
+position = Vector2(82, 98)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_836" parent="." instance=ExtResource("1")]
+position = Vector2(203, -849)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_flower_837" parent="." instance=ExtResource("1")]
+position = Vector2(522, 9)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_flower_838" parent="." instance=ExtResource("1")]
+position = Vector2(705, -1032)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_flower_839" parent="." instance=ExtResource("1")]
+position = Vector2(457, 139)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_flower_840" parent="." instance=ExtResource("1")]
+position = Vector2(-193, 100)
+kind = &"bush_flower"
+
+[node name="fern_841" parent="." instance=ExtResource("1")]
+position = Vector2(564, -854)
+kind = &"fern"
+flip = true
+
+[node name="fern_842" parent="." instance=ExtResource("1")]
+position = Vector2(-563, -1015)
+kind = &"fern"
+
+[node name="fern_843" parent="." instance=ExtResource("1")]
+position = Vector2(708, -818)
+kind = &"fern"
+
+[node name="fern_844" parent="." instance=ExtResource("1")]
+position = Vector2(-338, -626)
+kind = &"fern"
+flip = true
+
+[node name="fern_845" parent="." instance=ExtResource("1")]
+position = Vector2(-439, -665)
+kind = &"fern"
+
+[node name="bush_flower_846" parent="." instance=ExtResource("1")]
+position = Vector2(615, -417)
+kind = &"bush_flower"
+
+[node name="bush_847" parent="." instance=ExtResource("1")]
+position = Vector2(-707, -972)
+kind = &"bush"
+flip = true
+
+[node name="bush_flower_848" parent="." instance=ExtResource("1")]
+position = Vector2(-700, -301)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_849" parent="." instance=ExtResource("1")]
+position = Vector2(-256, -1006)
+kind = &"bush"
+
+[node name="rock_b_850" parent="." instance=ExtResource("1")]
+position = Vector2(-610, -946)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_851" parent="." instance=ExtResource("1")]
+position = Vector2(523, -93)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_852" parent="." instance=ExtResource("1")]
+position = Vector2(590, -613)
+kind = &"fern"
+
+[node name="fern_853" parent="." instance=ExtResource("1")]
+position = Vector2(317, -706)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_854" parent="." instance=ExtResource("1")]
+position = Vector2(-691, -537)
+kind = &"bush_flower"
+
+[node name="fern_855" parent="." instance=ExtResource("1")]
+position = Vector2(-599, -126)
+kind = &"fern"
+flip = true
+
+[node name="fern_856" parent="." instance=ExtResource("1")]
+position = Vector2(700, -121)
+kind = &"fern"
+flip = true
+
+[node name="bush_857" parent="." instance=ExtResource("1")]
+position = Vector2(646, -767)
+kind = &"bush"
+flip = true
+
+[node name="fern_858" parent="." instance=ExtResource("1")]
+position = Vector2(671, -664)
+kind = &"fern"
+
+[node name="fern_859" parent="." instance=ExtResource("1")]
+position = Vector2(-555, -791)
+kind = &"fern"
+
+[node name="bush_860" parent="." instance=ExtResource("1")]
+position = Vector2(379, 73)
+kind = &"bush"
+flip = true
+
+[node name="bush_flower_861" parent="." instance=ExtResource("1")]
+position = Vector2(244, -993)
+kind = &"bush_flower"
+
+[node name="fern_862" parent="." instance=ExtResource("1")]
+position = Vector2(205, -113)
+kind = &"fern"
+
+[node name="bush_flower_863" parent="." instance=ExtResource("1")]
+position = Vector2(367, -787)
+kind = &"bush_flower"
+
+[node name="rock_b_864" parent="." instance=ExtResource("1")]
+position = Vector2(-279, 120)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_865" parent="." instance=ExtResource("1")]
+position = Vector2(-503, -845)
+kind = &"rock_b"
+
+[node name="fern_866" parent="." instance=ExtResource("1")]
+position = Vector2(-713, -626)
+kind = &"fern"
+
+[node name="bush_flower_867" parent="." instance=ExtResource("1")]
+position = Vector2(578, 22)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_868" parent="." instance=ExtResource("1")]
+position = Vector2(-108, -1027)
+kind = &"bush"
+flip = true
+
+[node name="mushroom_small_869" parent="." instance=ExtResource("1")]
+position = Vector2(97, -11)
+kind = &"mushroom_small"
+
+[node name="fern_870" parent="." instance=ExtResource("1")]
+position = Vector2(-613, 137)
+kind = &"fern"
+
+[node name="fern_871" parent="." instance=ExtResource("1")]
+position = Vector2(487, -31)
+kind = &"fern"
+
+[node name="rock_b_872" parent="." instance=ExtResource("1")]
+position = Vector2(681, -853)
+kind = &"rock_b"
+
+[node name="rock_b_873" parent="." instance=ExtResource("1")]
+position = Vector2(-375, -839)
+kind = &"rock_b"
+
+[node name="bush_874" parent="." instance=ExtResource("1")]
+position = Vector2(-626, -915)
+kind = &"bush"
+flip = true
+
+[node name="fern_875" parent="." instance=ExtResource("1")]
+position = Vector2(346, 20)
+kind = &"fern"
+flip = true
+
+[node name="fern_876" parent="." instance=ExtResource("1")]
+position = Vector2(-502, 66)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_877" parent="." instance=ExtResource("1")]
+position = Vector2(-98, -887)
+kind = &"rock_b"
+
+[node name="bush_flower_878" parent="." instance=ExtResource("1")]
+position = Vector2(663, 189)
+kind = &"bush_flower"
+
+[node name="fern_879" parent="." instance=ExtResource("1")]
+position = Vector2(-355, 52)
+kind = &"fern"
+
+[node name="fern_880" parent="." instance=ExtResource("1")]
+position = Vector2(177, 187)
+kind = &"fern"
+flip = true
+
+[node name="fern_881" parent="." instance=ExtResource("1")]
+position = Vector2(602, 220)
+kind = &"fern"
+
+[node name="bush_882" parent="." instance=ExtResource("1")]
+position = Vector2(315, -487)
+kind = &"bush"
+flip = true
+
+[node name="mushroom_small_883" parent="." instance=ExtResource("1")]
+position = Vector2(-575, -88)
+kind = &"mushroom_small"
+
+[node name="rock_b_884" parent="." instance=ExtResource("1")]
+position = Vector2(117, 114)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_885" parent="." instance=ExtResource("1")]
+position = Vector2(-599, -643)
+kind = &"bush"
+
+[node name="bush_flower_886" parent="." instance=ExtResource("1")]
+position = Vector2(-696, -791)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_887" parent="." instance=ExtResource("1")]
+position = Vector2(215, -379)
+kind = &"fern"
+flip = true
+
+[node name="fern_888" parent="." instance=ExtResource("1")]
+position = Vector2(-298, -696)
+kind = &"fern"
+
+[node name="fern_889" parent="." instance=ExtResource("1")]
+position = Vector2(-714, -514)
+kind = &"fern"
+flip = true
+
+[node name="fern_890" parent="." instance=ExtResource("1")]
+position = Vector2(-146, 139)
+kind = &"fern"
+
+[node name="crystal_891" parent="." instance=ExtResource("1")]
+position = Vector2(698, -342)
+kind = &"crystal"
+
+[node name="fern_892" parent="." instance=ExtResource("1")]
+position = Vector2(-404, -737)
+kind = &"fern"
+flip = true
+
+[node name="bush_893" parent="." instance=ExtResource("1")]
+position = Vector2(604, -26)
+kind = &"bush"
+
+[node name="mushroom_small_894" parent="." instance=ExtResource("1")]
+position = Vector2(62, -326)
+kind = &"mushroom_small"
+flip = true
+
+[node name="rock_b_895" parent="." instance=ExtResource("1")]
+position = Vector2(-237, -664)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_896" parent="." instance=ExtResource("1")]
+position = Vector2(-703, -52)
+kind = &"bush"
+
+[node name="bush_frost_897" parent="." instance=ExtResource("1")]
+position = Vector2(424, -77)
+kind = &"bush_frost"
+flip = true
+
+[node name="fern_898" parent="." instance=ExtResource("1")]
+position = Vector2(-157, 28)
+kind = &"fern"
+flip = true
+
+[node name="fern_899" parent="." instance=ExtResource("1")]
+position = Vector2(600, 110)
+kind = &"fern"
+
+[node name="bush_900" parent="." instance=ExtResource("1")]
+position = Vector2(233, -927)
+kind = &"bush"
+
+[node name="fern_901" parent="." instance=ExtResource("1")]
+position = Vector2(-318, -766)
+kind = &"fern"
+
+[node name="rock_b_902" parent="." instance=ExtResource("1")]
+position = Vector2(552, -915)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_903" parent="." instance=ExtResource("1")]
+position = Vector2(390, -951)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_904" parent="." instance=ExtResource("1")]
+position = Vector2(524, -616)
+kind = &"fern"
+
+[node name="bush_905" parent="." instance=ExtResource("1")]
+position = Vector2(-282, -883)
+kind = &"bush"
+flip = true
+
+[node name="fern_906" parent="." instance=ExtResource("1")]
+position = Vector2(235, 30)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_907" parent="." instance=ExtResource("1")]
+position = Vector2(-539, -599)
+kind = &"bush_flower"
+
+[node name="rock_b_908" parent="." instance=ExtResource("1")]
+position = Vector2(-479, -891)
+kind = &"rock_b"
+
+[node name="mushroom_small_909" parent="." instance=ExtResource("1")]
+position = Vector2(-93, -24)
+kind = &"mushroom_small"
+
+[node name="bush_flower_910" parent="." instance=ExtResource("1")]
+position = Vector2(346, -663)
+kind = &"bush_flower"
+
+[node name="fern_911" parent="." instance=ExtResource("1")]
+position = Vector2(-370, -629)
+kind = &"fern"
+
+[node name="bush_912" parent="." instance=ExtResource("1")]
+position = Vector2(-604, -879)
+kind = &"bush"
+
+[node name="bush_flower_913" parent="." instance=ExtResource("1")]
+position = Vector2(196, -526)
+kind = &"bush_flower"
+
+[node name="bush_914" parent="." instance=ExtResource("1")]
+position = Vector2(562, -947)
+kind = &"bush"
+flip = true
+
+[node name="bush_flower_915" parent="." instance=ExtResource("1")]
+position = Vector2(-607, -55)
+kind = &"bush_flower"
+
+[node name="mushroom_small_916" parent="." instance=ExtResource("1")]
+position = Vector2(-222, -200)
+kind = &"mushroom_small"
+
+[node name="rock_b_917" parent="." instance=ExtResource("1")]
+position = Vector2(209, -921)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_918" parent="." instance=ExtResource("1")]
+position = Vector2(-578, -337)
+kind = &"fern"
+flip = true
+
+[node name="bush_919" parent="." instance=ExtResource("1")]
+position = Vector2(-337, -29)
+kind = &"bush"
+
+[node name="fern_920" parent="." instance=ExtResource("1")]
+position = Vector2(-292, -764)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_921" parent="." instance=ExtResource("1")]
+position = Vector2(293, -676)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_violet_922" parent="." instance=ExtResource("1")]
+position = Vector2(-514, -97)
+kind = &"bush_violet"
+
+[node name="bush_923" parent="." instance=ExtResource("1")]
+position = Vector2(532, -893)
+kind = &"bush"
+flip = true
+
+[node name="fern_924" parent="." instance=ExtResource("1")]
+position = Vector2(147, 135)
+kind = &"fern"
+
+[node name="fern_925" parent="." instance=ExtResource("1")]
+position = Vector2(-169, 109)
+kind = &"fern"
+flip = true
+
+[node name="bush_926" parent="." instance=ExtResource("1")]
+position = Vector2(670, -520)
+kind = &"bush"
+flip = true
+
+[node name="bush_frost_927" parent="." instance=ExtResource("1")]
+position = Vector2(319, -143)
+kind = &"bush_frost"
+
+[node name="rock_b_928" parent="." instance=ExtResource("1")]
+position = Vector2(379, -722)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_flower_929" parent="." instance=ExtResource("1")]
+position = Vector2(-608, -853)
+kind = &"bush_flower"
+
+[node name="bush_flower_930" parent="." instance=ExtResource("1")]
+position = Vector2(-36, -1028)
+kind = &"bush_flower"
+
+[node name="fern_931" parent="." instance=ExtResource("1")]
+position = Vector2(510, -646)
+kind = &"fern"
+
+[node name="fern_932" parent="." instance=ExtResource("1")]
+position = Vector2(-232, 173)
+kind = &"fern"
+flip = true
+
+[node name="fern_933" parent="." instance=ExtResource("1")]
+position = Vector2(-66, -365)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_934" parent="." instance=ExtResource("1")]
+position = Vector2(450, -608)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_935" parent="." instance=ExtResource("1")]
+position = Vector2(-421, -84)
+kind = &"fern"
+flip = true
+
+[node name="bush_936" parent="." instance=ExtResource("1")]
+position = Vector2(352, 201)
+kind = &"bush"
+
+[node name="bush_937" parent="." instance=ExtResource("1")]
+position = Vector2(299, 0)
+kind = &"bush"
+
+[node name="bush_flower_938" parent="." instance=ExtResource("1")]
+position = Vector2(-246, -439)
+kind = &"bush_flower"
+
+[node name="bush_flower_939" parent="." instance=ExtResource("1")]
+position = Vector2(-465, -680)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_940" parent="." instance=ExtResource("1")]
+position = Vector2(-295, -643)
+kind = &"fern"
+flip = true
+
+[node name="fern_941" parent="." instance=ExtResource("1")]
+position = Vector2(-530, -976)
+kind = &"fern"
+
+[node name="fern_942" parent="." instance=ExtResource("1")]
+position = Vector2(-208, -1030)
+kind = &"fern"
+
+[node name="fern_943" parent="." instance=ExtResource("1")]
+position = Vector2(-497, -796)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_944" parent="." instance=ExtResource("1")]
+position = Vector2(337, 167)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_flower_945" parent="." instance=ExtResource("1")]
+position = Vector2(608, 175)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_946" parent="." instance=ExtResource("1")]
+position = Vector2(452, 167)
+kind = &"fern"
+
+[node name="bush_947" parent="." instance=ExtResource("1")]
+position = Vector2(-642, -3)
+kind = &"bush"
+flip = true
+
+[node name="rock_b_948" parent="." instance=ExtResource("1")]
+position = Vector2(-669, -772)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_flower_949" parent="." instance=ExtResource("1")]
+position = Vector2(417, -580)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_950" parent="." instance=ExtResource("1")]
+position = Vector2(160, -106)
+kind = &"bush"
+
+[node name="fern_951" parent="." instance=ExtResource("1")]
+position = Vector2(149, -428)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_952" parent="." instance=ExtResource("1")]
+position = Vector2(-369, 159)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_953" parent="." instance=ExtResource("1")]
+position = Vector2(249, -705)
+kind = &"bush"
+
+[node name="fern_954" parent="." instance=ExtResource("1")]
+position = Vector2(-566, -725)
+kind = &"fern"
+flip = true
+
+[node name="fern_955" parent="." instance=ExtResource("1")]
+position = Vector2(474, -574)
+kind = &"fern"
+
+[node name="mushroom_small_956" parent="." instance=ExtResource("1")]
+position = Vector2(-604, -172)
+kind = &"mushroom_small"
+
+[node name="bush_957" parent="." instance=ExtResource("1")]
+position = Vector2(-665, -927)
+kind = &"bush"
+
+[node name="fern_958" parent="." instance=ExtResource("1")]
+position = Vector2(199, -173)
+kind = &"fern"
+flip = true
+
+[node name="bush_959" parent="." instance=ExtResource("1")]
+position = Vector2(711, -488)
+kind = &"bush"
+flip = true
+
+[node name="fern_960" parent="." instance=ExtResource("1")]
+position = Vector2(-457, -855)
+kind = &"fern"
+flip = true
+
+[node name="fern_961" parent="." instance=ExtResource("1")]
+position = Vector2(389, 248)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_962" parent="." instance=ExtResource("1")]
+position = Vector2(-457, -1015)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_963" parent="." instance=ExtResource("1")]
+position = Vector2(132, -338)
+kind = &"bush"
+
+[node name="fern_964" parent="." instance=ExtResource("1")]
+position = Vector2(164, 83)
+kind = &"fern"
+flip = true
+
+[node name="fern_965" parent="." instance=ExtResource("1")]
+position = Vector2(272, 74)
+kind = &"fern"
+flip = true
+
+[node name="fern_966" parent="." instance=ExtResource("1")]
+position = Vector2(457, -664)
+kind = &"fern"
+
+[node name="fern_967" parent="." instance=ExtResource("1")]
+position = Vector2(-560, -928)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_968" parent="." instance=ExtResource("1")]
+position = Vector2(-649, -640)
+kind = &"bush_flower"
+
+[node name="rock_b_969" parent="." instance=ExtResource("1")]
+position = Vector2(256, 193)
+kind = &"rock_b"
+
+[node name="fern_970" parent="." instance=ExtResource("1")]
+position = Vector2(-494, -34)
+kind = &"fern"
+
+[node name="bush_971" parent="." instance=ExtResource("1")]
+position = Vector2(-205, -926)
+kind = &"bush"
+
+[node name="fern_972" parent="." instance=ExtResource("1")]
+position = Vector2(-642, -702)
+kind = &"fern"
+
+[node name="mushroom_small_973" parent="." instance=ExtResource("1")]
+position = Vector2(-404, -65)
+kind = &"mushroom_small"
+
+[node name="fern_974" parent="." instance=ExtResource("1")]
+position = Vector2(-538, -684)
+kind = &"fern"
+flip = true
+
+[node name="fern_975" parent="." instance=ExtResource("1")]
+position = Vector2(-585, 113)
+kind = &"fern"
+flip = true
+
+[node name="fern_976" parent="." instance=ExtResource("1")]
+position = Vector2(-503, -747)
+kind = &"fern"
+flip = true
+
+[node name="bush_977" parent="." instance=ExtResource("1")]
+position = Vector2(-251, -610)
+kind = &"bush"
+
+[node name="rock_b_978" parent="." instance=ExtResource("1")]
+position = Vector2(449, -18)
+kind = &"rock_b"
+
+[node name="mushroom_small_979" parent="." instance=ExtResource("1")]
+position = Vector2(-268, -343)
+kind = &"mushroom_small"
+
+[node name="rock_b_980" parent="." instance=ExtResource("1")]
+position = Vector2(327, -886)
+kind = &"rock_b"
+
+[node name="bush_flower_981" parent="." instance=ExtResource("1")]
+position = Vector2(-597, 203)
+kind = &"bush_flower"
+
+[node name="bush_982" parent="." instance=ExtResource("1")]
+position = Vector2(533, 231)
+kind = &"bush"
+
+[node name="rock_b_983" parent="." instance=ExtResource("1")]
+position = Vector2(-329, -592)
+kind = &"rock_b"
+
+[node name="fern_984" parent="." instance=ExtResource("1")]
+position = Vector2(529, -510)
+kind = &"fern"
+flip = true
+
+[node name="bush_frost_985" parent="." instance=ExtResource("1")]
+position = Vector2(386, -48)
+kind = &"bush_frost"
+flip = true
+
+[node name="rock_b_986" parent="." instance=ExtResource("1")]
+position = Vector2(424, -1021)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_987" parent="." instance=ExtResource("1")]
+position = Vector2(685, -564)
+kind = &"fern"
+flip = true
+
+[node name="fern_988" parent="." instance=ExtResource("1")]
+position = Vector2(633, -656)
+kind = &"fern"
+flip = true
+
+[node name="bush_989" parent="." instance=ExtResource("1")]
+position = Vector2(143, -1036)
+kind = &"bush"
+flip = true
+
+[node name="rock_b_990" parent="." instance=ExtResource("1")]
+position = Vector2(-650, -112)
+kind = &"rock_b"
+
+[node name="mushroom_small_991" parent="." instance=ExtResource("1")]
+position = Vector2(-542, -220)
+kind = &"mushroom_small"
+
+[node name="bush_flower_992" parent="." instance=ExtResource("1")]
+position = Vector2(-479, 42)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_flower_993" parent="." instance=ExtResource("1")]
+position = Vector2(583, -909)
+kind = &"bush_flower"
+
+[node name="bush_flower_994" parent="." instance=ExtResource("1")]
+position = Vector2(-607, -772)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_995" parent="." instance=ExtResource("1")]
+position = Vector2(530, -956)
+kind = &"bush"
+
+[node name="bush_996" parent="." instance=ExtResource("1")]
+position = Vector2(477, -944)
+kind = &"bush"
+
+[node name="fern_997" parent="." instance=ExtResource("1")]
+position = Vector2(-583, 66)
+kind = &"fern"
+flip = true
+
+[node name="fern_998" parent="." instance=ExtResource("1")]
+position = Vector2(341, -841)
+kind = &"fern"
+
+[node name="bush_999" parent="." instance=ExtResource("1")]
+position = Vector2(-409, -24)
+kind = &"bush"
+flip = true
+
+[node name="fern_1000" parent="." instance=ExtResource("1")]
+position = Vector2(159, -919)
+kind = &"fern"
+
+[node name="mushroom_small_1001" parent="." instance=ExtResource("1")]
+position = Vector2(-648, -259)
+kind = &"mushroom_small"
+
+[node name="fern_1002" parent="." instance=ExtResource("1")]
+position = Vector2(-332, 122)
+kind = &"fern"
+
+[node name="bush_flower_1003" parent="." instance=ExtResource("1")]
+position = Vector2(-369, -26)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_frost_1004" parent="." instance=ExtResource("1")]
+position = Vector2(311, -73)
+kind = &"bush_frost"
+flip = true
+
+[node name="rock_b_1005" parent="." instance=ExtResource("1")]
+position = Vector2(-96, -380)
+kind = &"rock_b"
+
+[node name="fern_1006" parent="." instance=ExtResource("1")]
+position = Vector2(205, -649)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1007" parent="." instance=ExtResource("1")]
+position = Vector2(-131, -512)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_1008" parent="." instance=ExtResource("1")]
+position = Vector2(-669, -999)
+kind = &"bush"
+
+[node name="bush_flower_1009" parent="." instance=ExtResource("1")]
+position = Vector2(194, 160)
+kind = &"bush_flower"
+
+[node name="mushroom_small_1010" parent="." instance=ExtResource("1")]
+position = Vector2(-470, -107)
+kind = &"mushroom_small"
+
+[node name="rock_b_1011" parent="." instance=ExtResource("1")]
+position = Vector2(-452, 179)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_1012" parent="." instance=ExtResource("1")]
+position = Vector2(-485, -591)
+kind = &"bush"
+flip = true
+
+[node name="bush_frost_1013" parent="." instance=ExtResource("1")]
+position = Vector2(334, -59)
+kind = &"bush_frost"
+
+[node name="fern_1014" parent="." instance=ExtResource("1")]
+position = Vector2(312, -1010)
+kind = &"fern"
+
+[node name="fern_1015" parent="." instance=ExtResource("1")]
+position = Vector2(-716, -910)
+kind = &"fern"
+
+[node name="rock_b_1016" parent="." instance=ExtResource("1")]
+position = Vector2(-677, -106)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_1017" parent="." instance=ExtResource("1")]
+position = Vector2(286, -57)
+kind = &"bush"
+
+[node name="bush_flower_1018" parent="." instance=ExtResource("1")]
+position = Vector2(71, -349)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_1019" parent="." instance=ExtResource("1")]
+position = Vector2(-715, -1009)
+kind = &"bush"
+flip = true
+
+[node name="fern_1020" parent="." instance=ExtResource("1")]
+position = Vector2(-242, -157)
+kind = &"fern"
+
+[node name="bush_1021" parent="." instance=ExtResource("1")]
+position = Vector2(-295, -943)
+kind = &"bush"
+flip = true
+
+[node name="fern_1022" parent="." instance=ExtResource("1")]
+position = Vector2(282, 248)
+kind = &"fern"
+flip = true
+
+[node name="fern_1023" parent="." instance=ExtResource("1")]
+position = Vector2(457, 194)
+kind = &"fern"
+flip = true
+
+[node name="fern_1024" parent="." instance=ExtResource("1")]
+position = Vector2(-448, 44)
+kind = &"fern"
+
+[node name="fern_1025" parent="." instance=ExtResource("1")]
+position = Vector2(683, 129)
+kind = &"fern"
+flip = true
+
+[node name="fern_1026" parent="." instance=ExtResource("1")]
+position = Vector2(-152, -530)
+kind = &"fern"
+flip = true
+
+[node name="bush_1027" parent="." instance=ExtResource("1")]
+position = Vector2(539, -838)
+kind = &"bush"
+
+[node name="bush_1028" parent="." instance=ExtResource("1")]
+position = Vector2(478, -648)
+kind = &"bush"
+flip = true
+
+[node name="fern_1029" parent="." instance=ExtResource("1")]
+position = Vector2(708, -783)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1030" parent="." instance=ExtResource("1")]
+position = Vector2(705, 40)
+kind = &"bush_flower"
+flip = true
+
+[node name="rock_b_1031" parent="." instance=ExtResource("1")]
+position = Vector2(273, -145)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1032" parent="." instance=ExtResource("1")]
+position = Vector2(-452, -701)
+kind = &"fern"
+flip = true
+
+[node name="fern_1033" parent="." instance=ExtResource("1")]
+position = Vector2(211, -948)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1034" parent="." instance=ExtResource("1")]
+position = Vector2(43, -944)
+kind = &"bush_flower"
+
+[node name="rock_b_1035" parent="." instance=ExtResource("1")]
+position = Vector2(282, -900)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1036" parent="." instance=ExtResource("1")]
+position = Vector2(178, -390)
+kind = &"fern"
+flip = true
+
+[node name="bush_1037" parent="." instance=ExtResource("1")]
+position = Vector2(557, -493)
+kind = &"bush"
+
+[node name="fern_1038" parent="." instance=ExtResource("1")]
+position = Vector2(413, -915)
+kind = &"fern"
+
+[node name="fern_1039" parent="." instance=ExtResource("1")]
+position = Vector2(-358, 241)
+kind = &"fern"
+flip = true
+
+[node name="fern_1040" parent="." instance=ExtResource("1")]
+position = Vector2(161, 19)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1041" parent="." instance=ExtResource("1")]
+position = Vector2(213, -1033)
+kind = &"rock_b"
+flip = true
+
+[node name="crystal_1042" parent="." instance=ExtResource("1")]
+position = Vector2(693, -209)
+kind = &"crystal"
+
+[node name="bush_flower_1043" parent="." instance=ExtResource("1")]
+position = Vector2(548, 3)
+kind = &"bush_flower"
+
+[node name="bush_1044" parent="." instance=ExtResource("1")]
+position = Vector2(601, -708)
+kind = &"bush"
+
+[node name="bush_1045" parent="." instance=ExtResource("1")]
+position = Vector2(-380, 183)
+kind = &"bush"
+flip = true
+
+[node name="rock_b_1046" parent="." instance=ExtResource("1")]
+position = Vector2(685, -258)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1047" parent="." instance=ExtResource("1")]
+position = Vector2(-539, -625)
+kind = &"fern"
+
+[node name="fern_1048" parent="." instance=ExtResource("1")]
+position = Vector2(-696, -277)
+kind = &"fern"
+
+[node name="rock_b_1049" parent="." instance=ExtResource("1")]
+position = Vector2(-634, -418)
+kind = &"rock_b"
+
+[node name="fern_1050" parent="." instance=ExtResource("1")]
+position = Vector2(-646, 111)
+kind = &"fern"
+
+[node name="bush_flower_1051" parent="." instance=ExtResource("1")]
+position = Vector2(544, -760)
+kind = &"bush_flower"
+
+[node name="fern_1052" parent="." instance=ExtResource("1")]
+position = Vector2(265, 129)
+kind = &"fern"
+
+[node name="fern_1053" parent="." instance=ExtResource("1")]
+position = Vector2(-443, -1035)
+kind = &"fern"
+
+[node name="fern_1054" parent="." instance=ExtResource("1")]
+position = Vector2(-342, -508)
+kind = &"fern"
+
+[node name="fern_1055" parent="." instance=ExtResource("1")]
+position = Vector2(-589, -818)
+kind = &"fern"
+flip = true
+
+[node name="fern_1056" parent="." instance=ExtResource("1")]
+position = Vector2(-201, -529)
+kind = &"fern"
+flip = true
+
+[node name="fern_1057" parent="." instance=ExtResource("1")]
+position = Vector2(-709, 93)
+kind = &"fern"
+
+[node name="fern_1058" parent="." instance=ExtResource("1")]
+position = Vector2(392, 169)
+kind = &"fern"
+
+[node name="fern_1059" parent="." instance=ExtResource("1")]
+position = Vector2(-359, -596)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1060" parent="." instance=ExtResource("1")]
+position = Vector2(-633, -564)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1061" parent="." instance=ExtResource("1")]
+position = Vector2(-560, -506)
+kind = &"fern"
+
+[node name="rock_b_1062" parent="." instance=ExtResource("1")]
+position = Vector2(620, -1028)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_1063" parent="." instance=ExtResource("1")]
+position = Vector2(-215, 21)
+kind = &"rock_b"
+
+[node name="bush_1064" parent="." instance=ExtResource("1")]
+position = Vector2(229, -884)
+kind = &"bush"
+flip = true
+
+[node name="crystal_1065" parent="." instance=ExtResource("1")]
+position = Vector2(266, -175)
+kind = &"crystal"
+flip = true
+
+[node name="rock_b_1066" parent="." instance=ExtResource("1")]
+position = Vector2(-257, -761)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_1067" parent="." instance=ExtResource("1")]
+position = Vector2(281, -553)
+kind = &"rock_b"
+
+[node name="fern_1068" parent="." instance=ExtResource("1")]
+position = Vector2(489, -610)
+kind = &"fern"
+flip = true
+
+[node name="fern_1069" parent="." instance=ExtResource("1")]
+position = Vector2(-573, -628)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1070" parent="." instance=ExtResource("1")]
+position = Vector2(-297, -857)
+kind = &"rock_b"
+
+[node name="rock_b_1071" parent="." instance=ExtResource("1")]
+position = Vector2(573, -424)
+kind = &"rock_b"
+
+[node name="crystal_1072" parent="." instance=ExtResource("1")]
+position = Vector2(180, -139)
+kind = &"crystal"
+
+[node name="bush_1073" parent="." instance=ExtResource("1")]
+position = Vector2(-712, -77)
+kind = &"bush"
+
+[node name="rock_b_1074" parent="." instance=ExtResource("1")]
+position = Vector2(-220, -960)
+kind = &"rock_b"
+
+[node name="rock_b_1075" parent="." instance=ExtResource("1")]
+position = Vector2(-693, 40)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_1076" parent="." instance=ExtResource("1")]
+position = Vector2(308, 34)
+kind = &"bush"
+flip = true
+
+[node name="fern_1077" parent="." instance=ExtResource("1")]
+position = Vector2(431, 150)
+kind = &"fern"
+
+[node name="rock_b_1078" parent="." instance=ExtResource("1")]
+position = Vector2(-535, -1033)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_1079" parent="." instance=ExtResource("1")]
+position = Vector2(452, 243)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_flower_1080" parent="." instance=ExtResource("1")]
+position = Vector2(-148, -877)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_flower_1081" parent="." instance=ExtResource("1")]
+position = Vector2(-245, 10)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_1082" parent="." instance=ExtResource("1")]
+position = Vector2(203, -979)
+kind = &"fern"
+flip = true
+
+[node name="fern_1083" parent="." instance=ExtResource("1")]
+position = Vector2(-412, -649)
+kind = &"fern"
+
+[node name="fern_1084" parent="." instance=ExtResource("1")]
+position = Vector2(-683, -687)
+kind = &"fern"
+flip = true
+
+[node name="fern_1085" parent="." instance=ExtResource("1")]
+position = Vector2(-446, 231)
+kind = &"fern"
+flip = true
+
+[node name="crystal_1086" parent="." instance=ExtResource("1")]
+position = Vector2(332, -424)
+kind = &"crystal"
+
+[node name="fern_1087" parent="." instance=ExtResource("1")]
+position = Vector2(-467, -225)
+kind = &"fern"
+flip = true
+
+[node name="fern_1088" parent="." instance=ExtResource("1")]
+position = Vector2(-296, 172)
+kind = &"fern"
+
+[node name="bush_1089" parent="." instance=ExtResource("1")]
+position = Vector2(-619, 245)
+kind = &"bush"
+flip = true
+
+[node name="bush_violet_1090" parent="." instance=ExtResource("1")]
+position = Vector2(-238, -361)
+kind = &"bush_violet"
+
+[node name="bush_flower_1091" parent="." instance=ExtResource("1")]
+position = Vector2(-436, -555)
+kind = &"bush_flower"
+flip = true
+
+[node name="rock_b_1092" parent="." instance=ExtResource("1")]
+position = Vector2(479, -847)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_1093" parent="." instance=ExtResource("1")]
+position = Vector2(-317, -882)
+kind = &"bush"
+
+[node name="bush_1094" parent="." instance=ExtResource("1")]
+position = Vector2(-363, -653)
+kind = &"bush"
+
+[node name="crystal_1095" parent="." instance=ExtResource("1")]
+position = Vector2(449, -110)
+kind = &"crystal"
+
+[node name="rock_b_1096" parent="." instance=ExtResource("1")]
+position = Vector2(133, 229)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_1097" parent="." instance=ExtResource("1")]
+position = Vector2(-572, -677)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1098" parent="." instance=ExtResource("1")]
+position = Vector2(-414, -887)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1099" parent="." instance=ExtResource("1")]
+position = Vector2(700, 104)
+kind = &"rock_b"
+
+[node name="rock_b_1100" parent="." instance=ExtResource("1")]
+position = Vector2(-663, -587)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_1101" parent="." instance=ExtResource("1")]
+position = Vector2(240, -165)
+kind = &"rock_b"
+
+[node name="bush_1102" parent="." instance=ExtResource("1")]
+position = Vector2(-591, -996)
+kind = &"bush"
+
+[node name="bush_flower_1103" parent="." instance=ExtResource("1")]
+position = Vector2(377, 14)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_1104" parent="." instance=ExtResource("1")]
+position = Vector2(-274, -628)
+kind = &"bush"
+
+[node name="fern_1105" parent="." instance=ExtResource("1")]
+position = Vector2(-71, -910)
+kind = &"fern"
+flip = true
+
+[node name="fern_1106" parent="." instance=ExtResource("1")]
+position = Vector2(-331, 43)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1107" parent="." instance=ExtResource("1")]
+position = Vector2(-688, -503)
+kind = &"rock_b"
+
+[node name="bush_flower_1108" parent="." instance=ExtResource("1")]
+position = Vector2(-658, 186)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_1109" parent="." instance=ExtResource("1")]
+position = Vector2(-262, -825)
+kind = &"fern"
+flip = true
+
+[node name="bush_1110" parent="." instance=ExtResource("1")]
+position = Vector2(230, -648)
+kind = &"bush"
+
+[node name="rock_b_1111" parent="." instance=ExtResource("1")]
+position = Vector2(668, -156)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_1112" parent="." instance=ExtResource("1")]
+position = Vector2(63, -970)
+kind = &"bush"
+flip = true
+
+[node name="rock_b_1113" parent="." instance=ExtResource("1")]
+position = Vector2(-147, -202)
+kind = &"rock_b"
+
+[node name="bush_flower_1114" parent="." instance=ExtResource("1")]
+position = Vector2(-278, -585)
+kind = &"bush_flower"
+
+[node name="bush_flower_1115" parent="." instance=ExtResource("1")]
+position = Vector2(509, -967)
+kind = &"bush_flower"
+
+[node name="bush_1116" parent="." instance=ExtResource("1")]
+position = Vector2(318, -953)
+kind = &"bush"
+flip = true
+
+[node name="fern_1117" parent="." instance=ExtResource("1")]
+position = Vector2(-612, -490)
+kind = &"fern"
+
+[node name="fern_1118" parent="." instance=ExtResource("1")]
+position = Vector2(-490, -673)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1119" parent="." instance=ExtResource("1")]
+position = Vector2(-705, -207)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_1120" parent="." instance=ExtResource("1")]
+position = Vector2(-348, -714)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1121" parent="." instance=ExtResource("1")]
+position = Vector2(492, -773)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_1122" parent="." instance=ExtResource("1")]
+position = Vector2(-304, 110)
+kind = &"bush"
+flip = true
+
+[node name="rock_b_1123" parent="." instance=ExtResource("1")]
+position = Vector2(441, -693)
+kind = &"rock_b"
+
+[node name="bush_flower_1124" parent="." instance=ExtResource("1")]
+position = Vector2(652, -407)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_1125" parent="." instance=ExtResource("1")]
+position = Vector2(444, -577)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1126" parent="." instance=ExtResource("1")]
+position = Vector2(-531, 233)
+kind = &"bush_flower"
+
+[node name="bush_1127" parent="." instance=ExtResource("1")]
+position = Vector2(-376, -805)
+kind = &"bush"
+
+[node name="fern_1128" parent="." instance=ExtResource("1")]
+position = Vector2(-563, -868)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1129" parent="." instance=ExtResource("1")]
+position = Vector2(161, -1002)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_1130" parent="." instance=ExtResource("1")]
+position = Vector2(-171, -385)
+kind = &"bush"
+flip = true
+
+[node name="rock_b_1131" parent="." instance=ExtResource("1")]
+position = Vector2(312, -807)
+kind = &"rock_b"
+
+[node name="rock_b_1132" parent="." instance=ExtResource("1")]
+position = Vector2(-197, -861)
+kind = &"rock_b"
+
+[node name="rock_b_1133" parent="." instance=ExtResource("1")]
+position = Vector2(327, 111)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1134" parent="." instance=ExtResource("1")]
+position = Vector2(-577, -654)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1135" parent="." instance=ExtResource("1")]
+position = Vector2(601, -799)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_1136" parent="." instance=ExtResource("1")]
+position = Vector2(648, 14)
+kind = &"bush"
+
+[node name="rock_b_1137" parent="." instance=ExtResource("1")]
+position = Vector2(387, 206)
+kind = &"rock_b"
+
+[node name="fern_1138" parent="." instance=ExtResource("1")]
+position = Vector2(501, -565)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1139" parent="." instance=ExtResource("1")]
+position = Vector2(-716, 221)
+kind = &"rock_b"
+
+[node name="rock_b_1140" parent="." instance=ExtResource("1")]
+position = Vector2(-108, -982)
+kind = &"rock_b"
+
+[node name="fern_1141" parent="." instance=ExtResource("1")]
+position = Vector2(-660, -855)
+kind = &"fern"
+flip = true
+
+[node name="bush_1142" parent="." instance=ExtResource("1")]
+position = Vector2(-703, 161)
+kind = &"bush"
+flip = true
+
+[node name="fern_1143" parent="." instance=ExtResource("1")]
+position = Vector2(303, -1035)
+kind = &"fern"
+flip = true
+
+[node name="bush_frost_1144" parent="." instance=ExtResource("1")]
+position = Vector2(523, -389)
+kind = &"bush_frost"
+
+[node name="rock_b_1145" parent="." instance=ExtResource("1")]
+position = Vector2(-512, -869)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_1146" parent="." instance=ExtResource("1")]
+position = Vector2(420, -766)
+kind = &"bush"
+
+[node name="bush_flower_1147" parent="." instance=ExtResource("1")]
+position = Vector2(187, -553)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_frost_1148" parent="." instance=ExtResource("1")]
+position = Vector2(230, -107)
+kind = &"bush_frost"
+flip = true
+
+[node name="rock_b_1149" parent="." instance=ExtResource("1")]
+position = Vector2(-657, -516)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_1150" parent="." instance=ExtResource("1")]
+position = Vector2(62, -902)
+kind = &"bush"
+flip = true
+
+[node name="fern_1151" parent="." instance=ExtResource("1")]
+position = Vector2(123, 145)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1152" parent="." instance=ExtResource("1")]
+position = Vector2(689, 189)
+kind = &"rock_b"
+flip = true
+
+[node name="rock_b_1153" parent="." instance=ExtResource("1")]
+position = Vector2(579, -304)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1154" parent="." instance=ExtResource("1")]
+position = Vector2(-97, -432)
+kind = &"fern"
+
+[node name="bush_1155" parent="." instance=ExtResource("1")]
+position = Vector2(239, -609)
+kind = &"bush"
+flip = true
+
+[node name="bush_flower_1156" parent="." instance=ExtResource("1")]
+position = Vector2(455, -1000)
+kind = &"bush_flower"
+
+[node name="fern_1157" parent="." instance=ExtResource("1")]
+position = Vector2(550, -972)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1158" parent="." instance=ExtResource("1")]
+position = Vector2(283, -436)
+kind = &"bush_flower"
+
+[node name="bush_1159" parent="." instance=ExtResource("1")]
+position = Vector2(-358, -943)
+kind = &"bush"
+
+[node name="bush_1160" parent="." instance=ExtResource("1")]
+position = Vector2(-412, 106)
+kind = &"bush"
+flip = true
+
+[node name="rock_b_1161" parent="." instance=ExtResource("1")]
+position = Vector2(289, -24)
+kind = &"rock_b"
+
+[node name="fern_1162" parent="." instance=ExtResource("1")]
+position = Vector2(-649, -322)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1163" parent="." instance=ExtResource("1")]
+position = Vector2(-649, -906)
+kind = &"rock_b"
+
+[node name="fern_1164" parent="." instance=ExtResource("1")]
+position = Vector2(-527, -1005)
+kind = &"fern"
+
+[node name="fern_1165" parent="." instance=ExtResource("1")]
+position = Vector2(-677, -51)
+kind = &"fern"
+
+[node name="fern_1166" parent="." instance=ExtResource("1")]
+position = Vector2(-350, -3)
+kind = &"fern"
+
+[node name="fern_1167" parent="." instance=ExtResource("1")]
+position = Vector2(379, -890)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1168" parent="." instance=ExtResource("1")]
+position = Vector2(641, -71)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_1169" parent="." instance=ExtResource("1")]
+position = Vector2(89, -958)
+kind = &"fern"
+flip = true
+
+[node name="rock_b_1170" parent="." instance=ExtResource("1")]
+position = Vector2(305, 206)
+kind = &"rock_b"
+flip = true
+
+[node name="crystal_1171" parent="." instance=ExtResource("1")]
+position = Vector2(712, -257)
+kind = &"crystal"
+flip = true
+
+[node name="bush_1172" parent="." instance=ExtResource("1")]
+position = Vector2(-542, 42)
+kind = &"bush"
+
+[node name="fern_1173" parent="." instance=ExtResource("1")]
+position = Vector2(700, -669)
+kind = &"fern"
+flip = true
+
+[node name="fern_1174" parent="." instance=ExtResource("1")]
+position = Vector2(245, -495)
+kind = &"fern"
+flip = true
+
+[node name="bush_1175" parent="." instance=ExtResource("1")]
+position = Vector2(482, -537)
+kind = &"bush"
+
+[node name="fern_1176" parent="." instance=ExtResource("1")]
+position = Vector2(-357, 135)
+kind = &"fern"
+flip = true
+
+[node name="bush_frost_1177" parent="." instance=ExtResource("1")]
+position = Vector2(666, -282)
+kind = &"bush_frost"
+flip = true
+
+[node name="fern_1178" parent="." instance=ExtResource("1")]
+position = Vector2(-438, -838)
+kind = &"fern"
+
+[node name="fern_1179" parent="." instance=ExtResource("1")]
+position = Vector2(339, -3)
+kind = &"fern"
+
+[node name="rock_b_1180" parent="." instance=ExtResource("1")]
+position = Vector2(179, -980)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1181" parent="." instance=ExtResource("1")]
+position = Vector2(-480, -865)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1182" parent="." instance=ExtResource("1")]
+position = Vector2(-607, -978)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_1183" parent="." instance=ExtResource("1")]
+position = Vector2(-583, -453)
+kind = &"fern"
+flip = true
+
+[node name="fern_1184" parent="." instance=ExtResource("1")]
+position = Vector2(151, 254)
+kind = &"fern"
+flip = true
+
+[node name="fern_1185" parent="." instance=ExtResource("1")]
+position = Vector2(166, 154)
+kind = &"fern"
+
+[node name="rock_b_1186" parent="." instance=ExtResource("1")]
+position = Vector2(186, -499)
+kind = &"rock_b"
+
+[node name="rock_b_1187" parent="." instance=ExtResource("1")]
+position = Vector2(-545, 92)
+kind = &"rock_b"
+flip = true
+
+[node name="mushroom_small_1188" parent="." instance=ExtResource("1")]
+position = Vector2(-42, -374)
+kind = &"mushroom_small"
+
+[node name="bush_1189" parent="." instance=ExtResource("1")]
+position = Vector2(-580, -780)
+kind = &"bush"
+flip = true
+
+[node name="fern_1190" parent="." instance=ExtResource("1")]
+position = Vector2(-594, -102)
+kind = &"fern"
+
+[node name="bush_frost_1191" parent="." instance=ExtResource("1")]
+position = Vector2(269, -303)
+kind = &"bush_frost"
+
+[node name="bush_flower_1192" parent="." instance=ExtResource("1")]
+position = Vector2(90, -411)
+kind = &"bush_flower"
+
+[node name="bush_flower_1193" parent="." instance=ExtResource("1")]
+position = Vector2(-267, -494)
+kind = &"bush_flower"
+
+[node name="rock_b_1194" parent="." instance=ExtResource("1")]
+position = Vector2(-420, -524)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_flower_1195" parent="." instance=ExtResource("1")]
+position = Vector2(-339, -663)
+kind = &"bush_flower"
+
+[node name="fern_1196" parent="." instance=ExtResource("1")]
+position = Vector2(-230, -1016)
+kind = &"fern"
+flip = true
+
+[node name="fern_1197" parent="." instance=ExtResource("1")]
+position = Vector2(645, -1018)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1198" parent="." instance=ExtResource("1")]
+position = Vector2(-178, 195)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_1199" parent="." instance=ExtResource("1")]
+position = Vector2(-245, 122)
+kind = &"fern"
+flip = true
+
+[node name="bush_flower_1200" parent="." instance=ExtResource("1")]
+position = Vector2(714, -98)
+kind = &"bush_flower"
+
+[node name="fern_1201" parent="." instance=ExtResource("1")]
+position = Vector2(650, 78)
+kind = &"fern"
+
+[node name="fern_1202" parent="." instance=ExtResource("1")]
+position = Vector2(-408, -860)
+kind = &"fern"
+flip = true
+
+[node name="bush_1203" parent="." instance=ExtResource("1")]
+position = Vector2(257, 252)
+kind = &"bush"
+flip = true
+
+[node name="bush_1204" parent="." instance=ExtResource("1")]
+position = Vector2(-424, -44)
+kind = &"bush"
+flip = true
+
+[node name="bush_flower_1205" parent="." instance=ExtResource("1")]
+position = Vector2(182, -291)
+kind = &"bush_flower"
+flip = true
+
+[node name="fern_1206" parent="." instance=ExtResource("1")]
+position = Vector2(-2, -974)
+kind = &"fern"
+
+[node name="rock_b_1207" parent="." instance=ExtResource("1")]
+position = Vector2(96, -499)
+kind = &"rock_b"
+flip = true
+
+[node name="bush_flower_1208" parent="." instance=ExtResource("1")]
+position = Vector2(97, -445)
+kind = &"bush_flower"
+flip = true
+
+[node name="bush_1209" parent="." instance=ExtResource("1")]
+position = Vector2(-584, 224)
+kind = &"bush"
+
+[node name="mushroom_small_1210" parent="." instance=ExtResource("1")]
+position = Vector2(-483, -84)
+kind = &"mushroom_small"
+flip = true
+
+[node name="rock_b_1211" parent="." instance=ExtResource("1")]
+position = Vector2(-271, -440)
+kind = &"rock_b"
+flip = true
+
+[node name="fern_1212" parent="." instance=ExtResource("1")]
+position = Vector2(171, 210)
+kind = &"fern"
+flip = true
+
+[node name="mushroom_small_1213" parent="." instance=ExtResource("1")]
+position = Vector2(-628, -169)
+kind = &"mushroom_small"
+flip = true
+
+[node name="mushroom_small_1214" parent="." instance=ExtResource("1")]
+position = Vector2(-618, -107)
+kind = &"mushroom_small"
+
+[node name="fern_1215" parent="." instance=ExtResource("1")]
+position = Vector2(429, -717)
+kind = &"fern"
+flip = true
+
+[node name="bush_1216" parent="." instance=ExtResource("1")]
+position = Vector2(-263, 139)
+kind = &"bush"
+flip = true

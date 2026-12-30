@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="6"]
 [ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="7"]
 [ext_resource type="PackedScene" path="res://weather/weather_controller.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://world/maps/whispering_grove.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://world/maps/whispering_grove_props.tscn" id="10"]
 
 [sub_resource type="Resource" id="circle"]
 script = ExtResource("7")
@@ -32,49 +34,23 @@ radius = 150.0
 angle_degrees = 80.0
 damage = 26.0
 
-[sub_resource type="WorldBoundaryShape2D" id="top"]
-normal = Vector2(0, 1)
-distance = -200.0
-
-[sub_resource type="WorldBoundaryShape2D" id="bottom"]
-normal = Vector2(0, -1)
-distance = -200.0
-
-[sub_resource type="WorldBoundaryShape2D" id="left"]
-normal = Vector2(1, 0)
-distance = -320.0
-
-[sub_resource type="WorldBoundaryShape2D" id="right"]
-normal = Vector2(-1, 0)
-distance = -320.0
-
 [node name="Arena" type="Node2D"]
 script = ExtResource("1")
 
-[node name="Walls" type="StaticBody2D" parent="."]
-
-[node name="Top" type="CollisionShape2D" parent="Walls"]
-shape = SubResource("top")
-
-[node name="Bottom" type="CollisionShape2D" parent="Walls"]
-shape = SubResource("bottom")
-
-[node name="Left" type="CollisionShape2D" parent="Walls"]
-shape = SubResource("left")
-
-[node name="Right" type="CollisionShape2D" parent="Walls"]
-shape = SubResource("right")
+[node name="Map" parent="." instance=ExtResource("9")]
 
 [node name="FxLayer" type="Node2D" parent="." groups=["fx_layer"]]
 
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
 
+[node name="Props" parent="Entities" instance=ExtResource("10")]
+
 [node name="Players" type="Node2D" parent="Entities"]
 y_sort_enabled = true
 
 [node name="Dummy" parent="Entities" instance=ExtResource("5")]
-position = Vector2(110, -40)
+position = Vector2(120, 6)
 
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
 spawn_path = NodePath("../Entities/Players")
@@ -82,7 +58,7 @@ script = ExtResource("2")
 player_scene = ExtResource("4")
 
 [node name="TelegraphTester" type="Node2D" parent="."]
-position = Vector2(0, -150)
+position = Vector2(0, -670)
 script = ExtResource("3")
 attacks = [SubResource("circle"), SubResource("line"), SubResource("cone")]
 impact_fx = ExtResource("6")

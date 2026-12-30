@@ -31,7 +31,7 @@ entities/   player/, training_dummy/   (después: enemies/, bosses/)
 combat/     telegraph/, skills/, weapons/ (.tres)
 races/      RaceData, RaceDB y un .tres por raza
 weather/    WeatherController.tscn, StormLightning, fog.gdshader, profiles/ (.tres)
-world/      arena, PlayerSpawner, TelegraphTester (sustituto del jefe)
+world/      arena, maps/, props/, shaders/, PlayerSpawner, TelegraphTester (sustituto del jefe)
 ui/         Hud de pruebas (solo escucha señales)
 tests/      pruebas de red con procesos reales
 ```
@@ -51,10 +51,11 @@ El movimiento y los golpes recibidos los informa cada cliente: es cómodo para c
 
 ```
 Player (CharacterBody2D)            Arena (Node2D)
-├ Shape                             ├ Walls
+├ Shape                             ├ Map (GameMap: suelo, agua, muros)
 ├ Visual (CharacterVisual)         ├ FxLayer            [grupo fx_layer]
 ├ Camera (CameraShake)              ├ Entities (y-sort)
-├ RacePassive                       │  └ Players
+├ RacePassive                       │  ├ Props (WorldProp)
+                                    │  └ Players
 ├ OwnerSync  (autoridad: dueño)     ├ PlayerSpawner (MultiplayerSpawner)
 └ ServerSync (autoridad: servidor)  ├ TelegraphTester
                                     └ WeatherController
@@ -72,6 +73,24 @@ python3 tools/characters/build_characters.py
 
 Para una raza nueva: una función con su ropa y una línea en `RACES` del script, más su `.tres` en `races/` y en `RaceDB`.
 Para un arma nueva: una función y una línea en `WEAPONS`, más su `.tres` en `combat/weapons/`.
+
+## Escenario: la Arboleda Susurrante
+
+Campamento de Entrada → cruce → Ruinas de Esporas (oeste, monolito A) y Claro de los Gálidos (este, monolito B) →
+escalinata → Santuario del Coloso. `GameMap.landmarks` guarda la posición de cada punto.
+
+- **Objetos:** `world/props/world_prop.tscn`. En el editor se elige `kind` (30 tipos) y ya trae colisión, sombra, viento y luz.
+  Se mueven a mano en `world/maps/whispering_grove_props.tscn`.
+- **Terreno:** se describe con formas en `tools/world/build_grove.py`; acantilados, escalones y colisión salen de la altura.
+
+```bash
+python3 tools/world/build_props.py           # imágenes de los objetos
+python3 tools/world/build_grove.py           # suelo, agua y colisión
+python3 tools/world/build_grove.py --scene   # además recoloca los objetos: PISA los cambios hechos a mano
+```
+
+Reglas de estilo: suelo oscuro y de poco contraste; color vivo solo en personajes, peligros y luces; luz arriba a la
+izquierda; contorno de 1 px; las copas que tapan al jugador se vuelven translúcidas.
 
 ## Clima
 
@@ -101,11 +120,11 @@ espera de su sistema:** `duration_multiplier()` (fuego, hielo), `reaction_multip
 
 ## Pruebas
 
-Los comandos están al principio de `tests/net_smoke.gd` y `tests/weather_smoke.gd`. Salen con código 0 si todo pasa.
+Los comandos están al principio de `tests/net_smoke.gd`, `tests/weather_smoke.gd` y `tests/map_smoke.gd`. Salen con código 0 si todo pasa.
 
 ## Créditos
 
-Personajes y armas: hechos con el esqueleto y el sombreado de [nb3-pixel-craft](https://github.com/cayden970207/nb3-pixel-craft),
+Personajes, armas y escenario: hechos con el esqueleto y el sombreado de [nb3-pixel-craft](https://github.com/cayden970207/nb3-pixel-craft),
 código MIT y arte CC0 (`tools/characters/NB3_PIXEL_CRAFT_LICENSE.txt`).
 
 Efectos de impacto y rayo: [pixelfx](https://github.com/patch-gg/pixelfx), MIT (`assets/PIXELFX_LICENSE.txt`).

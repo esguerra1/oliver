@@ -1,0 +1,157 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/maps/game_map.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/whispering_grove_ground.png" id="2"]
+[ext_resource type="Texture2D" path="res://assets/world/whispering_grove_water.png" id="3"]
+[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="4"]
+[ext_resource type="Shape2D" path="res://world/maps/whispering_grove_walls.tres" id="5"]
+[ext_resource type="Material" path="res://world/shaders/glow.tres" id="6"]
+[ext_resource type="Texture2D" path="res://assets/world/mote.png" id="7"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("4")
+
+[sub_resource type="Curve" id="curve"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="fade"]
+curve = SubResource("curve")
+
+[sub_resource type="ParticleProcessMaterial" id="m0"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(230, 140, 1)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 2.0
+initial_velocity_max = 8.0
+gravity = Vector3(0, -1.5, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.08
+color = Color(1, 0.78, 0.4, 0.8)
+alpha_curve = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="m1"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(190, 150, 1)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 2.0
+initial_velocity_max = 8.0
+gravity = Vector3(0, -1.5, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.08
+color = Color(0.95, 0.6, 0.85, 0.9)
+alpha_curve = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="m2"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(190, 150, 1)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 2.0
+initial_velocity_max = 8.0
+gravity = Vector3(0, -1.5, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.08
+color = Color(0.8, 0.98, 1, 0.9)
+alpha_curve = SubResource("fade")
+
+[sub_resource type="ParticleProcessMaterial" id="m3"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(190, 180, 1)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 2.0
+initial_velocity_max = 8.0
+gravity = Vector3(0, -1.5, 0)
+turbulence_enabled = true
+turbulence_noise_strength = 0.6
+turbulence_influence_min = 0.03
+turbulence_influence_max = 0.08
+color = Color(0.55, 1, 0.9, 0.9)
+alpha_curve = SubResource("fade")
+
+[node name="WhisperingGrove" type="Node2D"]
+script = ExtResource("1")
+bounds = Rect2(-720, -1040, 1440, 1300)
+landmarks = Dictionary[StringName, Vector2]({
+&"camp": Vector2(0, 0),
+&"crossroads": Vector2(0, -260),
+&"monolith_frost": Vector2(385, -290),
+&"monolith_spore": Vector2(-440, -270),
+&"sanctuary": Vector2(0, -670)
+})
+
+[node name="Ground" type="Sprite2D" parent="."]
+position = Vector2(-720, -1040)
+texture = ExtResource("2")
+centered = false
+
+[node name="Water" type="Sprite2D" parent="."]
+material = SubResource("water")
+position = Vector2(417, -241)
+texture = ExtResource("3")
+centered = false
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls"]
+shape = ExtResource("5")
+
+[node name="Motes" type="Node2D" parent="."]
+
+[node name="Camp" type="GPUParticles2D" parent="Motes"]
+z_index = 2
+material = ExtResource("6")
+position = Vector2(0, 0)
+amount = 26
+texture = ExtResource("7")
+lifetime = 6.0
+preprocess = 6.0
+visibility_rect = Rect2(-270, -200, 540, 380)
+process_material = SubResource("m0")
+
+[node name="Ruins" type="GPUParticles2D" parent="Motes"]
+z_index = 2
+material = ExtResource("6")
+position = Vector2(-440, -250)
+amount = 44
+texture = ExtResource("7")
+lifetime = 6.0
+preprocess = 6.0
+visibility_rect = Rect2(-230, -210, 460, 400)
+process_material = SubResource("m1")
+
+[node name="Glade" type="GPUParticles2D" parent="Motes"]
+z_index = 2
+material = ExtResource("6")
+position = Vector2(440, -250)
+amount = 40
+texture = ExtResource("7")
+lifetime = 6.0
+preprocess = 6.0
+visibility_rect = Rect2(-230, -210, 460, 400)
+process_material = SubResource("m2")
+
+[node name="Sanctuary" type="GPUParticles2D" parent="Motes"]
+z_index = 2
+material = ExtResource("6")
+position = Vector2(0, -670)
+amount = 40
+texture = ExtResource("7")
+lifetime = 6.0
+preprocess = 6.0
+visibility_rect = Rect2(-230, -240, 460, 460)
+process_material = SubResource("m3")

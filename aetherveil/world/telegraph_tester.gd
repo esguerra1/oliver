@@ -5,6 +5,8 @@ extends Node2D
 
 @export var enabled: bool = true
 @export var interval: float = 2.2
+## Solo ataca a quien entre en el Santuario.
+@export var reach: float = 200.0
 @export var attacks: Array[TelegraphParams] = []
 @export var impact_fx: PackedScene
 
@@ -20,7 +22,8 @@ func _physics_process(delta: float) -> void:
 		return
 	_left = interval
 	var targets := get_tree().get_nodes_in_group(&"players").filter(
-			func(player: PlayerController) -> bool: return player.life_state == PlayerController.LifeState.ALIVE)
+			func(player: PlayerController) -> bool: return player.life_state == PlayerController.LifeState.ALIVE \
+					and global_position.distance_to(player.global_position) <= reach)
 	if targets.is_empty() or attacks.is_empty():
 		return
 	fire(attacks[_next % attacks.size()], targets.pick_random().global_position)
