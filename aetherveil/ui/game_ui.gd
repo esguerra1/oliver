@@ -22,6 +22,7 @@ var cinema: BossCinema
 var top: TopBar
 var steps: FirstSteps
 var relics: RelicPicker
+var fishing: FishingGame
 
 var _window: GameWindow
 var _guide: GuideCard
@@ -50,6 +51,9 @@ func _ready() -> void:
 	relics = RelicPicker.new()
 	relics.ui = self
 	add_child(relics)
+	fishing = FishingGame.new()
+	fishing.ui = self
+	add_child(fishing)
 	top = TopBar.new()
 	top.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
 	add_child(top)
@@ -116,6 +120,7 @@ func bind_arena(p_arena: Arena) -> void:
 	arena = p_arena
 	arena.travel_started.connect(func(_id: StringName) -> void:
 		close()
+		fishing.stop()
 		var tween := create_tween()
 		tween.tween_interval(Arena.TRAVEL_TIME - 0.45)
 		tween.tween_property(_curtain, ^"modulate:a", 1.0, 0.4))
@@ -175,7 +180,7 @@ func _on_level_up(level: int) -> void:
 # --- Ventanas ---------------------------------------------------------------------------------------
 
 func busy() -> bool:
-	return _window != null
+	return _window != null or fishing.active()
 
 
 ## Tarjeta flotante (petición de comercio) que también necesita el dedo como puntero.
@@ -190,8 +195,12 @@ func open_service(service: StringName, node: Node2D) -> void:
 		else:
 			notice("El líder decide cuándo volver")
 		return
+	if service == &"fishing" and node is FishingSpot:
+		fishing.start(node as FishingSpot)
+		return
 	if not SERVICES.has(service):
 		return
+	fishing.stop()
 	close()
 	_window = SERVICES[service][0].new(SERVICES[service][1])
 	_window.ui = self

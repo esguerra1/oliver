@@ -114,6 +114,8 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 			_monolith_nodes.append(node)
 		for at: Vector2 in biome.chests:
 			_add_chest(at)
+		for at: Vector2 in biome.get("fishing", []):
+			add_child(FishingSpot.create(at, biome_id))
 	changed.emit()
 
 

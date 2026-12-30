@@ -37,6 +37,11 @@ const FOODS: Dictionary[StringName, Dictionary] = {
 	&"pie": { "name": "Empanada de raíz", "icon": &"food_pie", "price": 60, "stats": { &"health": 0.20 } },
 	&"berry": { "name": "Moras del Velo", "icon": &"food_berry", "price": 60, "stats": { &"speed": 0.08, &"haste": 0.05 } },
 	&"mush": { "name": "Seta de la suerte", "icon": &"food_mush", "price": 90, "stats": { &"luck": 0.35 } },
+	# Con pescado: salen más completos que los de la carta.
+	&"soup": { "name": "Sopa de sal", "icon": &"food_soup", "cost": { &"fish_silver": 4 }, "stats": { &"health": 0.15, &"speed": 0.04 } },
+	&"grill": { "name": "Carpa a la brasa", "icon": &"fish_ember", "cost": { &"fish_ember": 3 }, "stats": { &"power": 0.13, &"crit": 0.04 } },
+	&"eel": { "name": "Anguila en éter", "icon": &"food_eel", "cost": { &"fish_moon": 3 }, "stats": { &"ult": 0.30, &"haste": 0.10 } },
+	&"feast": { "name": "Banquete dorado", "icon": &"food_feast", "cost": { &"fish_gold": 1, &"fish_moon": 1, &"fish_silver": 2 }, "stats": { &"power": 0.12, &"health": 0.12, &"luck": 0.25 } },
 }
 static var ITEMS: Dictionary[StringName, ItemData] = _build_items()
 static var RUNES: Dictionary[StringName, RuneData] = _build_runes()
@@ -94,6 +99,7 @@ static func _build_runes() -> Dictionary[StringName, RuneData]:
 		RuneData.make(&"gravity", "Runa de Gravedad", &"rune_gravity", Color("#b968ec"), { &"gravity": 1.0 }, "Tus habilidades atraen a los enemigos."),
 		RuneData.make(&"rescue", "Runa de Rescate", &"rune_rescue", Color("#6fdc7a"), { &"rescue": 0.5, &"armor": 0.03 }, "Reanimas un 50% más rápido y resistes algo más."),
 		RuneData.make(&"haste", "Runa de Celeridad", &"rune_haste", Color("#ff8fb8"), { &"haste": 0.05, &"speed": 0.03 }, "Habilidades y pasos más rápidos."),
+		RuneData.make(&"tide", "Runa de la Marea", &"rune_tide", Color("#7fe6f5"), { &"health": 0.05, &"dash": 0.10, &"healing": 0.08 }, "Más vida, curación y esquiva. Solo se pesca en el Santuario Hundido."),
 		RuneData.make(&"ember", "Runa de Brasa", &"rune_ember", Color("#ff9a3d"), { &"crit": 0.04, &"crit_damage": 0.10 }, "Críticos más frecuentes y dolorosos."),
 	]
 	var table: Dictionary[StringName, RuneData] = {}
@@ -120,9 +126,9 @@ static func rune_rank(id: StringName) -> int:
 	return int(String(id).right(1)) if String(id).right(1).is_valid_int() else 1
 
 
-## Las que se encuentran: solo de nivel I.
+## Las que se encuentran: solo de nivel I, y no las que solo se pescan.
 static func base_runes() -> Array:
-	return RUNES.keys().filter(func(id: StringName) -> bool: return rune_rank(id) == 1)
+	return RUNES.keys().filter(func(id: StringName) -> bool: return rune_rank(id) == 1 and id not in FishDB.RUNES)
 
 
 static var _icons: Dictionary[String, Texture2D] = {}

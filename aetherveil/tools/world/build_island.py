@@ -113,6 +113,13 @@ img[dock] = pl[np.where((Y.astype(int) % 7) == 0, 0, np.where((Y.astype(int) // 
 img[(np.abs(np.abs(X) - 17) < 1.2) & (Y > 236) & (Y < 308)] = pl[0]
 img[(np.abs(X) < 17) & (Y >= 306) & (Y < 312)] = pl[1]
 
+# --- muelle de pesca: entra en el estanque desde el oeste
+pier = (np.abs(Y - 46) < 9) & (X > 250) & (X < 306)
+img[pier] = pl[np.where((X.astype(int) % 7) == 0, 0, np.where((X.astype(int) // 7) % 3 == 0, 3, 2))][pier]
+img[(np.abs(np.abs(Y - 46) - 9) < 1.2) & (X > 250) & (X < 308)] = pl[0]
+img[(np.abs(Y - 46) < 9) & (X >= 306) & (X < 309)] = pl[1]
+img[(Y >= 55) & (Y < 59) & (X > 278) & (X < 308)] = pl[0]
+
 Image.fromarray(img).save(os.path.join(ROOT, 'assets', 'world', 'island_ground.png'), optimize=True)
 
 pts = []
@@ -128,15 +135,16 @@ with open(os.path.join(ROOT, 'world', 'maps', 'island_walls.tres'), 'w') as f:
 PROPS = [('boat', 74, 318), ('lantern', -24, 238), ('lantern', 24, 238, True), ('crystal_aether', 0, 2), ('table', -30, 44), ('log', 34, 46),
          ('tree_a', -318, -60), ('tree_b', -290, -150), ('tree_coral', 300, -130), ('tree_a', 330, -40, True), ('tree_b', -320, 60, True), ('tree_a', -70, -215), ('tree_coral', 60, -222),
          ('bush', -250, 190), ('bush_flower', 270, 190), ('bush_violet', -110, 210), ('bush_flower', 110, 205), ('bush', 120, -200), ('bush_flower', -130, -205),
-         ('rock_a', -340, 0), ('rock_b', 340, 110), ('reeds', 276, 78), ('reeds', 352, 70, True), ('reeds', 300, 14), ('fern', -60, -150), ('fern', 50, -140), ('fern', 90, 120), ('fern', -80, 130),
+         ('rock_a', -340, 0), ('rock_b', 340, 110), ('reeds', 276, 78), ('reeds', 352, 70, True), ('reeds', 306, 8), ('crate', 256, 34), ('lantern', 262, 62), ('fern', -60, -150), ('fern', 50, -140), ('fern', 90, 120), ('fern', -80, 130),
          ('mushroom_small', -270, 140), ('mushroom_big', 0, -230), ('lantern', -110, -20), ('lantern', 110, -10, True), ('lantern', -110, 86), ('lantern', 110, 92, True)]
 with open(os.path.join(ROOT, 'world', 'maps', 'island_props.tscn'), 'w') as f:
     f.write('[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]\n[ext_resource type="Script" path="res://world/home_ground.gd" id="2"]\n'
-            '[ext_resource type="Script" path="res://world/interactable.gd" id="3"]\n\n[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')
+            '[ext_resource type="Script" path="res://world/interactable.gd" id="3"]\n[ext_resource type="Script" path="res://world/fishing_spot.gd" id="4"]\n\n[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')
     for i, (kind, x, y, *flip) in enumerate(PROPS):
         f.write('\n[node name="%s_%d" parent="." instance=ExtResource("1")]\nposition = Vector2(%d, %d)\nkind = &"%s"\n%s' % (kind, i, x, y, kind, 'flip = true\n' if flip else ''))
     f.write('\n[node name="Home" type="Node2D" parent="."]\ny_sort_enabled = true\nscript = ExtResource("2")\n')
     f.write('\n[node name="Dock" type="Node2D" parent="."]\nposition = Vector2(0, 278)\nscript = ExtResource("3")\nservice = &"travel"\nprompt = "Zarpar"\nreach = 34.0\n')
+    f.write('\n[node name="FishingPier" type="Node2D" parent="."]\nposition = Vector2(296, 46)\nscript = ExtResource("4")\nplace = &"island"\nwater = Vector2(36, 2)\nreach = 30.0\n')
 hub = open(os.path.join(ROOT, 'world', 'maps', 'hub.tscn')).read()
 import re
 box = 'Rect2(%d, %d, %d, %d)' % (-OX, -OY, W, H)

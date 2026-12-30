@@ -11,6 +11,7 @@ const DAILY: Array[Dictionary] = [
 	{ "goal": &"crit", "text": "Asesta %d golpes críticos", "count": 60, "amber": 110, "fragments": 5 },
 	{ "goal": &"reaction", "text": "Provoca %d reacciones elementales", "count": 5, "amber": 150, "fragments": 8 },
 	{ "goal": &"gather", "text": "Recoge %d materiales en las incursiones", "count": 12, "amber": 110, "fragments": 6 },
+	{ "goal": &"fish", "text": "Pesca %d peces", "count": 6, "amber": 110, "fragments": 6 },
 	{ "goal": &"perfect", "text": "Haz %d esquivas perfectas", "count": 8, "amber": 130, "fragments": 7 },
 	{ "goal": &"elite", "text": "Vence a %d élites", "count": 4, "amber": 140, "fragments": 7 },
 	{ "goal": &"upgrade", "text": "Mejora equipo %d veces en la Forja", "count": 2, "amber": 90, "fragments": 5 },

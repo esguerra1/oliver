@@ -1163,6 +1163,11 @@ func show_buff(color: Color) -> void:
 	Fx.buff(self, color)
 
 
+## Dueño: un gesto que ven todos (pescar, celebrar).
+func play_gesture(clip: StringName) -> void:
+	_play_gesture.rpc(clip)
+
+
 @rpc("authority", "call_local", "unreliable")
 func _play_gesture(clip: StringName) -> void:
 	visual.play_action(clip)

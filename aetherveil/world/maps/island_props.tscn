@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
 [ext_resource type="Script" path="res://world/home_ground.gd" id="2"]
 [ext_resource type="Script" path="res://world/interactable.gd" id="3"]
+[ext_resource type="Script" path="res://world/fishing_spot.gd" id="4"]
 
 [node name="Props" type="Node2D"]
 y_sort_enabled = true
@@ -104,47 +105,55 @@ kind = &"reeds"
 flip = true
 
 [node name="reeds_23" parent="." instance=ExtResource("1")]
-position = Vector2(300, 14)
+position = Vector2(306, 8)
 kind = &"reeds"
 
-[node name="fern_24" parent="." instance=ExtResource("1")]
+[node name="crate_24" parent="." instance=ExtResource("1")]
+position = Vector2(256, 34)
+kind = &"crate"
+
+[node name="lantern_25" parent="." instance=ExtResource("1")]
+position = Vector2(262, 62)
+kind = &"lantern"
+
+[node name="fern_26" parent="." instance=ExtResource("1")]
 position = Vector2(-60, -150)
 kind = &"fern"
 
-[node name="fern_25" parent="." instance=ExtResource("1")]
+[node name="fern_27" parent="." instance=ExtResource("1")]
 position = Vector2(50, -140)
 kind = &"fern"
 
-[node name="fern_26" parent="." instance=ExtResource("1")]
+[node name="fern_28" parent="." instance=ExtResource("1")]
 position = Vector2(90, 120)
 kind = &"fern"
 
-[node name="fern_27" parent="." instance=ExtResource("1")]
+[node name="fern_29" parent="." instance=ExtResource("1")]
 position = Vector2(-80, 130)
 kind = &"fern"
 
-[node name="mushroom_small_28" parent="." instance=ExtResource("1")]
+[node name="mushroom_small_30" parent="." instance=ExtResource("1")]
 position = Vector2(-270, 140)
 kind = &"mushroom_small"
 
-[node name="mushroom_big_29" parent="." instance=ExtResource("1")]
+[node name="mushroom_big_31" parent="." instance=ExtResource("1")]
 position = Vector2(0, -230)
 kind = &"mushroom_big"
 
-[node name="lantern_30" parent="." instance=ExtResource("1")]
+[node name="lantern_32" parent="." instance=ExtResource("1")]
 position = Vector2(-110, -20)
 kind = &"lantern"
 
-[node name="lantern_31" parent="." instance=ExtResource("1")]
+[node name="lantern_33" parent="." instance=ExtResource("1")]
 position = Vector2(110, -10)
 kind = &"lantern"
 flip = true
 
-[node name="lantern_32" parent="." instance=ExtResource("1")]
+[node name="lantern_34" parent="." instance=ExtResource("1")]
 position = Vector2(-110, 86)
 kind = &"lantern"
 
-[node name="lantern_33" parent="." instance=ExtResource("1")]
+[node name="lantern_35" parent="." instance=ExtResource("1")]
 position = Vector2(110, 92)
 kind = &"lantern"
 flip = true
@@ -159,3 +168,10 @@ script = ExtResource("3")
 service = &"travel"
 prompt = "Zarpar"
 reach = 34.0
+
+[node name="FishingPier" type="Node2D" parent="."]
+position = Vector2(296, 46)
+script = ExtResource("4")
+place = &"island"
+water = Vector2(36, 2)
+reach = 30.0

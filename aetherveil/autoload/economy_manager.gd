@@ -24,6 +24,11 @@ const MATERIALS: Dictionary[StringName, Dictionary] = {
 	&"wheat": { "name": "Trigo de Éter", "icon": &"crop_wheat", "color": Color("#ffd98a") },
 	&"salt": { "name": "Hierba de Sal", "icon": &"crop_salt", "color": Color("#bff6ff") },
 	&"glow": { "name": "Hongo Luminoso", "icon": &"crop_glow", "color": Color("#8ff5e4") },
+	&"solar": { "name": "Cristal Solar", "icon": &"mat_solar", "color": Color("#ffe27a") },
+	&"fish_silver": { "name": "Sardina de Sal", "icon": &"fish_silver", "color": Color("#bfe2f2") },
+	&"fish_ember": { "name": "Carpa de Brasa", "icon": &"fish_ember", "color": Color("#ff9a6e") },
+	&"fish_moon": { "name": "Anguila Lunar", "icon": &"fish_moon", "color": Color("#d0b8ff") },
+	&"fish_gold": { "name": "Pez Dorado del Velo", "icon": &"fish_gold", "color": Color("#ffd84a") },
 }
 
 

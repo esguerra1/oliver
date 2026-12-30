@@ -28,9 +28,8 @@ ICONS = dict(
     # Versión 4: reliquias, pesca y Desierto de Cristal.
     relic=('S_Holy08', None, 1, 1), relic_giant=('S_Buff11', None, 1, 1), relic_thorns=('S_Earth04', None, 1, 1), relic_vital=('S_Holy01', None, 1, 1), relic_storm=('S_Thunder03', None, 1, 1),
     relic_ghost=('S_Wind06', None, 1, 1), relic_flame=('S_Fire07', None, 1, 1), relic_aegis=('S_Holy09', None, 1, 1), relic_breath=('S_Shadow07', None, 1, 1), relic_glass=('S_Ice04', None, 1, 1),
-    orb=('S_Shadow02', .76, 1.6, 1.7), rune=('S_Shadow13', None, 1, 1),
-    fish_silver=('I_C_RawFish', None, 1, 1), fish_ember=('I_C_RawFish', .04, 1.0, 1.05), fish_moon=('I_C_RawFish', .72, .8, 1.15), fish_gold=('I_C_RawFish', .12, 1.0, 1.25),
-    mat_solar=('I_Crystal01', .12, .95, 1.35), food_soup=('I_C_Fish', None, 1, 1),
+    rune_tide=('S_Water07', None, 1, 1), orb=('S_Shadow02', .76, 1.6, 1.7), rune=('S_Shadow13', None, 1, 1),
+    mat_solar=('I_Crystal01', .12, .95, 1.35),
     chest_quartz=('A_Armour03', .76, .6, 1.25), cape_quartz=('I_Fabric', .78, .7, 1.2), nexus_quartz=('I_Amethist', None, 1, 1))
 
 

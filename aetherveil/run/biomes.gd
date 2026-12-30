@@ -79,6 +79,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 			[Vector2(-215, -300), [&"coral_sentinel", &"ether_medusa"]], [Vector2(0, -355), [&"coral_sentinel!"]],
 		],
 		"chests": [Vector2(-370, -40), Vector2(350, -20), Vector2(600, -240)],
+		"fishing": [Vector2(176, -40), Vector2(-356, -304), Vector2(260, -228), Vector2(-40, -324)],
 	},
 }
 
