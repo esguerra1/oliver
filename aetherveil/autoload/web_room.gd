@@ -191,6 +191,10 @@ func _receive(text: String) -> void:
 		"OFFER":
 			var id := int(str(meta.get("id", 0)))
 			var who := str(meta.get("who", from))
+			if meta.has("no") and not _hosting and from == PREFIX + code:
+				_fail("La sala %s está llena (%d jugadores)." % [code, NetworkManager.MAX_PLAYERS] if meta.no == "full"
+						else "Tu versión (%s) y la de la sala (%s) no coinciden: cierren y vuelvan a abrir el juego." % [version(), meta.get("v", "?")])
+				return
 			if not _hosting or id <= 1:
 				return
 			# La misma petición otra vez: no le llegó la respuesta.
@@ -215,10 +219,7 @@ func _receive(text: String) -> void:
 				if link != null:
 					link.set_remote_description("offer", message.sdp)
 		"ANSWER":
-			if meta.has("no") and not _hosting:
-				_fail("La sala %s está llena (%d jugadores)." % [code, NetworkManager.MAX_PLAYERS] if meta.no == "full"
-						else "Tu versión (%s) y la de la sala (%s) no coinciden: cierren y vuelvan a abrir el juego." % [version(), meta.get("v", "?")])
-			elif _links.has(from) and not _answered:
+			if _links.has(from) and not _answered:
 				_answered = true
 				_waiting = LINK_TIMEOUT
 				waiting.emit("Sala %s encontrada: conectando…" % code)
@@ -268,9 +269,9 @@ func _send(type: String, to: String, payload: Dictionary) -> void:
 		_socket.send_text(text)
 
 
-## No puede entrar: se le dice por qué. El servidor exige una descripción de verdad, así que se le devuelve la suya.
+## No puede entrar: se le dice por qué, en una OFFER (la única que admite datos propios) con su misma descripción.
 func _refuse(to: String, message: Dictionary, why: Dictionary) -> void:
-	_socket.send_text(PeerTalk.envelope("ANSWER", to, PeerTalk.answer(message.sdp, message.id, why)))
+	_socket.send_text(PeerTalk.envelope("OFFER", to, PeerTalk.offer(message.sdp, message.id, why)))
 
 
 func _repeat(to: String) -> void:

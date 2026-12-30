@@ -1,7 +1,10 @@
 // Servidor PeerJS local tan estricto como el público: corta a quien no use la forma exacta de su librería (medida el 2026-12-30).
 //   node tests/peer_strict.js [puerto]      (necesita `npm install peer`)
+const FIELDS = { ANSWER: ['sdp', 'type', 'connectionId', 'browser'], CANDIDATE: ['candidate', 'type', 'connectionId'] };
 const ok = (m) => {
-	const p = m.payload || {}, base = p.type === 'data' && typeof p.connectionId === 'string';
+	const p = m.payload || {}, extra = FIELDS[m.type] && Object.keys(p).some((k) => !FIELDS[m.type].includes(k));
+	if (extra) return false;
+	const base = p.type === 'data' && typeof p.connectionId === 'string';
 	if (m.type === 'HEARTBEAT') return true;
 	if (m.type === 'OFFER') return base && p.sdp && p.sdp.type === 'offer' && /^v=0[\s\S]*m=/.test(p.sdp.sdp) && typeof p.label === 'string' && typeof p.serialization === 'string';
 	if (m.type === 'ANSWER') return base && p.sdp && p.sdp.type === 'answer' && /^v=0[\s\S]*m=/.test(p.sdp.sdp);
@@ -16,7 +19,7 @@ module.exports = (port, lib = 'peer') => {
 		real.on('connection', (socket) => {
 			const emit = socket.emit.bind(socket);
 			socket.emit = (name, ...args) => {
-				if (name === 'message' && !ok(JSON.parse(args[0]))) { console.log('MENSAJE NO VÁLIDO', String(args[0]).slice(0, 200)); socket.close(1000); return true; }
+				if (name === 'message' && !ok(JSON.parse(args[0]))) { console.log('MENSAJE NO VÁLIDO', String(args[0]).slice(0, 200)); socket.close(1008); return true; }
 				return emit(name, ...args);
 			};
 		});

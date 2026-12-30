@@ -1,7 +1,7 @@
 class_name PeerTalk
 extends RefCounted
 ## Mensajes con la forma exacta de la librería PeerJS: su servidor público valida cada campo y corta a quien no la cumpla.
-## Lo propio del juego va en «metadata», que es para eso.
+## Lo propio del juego va en el «metadata» de una OFFER: es el único mensaje que lo admite.
 
 
 static func connection_id() -> String:
@@ -12,8 +12,8 @@ static func offer(sdp: String, id: String, metadata: Dictionary) -> Dictionary:
 	return { "sdp": { "type": "offer", "sdp": sdp }, "type": "data", "connectionId": id, "label": id, "reliable": true, "serialization": "raw", "metadata": metadata }
 
 
-static func answer(sdp: String, id: String, metadata: Dictionary = {}) -> Dictionary:
-	return { "sdp": { "type": "answer", "sdp": sdp }, "type": "data", "connectionId": id, "metadata": metadata }
+static func answer(sdp: String, id: String) -> Dictionary:
+	return { "sdp": { "type": "answer", "sdp": sdp }, "type": "data", "connectionId": id }
 
 
 static func candidate(media: String, index: int, title: String, id: String) -> Dictionary:

@@ -4,10 +4,12 @@
 cd "$(dirname "$0")/.." || exit 1
 log=$(mktemp)
 run() { exec "${GODOT:-godot}" --headless --path . -- --no-save "$@"; }
-run --hub > /dev/null 2>&1 & host=$!
-sleep 3
+first=$(mktemp)
+run --hub --report > "$first" 2>&1 & host=$!
+until grep -q "session_started" "$first" || (( ++n > 60 )); do sleep 0.5; done
 run --join=127.0.0.1 --report > "$log" 2>&1 & guest=$!
-sleep 5
+until grep -q "session_started" "$log" || (( ++m > 60 )); do sleep 0.5; done
+sleep 2
 kill -9 $host
 until grep -q "session_ended" "$log" || (( ++i > 50 )); do sleep 1; done
 run --hub > /dev/null 2>&1 & host=$!

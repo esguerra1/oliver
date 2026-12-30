@@ -1,0 +1,30 @@
+#!/bin/bash
+# Pruebas del juego, a la vez y cada una en su propia red:   tools/test/run.sh [game maps net weather biomes progress social rejoin]
+# Resume cada una y sale con 1 si algo falla. Con todas tarda cerca de un minuto.
+. "$(dirname "$0")/env.sh"
+L=$VELO_TMP/log; export L
+export LO='import socket,fcntl,struct;s=socket.socket();r=struct.pack("16sh",b"lo",1);fcntl.ioctl(s,0x8914,r+b"\0"*14)'
+rm -f "$L"/t_*.txt
+# one <registro> <segundos> <escena> [argumentos]
+one() { local log=$1 limit=$2 scene=$3; shift 3; timeout "$limit" "$GODOT" --headless --path . $FAST "res://tests/$scene.tscn" -- "$@" > "$L/t_$log.txt" 2>&1; echo "salida=$?" >> "$L/t_$log.txt"; }
+export -f one
+# solo <orden>: con red propia, para que no choquen los puertos
+solo() { unshare -n bash -c "python3 -c \"\$LO\"; $1"; }
+game() { solo 'FAST="--fixed-fps 60" one game 200 game_smoke --no-save'; }
+maps() { for k in grove cinder dunes; do solo "one map_$k 40 map_smoke --map=$k" & done; wait; }
+net() { solo 'one net_host 45 net_smoke --host --race=cinderforged & sleep 1; one net_guest 45 net_smoke --join=127.0.0.1 --race=noctalid; wait'; }
+weather() { solo 'one weather_host 55 weather_smoke --host --race=cinderforged & sleep 1; one weather_guest 55 weather_smoke --join=127.0.0.1 --race=galid & sleep 6; one weather_late 30 weather_smoke --join=127.0.0.1 --late; wait'; }
+biomes() { for k in cinder dunes; do solo "FAST='--fixed-fps 60' one biome_$k 150 biome_smoke --no-save --biome=$k" & done; wait; }
+progress() { solo 'FAST="--fixed-fps 60" one progress 90 progress_smoke --no-save'; }
+social() { solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--relay=ws://127.0.0.1:9101/mqtt --no-save"
+	one social_ana 85 social_smoke $A --who=ana --hub & P1=$!; sleep 1; one social_beto 85 social_smoke $A --who=beto --join=127.0.0.1 & P2=$!
+	one social_carla 85 social_smoke $A --who=carla; wait $P1 $P2; kill $B'; }
+rejoin() { solo 'tests/rejoin_smoke.sh > "$L/t_rejoin.txt" 2>&1; echo "salida=$?" >> "$L/t_rejoin.txt"'; }
+for t in ${*:-game maps net weather biomes progress social rejoin}; do $t & done; wait
+bad=0
+for f in "$L"/t_*.txt; do
+	code=$(grep -o 'salida=.*' "$f" | cut -d= -f2); [ "$code" = 0 ] && ! grep -q FALLA "$f" || bad=1
+	echo "== $(basename "$f" .txt | cut -c3-): $(grep -c 'OK  ' "$f") OK, salida $code"
+	grep -vE "$NOISE|OK  |salida=" "$f" | awk '!s[$0]++' | head -12
+done
+[ $bad = 0 ] && echo "TODO BIEN" || { echo "HAY FALLOS"; exit 1; }

@@ -1,0 +1,41 @@
+---
+name: arte-y-efectos
+description: "Arte pixel, animaciones, partículas, luz, clima, sonido e interfaz de Velo de Éter. Úsala al dibujar o mejorar personajes, enemigos, armas, mapas, efectos, menús o sonidos, o cuando algo se vea genérico, plano, confuso o sin vida."
+---
+
+# Arte, efectos y sonido
+
+## Antes de dibujar, una línea de cada cosa
+Emoción de la zona · formas (redondas para lo amable, puntas para el peligro) · paleta con papeles (jugador, amenaza, suelo, acento) ·
+**un detalle propio** que no tenga ninguna otra zona.
+
+## Leerse de un vistazo
+- Jugador y peligros, lo más claro o lo más oscuro; el fondo, en una franja de tonos más estrecha. El detalle va en caras, bordes y lo
+  importante, no detrás de la acción.
+- Cada criatura tiene **silueta propia**, no la misma recoloreada. Prueba: píntala de negro a tamaño de juego; ¿se reconoce?
+- Sombras hacia tonos fríos, luces hacia cálidos (al revés si la zona lo pide).
+- Una sola densidad de píxel, un estilo de contorno y una luz. Sin suavizado ni cámara entre píxeles.
+- El rojo de aviso es solo para peligro. Lo que se dice con color se dice también con forma o icono.
+- Nunca emojis ni símbolos de letra como dibujo.
+
+## Animar
+- Anticipación, acción y remate; el cuerpo se estira al salir y se aplasta al caer. Tela, pelo y armas llegan un poco después.
+- Más dibujos donde se decide algo (aviso, golpe); menos en los trayectos.
+- Todo lo quieto respira: antorchas, hierba, agua, mascotas, personajes en espera.
+
+## Efectos y clima
+- Cada golpe deja polvo, chispas o trozos **del material** golpeado. Todo entra y sale; nada aparece ni desaparece de golpe.
+- El clima se mueve en capas (cerca y lejos) y toca el suelo y al personaje: ceniza, arena, nieve.
+- Cada efecto tiene presupuesto. En gráficos bajos hay menos partículas, pero los avisos se ven igual. Mide con `rendimiento`.
+
+## Sonido
+Toda acción suena. Lo repetido lleva 2–3 variantes o el tono algo cambiado. Lo raro y lo peligroso tienen sonido propio, y la música baja
+cuando importan.
+
+## Interfaz
+A 480x270 y con el pulgar: botones grandes en las esquinas, lo importante sin abrir ventanas, y cada toque responde al momento. Contempla
+vacío, cargando, error y desactivado.
+
+## Dónde
+Personajes y armas en `tools/characters/`, mapas en `tools/world/`, efectos en `fx/`. Las hojas se generan con guiones: cambia el guion, no la
+imagen. Mira siempre el resultado con `tools/test/capture.sh`.
