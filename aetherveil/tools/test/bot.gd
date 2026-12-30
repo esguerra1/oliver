@@ -22,7 +22,7 @@ func _play() -> void:
 		await w(1.5)
 		for service in [&"forge", &"shop", &"tavern", &"inventory", &"talents", &"contracts", &"pause"]:
 			main.ui.open_service(service, null); await w(0.25); main.ui.close()
-		main.arena.travel([&"dunes", &"cinder", &"grove"][lap % 3]); await w(4.0)
+		main.arena.travel([&"quartz", &"sunken", &"cinder", &"dunes", &"grove"][lap % 5]); await w(4.0)
 		print("BOT vuelta ", lap, " ", main.arena.map.map_id, " ", race, " t=", int(Time.get_ticks_msec() / 1000.0))
 		for id: StringName in main.arena.run.biome.monoliths:
 			if me() == null: break
