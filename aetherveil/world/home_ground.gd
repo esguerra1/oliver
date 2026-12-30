@@ -244,7 +244,7 @@ func _furnish(level: int) -> void:
 func _dress(at: Vector2) -> void:
 	var shown: Dictionary = _shown.mannequin
 	if not shown.is_empty():
-		var figure := CharacterVisual.portrait(RaceDB.get_race(StringName(shown.race)).sheet, StringName(shown.weapon))
+		var figure := CharacterVisual.portrait(StringName(shown.race), StringName(shown.weapon), Appearance.unpack(shown.a, StringName(shown.race)))
 		figure.position = at + Vector2(0, 1) # detrás queda la peana
 		figure.lift = 8.0
 		figure.modulate = Color(0.86, 0.8, 0.94)

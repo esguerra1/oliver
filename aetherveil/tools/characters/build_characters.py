@@ -5,6 +5,7 @@
 Esqueleto, sombreado y prendas base: figure.py de nb3-pixel-craft (código MIT, arte CC0). Aquí se definen las razas,
 las armas y las poses de combate. Cada hoja tiene 5 filas (S, SE, E, NE, N; el oeste es el espejo) y las columnas de
 COLUMNS, que deben coincidir con CharacterVisual.CLIPS. Cuerpo y arma usan la misma celda: se superponen sin ajustes.
+Los rasgos (sombrero, orejas, corona…), accesorios y ojos van aparte: appearance.png y head_anchors.gd.
 """
 import math
 import os
@@ -29,7 +30,8 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     violet='#5b2a86 #8a3fc0 #b968ec #e6a8ff #38195a', ice='#3f7fb5 #69b4dd #a6e4f5 #ecfeff #2a5486',
     frost='#7f93c4 #aebfe2 #dbe6f7 #ffffff #55659a', deep='#22406f #315f98 #4a8bc2 #82c1e6 #172a4d',
     steel='#4a5470 #7886a3 #b0bfd3 #eef6ff #2b3148', wood='#45291f #6b412b #93613b #c08f57 #2a1716',
-    cyan='#1c8fa8 #2fc6d2 #7ff2ea #e0fffa #125a78').items()})
+    cyan='#1c8fa8 #2fc6d2 #7ff2ea #e0fffa #125a78', scarf='#7a2038 #b23048 #dd5a5a #ff9a80 #4d1430',
+    trait='#ff0000 #ff0001 #ff0002 #ff0003 #ff0004').items()})
 F.NAMES[:] = list(F.MAT)
 
 
@@ -209,10 +211,6 @@ def mycelid(R, J, y):
     belt(R, J, y, 'bark', 'cyan')
     for s in (-1, 1):                                                       # hombreras de hongos
         R.ell(add(J['arm'][0 if s > 0 else 1][0], (s * 1.2, 2.2, 0)), (4.6, 2.4, 4.4), y, CHEST + G + 1, 'cap', .6)
-    h = J['head']
-    dots = lambda a, b, c: (np.sin(a * 5.2 + 1.1) * np.sin(c * 5.2 + .4) > .52) & (b < .93)
-    R.ell(add(h, (0, 5.0, -.5)), (11.4, 1.9, 11.0), y, HEAD + G + 1, 'spot', .3)      # láminas
-    R.ell(add(h, (0, 6.4, -.9)), (14.2, 9.2, 13.6), y, HEAD + G, ('cap', dots, 'spot'), .9, keep=lambda a, b, c: b > -.05)
 
 
 def cinderforged(R, J, y):
@@ -229,9 +227,6 @@ def cinderforged(R, J, y):
         R.ell(add(sh, (s * 2.0, 5.2, 0)), (2.0, 2.4, 2.0), y, CHEST + G + 4, 'ember', 1.)
         R.cap(mix(e, w, .15), mix(e, w, .75), 3.9, 3.7, y, ARM + G + i, 'iron', .4)
     h = J['head']
-    F.hair_short(R, J, y, 'ember')
-    for x, z, t in ((0, 3, 6), (-3.4, 0, 5), (3.4, 0, 5), (0, -4, 6.5)):                        # llamas
-        R.cap(add(h, (x, 7, z)), add(h, (x * 1.15, 8.5 + t, z - 2.5)), 3.4, 1.1, y, HEAD + G, 'ember', .6)
     R.ell(add(h, (0, -6.4, 4.4)), (5.8, 3.4, 5.0), y, HEAD + G + 1, 'iron', .8)                 # barba de hierro
 
 
@@ -248,9 +243,6 @@ def noctalid(R, J, y):
     h = J['head']
     hood = lambda a, b, c: ~((c > .22) & (b < .50 - .2 * np.abs(a)) & (b > -.86) & (np.abs(a) < .80))
     R.ell(add(h, (0, .8, -.6)), (10.9, 10.4, 10.4), y, HEAD + G, 'night', .6, keep=hood)
-    for s in (-1, 1):                                                                          # orejas
-        R.cap(add(h, (s * 6.4, 7, -.5)), add(h, (s * 10.6, 17, -2.5)), 3.7, .9, y, HEAD + G, 'night', .7)
-        R.cap(add(h, (s * 7.0, 8.6, 1.4)), add(h, (s * 9.6, 14, -.6)), 1.7, .6, y, HEAD + G + 1, 'violet', 1.4)
     R.ell(add(J['neck'], (0, .3, .4)), (6.2, 2.5, 6.0), y, CHEST + G + 1, 'violet', .6)
 
 
@@ -264,32 +256,202 @@ def galid(R, J, y):
     R.cap(add(n, (3, 0, -5)), add(n, (5 + sway * 3, -13, -13 - abs(sway))), 2.6, 1.7, y, CHEST + G + 1, 'deep', .5)
     h = J['head']
     F.hair_bob(R, J, y, 'ice')
-    for x, yy, z, tx, ty, tz in ((-4, 7, 3, -7, 15, 1), (0, 8.5, 3.4, 0, 18.5, 2), (4, 7, 3, 7, 15, 1), (0, 7, -5, 0, 14, -9)):
-        R.cap(add(h, (x, yy, z)), add(h, (tx, ty, tz)), 2.3, .8, y, HEAD + G + 1, 'cyan', .8)   # corona de hielo
 
 
-# piel, ropa interior y ojos (color, brillo) de cada raza
+# ---------------------------------------------------------------- rasgos: cuatro por raza, sujetos a la cabeza
+# Se pintan aparte (assets/characters/appearance.png) y el juego los pone encima del cuerpo: así una raza no necesita otra hoja
+# entera por cada sombrero. 'trait' es el tono que elige el jugador; lo demás lleva su color.
+T = 300                           # partes de los rasgos
+spikes = lambda R, h, y, mat, bias, *rows: [R.cap(add(h, a), add(h, b), ra, rb, y, T, mat, bias) for a, b, ra, rb in rows]
+
+
+def trait_mycelid(R, J, y, style):
+    h = J['head']
+    dots = lambda a, b, c: (np.sin(a * 5.2 + 1.1) * np.sin(c * 5.2 + .4) > .52) & (b < .93)
+    if style == 0:                                                          # clásico
+        R.ell(add(h, (0, 5.0, -.5)), (11.4, 1.9, 11.0), y, T + 1, 'spot', .3)
+        R.ell(add(h, (0, 6.4, -.9)), (14.2, 9.2, 13.6), y, T, ('trait', dots, 'spot'), .9, keep=lambda a, b, c: b > -.05)
+    elif style == 1:                                                        # campana alta, torcida en la punta
+        R.ell(add(h, (0, 4.4, -.5)), (11.8, 1.8, 11.4), y, T + 1, 'spot', .3)
+        for i in range(12):
+            u = i / 11
+            R.ell(add(h, (2.6 * u * u, 5.4 + 13 * u, -1 - 1.5 * u)), (12.2 * (1 - u) ** .8 + 2.2, 3.4, 11.8 * (1 - u) ** .8 + 2.2), y, T, ('trait', lambda a, b, c: np.sin(a * 6 + 1) * np.sin(c * 6) > .7, 'spot') if i < 6 else 'trait', .9)
+    elif style == 2:                                                        # racimo de setas
+        for x, z, t, w in ((0, 0, 9.5, 7.4), (-7.2, 1.5, 5.4, 5.4), (7.2, 0, 6.4, 5.0), (3.2, 5.4, 4.8, 4.4), (-3, -6.5, 6.6, 5.4)):
+            R.cap(add(h, (x * .8, 5, z)), add(h, (x, 6 + t, z)), 2.0, 1.7, y, T + 1, 'spot', .6)
+            R.ell(add(h, (x, 6.4 + t, z)), (w, w * .72, w), y, T + (2 if x else 0), ('trait', dots, 'spot'), 1.2, keep=lambda a, b, c: b > -.2)
+    else:                                                                   # sombrilla plana con gotas de luz
+        R.ell(add(h, (0, 7.6, -.5)), (16.4, 4.6, 14.6), y, T, ('trait', lambda a, b, c: np.abs(np.hypot(a, c) - .62) < .07, 'spot'), 1.0, keep=lambda a, b, c: b > -.3)
+        R.ell(add(h, (0, 10.6, -.5)), (4.6, 3.6, 4.6), y, T + 2, 'trait', 1.4)
+        for q in range(8):
+            a = q / 8 * 2 * math.pi + .2
+            R.cap(add(h, (14.4 * math.cos(a), 6.2, 12.8 * math.sin(a) - .5)), add(h, (14.4 * math.cos(a), 3.4, 12.8 * math.sin(a) - .5)), 1.1, 1.3, y, T + 1, 'cyan', 1.2)
+
+
+def trait_cinderforged(R, J, y, style):
+    h = J['head']
+    if style == 0:                                                          # melena de llamas
+        F.hair_short(R, dict(head=h), y, 'trait')
+        spikes(R, h, y, 'trait', .6, *[((x, 7, z), (x * 1.15, 8.5 + t, z - 2.5), 3.4, 1.1) for x, z, t in ((0, 3, 6), (-3.4, 0, 5), (3.4, 0, 5), (0, -4, 6.5))])
+    elif style == 1:                                                        # cresta
+        spikes(R, h, y, 'trait', .8, *[((0, 6.5 - abs(z) * .12, z), (0, 12.5 + t, z - 3.4), 3.0, .9) for z, t in ((6.6, 1.5), (3, 4.5), (-1, 6), (-5, 4), (-8, 0))])
+    elif style == 2:                                                        # cuernos de brasa con aro de hierro
+        R.ell(add(h, (0, 4.2, -.4)), (10.2, 1.9, 9.9), y, T + 1, 'iron', 1.)
+        for s in (-1, 1):
+            pts = [add(h, (s * (7.5 + 6.5 * math.sin(u * 2.2)), 5.5 + 12.5 * u, 1.5 - 1.5 * u)) for u in np.linspace(0, 1, 8)]
+            for i, (a, b) in enumerate(zip(pts, pts[1:])):
+                R.cap(a, b, 3.1 - i * .34, 2.8 - i * .34, y, T, 'trait', 1.0, n=5)
+    else:                                                                   # corona de forja
+        R.ell(add(h, (0, 6.6, -.4)), (10.0, 2.6, 9.7), y, T + 1, 'iron', 1.)
+        for q in range(8):
+            a = q / 8 * 2 * math.pi + math.pi / 2
+            p = (9.2 * math.cos(a), 0, 8.9 * math.sin(a) - .4)
+            R.cap(add(h, (p[0], 7, p[2])), add(h, (p[0] * 1.08, 12.5 + (q % 2 == 0) * 2.4, p[2] * 1.08)), 2.2, .9, y, T + 1, 'iron', 1.)
+            if q % 2 == 0:
+                R.ell(add(h, (p[0] * 1.08, 7.4, p[2] * 1.08)), (2.0, 2.0, 2.0), y, T, 'trait', 2.4)
+
+
+def trait_noctalid(R, J, y, style):
+    h = J['head']
+    for s in (-1, 1):
+        if style == 0:                                                      # orejas en punta
+            R.cap(add(h, (s * 6.4, 7, -.5)), add(h, (s * 10.6, 17, -2.5)), 3.7, .9, y, T + 1, 'night', .7)
+            R.cap(add(h, (s * 7.0, 8.6, 1.4)), add(h, (s * 9.6, 14, -.6)), 1.7, .6, y, T, 'trait', 1.4)
+        elif style == 1:                                                    # largas y caídas
+            pts = [add(h, (s * (5.5 + 9.5 * u), 8.5 + 10 * math.sin(u * 2.7), -1 - 2 * u)) for u in np.linspace(0, 1, 9)]
+            for i, (a, b) in enumerate(zip(pts, pts[1:])):
+                R.cap(a, b, 3.2 - .08 * i, 3.2 - .1 * i, y, T + 1, 'night', .7, n=4)
+                if 1 < i < 8:
+                    R.cap(add(a, (0, 0, 2.6)), add(b, (0, 0, 2.6)), 1.4, 1.4, y, T, 'trait', 1.4, n=4)
+        elif style == 2:                                                    # anchas, de zorro, con mechón
+            for t in np.linspace(-1, 1, 5):
+                R.cap(add(h, (s * (7.2 + 3.4 * t), 6.4 - abs(t), -.5)), add(h, (s * 9.4, 16.5, -1.5)), 2.6, .9, y, T + 1, 'night', .7)
+                R.cap(add(h, (s * (7.6 + 1.7 * t), 7.6, 1.6)), add(h, (s * 9.0, 13, .4)), 1.5, .6, y, T, 'trait', 1.5)
+            R.cap(add(h, (0, 9, 5)), add(h, (0, 13, 3)), 2.2, .7, y, T, 'trait', 1.2)
+        else:                                                               # cuernos lunares
+            pts = [add(h, (s * (5.2 + 7.6 * math.sin(u * 2.6)), 7.5 + 13 * u, 1 - 4 * u)) for u in np.linspace(0, 1, 9)]
+            for i, (a, b) in enumerate(zip(pts, pts[1:])):
+                R.cap(a, b, 2.9 - .27 * i, 2.7 - .27 * i, y, T + (i % 2), 'trait' if i % 2 == 0 else 'night', 1.0, n=4)
+
+
+def trait_galid(R, J, y, style):
+    h = J['head']
+    if style == 0:                                                          # corona de hielo
+        spikes(R, h, y, 'trait', .8, *[(a, b, 2.3, .8) for a, b in (((-4, 7, 3), (-7, 15, 1)), ((0, 8.5, 3.4), (0, 18.5, 2)), ((4, 7, 3), (7, 15, 1)), ((0, 7, -5), (0, 14, -9)))])
+    elif style == 1:                                                        # astas de escarcha
+        for s in (-1, 1):
+            spikes(R, h, y, 'trait', 1., ((s * 5, 8, 0), (s * 8.4, 13, -1), 2.0, 1.7), ((s * 8.4, 13, -1), (s * 8.8, 20, -2), 1.7, .8), ((s * 8, 12.4, -1), (s * 13.6, 15.4, 0), 1.5, .8), ((s * 8.5, 16, -1.4), (s * 12, 19.6, -1), 1.3, .7))
+    elif style == 2:                                                        # diadema con gema
+        R.ell(add(h, (0, 5.0, -.2)), (11.0, 1.6, 10.6), y, T + 1, 'gold', 1.4)
+        R.ell(add(h, (0, 6.4, 10.0)), (2.9, 3.6, 2.0), y, T, 'trait', 3.)
+        for s in (-1, 1):
+            R.ell(add(h, (s * 7.4, 6.0, 7.6)), (1.8, 2.2, 1.8), y, T, 'trait', 2.4)
+            spikes(R, h, y, 'trait', 1., ((s * 10, 5.5, 0), (s * 13.4, 12.5, -4), 2.2, .7))
+    else:                                                                   # halo de cristales que flota tras la cabeza
+        for q in range(9):
+            a = math.pi * (q / 8)
+            c, s = math.cos(a), math.sin(a)
+            R.cap(add(h, (c * 11.5, 1.5 + s * 10.5, -5)), add(h, (c * (15 + 2.4 * (q % 2 == 0)), 1.5 + s * (14.4 + 3 * (q % 2 == 0)), -6.5)), 1.9, .7, y, T, 'trait', .6)
+
+
+# accesorios: 0 ninguno; los pequeños (cicatriz, gafas) son píxeles sueltos porque a este tamaño una forma redonda los emborrona
+def scarf(R, J, y):
+    h = J['head']
+    R.ell(add(h, (0, -.4, .2)), (10.2, 9.7, 9.9), y, T + 1, ('scarf', lambda a, b, c: np.abs(b + .62) < .07, 'cream'), 3., keep=lambda a, b, c: (b < -.02 - .12 * c) & (b > -.95) & (c > -.55))
+
+
+def earrings(R, J, y):
+    for s in (-1, 1):
+        R.ell(add(J['head'], (s * 10.4, -5.0, 1.0)), (1.6, 1.6, 1.6), y, T + 1, 'gold', 4.)
+        R.ell(add(J['head'], (s * 10.8, -8.2, 1.0)), (1.8, 2.2, 1.8), y, T + 2, 'gold', 4.)
+
+
+PIXELS = {                        # respecto al centro de la cabeza: (x, y, color)
+    'scar': {0: [(-5, -1, 0), (-4, -1, 1), (-5, 0, 1), (-4, 0, 0), (-3, 3, 0), (-2, 3, 1), (-3, 4, 1), (-2, 4, 0), (-2, 5, 0), (-1, 5, 1), (-1, 6, 0)], 45: [(-1, -1, 0), (0, -1, 1), (-1, 0, 1), (0, 0, 0), (1, 3, 0), (2, 3, 1), (1, 4, 1), (2, 4, 0), (2, 5, 0), (3, 5, 1), (3, 6, 0)], 90: []},
+    'glasses': {0: [(x + d, r, 2) for x in (-5, 1) for d in range(4) for r in (0, 4)] + [(x, r, 2) for x in (-6, -1, 0, 5) for r in (1, 2, 3)] + [(-2, 1, 4), (4, 1, 4), (-5, 3, 3), (1, 3, 3)],
+                45: [(x + d, r, 2) for x in (-1, 4) for d in range(3) for r in (0, 4)] + [(x, r, 2) for x in (-2, 2, 3, 7) for r in (1, 2, 3)] + [(-3, 1, 2), (-4, 1, 2), (6, 1, 4)],
+                90: [(3 + d, r, 2) for d in range(4) for r in (0, 4)] + [(2, r, 2) for r in (1, 2, 3)] + [(x, 1, 2) for x in range(-5, 2)] + [(6, 1, 4)]}}
+PIXEL_COLORS = ('#8a3340', '#f0a49c', '#3a2432', '#7ff0ff', '#ffffff')
+TRAITS = dict(mycelid=trait_mycelid, cinderforged=trait_cinderforged, noctalid=trait_noctalid, galid=trait_galid)
+ANCHOR, BOX = (24, 30), 48        # dónde queda la cabeza en cada casilla de appearance.png
+
+
+def head_pixel(J, yaw):
+    q, w = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+    h = [c * SCALE for c in J['head']]
+    return int(round(CELL / 2 + h[2] * q + h[0] * w)), int(round(F.FOOT - h[1] * F.COS + (h[2] * w - h[0] * q) * F.SIN))
+
+
+def layer(race, yaw, put):
+    """Lo que cambia en la cabeza al poner una prenda, con sus bordes: el cuerpo de la raza hace de molde."""
+    def draw(extra):
+        J = idle(0, yaw)
+        R = Raster()
+        F.MAT['skin'], F.MAT['teal'] = [F.hx(c) for c in RACES[race][1].split()], F.MAT[RACES[race][2]]
+        F.body(R, J, yaw)
+        RACES[race][0](R, J, math.radians(yaw))
+        if extra:
+            put(R, J, math.radians(yaw))
+        o, part, _ = R.draw(yaw in (0, 180))
+        return o, part, head_pixel(J, yaw)
+    bare, _, _ = draw(False)
+    full, part, (x, y) = draw(True)
+    full[~((part >= T) | (bare != full).any(-1))] = 0
+    x0, y0 = x - ANCHOR[0], y - ANCHOR[1]
+    return full[y0:y0 + BOX, x0:x0 + BOX]
+
+
+def appearance():
+    """appearance.png: por raza, 4 rasgos + pañuelo + cicatriz + gafas + aretes + busto; 5 filas de direcciones."""
+    out = np.zeros((BOX * len(YAWS), BOX * 9 * len(RACES), 4), np.uint8)
+    for i, race in enumerate(RACES):
+        for r, yaw in enumerate(YAWS):
+            cells = [layer(race, yaw, lambda R, J, y, q=q: TRAITS[race](R, J, y, q)) for q in range(4)] + [layer(race, yaw, scarf)]
+            for kind in ('scar', 'glasses'):
+                c = np.zeros((BOX, BOX, 4), np.uint8)
+                for x, y, k in PIXELS[kind].get(yaw, ()):
+                    c[ANCHOR[1] + 1 + y, ANCHOR[0] + x] = (*F.hx(PIXEL_COLORS[k]), 255)
+                cells.append(c)
+            cells.append(layer(race, yaw, earrings))
+            J = idle(0, yaw)
+            o = race_cell(RACES[race][0])(J, yaw)
+            x, y = head_pixel(J, yaw)
+            cells.append(o[y - ANCHOR[1]:y - ANCHOR[1] + BOX, x - ANCHOR[0]:x - ANCHOR[0] + BOX])
+            for q, c in enumerate(cells):
+                out[r * BOX:(r + 1) * BOX, (i * 9 + q) * BOX:(i * 9 + q + 1) * BOX] = c
+    path = os.path.normpath(os.path.join(ASSETS, 'characters', 'appearance.png'))
+    Image.fromarray(out).save(path, optimize=True)
+    print(os.path.relpath(path), out.shape)
+
+
+def anchors():
+    """head_anchors.gd: dónde está la cabeza en cada fotograma y qué ojos quedan a la vista (bit 1 izquierdo, bit 2 derecho)."""
+    at, seen = [], {race: [] for race in RACES}
+    for yaw in YAWS:
+        for J in columns(yaw):
+            x, y = head_pixel(J, yaw)
+            at += [x, y]
+            for race, (wear, skin, under, _) in RACES.items():
+                R = Raster()
+                F.body(R, J, yaw)
+                wear(R, J, math.radians(yaw))
+                part, bits = R.draw(yaw in (0, 180))[1], 0
+                for bit, dx in ((1, {0: -4, 45: 0}.get(yaw)), (2, {0: 2, 45: 4, 90: 4}.get(yaw))):
+                    if dx is not None and (part[y + 1:y + 4, x + dx:x + dx + 2] == HEAD).sum() >= 4:
+                        bits |= bit
+                seen[race].append(bits)
+    lines = ['class_name HeadAnchors', 'extends RefCounted', '## Generado por tools/characters/build_characters.py: no se edita a mano.', '## Cabeza de cada fotograma (x, y en su celda, fila a fila) y ojos a la vista por raza (1 izquierdo, 2 derecho).', '',
+             'static var AT: PackedByteArray = PackedByteArray([%s])' % ', '.join(map(str, at)), 'static var EYES: Dictionary[StringName, PackedByteArray] = {']
+    lines += ['	&"%s": PackedByteArray([%s]),' % (race, ', '.join(map(str, bits))) for race, bits in seen.items()] + ['}', '']
+    open(os.path.join(ASSETS, '..', 'entities', 'player', 'head_anchors.gd'), 'w').write('\n'.join(lines))
+
+
+# piel, ropa interior y ojos (color, brillo) de cada raza; los ojos los pinta el juego (Appearance), aquí quedan de referencia
 RACES = dict(
     mycelid=(mycelid, '#a8907c #d2bba0 #f0dfc4 #fff6e4 #7c5f5a', 'moss', ('#2e1824', '#2e1824')),
     cinderforged=(cinderforged, '#3a2830 #58404a #7b5c62 #a68484 #22161f', 'iron', ('#ffb23d', '#fff0a0')),
     noctalid=(noctalid, '#4d3c70 #6d5a98 #9280bd #bcabdd #2e2348', 'night', ('#ffd84a', '#fffbd0')),
     galid=(galid, '#7fa3cc #a9cbe6 #d3ebf7 #f5feff #557aa8', 'deep', ('#1f4f9c', '#7ff2ea')))
-
-
-def eyes(o, part, J, yaw, color):
-    """Dos por dos píxeles por ojo, solo donde la cara queda a la vista."""
-    if yaw > 90:
-        return
-    q, w = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
-    h = [c * SCALE for c in J['head']]
-    X = CELL / 2 + h[2] * q + h[0] * w
-    Y = F.FOOT - h[1] * F.COS + (h[2] * w - h[0] * q) * F.SIN
-    x, y = int(round(X)), int(round(Y)) + 1
-    for dx in {0: (-4, 2), 45: (0, 4), 90: (4,)}[yaw]:
-        for i in (0, 1):
-            for j in (0, 1, 2):
-                if part[y + j, x + dx + i] == HEAD:
-                    o[y + j, x + dx + i, :3] = F.hx(color[1] if j == 0 and i == 1 else color[0])
 
 
 # ---------------------------------------------------------------- armas
@@ -410,16 +572,14 @@ def sheet(cell):
     return o
 
 
-def race_cell(wear, color):
+def race_cell(wear):
     def f(J, yaw):
         R = Raster()
         F.body(R, J, yaw)
         wear(R, J, math.radians(yaw))
         if 'flask' in J:
             R.ell(add(J['flask'], (0, 3, 1)), (2.3, 3.2, 2.3), math.radians(yaw), 190, 'cap', 1.5)
-        o, part, _ = R.draw(yaw in (0, 180))
-        eyes(o, part, J, yaw, color)
-        return o
+        return R.draw(yaw in (0, 180))[0]
     return f
 
 
@@ -479,11 +639,13 @@ def icon(name):
 
 
 def build(name):
+    if name in ('appearance', 'anchors'):
+        return globals()[name]()
     if name in RACES:
         wear, skin, under, color = RACES[name]
         F.MAT['skin'] = [F.hx(c) for c in skin.split()]
         F.MAT['teal'] = F.MAT[under]
-        save('characters', name, sheet(race_cell(wear, color)))
+        save('characters', name, sheet(race_cell(wear)))
     else:
         save('weapons', name, sheet(weapon_cell(WEAPONS[name])))
         if name in ('germinal_crook', 'forge_maul', 'twin_fangs', 'boreal_trident', 'plasma_gauntlets'):
@@ -494,4 +656,4 @@ if __name__ == '__main__':
     from sys import argv
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor() as pool:
-        list(pool.map(build, argv[1:] or [*RACES, *WEAPONS]))
+        list(pool.map(build, argv[1:] or [*RACES, 'appearance', 'anchors', *WEAPONS]))

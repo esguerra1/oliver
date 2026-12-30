@@ -27,6 +27,8 @@ static func enemy_defeated(enemy: Enemy) -> void:
 	var field := DebrisField.of(enemy)
 	if field != null:
 		field.gather(player, enemy.global_position, &"ether", 6, 14.0)
+	for i in Relics.ORBS[clampi(data.tier, 0, 3)] * (2 if enemy.elite else 1):
+		LootDrop.spawn(enemy, enemy.global_position, { "kind": &"orb" })
 	var tier := mini(3, data.tier + (1 if enemy.elite and data.tier == 0 else 0))
 	var run := RunDirector.of(enemy)
 	if run != null and run.has_mod(&"thick"):

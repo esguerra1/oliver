@@ -139,7 +139,7 @@ func card() -> Dictionary:
 	var profile := _profile()
 	return { "n": profile.player_name, "r": String(profile.race), "l": profile.level, "p": String(profile.pet), "pl": profile.pet_level(profile.pet),
 			"w": [String(profile.gear[&"weapon_1"].data().weapon_id), String(profile.gear[&"weapon_2"].data().weapon_id)],
-			"k": PlayerProfile.plain(profile.look), "g": profile.rift_best.get(0, 0.0) }
+			"a": Appearance.pack(profile.appearance()), "k": PlayerProfile.plain(profile.look), "g": profile.rift_best.get(0, 0.0) }
 
 
 # --- Presencia --------------------------------------------------------------------------------------

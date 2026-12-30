@@ -37,6 +37,9 @@ func _ready() -> void:
 		&"tears":
 			_icon = ItemDB.icon(&"tears", true)
 			_color = Color("#7fb4ff")
+		&"orb":
+			_icon = ItemDB.icon(&"orb", true)
+			_color = Color("#b9a4ff")
 		&"treat":
 			_icon = ItemDB.icon(&"treat", true)
 			_color = Color("#b07cf0")
@@ -56,7 +59,7 @@ func _physics_process(delta: float) -> void:
 	_full_notice -= delta
 	var player := PlayerController.local(self)
 	var near := player != null and player.life_state == PlayerController.LifeState.ALIVE and _age > 0.55 \
-			and player.global_position.distance_to(global_position) < (130.0 if _age > 1.2 and drop.kind in [&"amber", &"tears"] else 44.0)
+			and player.global_position.distance_to(global_position) < (INF if drop.kind == &"orb" else 130.0 if _age > 1.2 and drop.kind in [&"amber", &"tears"] else 44.0)
 	var pet: Pet = _carrier(player) if not near and _age > 0.55 else null
 	if pet != null:
 		_pull = minf(_pull + delta * 700.0, 360.0)
@@ -113,6 +116,9 @@ func _collect(player: PlayerController) -> void:
 		&"tears":
 			EconomyManager.add(EconomyManager.TEARS, drop.amount)
 			Sfx.play(&"gem", -6.0)
+		&"orb":
+			# La XP ya la contó el servidor: el orbe solo enseña adónde va.
+			Sfx.play(&"gem", -14.0, Vector2.INF, randf_range(1.5, 1.8))
 		&"treat":
 			profile.treats += 1
 			profile.changed.emit()
@@ -145,7 +151,7 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, 5.0, Color(0, 0, 0, 0.3))
 	draw_set_transform(Vector2.ZERO)
-	var small: bool = drop.kind in [&"amber", &"tears"]
+	var small: bool = drop.kind in [&"amber", &"tears", &"orb"]
 	if not small and _z <= 1.0:
 		# Haz de luz con el color de la rareza: se ve de lejos qué merece la pena.
 		var tall := 26.0 + 8.0 * sin(_age * 3.0)

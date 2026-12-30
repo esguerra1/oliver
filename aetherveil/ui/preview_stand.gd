@@ -16,8 +16,8 @@ func _init() -> void:
 
 func show_look(look: Dictionary) -> void:
 	_clear()
-	var race := RaceDB.get_race(SaveManager.profile.race)
-	_visual = CharacterVisual.portrait(race.sheet, race.weapon)
+	var profile := SaveManager.profile
+	_visual = CharacterVisual.portrait(profile.race, RaceDB.get_race(profile.race).weapon, profile.appearance())
 	add_child(_visual)
 	_visual.dress(look)
 	_place()
@@ -26,7 +26,7 @@ func show_look(look: Dictionary) -> void:
 ## Otro jugador, a partir de su tarjeta.
 func show_card(card: Dictionary) -> void:
 	_clear()
-	_visual = CharacterVisual.portrait(RaceDB.get_race(StringName(card.r)).sheet, StringName(card.w[0]) if not card.w.is_empty() else &"")
+	_visual = CharacterVisual.portrait(StringName(card.r), StringName(card.w[0]) if not card.w.is_empty() else &"", Appearance.unpack(card.a, StringName(card.r)))
 	add_child(_visual)
 	var worn := {}
 	for kind: String in card.k:

@@ -98,12 +98,10 @@ static func button(text: String, action: Callable, icon: StringName = &"") -> Bu
 
 
 ## Cabeza del personaje, como en el retrato del HUD.
-static func face(race_id: StringName) -> TextureRect:
-	var sheet := RaceDB.get_race(race_id).sheet
-	var cell := Vector2(sheet.get_size()) / Vector2(CharacterVisual.COLUMNS, CharacterVisual.ROWS)
+static func face(look: Dictionary) -> TextureRect:
 	var head := AtlasTexture.new()
-	head.atlas = sheet
-	head.region = Rect2(Vector2(cell.x * 32, 0) + Vector2(cell.x * 0.5 - 14, cell.y * 0.5 - 17), Vector2(28, 24))
+	head.atlas = Appearance.face(look)
+	head.region = Rect2(10, 14, 28, 24)
 	var node := TextureRect.new()
 	node.texture = head
 	node.custom_minimum_size = Vector2(28, 24)

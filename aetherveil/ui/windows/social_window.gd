@@ -67,7 +67,7 @@ func _row(card: Dictionary, tag: String, under: String, color: Color, buttons: A
 	frame.add_theme_stylebox_override(&"panel", UiKit.box("box", 4, 4))
 	frame.mouse_filter = MOUSE_FILTER_PASS
 	var line := HBoxContainer.new()
-	var face := UiKit.face(StringName(card.r))
+	var face := UiKit.face(Appearance.unpack(card.a, StringName(card.r)))
 	face.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and event.pressed:
 			InspectWindow.subject = { "tag": tag, "card": card }

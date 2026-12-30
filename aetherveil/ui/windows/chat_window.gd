@@ -91,10 +91,37 @@ func refresh() -> void:
 	for line: Dictionary in lines:
 		var who: String = "Tú" if line.me else line.get("who", Social.name_of(String(channel)))
 		var text := UiKit.paragraph("%s: %s%s" % [who, line.t, "  (pendiente)" if line.me and not line.get("ok", true) else ""], 326, color.lerp(Color.WHITE, 0.55) if line.me else color)
-		_log.add_child(text)
+		text.size_flags_horizontal = SIZE_EXPAND_FILL
+		text.custom_minimum_size.x = 0
+		var entry := HBoxContainer.new()
+		entry.add_child(_face(line, who))
+		entry.add_child(text)
+		_log.add_child(entry)
 	if lines.is_empty():
 		_log.add_child(UiKit.paragraph({ &"local": "Lo que digas aquí lo lee quien esté en el Hub contigo.", &"party": "Solo tu escuadrón, también en la mazmorra." }.get(channel, "Un susurro le llega cuando los dos estéis conectados."), 326))
 	_down.call_deferred()
+
+
+## Carita de quien habla, tal como se ha diseñado: de la sala, o de la tarjeta de un amigo.
+func _face(line: Dictionary, who: String) -> Control:
+	var look := {}
+	if line.me:
+		look = profile.appearance()
+	else:
+		for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
+			if player.display_name == who:
+				look = player.appearance
+		var friend: Dictionary = Social.book("friends").get(String(channel), {})
+		if look.is_empty() and friend.get("card") is Dictionary:
+			look = Appearance.unpack(friend.card.a, StringName(friend.card.r))
+	var small := AtlasTexture.new()
+	small.atlas = Appearance.face(look) if not look.is_empty() else null
+	small.region = Rect2(13, 17, 22, 19)
+	var node := TextureRect.new()
+	node.texture = small
+	node.custom_minimum_size = Vector2(22, 19)
+	node.size_flags_vertical = SIZE_SHRINK_BEGIN
+	return node
 
 
 func _down() -> void:

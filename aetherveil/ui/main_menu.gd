@@ -135,6 +135,12 @@ func _ready() -> void:
 	_pick_race(SaveManager.profile.race)
 	if NetworkManager.uses_rooms() and _address.text != "":
 		show_status("Te invitaron a la sala %s: toca «Unirse»." % _address.text)
+	var style := UiKit.big_button("Crear personaje", func() -> void:
+		_store_name()
+		open_window(&"creator"))
+	style.position = Vector2(82, 226)
+	style.size = Vector2(90, 22)
+	add_child(style)
 	var version := UiKit.label("Versión %s" % ProjectSettings.get_setting("application/config/version", "1"), UiKit.DIM)
 	version.position = Vector2(78, 256)
 	add_child(version)
@@ -169,20 +175,38 @@ func _show_account() -> void:
 func welcome() -> void:
 	if CloudSave.must_choose():
 		open_window(&"account")
+	else:
+		_first_look()
 
 
 ## Desde el menú solo se abren las ventanas sociales.
 func open_window(id: StringName) -> void:
 	if is_instance_valid(_window):
 		_window.queue_free()
-	if id not in [&"social", &"chat", &"inspect", &"account"]:
+	if id not in [&"social", &"chat", &"inspect", &"account", &"creator"]:
 		return
 	_window = GameUi.SERVICES[id][0].new(GameUi.SERVICES[id][1])
 	_window.profile = SaveManager.profile
-	_window.close_requested.connect(_window.queue_free)
+	_window.close_requested.connect(_close.bind(id))
 	_window.service_wanted.connect(open_window)
 	_window.top_level = true
 	add_child(_window)
+
+
+func _close(id: StringName) -> void:
+	_window.on_close()
+	_window.queue_free()
+	if id == &"creator":
+		_show_profile()
+		SaveManager.save_soon()
+	elif id == &"account":
+		_first_look.call_deferred()
+
+
+## Quien empieza de cero crea su personaje antes de nada.
+func _first_look() -> void:
+	if SaveManager.profile.player_name == "" and is_inside_tree():
+		open_window(&"creator")
 
 
 ## Más ancho que 16:9 (celulares): el menú queda centrado y el fondo sobra a los lados.
@@ -206,7 +230,7 @@ func _pick_race(id: StringName) -> void:
 	_race_line(race.weapon, weapon.display_name, weapon.skill_1.description)
 	for skill: SkillData in [race.skill_2, race.active_skill, race.ultimate]:
 		_race_line(skill.icon, skill.display_name, skill.description)
-	_visual.set_body_sheet(race.sheet)
+	_visual.set_race(race.id, SaveManager.profile.appearance())
 	_visual.set_weapon_sheet(weapon.sheet)
 	_visual.play_action(&"cheer")
 	_clip_left = 1.8
@@ -214,6 +238,10 @@ func _pick_race(id: StringName) -> void:
 
 func _race_line(icon: StringName, title: String, text: String) -> void:
 	_race_skills.add_child(UiKit.row([UiKit.icon(icon), UiKit.paragraph("%s: %s" % [title, text], 196, UiKit.TEXT)]))
+
+
+func _store_name() -> void:
+	SaveManager.profile.player_name = PlayerProfile.clean_name(_name.text)
 
 
 func _store() -> void:

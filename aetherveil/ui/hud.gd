@@ -31,6 +31,7 @@ var _use_pop: Dictionary[StringName, float] = {}
 var _money_pop: Dictionary[StringName, float] = {}
 var _money_shown: Dictionary[StringName, float] = {}
 var _echo_pop: float = 0.0
+var _relic_shown: float = 0.0
 var _echo_level: int = 0
 var _head: AtlasTexture
 
@@ -42,12 +43,16 @@ func _ready() -> void:
 	EconomyManager.currency_changed.connect(func(id: StringName, _amount: int, _delta: int) -> void: _money_pop[id] = 1.0)
 
 
+func _show_face() -> void:
+	_head.atlas = Appearance.face(player.appearance)
+
+
 func bind(p_player: PlayerController) -> void:
 	player = p_player
 	_head = AtlasTexture.new()
-	_head.atlas = player.race.sheet
-	var cell := Vector2(player.race.sheet.get_size()) / Vector2(CharacterVisual.COLUMNS, CharacterVisual.ROWS)
-	_head.region = Rect2(Vector2(cell.x * 32, 0) + Vector2(cell.x * 0.5 - 16, cell.y * 0.5 - 17), Vector2(32, 26))
+	_head.region = Rect2(8, 14, 32, 26)
+	_show_face()
+	player.loadout_changed.connect(_show_face)
 	_health_shown = 1.0
 	_health_lag = 1.0
 	player.hurt.connect(func(_amount: float) -> void: _hurt = 1.0)
@@ -275,13 +280,22 @@ func _draw_skills() -> void:
 
 ## Bendiciones de la incursión, en fila bajo el retrato.
 func _powers() -> int:
-	return SaveManager.profile.boons.size()
+	return SaveManager.profile.boons.size() + SaveManager.profile.relics.size()
 
 
 func _draw_powers() -> void:
 	var x := 6.0
 	for id in SaveManager.profile.boons:
 		_power(x, ItemDB.icon(Boons.ALL[id].icon, true), UiKit.GOLD)
+		x += 17.0
+	for id: StringName in SaveManager.profile.relics:
+		_power(x, ItemDB.icon(Relics.ALL[id].icon, true), Relics.ALL[id].color)
+		var left := ui.arena.relics.time_left(id)
+		var tier: int = SaveManager.profile.relics[id]
+		if left > 0.0:
+			_text(Vector2(x + 16, 74), str(ceili(left)), UiKit.GOLD, 1.0)
+		elif tier > 1:
+			_text(Vector2(x + 16, 74), str(tier), UiKit.GOLD, 1.0)
 		x += 17.0
 
 
@@ -366,6 +380,11 @@ func _draw_run() -> void:
 		draw_rect(area.grow(3), Color(color, 0.12 + 0.2 * pulse))
 	_bar(area, run.echo / 100.0, 0.0, color.lerp(Color.WHITE, _echo_pop), 4)
 	_text(Vector2(size.x * 0.5, 24), "Eco: %s" % RunDirector.ECHO_NAMES[run.echo_level()], color, 0.5)
+	# Barra del escuadrón: al llenarse, todos eligen una reliquia.
+	var squad := ui.arena.relics
+	if squad.level < Relics.MAX_LEVEL:
+		_relic_shown = lerpf(_relic_shown, float(squad.xp) / Relics.need(squad.level), 0.15)
+		_bar(Rect2(size.x * 0.5 - 50, 29, 100, 3), _relic_shown, 0.0, Color("#b9a4ff"))
 	if is_instance_valid(run.boss) and run.boss.is_alive() and not ui.cinema.playing:
 		_draw_boss(run.boss, run.biome.boss_name)
 

@@ -116,7 +116,7 @@ func _press(finger: int, at: Vector2) -> void:
 	if menu != &"":
 		ui.toggle(menu)
 		return
-	if ui.steps.tap(at) or ui.tap_guide(at):
+	if ui.steps.tap(at) or ui.tap_guide(at) or ui.relics.tap(at):
 		return
 	var best: StringName = &""
 	var closest := INF

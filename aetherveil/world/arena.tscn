@@ -16,6 +16,7 @@
 [ext_resource type="Script" path="res://world/critters.gd" id="27"]
 
 [ext_resource type="Script" path="res://world/home_link.gd" id="28"]
+[ext_resource type="Script" path="res://run/relic_system.gd" id="29"]
 
 [node name="Arena" type="Node2D" groups=["arena"]]
 script = ExtResource("1")
@@ -69,6 +70,9 @@ script = ExtResource("27")
 
 [node name="Home" type="Node" parent="."]
 script = ExtResource("28")
+
+[node name="Relics" type="Node" parent="."]
+script = ExtResource("29")
 
 [node name="Trades" type="Node" parent="."]
 script = ExtResource("24")

@@ -1,6 +1,7 @@
 class_name CharacterVisual
 extends Node2D
-## Dibuja un personaje a partir de dos hojas con la misma cuadrícula: el cuerpo de la raza y el arma.
+## Dibuja un personaje a partir de dos hojas con la misma cuadrícula, el cuerpo de la raza y el arma, y una cabeza por capas
+## (Appearance) que sigue a la del cuerpo según HeadAnchors.
 ## Filas: S, SE, E, NE, N (el oeste es el espejo). Columnas: CLIPS. Las genera tools/characters/build_characters.py:
 ## 72 poses por 5 direcciones = 360 dibujos por raza.
 ## No conoce al jugador: recibe un estado y una dirección, y sirve igual para copias remotas o NPCs.
@@ -79,6 +80,10 @@ var _leap_height: float = 0.0
 var _last_step: int = -1
 var _cape: Cape
 var _aura: Aura
+var _race: StringName = &""
+var _head: Sprite2D
+## Cuerpo, cabeza y arma, de abajo arriba.
+var _layers: Array[Sprite2D] = []
 
 signal stepped
 
@@ -87,10 +92,21 @@ signal stepped
 
 
 func _ready() -> void:
-	for sprite: Sprite2D in [body, weapon]:
+	for sprite in _parts():
 		var shader := ShaderMaterial.new()
 		shader.shader = FLASH_SHADER
 		sprite.material = shader
+
+
+func _parts() -> Array[Sprite2D]:
+	if _layers.is_empty():
+		_head = Sprite2D.new()
+		_head.hframes = 4
+		_head.vframes = ROWS
+		add_child(_head)
+		move_child(_head, get_node(^"Weapon").get_index())
+		_layers = [get_node(^"Body"), _head, get_node(^"Weapon")]
+	return _layers
 
 
 func _process(delta: float) -> void:
@@ -120,8 +136,15 @@ func _process(delta: float) -> void:
 		stepped.emit()
 	_last_step = step
 	var jitter := Vector2(randf_range(-2.0, 2.0), randf_range(-1.0, 1.0)).round() if _shake > 0.0 else Vector2.ZERO
-	for sprite: Sprite2D in [body, weapon]:
-		sprite.frame_coords = Vector2i(clip.first + step, OCTANT_ROW[row_octant])
+	var row := OCTANT_ROW[row_octant]
+	var at := row * COLUMNS + clip.first + step
+	body.frame_coords = Vector2i(clip.first + step, row)
+	weapon.frame_coords = body.frame_coords
+	if _race != &"":
+		_head.frame_coords = Vector2i(HeadAnchors.EYES[_race][at], row)
+		_head.offset = Vector2(HeadAnchors.AT[at * 2] - 40, HeadAnchors.AT[at * 2 + 1] - 72)
+		_head.offset.x *= -1.0 if row_octant in [3, 4, 5] else 1.0
+	for sprite in _layers:
 		sprite.flip_h = row_octant in [3, 4, 5]
 		sprite.position = jitter - Vector2(0.0, lift)
 		sprite.scale = _squash
@@ -129,8 +152,22 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
-func set_body_sheet(sheet: Texture2D) -> void:
-	body.texture = sheet
+## Raza y aspecto (véase Appearance). Sin aspecto, el de siempre.
+func set_race(race_id: StringName, appearance: Dictionary = {}) -> void:
+	_race = RaceDB.get_race(race_id).id
+	var look := Appearance.read(appearance, _race)
+	_parts()
+	_layers[0].texture = RaceDB.get_race(_race).sheet
+	_head.texture = Appearance.head_sheet(look)
+	if not is_node_ready():
+		await ready
+	var dye := Appearance.dye(look)
+	for sprite: Sprite2D in [body, _head]:
+		var shader := sprite.material as ShaderMaterial
+		shader.set_shader_parameter(&"dyed", not dye.is_empty())
+		if not dye.is_empty():
+			shader.set_shader_parameter(&"dye_from", dye.from)
+			shader.set_shader_parameter(&"dye_to", dye.to)
 
 
 func set_weapon_sheet(sheet: Texture2D) -> void:
@@ -138,7 +175,7 @@ func set_weapon_sheet(sheet: Texture2D) -> void:
 
 
 ## Copia suelta para ventanas: mismo dibujo, sin jugador detrás.
-static func portrait(sheet: Texture2D, weapon_id: StringName = &"") -> CharacterVisual:
+static func portrait(race_id: StringName, weapon_id: StringName = &"", appearance: Dictionary = {}) -> CharacterVisual:
 	var copy := CharacterVisual.new()
 	for id: String in ["Body", "Weapon"]:
 		var sprite := Sprite2D.new()
@@ -146,8 +183,10 @@ static func portrait(sheet: Texture2D, weapon_id: StringName = &"") -> Character
 		sprite.offset = Vector2(0, -26)
 		sprite.hframes = COLUMNS
 		sprite.vframes = ROWS
-		sprite.texture = sheet if id == "Body" else ItemDB.WEAPONS[weapon_id].sheet if weapon_id != &"" else null
 		copy.add_child(sprite)
+	if weapon_id != &"":
+		(copy.get_node(^"Weapon") as Sprite2D).texture = ItemDB.WEAPONS[weapon_id].sheet
+	copy.set_race(race_id, appearance)
 	return copy
 
 
@@ -172,13 +211,14 @@ func dress(look: Dictionary) -> void:
 		_aura.info = Cosmetics.ALL[aura]
 		add_child(_aura)
 	var skin := Cosmetics.valid(&"skin", look.get(&"skin", ""))
-	var shader := body.material as ShaderMaterial
-	shader.set_shader_parameter(&"skin", Cosmetics.ALL[skin].mix if skin != &"" else 0.0)
-	if skin != &"":
-		var ramp: Array = Cosmetics.ALL[skin].ramp
-		shader.set_shader_parameter(&"skin_dark", ramp[0])
-		shader.set_shader_parameter(&"skin_mid", ramp[1])
-		shader.set_shader_parameter(&"skin_light", ramp[2])
+	for sprite: Sprite2D in [body, _head]:
+		var shader := sprite.material as ShaderMaterial
+		shader.set_shader_parameter(&"skin", Cosmetics.ALL[skin].mix if skin != &"" else 0.0)
+		if skin != &"":
+			var ramp: Array = Cosmetics.ALL[skin].ramp
+			shader.set_shader_parameter(&"skin_dark", ramp[0])
+			shader.set_shader_parameter(&"skin_mid", ramp[1])
+			shader.set_shader_parameter(&"skin_light", ramp[2])
 
 
 func set_state(state: StringName) -> void:
@@ -232,7 +272,7 @@ func freeze(seconds: float) -> void:
 
 func flash(seconds: float = 0.09, color: Color = Color.WHITE) -> void:
 	_flash = seconds if CharacterVisual.flashes else 0.0
-	for sprite: Sprite2D in [body, weapon]:
+	for sprite in _parts():
 		(sprite.material as ShaderMaterial).set_shader_parameter(&"tint", color)
 
 
@@ -283,6 +323,11 @@ func spawn_ghost(layer: Node, color: Color, duration: float) -> void:
 	shader.set_shader_parameter(&"tint", Color(color, 1.0))
 	shader.set_shader_parameter(&"dither", 0.45)
 	ghost.material = shader
+	var head := _head.duplicate() as Sprite2D
+	head.position = Vector2.ZERO
+	head.scale = Vector2.ONE
+	head.material = shader
+	ghost.add_child(head)
 	layer.add_child(ghost)
 	var tween := ghost.create_tween().set_parallel()
 	tween.tween_property(ghost, ^"modulate:a", 0.0, duration)

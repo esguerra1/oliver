@@ -46,6 +46,8 @@ var contracts: Dictionary = {}
 var food: StringName = &""
 ## La comida dura una incursión: se marca al entrar y se acaba al volver al hub. La marca no se guarda, así un corte no la gasta.
 var food_used: bool = false
+## Aspecto elegido para cada raza (véase Appearance). El de la actual lo da appearance().
+var appearances: Dictionary[StringName, Dictionary] = {}
 ## Apariencia puesta: tipo -> id de Cosmetics.
 var look: Dictionary[StringName, StringName] = { &"cape": &"", &"aura": &"", &"skin": &"", &"trail": &"aether" }
 var cosmetics: Array[StringName] = [&"aether"]
@@ -66,6 +68,8 @@ var cleared: Dictionary[StringName, int] = {}
 var best_time: float = 0.0
 ## Bendiciones de la incursión en curso; no se guardan.
 var boons: Array[StringName] = []
+## Cartas de Reliquia de la incursión -> nivel; tampoco se guardan.
+var relics: Dictionary[StringName, int] = {}
 ## Lo que cambia una Grieta en el propio jugador; tampoco se guarda.
 var trial: Dictionary = {}
 
@@ -233,6 +237,7 @@ func total_stats() -> Dictionary:
 		Stats.add(total, { &"crit": PetDB.crit(pet_level(pet)) })
 	for id in boons:
 		Stats.add(total, Boons.ALL[id].stats)
+	Stats.add(total, Relics.stats(relics))
 	Stats.add(total, trial)
 	return total
 
@@ -245,12 +250,22 @@ func loadout() -> Dictionary:
 		"name": player_name, "tag": str(social.tag), "level": level, "stats": Stats.sanitized(stats), "runes": rune_effects,
 		"weapons": [String(gear[&"weapon_1"].data().weapon_id), String(gear[&"weapon_2"].data().weapon_id)],
 		"temper": [gear[&"weapon_1"].upgrade, gear[&"weapon_2"].upgrade],
-		"look": plain(look), "pet": String(pet), "pet_level": pet_level(pet),
+		"appearance": appearance(), "relics": counts(relics), "look": plain(look), "pet": String(pet), "pet_level": pet_level(pet),
 		"nexus": gear[&"nexus"].rarity if gear[&"nexus"] != null else -1,
 	}
 
 
 # --- Apariencia y mascotas ---------------------------------------------------------------------------
+
+## Aspecto de la raza actual.
+func appearance() -> Dictionary:
+	return Appearance.read(appearances.get(race), race)
+
+
+func restyle(look: Dictionary) -> void:
+	appearances[race] = Appearance.read(look, race)
+	changed.emit()
+
 
 func own_cosmetic(id: StringName) -> void:
 	if id not in cosmetics:
@@ -366,7 +381,7 @@ func to_dict() -> Dictionary:
 		"version": 2, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
-		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "tutorialCompleted": tutorial_done, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
+		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "tutorialCompleted": tutorial_done, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
 		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "chapter": chapter, "chapter_count": chapter_count,
 	}
 
@@ -424,6 +439,12 @@ func load_dict(raw: Dictionary) -> void:
 	look.clear()
 	for kind in Cosmetics.KINDS:
 		look[kind] = Cosmetics.valid(kind, stored_look.get(String(kind), ""))
+	appearances.clear()
+	for id in Appearance.RACE_ORDER:
+		if _dictionary(raw, "appearances").has(String(id)):
+			appearances[id] = Appearance.read(raw.appearances[String(id)], id)
+	if raw.get("appearance") is Dictionary and str(raw.appearance.get("race", "")) == String(race):
+		appearances[race] = Appearance.read(raw.appearance, race)
 	pets.clear()
 	eggs.clear()
 	_load_counts(_dictionary(raw, "pets"), pets, PetDB.ALL.keys())
@@ -474,6 +495,13 @@ static func _modernize(raw: Dictionary) -> void:
 	for entry: Variant in items:
 		if entry is Dictionary and entry.has("u"):
 			entry.u = ceili(int(entry.u) / 2.0)
+
+
+static func counts(source: Dictionary) -> Dictionary:
+	var out := {}
+	for key: StringName in source:
+		out[String(key)] = int(source[key])
+	return out
 
 
 static func plain(source: Dictionary) -> Dictionary:

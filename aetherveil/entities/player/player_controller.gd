@@ -139,7 +139,11 @@ var pet_id: StringName = &""
 var pet_level: int = 1
 ## Player Tag; vacío si aún no tiene.
 var tag: String = ""
-## Apariencia: tipo -> id de Cosmetics.
+## Cartas de Reliquia de esta incursión -> nivel.
+var relics: Dictionary[StringName, int] = {}
+## Aspecto por capas (véase Appearance).
+var appearance: Dictionary = {}
+## Lo que lleva puesto: tipo -> id de Cosmetics.
 var look: Dictionary[StringName, StringName] = {}
 
 var veil_left: float = 0.0
@@ -198,6 +202,7 @@ var _shield_left: float = 0.0
 var _regen_left: float = 1.0
 var _bubble_left: float = PetDB.BUBBLE_EVERY
 var _worn_look: Dictionary = {}
+var _worn_face: Dictionary = {}
 var _leech_pool: float = 0.0
 var _shield_fx: PulseFx
 var _nexus_glow: Sprite2D
@@ -234,7 +239,6 @@ func _ready() -> void:
 	add_to_group(&"players")
 	if race == null:
 		race = RaceDB.get_race(RaceDB.DEFAULT)
-	visual.set_body_sheet(race.sheet)
 	visual.stepped.connect(_on_stepped)
 	wall_min_slide_angle = 0.0
 	weapon_swapped.connect(_show_weapon)
@@ -279,6 +283,8 @@ func _apply_loadout() -> void:
 	for kind in Cosmetics.KINDS:
 		look[kind] = Cosmetics.valid(kind, sent.get(String(kind), ""))
 	trail_color = Cosmetics.ALL[look[&"trail"]].color
+	relics = Relics.read(loadout.get("relics"))
+	appearance = Appearance.read(loadout.get("appearance"), race.id if race != null else RaceDB.DEFAULT)
 	pet_id = StringName(str(loadout.get("pet", "")))
 	pet_level = clampi(int(loadout.get("pet_level", 1)), 1, PetDB.MAX_LEVEL)
 	# Al cerrar la partida el jugador sale del árbol antes de liberarse: ahí ya no hay red.
@@ -289,6 +295,9 @@ func _apply_loadout() -> void:
 		if look != _worn_look:
 			_worn_look = look.duplicate()
 			visual.dress(look)
+		if appearance != _worn_face:
+			_worn_face = appearance
+			visual.set_race(race.id, appearance)
 		# La vida sube o baja en proporción al cambiar el equipo.
 		if multiplayer.is_server() and before > 0.0 and not is_equal_approx(before, max_health()) and life_state == LifeState.ALIVE:
 			health = health * max_health() / before
@@ -310,6 +319,11 @@ func stat(key: StringName) -> float:
 func rune(key: StringName) -> float:
 	var effects: Variant = loadout.get("runes")
 	return clampf(float(effects.get(String(key), 0.0)), 0.0, 1.0) if effects is Dictionary else 0.0
+
+
+## Nivel de una reliquia; 0 si no la lleva.
+func relic(id: StringName) -> int:
+	return relics.get(id, 0)
 
 
 func is_local() -> bool:
@@ -508,6 +522,7 @@ func _try_dash(input: Vector2) -> void:
 	_lock_left = 0.0
 	_slow_left = 0.0
 	is_dashing = true
+	RelicSystem.of(self).dashed(self, global_position)
 	dash_used.emit(_dash_cooldown_left)
 
 
@@ -905,11 +920,23 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType, enemy: String
 	final -= absorbed
 	health = maxf(0.0, health - final)
 	_show_hurt.rpc(final, absorbed, origin)
-	if health <= 0.0:
+	if health <= 0.0 and RelicSystem.of(self).second_wind(self):
+		health = max_health() * Relics.BREATH
+		_show_second_wind.rpc()
+	elif health <= 0.0:
 		bleedout_left = bleedout_time
 		revive_progress = 0.0
 		_revivers.clear()
 		life_state = LifeState.DOWNED
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _show_second_wind() -> void:
+	if multiplayer.get_remote_sender_id() != SERVER_ID:
+		return
+	_iframes_left = maxf(_iframes_left, 1.6)
+	Fx.revive(self)
+	FloatingText.spawn(self, global_position - Vector2(0, 56), "¡Último Aliento!", FloatingText.Style.REACTION, Color("#ffd98a"))
 
 
 # --- Reacciones visibles en todos los peers. Solo las puede ordenar el dueño o el servidor.
@@ -1301,6 +1328,8 @@ func _update_visuals(delta: float) -> void:
 	veil_left = maxf(0.0, veil_left - delta)
 	visual.facing = aim_direction
 	visual.set_state(_visual_state())
+	# Bendición del Gigante: crece y mengua poco a poco.
+	visual.scale = visual.scale.move_toward(Vector2.ONE * (Relics.GIANT_SIZE if relic(&"giant") > 0 else 1.0), delta * 0.8)
 	visual.modulate = Color(0.55, 0.55, 0.65) if life_state == LifeState.DEAD else Color(0.6, 0.5, 1.0, 0.35 if is_local() else 0.15) if is_veiled() else Color.WHITE
 	if shield <= 0.0 and is_instance_valid(_shield_fx):
 		_shield_fx.queue_free()
@@ -1355,9 +1384,10 @@ func _show_nexus(rarity: int) -> void:
 	_nexus_glow.modulate = Color(ItemDB.RARITY_COLORS[rarity], 0.5)
 
 
-## Los ojos del Noctálido brillan, sobre todo de noche. De espaldas no se ven.
+## Los ojos brillan de noche con su color; los del Noctálido, siempre. De espaldas no se ven.
 func _show_eyes() -> void:
-	var on := race.id == &"noctalid" and life_state == LifeState.ALIVE and visual.facing.normalized().y > -0.45
+	var glow := 0.42 * DayCycle.night() + (0.35 if race.id == &"noctalid" else 0.0)
+	var on := glow > 0.05 and life_state == LifeState.ALIVE and visual.facing.normalized().y > -0.45
 	if on and not is_instance_valid(_eyes):
 		_eyes = Sprite2D.new()
 		_eyes.texture = Fx.GLOW
@@ -1367,7 +1397,7 @@ func _show_eyes() -> void:
 	if is_instance_valid(_eyes):
 		_eyes.visible = on
 		_eyes.position = Vector2(visual.facing.normalized().x * 5.0, -31.0 - visual.lift)
-		_eyes.modulate = Color(Color("#b48cff"), 0.45 + 0.45 * DayCycle.night())
+		_eyes.modulate = Color(Color(appearance.eyeColor), glow)
 
 
 func _show_pet() -> void:

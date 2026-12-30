@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://di6d1bnk8kslp"
+path="res://.godot/imported/appearance.png-a04537c4fbc8e1ad9dfd189cfe0791f5.image"
+
+[deps]
+
+source_file="res://assets/characters/appearance.png"
+dest_files=["res://.godot/imported/appearance.png-a04537c4fbc8e1ad9dfd189cfe0791f5.image"]
+
+[params]
+

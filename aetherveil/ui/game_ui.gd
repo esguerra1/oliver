@@ -10,7 +10,7 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
 	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"results": [ResultsWindow, "Incursión"],
 	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
-	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"account": [AccountWindow, "Tu cuenta"],
+	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"account": [AccountWindow, "Tu cuenta"], &"creator": [CreatorWindow, "Tu personaje"],
 }
 
 var arena: Arena
@@ -21,6 +21,7 @@ var touch: TouchControls
 var cinema: BossCinema
 var top: TopBar
 var steps: FirstSteps
+var relics: RelicPicker
 
 var _window: GameWindow
 var _guide: GuideCard
@@ -46,6 +47,9 @@ func _ready() -> void:
 	steps = FirstSteps.new()
 	steps.ui = self
 	add_child(steps)
+	relics = RelicPicker.new()
+	relics.ui = self
+	add_child(relics)
 	top = TopBar.new()
 	top.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
 	add_child(top)
@@ -126,6 +130,7 @@ func bind_arena(p_arena: Arena) -> void:
 		if _window_id == &"trade":
 			close()
 		notice(message))
+	relics.bind(arena.relics)
 	arena.island_asked.connect(_on_island_asked)
 	_arrive(arena.map)
 

@@ -7,10 +7,23 @@ uniform float skin : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 skin_dark : source_color = vec4(0.0);
 uniform vec4 skin_mid : source_color = vec4(0.5);
 uniform vec4 skin_light : source_color = vec4(1.0);
+// Aspecto elegido: cambia tonos exactos de la hoja (piel y rasgo) por otros.
+uniform bool dyed = false;
+uniform vec3 dye_from[10];
+uniform vec3 dye_to[10];
 uniform float dither : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
 	vec4 pixel = COLOR; // ya trae la textura
+	if (dyed && pixel.a > 0.5) {
+		for (int i = 0; i < 10; i++) {
+			vec3 gap = abs(pixel.rgb - dye_from[i]);
+			if (gap.r + gap.g + gap.b < 0.006) {
+				pixel.rgb = dye_to[i];
+				break;
+			}
+		}
+	}
 	if (skin > 0.0) {
 		float light = dot(pixel.rgb, vec3(0.3, 0.55, 0.15));
 		vec3 ramp = light < 0.45 ? mix(skin_dark.rgb, skin_mid.rgb, light / 0.45) : mix(skin_mid.rgb, skin_light.rgb, (light - 0.45) / 0.55);

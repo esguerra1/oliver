@@ -7,6 +7,13 @@ extends Interactable
 @export var title: String = ""
 @export var icon: StringName = &""
 @export var race_id: StringName = &"mycelid"
+## Rasgo, colores y accesorio (véase Appearance); vacío, el de su raza.
+@export var appearance: Dictionary = {}
+## Cada habitante, con su propio diseño aunque comparta raza con otro.
+const STYLES: Dictionary[StringName, Dictionary] = {
+	&"forge": { "traitStyle": 2, "accessory": 1 }, &"tavern": { "traitStyle": 2, "accessory": 4, "eyeStyle": 2 }, &"bazaar": { "traitStyle": 2, "eyeStyle": 1, "accessory": 4 },
+	&"contracts": { "traitStyle": 2, "accessory": 3 }, &"training": { "traitStyle": 1, "accessory": 2 }, &"travel": { "traitStyle": 3, "eyeStyle": 2 }, &"shop": { "traitStyle": 3, "accessory": 3 },
+}
 ## Clip de reposo: &"idle", &"sit"...
 @export var pose: StringName = &"idle"
 
@@ -22,7 +29,7 @@ const HABITS: Dictionary[StringName, Array] = {
 
 func _ready() -> void:
 	super()
-	visual.set_body_sheet(RaceDB.get_race(race_id).sheet)
+	visual.set_race(race_id, appearance if not appearance.is_empty() else STYLES.get(service, {}))
 	visual.set_state(pose)
 	prompt = "Hablar con %s" % display_name
 	var plate := NpcPlate.new()

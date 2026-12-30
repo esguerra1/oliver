@@ -308,6 +308,7 @@ func purify(id: StringName) -> void:
 	wave = 0
 	if id not in purified:
 		purified.append(id)
+		RelicSystem.of(self).earn(Relics.MONOLITH_XP)
 	echo = minf(100.0, echo + 8.0)
 	_purified_fx.rpc(id, echo_level())
 	if purified.size() >= biome.monoliths.size():

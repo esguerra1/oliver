@@ -550,6 +550,8 @@ func receive_hit(hit: HitInfo) -> void:
 				friend.target = source
 	_take(amount, result.crit, &"reaction" if hit.reaction else hit.element, hit.source_peer, away * maxf(hit.knockback, 90.0))
 	Damage.credit(self, hit, amount, data.ultimate)
+	if result.crit and source != null:
+		RelicSystem.of(self).critical(source, self, amount)
 	if state == State.DEAD:
 		return
 	if hit.element == &"ice" and hit.stun >= 0.8 and data.tier < 3 and state != State.STUN:
@@ -600,6 +602,7 @@ func _die(push: Vector2) -> void:
 	_cancel_attack()
 	state = State.DEAD
 	died.emit(self)
+	RelicSystem.of(self).enemy_fell(self)
 	var run := RunDirector.of(self)
 	if affix == &"volatile" or data.explodes > 0.0 or (run != null and run.has_mod(&"blast") and data.tier < 3):
 		_explode()
