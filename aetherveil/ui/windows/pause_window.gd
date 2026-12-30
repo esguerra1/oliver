@@ -24,6 +24,8 @@ func build() -> void:
 				close_requested.emit()))
 	if not anyone:
 		left.add_child(UiKit.label("Nadie más en la partida", UiKit.DIM))
+	if NetworkManager.room_code() != "":
+		left.add_child(UiKit.label("Sala: %s" % NetworkManager.room_code(), Color("#8ff5e4")))
 	var right := VBoxContainer.new()
 	right.add_child(UiKit.label("Ajustes", UiKit.GOLD))
 	right.add_child(_slider("Música", Settings.music, func(value: float) -> void: Settings.set_music(value)))
@@ -35,7 +37,7 @@ func build() -> void:
 		flashes_text())
 	flashes.name = "Flashes"
 	right.add_child(flashes)
-	right.add_child(UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos", UiKit.DIM))
+	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú\nMantén la cara y arrastra: gestos", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos", UiKit.DIM))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 16)
 	body.add_child(left)

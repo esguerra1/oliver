@@ -16,8 +16,30 @@ func _ready() -> void:
 	NetworkManager.session_started.connect(_on_session_started)
 	NetworkManager.session_ended.connect(_on_session_ended)
 	Input.set_custom_mouse_cursor(preload("res://assets/ui/cursor.png"), Input.CURSOR_ARROW, Vector2(22, 22))
+	TouchControls.detect()
+	_watch_orientation()
 	_show_menu("")
 	_read_arguments()
+
+
+## Con el celular en vertical no caben los controles: se pide girarlo.
+func _watch_orientation() -> void:
+	var cover := ColorRect.new()
+	cover.color = UiKit.INK
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	cover.z_index = 100
+	var text := UiKit.label("Gira el celular", UiKit.GOLD, true)
+	text.add_theme_font_size_override(&"font_size", 40)
+	text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	cover.add_child(text)
+	$UI.add_child(cover)
+	var update := func() -> void:
+		var view := get_viewport().get_visible_rect().size
+		cover.visible = TouchControls.active and view.y > view.x
+	get_viewport().size_changed.connect(update)
+	update.call()
 
 
 func _show_menu(message: String) -> void:
@@ -37,7 +59,7 @@ func _host(start: StringName) -> void:
 
 func _report(error: Error) -> void:
 	if error != OK:
-		menu.show_status("Error de red: %s" % error_string(error))
+		menu.show_status("Escribe el código de 5 letras de la sala." if error == ERR_INVALID_PARAMETER else "Error de red: %s" % error_string(error))
 
 
 func _on_session_started() -> void:

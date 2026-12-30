@@ -31,7 +31,7 @@ var _head: AtlasTexture
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	EconomyManager.currency_changed.connect(func(id: StringName, _amount: int, _delta: int) -> void: _money_pop[id] = 1.0)
 
@@ -151,7 +151,8 @@ func _draw() -> void:
 	if not is_instance_valid(player):
 		return
 	_draw_player()
-	_draw_skills()
+	if not TouchControls.active:
+		_draw_skills()
 	_draw_allies()
 	_draw_purse()
 	if not ui.busy():
@@ -180,7 +181,7 @@ func _draw_player() -> void:
 		var glint := fposmod(_time * 90.0, 120.0)
 		if glint < 84.0:
 			draw_rect(Rect2(at + Vector2(50 + glint, 21), Vector2(3, 5)), Color(1, 1, 1, 0.8))
-	_text(at + Vector2(140, 28), "ESPACIO" if full and fmod(_time, 0.8) < 0.55 else "%d%%" % int(charge * 100.0), gold if full else UiKit.DIM)
+	_text(at + Vector2(140, 28), ("ESPACIO" if not TouchControls.active else "¡LISTA!") if full and fmod(_time, 0.8) < 0.55 else "%d%%" % int(charge * 100.0), gold if full else UiKit.DIM)
 	var profile := SaveManager.profile
 	_bar(Rect2(at + Vector2(50, 30), Vector2(70, 2)), float(profile.xp) / PlayerProfile.xp_needed(profile.level), 0.0, Color("#8d9bff"))
 	_text(at + Vector2(24, 48), str(player.level), UiKit.GOLD, 0.5)
@@ -196,7 +197,7 @@ func _draw_player() -> void:
 		_text(at + Vector2(x + 14, 44), "%d:%02d" % [int(profile.food_left / 60.0), int(profile.food_left) % 60], UiKit.DIM)
 		x += 40.0
 	if profile.talent_points() > 0:
-		_text(at + Vector2(x, 44), "K: talentos (%d)" % profile.talent_points(), Color("#8df0a0") if fmod(_time, 1.2) < 0.8 else UiKit.DIM)
+		_text(at + Vector2(x, 44), ("K: talentos (%d)" if not TouchControls.active else "Talentos (%d)") % profile.talent_points(), Color("#8df0a0") if fmod(_time, 1.2) < 0.8 else UiKit.DIM)
 
 
 func _draw_skills() -> void:
@@ -230,7 +231,7 @@ func _draw_skills() -> void:
 
 
 func _draw_allies() -> void:
-	var y := 62.0
+	var y := 62.0 if not TouchControls.active else 88.0
 	for node in get_tree().get_nodes_in_group(&"players"):
 		var ally := node as PlayerController
 		if ally == player:
@@ -250,21 +251,21 @@ func _draw_allies() -> void:
 
 func _draw_purse() -> void:
 	var profile := SaveManager.profile
-	var x := 480.0 - 54.0
-	for entry: Array in [[&"potion", "1"], [&"ether", "2"]]:
+	var x := size.x - 54.0
+	for entry: Array in [[&"potion", "1"], [&"ether", "2"]] if not TouchControls.active else []:
 		var pop: float = _use_pop.get(entry[0], 0.0)
 		var amount: int = profile.consumables.get(entry[0], 0)
 		_skill(Vector2(x, 240), ItemDB.CONSUMABLES[entry[0]].icon, 0.0, 0.0, entry[1], pop, amount == 0)
 		_text(Vector2(x + 2, 249), str(amount), UiKit.TEXT if amount > 0 else Color("#ff6b6b"))
 		x += 26.0
-	var y := 234.0
+	var y := 234.0 if not TouchControls.active else 64.0
 	for id: StringName in [EconomyManager.TEARS, EconomyManager.AMBER]:
 		var info: Dictionary = EconomyManager.INFO[id]
 		var lift := roundf(_money_pop.get(id, 0.0) * 3.0)
 		var text := str(roundi(_money_shown.get(id, 0.0)))
-		_text(Vector2(474, y - lift), text, (info.color as Color).lerp(Color.WHITE, _money_pop.get(id, 0.0)), 1.0)
+		_text(Vector2(size.x - 6, y - lift), text, (info.color as Color).lerp(Color.WHITE, _money_pop.get(id, 0.0)), 1.0)
 		var width := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		draw_texture_rect(ItemDB.icon(info.icon, true), Rect2(474 - width - 14, y - 10 - lift, 12, 12), false)
+		draw_texture_rect(ItemDB.icon(info.icon, true), Rect2(size.x - 6 - width - 14, y - 10 - lift, 12, 12), false)
 		y -= 13.0
 
 
@@ -272,40 +273,42 @@ func _draw_run() -> void:
 	if ui.arena == null:
 		return
 	var run := ui.arena.run
-	_text(Vector2(474, 12), ui.arena.map.title(), UiKit.GOLD, 1.0)
-	_text(Vector2(474, 22), WeatherManager.profile.display_name, UiKit.DIM, 1.0)
-	_text(Vector2(474, 33), run.objective(), UiKit.TEXT, 1.0)
+	_text(Vector2(size.x - 6, 12), ui.arena.map.title(), UiKit.GOLD, 1.0)
+	_text(Vector2(size.x - 6, 22), WeatherManager.profile.display_name, UiKit.DIM, 1.0)
+	_text(Vector2(size.x - 6, 33), run.objective(), UiKit.TEXT, 1.0)
+	if NetworkManager.room_code() != "" and not run.active:
+		_text(Vector2(size.x * 0.5, 12), "Sala: %s" % NetworkManager.room_code(), Color("#8ff5e4"), 0.5)
 	if not run.active:
 		var dps := DamageNumbers.dps()
 		if dps > 0.0:
-			_text(Vector2(474, 48), "%d DPS" % roundi(dps), Color("#ff9a3d"), 1.0, true)
+			_text(Vector2(size.x - 6, 84 if TouchControls.active else 48), "%d DPS" % roundi(dps), Color("#ff9a3d"), 1.0, true)
 		return
 	# Eco de Éter: color, nombre y muescas; no depende solo del color.
 	var color := ECHO_COLORS[run.echo_level()]
 	var pulse := 0.5 + 0.5 * sin(_time * (3.0 + run.echo_level() * 2.0))
-	var area := Rect2(190, 8 - roundf(_echo_pop * 2.0), 100, 5)
+	var area := Rect2(size.x * 0.5 - 50, 8 - roundf(_echo_pop * 2.0), 100, 5)
 	if run.echo_level() >= 3:
 		draw_rect(area.grow(3), Color(color, 0.12 + 0.2 * pulse))
 	_bar(area, run.echo / 100.0, 0.0, color.lerp(Color.WHITE, _echo_pop), 4)
-	_text(Vector2(240, 24), "Eco: %s" % RunDirector.ECHO_NAMES[run.echo_level()], color, 0.5)
+	_text(Vector2(size.x * 0.5, 24), "Eco: %s" % RunDirector.ECHO_NAMES[run.echo_level()], color, 0.5)
 	if is_instance_valid(run.boss) and _boss_lag > 0.0:
-		var boss := Rect2(130, 34, 220, 10)
+		var boss := Rect2(size.x * 0.5 - 110, 34, 220, 10)
 		var shade: Color = [Color("#7dc05a"), Color("#e0a83c"), Color("#ff4a5e")][clampi(run.boss.phase - 1, 0, 2)]
 		_bar(boss, _boss_shown, _boss_lag, shade)
 		for mark: float in [0.7, 0.35]:
 			draw_rect(Rect2(boss.position + Vector2(roundf(220.0 * mark), -2), Vector2(2, 13)), UiKit.INK)
 			draw_rect(Rect2(boss.position + Vector2(roundf(220.0 * mark), -1), Vector2(1, 11)), Color("#fff2dc"))
-		_text(Vector2(240, 43), "Coloso de Musgo", Color("#ffe0b0"), 0.5)
+		_text(Vector2(size.x * 0.5, 43), "Coloso de Musgo", Color("#ffe0b0"), 0.5)
 
 
 func _draw_prompt() -> void:
 	if player.life_state == PlayerController.LifeState.DOWNED:
-		_text(Vector2(240, 96), "Estás caído", Color("#ff8a8a"), 0.5, true)
-		_text(Vector2(240, 108), "Un aliado puede levantarte: %d s" % ceili(player.bleedout_left) if player.revive_progress <= 0.0 else "Te están levantando…", UiKit.TEXT, 0.5)
+		_text(Vector2(size.x * 0.5, 96), "Estás caído", Color("#ff8a8a"), 0.5, true)
+		_text(Vector2(size.x * 0.5, 108), "Un aliado puede levantarte: %d s" % ceili(player.bleedout_left) if player.revive_progress <= 0.0 else "Te están levantando…", UiKit.TEXT, 0.5)
 		return
 	if player.life_state == PlayerController.LifeState.DEAD:
-		_text(Vector2(240, 96), "Has muerto", Color("#ff5a6e"), 0.5, true)
-		_text(Vector2(240, 108), "Volverás al Campamento si alguien sigue en pie", UiKit.TEXT, 0.5)
+		_text(Vector2(size.x * 0.5, 96), "Has muerto", Color("#ff5a6e"), 0.5, true)
+		_text(Vector2(size.x * 0.5, 108), "Volverás al Campamento si alguien sigue en pie", UiKit.TEXT, 0.5)
 		return
 	var target := player.interactable
 	if target == null or not is_instance_valid(target) or ui.busy():
@@ -330,4 +333,4 @@ func _draw_danger() -> void:
 	if power <= 0.01:
 		return
 	for i in 6:
-		draw_rect(Rect2(Vector2(i * 2, i * 2), Vector2(480 - i * 4, 270 - i * 4)), Color(0.9, 0.1, 0.2, power * (1.0 - i / 6.0)), false, 2.0)
+		draw_rect(Rect2(Vector2(i * 2, i * 2), Vector2(size.x - i * 4, 270 - i * 4)), Color(0.9, 0.1, 0.2, power * (1.0 - i / 6.0)), false, 2.0)

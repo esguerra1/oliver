@@ -216,7 +216,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			light(context, at, Color("#5ad8e8"), radius / 34.0, 0.4)
 			Sfx.play(&"gem", 0.0, at, 0.8)
 		&"spore":
-			sheet(context, &"spore", at - Vector2(0, 12), radius / 34.0, Color.WHITE, 110.0)
+			sheet(context, &"spore", at - Vector2(0, 12), radius / 34.0, Color(1, 1, 1, 0.55), 170.0)
 			debris(context, at, &"spore", 22, Vector2.ZERO, 1.6)
 			light(context, at, Color("#c25fa8"), radius / 34.0, 0.4)
 			Sfx.play(&"slime", -2.0, at, 0.8)

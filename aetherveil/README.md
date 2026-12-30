@@ -10,30 +10,53 @@ Para abrir varias ventanas: **Depurar > Personalizar instancias de ejecución**.
 ```bash
 godot --path . -- --host --race=galid --weather=storm   # clear, rain, snow, spore_fog, storm
 godot --path . -- --join=127.0.0.1 --race=noctalid      # mycelid, cinderforged, noctalid, galid
+godot --path . -- --hub --touch                         # hub, con controles táctiles
 ```
 
-| Acción | Control |
-|---|---|
-| Moverse / apuntar | WASD o flechas / mouse |
-| Ataque básico | Clic izquierdo |
-| Dash | Shift o clic derecho |
-| Cambiar de arma | Q o rueda |
-| Skill 1 / Skill 2 | E / R |
-| Ultimate | Espacio o F |
-| Reanimar | Mantener E junto a un caído (tiene prioridad sobre Skill 1) |
+| Acción | Teclado y ratón | Celular |
+|---|---|---|
+| Moverse / apuntar | WASD o flechas / ratón | Joystick izquierdo / solo, o arrastrando el botón |
+| Ataque básico (combo de 3) | Clic izquierdo | Botón grande |
+| Esquiva | Shift o clic derecho | Bota |
+| Cambiar de arma | Q o rueda | Botón del arma |
+| Skill 1 / Skill 2 / Racial | E / R / C | Botones con icono |
+| Ultimate | Espacio o F | Botón dorado |
+| Consumibles | 1 / 2 | Pociones |
+| Usar, purificar, reanimar | E (algunos, mantener) | Aparece «!» al acercarse |
+| Equipo / Talentos / Pausa | Tab o I / K / Esc | Botones de arriba |
+| Gestos | Mantener Ctrl | Mantener la cara y arrastrar |
+
+## Celular y navegador
+
+```bash
+godot --headless --path . --export-release Web export/web/index.html   # plantilla web 4.4.1
+cp export/web/* ../velo/                                               # carpeta que publica GitHub Pages
+```
+
+Un navegador no puede abrir puertos, así que allí el cooperativo usa **salas con código** (`WebRoom`: WebRTC, con el servidor
+público de PeerJS solo para presentarse). Sin TURN: con ciertos datos móviles dos teléfonos pueden no verse; en la misma WiFi
+funciona. `?servidor=wss://…` usa otro servidor PeerJS. En escritorio se sigue jugando por IP, y ambos modos no se mezclan.
+
+## Cómo se juega
+
+La Raíz Flotante (hub) → Portal del Velo → Arboleda: purificar dos monolitos (3 oleadas cada uno) abre el Santuario → Coloso de
+Musgo (fases al 70% y 35%; en la furia, Eco al doble y Tormenta de Esporas) → vuelta al hub. El **Eco de Éter** sube con el
+tiempo: enemigos más duros, mejor botín y más lágrimas.
+
+Hub: Forja (mejorar, forjar, fundir runas, vender), Mercado, Taberna (comida, estelas, mascotas), Tablón de Contratos, Jardín de
+Pruebas con DPS. Comercio entre jugadores desde Pausa, con doble confirmación. Se guarda solo en `user://save_data.json`.
 
 ## Carpetas
 
 ```
-autoload/   NetworkManager (ENet), WeatherManager
-core/       HitInfo, PhysicsLayers, CameraShake, OneShotFx
-entities/   player/, training_dummy/   (después: enemies/, bosses/)
-combat/     telegraph/, skills/, weapons/ (.tres)
-races/      RaceData, RaceDB y un .tres por raza
-weather/    WeatherController.tscn, StormLightning, fog.gdshader, profiles/ (.tres)
-world/      arena, maps/, props/, shaders/, PlayerSpawner, TelegraphTester (sustituto del jefe)
-ui/         Hud de pruebas (solo escucha señales)
-tests/      pruebas de red con procesos reales
+autoload/     NetworkManager, WebRoom, SaveManager, EconomyManager, Sfx, Settings, WeatherManager
+core/         HitInfo, Stats, CameraShake, capas de física
+entities/     player/, enemies/ (IA, jefe, aparición), npc/, pet/, training_dummy/
+combat/       telegraph/, skills/, weapons/, AttackRelay, Damage, ElementalZone
+fx/           Fx (fachada), DebrisField (partículas con física), pulsos, tajos, números, destellos
+items/        ItemDB, objetos, runas, botín          progression/  perfil, talentos, contratos
+run/          RunDirector (incursión), botín, recompensas          economy/  comercio
+races/ weather/ world/ (Arena, mapas, objetos, NavGrid)          ui/  Hud, GameUi, TouchControls, windows/
 ```
 
 ## Red: quién decide qué
@@ -54,10 +77,10 @@ Player (CharacterBody2D)            Arena (Node2D)
 ├ Shape                             ├ Map (GameMap: suelo, agua, muros)
 ├ Visual (CharacterVisual)         ├ FxLayer            [grupo fx_layer]
 ├ Camera (CameraShake)              ├ Entities (y-sort)
-├ RacePassive                       │  ├ Props (WorldProp)
+                                    │  ├ Props (WorldProp), Enemies, Loot
                                     │  └ Players
 ├ OwnerSync  (autoridad: dueño)     ├ PlayerSpawner (MultiplayerSpawner)
-└ ServerSync (autoridad: servidor)  ├ TelegraphTester
+└ ServerSync (autoridad: servidor)  ├ EnemySpawner, Relay, Run, NavGrid, Trades
                                     └ WeatherController
 ```
 
@@ -114,13 +137,11 @@ WeatherManager.change_weather(WeatherManager.WeatherType.SPORE_FOG, 60.0) # solo
 echo += delta * rate * WeatherManager.ether_echo_rate()
 ```
 
-Ya conectados: velocidad del jugador, curación recibida, daño elemental a enemigos y rayos. **Listos para consultar, a la
-espera de su sistema:** `duration_multiplier()` (fuego, hielo), `reaction_multiplier(&"steam")`, `symbiosis_multiplier()`,
-`vision_multiplier()`, `ether_echo_rate()`. `ambient_tint` está reservado para la hora del día.
+Conectados: Eco de Éter, velocidad del jugador, curación recibida, daño elemental a enemigos y rayos. `ambient_tint` está reservado para la hora del día.
 
 ## Pruebas
 
-Los comandos están al principio de `tests/net_smoke.gd`, `tests/weather_smoke.gd` y `tests/map_smoke.gd`. Salen con código 0 si todo pasa.
+Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`). Salen con código 0 si todo pasa.
 
 ## Créditos
 
@@ -128,3 +149,7 @@ Personajes, armas y escenario: hechos con el esqueleto y el sombreado de [nb3-pi
 código MIT y arte CC0 (`tools/characters/NB3_PIXEL_CRAFT_LICENSE.txt`).
 
 Efectos de impacto y rayo: [pixelfx](https://github.com/patch-gg/pixelfx), MIT (`assets/PIXELFX_LICENSE.txt`).
+
+Iconos: [496 pixel art icons](https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg) de Henrique Lazarini (7Soul1), CC0.
+Explosiones: Free Pixel Effects Pack de CodeManu, CC0. Sonidos: 80 CC0 RPG SFX de rubberduck, CC0.
+Música y otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Tiny5 y Jersey 10, OFL.

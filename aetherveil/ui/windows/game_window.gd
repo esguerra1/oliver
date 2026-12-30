@@ -30,7 +30,7 @@ func _ready() -> void:
 
 func _center() -> void:
 	reset_size()
-	position = ((Vector2(480, 270) - size) * 0.5).floor()
+	position = ((get_viewport_rect().size - size) * 0.5).floor()
 	pivot_offset = size * 0.5
 	scale = Vector2(0.9, 0.8)
 	modulate.a = 0.0
@@ -66,7 +66,7 @@ func details_panel(width: float, height: float) -> Control:
 	_details = VBoxContainer.new()
 	_details.add_theme_constant_override(&"separation", 1)
 	frame.add_child(_details)
-	_details.add_child(UiKit.paragraph("Pasa el ratón por encima para ver los detalles.", width - 10, Color("#6f668a")))
+	_details.add_child(UiKit.paragraph("Toca un objeto para ver los detalles; tócalo otra vez para usarlo." if TouchControls.active else "Pasa el ratón por encima para ver los detalles.", width - 10, Color("#6f668a")))
 	return frame
 
 

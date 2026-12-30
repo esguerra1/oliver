@@ -19,19 +19,22 @@ var _motes: Array[Vector3] = []
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
 	theme = UiKit.theme()
+	size = Vector2(480, 270)
+	_center()
+	get_viewport().size_changed.connect(_center)
 	var ground := TextureRect.new()
 	var view := AtlasTexture.new()
 	view.atlas = load("res://assets/world/hub_ground.png")
-	view.region = Rect2(190, 190, 480, 270)
+	view.region = Rect2(30, 190, 800, 270)
 	ground.texture = view
 	ground.modulate = Color(0.42, 0.4, 0.62)
+	ground.position.x = -160
 	add_child(ground)
 	for i in 60:
 		_motes.append(Vector3(randf() * 480.0, randf() * 270.0, randf_range(4.0, 16.0)))
 	var motes := Control.new()
-	motes.set_anchors_preset(PRESET_FULL_RECT)
+	motes.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	motes.mouse_filter = MOUSE_FILTER_IGNORE
 	motes.draw.connect(func() -> void:
 		for mote in _motes:
@@ -78,7 +81,11 @@ func _ready() -> void:
 		_store()
 		host_pressed.emit()))
 	_address = LineEdit.new()
-	_address.text = "127.0.0.1"
+	if NetworkManager.uses_rooms():
+		_address.placeholder_text = "Código de sala"
+		_address.max_length = WebRoom.CODE_LENGTH
+	else:
+		_address.text = "127.0.0.1"
 	_address.size_flags_horizontal = SIZE_EXPAND_FILL
 	column.add_child(UiKit.row([_address, UiKit.button("Unirse", func() -> void:
 		_store()
@@ -92,6 +99,11 @@ func _ready() -> void:
 	_visual.scale = Vector2(3, 3)
 	add_child(_visual)
 	_pick_race(SaveManager.profile.race)
+
+
+## Más ancho que 16:9 (celulares): el menú queda centrado y el fondo sobra a los lados.
+func _center() -> void:
+	position = ((get_viewport_rect().size - Vector2(480, 270)) * 0.5).round()
 
 
 func show_status(text: String) -> void:

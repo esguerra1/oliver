@@ -8,12 +8,15 @@ const NAMES: Dictionary[StringName, String] = {
 
 static var _icons: Dictionary[StringName, Texture2D] = {}
 
+## En táctil, arrastre del dedo; INF = usar el ratón.
+var touch_way: Vector2 = Vector2.INF
+
 var _open: float = 0.0
 var _chosen: int = -1
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 
 
@@ -30,7 +33,7 @@ func is_open() -> bool:
 func tick(player: PlayerController, allowed: bool, delta: float) -> void:
 	if allowed and Input.is_action_pressed(&"emote_wheel"):
 		_open = minf(1.0, _open + delta * 9.0)
-		var way := get_global_mouse_position() - size * 0.5
+		var way := get_global_mouse_position() - size * 0.5 if touch_way == Vector2.INF else touch_way
 		_chosen = posmod(roundi((way.angle() + PI / 2.0) / (TAU / NAMES.size())), NAMES.size()) if way.length() > 14.0 else -1
 	elif _open > 0.0:
 		if _chosen >= 0 and allowed:

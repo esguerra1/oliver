@@ -15,6 +15,8 @@ var count: int = -1
 var selected: bool = false
 var dimmed: bool = false
 
+static var _tapped: int = 0
+
 var _inside: bool = false
 
 
@@ -54,6 +56,11 @@ func _gui_input(event: InputEvent) -> void:
 	var press := event as InputEventMouseButton
 	if press != null and press.pressed:
 		accept_event()
+		# En táctil no hay «pasar por encima»: el primer toque enseña los detalles y el segundo actúa.
+		if TouchControls.active and _tapped != get_instance_id():
+			_tapped = get_instance_id()
+			hovered.emit(true)
+			return
 		clicked.emit(press.button_index)
 
 

@@ -13,6 +13,7 @@ var arena: Arena
 var player: PlayerController
 var hud: Hud
 var wheel: EmoteWheel
+var touch: TouchControls
 
 var _window: GameWindow
 var _window_id: StringName = &""
@@ -27,7 +28,7 @@ var _stale: bool = false
 
 
 func _ready() -> void:
-	set_anchors_preset(PRESET_FULL_RECT)
+	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
 	theme = UiKit.theme()
 	add_to_group(&"service_listener")
@@ -36,18 +37,21 @@ func _ready() -> void:
 	add_child(hud)
 	wheel = EmoteWheel.new()
 	add_child(wheel)
+	touch = TouchControls.new()
+	touch.ui = self
+	add_child(touch)
 	_layer = _full()
 	_toasts = VBoxContainer.new()
-	_toasts.set_anchors_preset(PRESET_CENTER_BOTTOM)
-	_toasts.position = Vector2(140, 178)
-	_toasts.custom_minimum_size = Vector2(200, 0)
+	_toasts.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	_toasts.offset_top = 178
 	_toasts.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(_toasts)
 	_banner = UiKit.label("", UiKit.GOLD, true)
 	_banner.add_theme_color_override(&"font_outline_color", UiKit.INK)
 	_banner.add_theme_constant_override(&"outline_size", 6)
-	_banner.position = Vector2(0, 66)
-	_banner.size = Vector2(480, 24)
+	_banner.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
+	_banner.offset_top = 66
+	_banner.offset_bottom = 90
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.modulate.a = 0.0
 	add_child(_banner)
@@ -55,7 +59,7 @@ func _ready() -> void:
 	_spark_layer.draw.connect(_draw_sparks)
 	_curtain = ColorRect.new()
 	_curtain.color = Color("#17101f")
-	_curtain.set_anchors_preset(PRESET_FULL_RECT)
+	_curtain.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	_curtain.mouse_filter = MOUSE_FILTER_IGNORE
 	_curtain.modulate.a = 0.0
 	add_child(_curtain)
@@ -69,7 +73,7 @@ func _ready() -> void:
 
 func _full() -> Control:
 	var node := Control.new()
-	node.set_anchors_preset(PRESET_FULL_RECT)
+	node.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	node.mouse_filter = MOUSE_FILTER_IGNORE
 	add_child(node)
 	return node
@@ -110,7 +114,7 @@ func _arrive(map: GameMap) -> void:
 
 func _on_level_up(level: int) -> void:
 	banner("¡Nivel %d!" % level)
-	notice("Tienes un punto de talento: pulsa K", Color("#8df0a0"))
+	notice("Tienes un punto de talento" + ("" if TouchControls.active else ": pulsa K"), Color("#8df0a0"))
 	if is_instance_valid(player):
 		player.show_level_up.rpc()
 
@@ -119,6 +123,11 @@ func _on_level_up(level: int) -> void:
 
 func busy() -> bool:
 	return _window != null
+
+
+## Tarjeta flotante (petición de comercio) que también necesita el dedo como puntero.
+func dialog_open() -> bool:
+	return _layer.get_child_count() > (1 if busy() else 0)
 
 
 func open_service(service: StringName, node: Node2D) -> void:
@@ -220,7 +229,7 @@ func notice(text: String, color: Color = UiKit.TEXT) -> void:
 
 func banner(text: String) -> void:
 	_banner.text = text
-	_banner.pivot_offset = Vector2(240, 12)
+	_banner.pivot_offset = Vector2(size.x * 0.5, 12)
 	_banner.scale = Vector2(1.6, 0.3)
 	var tween := create_tween()
 	tween.tween_property(_banner, ^"modulate:a", 1.0, 0.1)
@@ -234,7 +243,7 @@ func _on_trade_requested(from: int) -> void:
 	if other == null:
 		return
 	var card := PanelContainer.new()
-	card.position = Vector2(150, 120)
+	card.position = Vector2(size.x * 0.5 - 90, 100)
 	var column := VBoxContainer.new()
 	card.add_child(column)
 	column.add_child(UiKit.label("%s quiere comerciar contigo" % other.display_name))

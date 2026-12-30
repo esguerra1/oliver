@@ -131,6 +131,8 @@ var last_arc: SlashArc
 # --- Solo en el dueño.
 ## La interfaz lo apaga mientras hay una ventana abierta.
 var input_enabled: bool = true
+## INF = apuntar con el ratón.
+var aim_at: Vector2 = Vector2.INF
 ## Objeto o NPC con el que [E] interactúa ahora mismo.
 var interactable: Interactable
 var interact_progress: float = 0.0
@@ -257,6 +259,16 @@ func max_health() -> float:
 	return roundf((race.max_health if race != null else 100.0) * (1.0 + stat(&"health")))
 
 
+## Punto del mundo al que se apunta: el ratón, o lo que digan los controles táctiles.
+func aim_point() -> Vector2:
+	return get_global_mouse_position() if aim_at == Vector2.INF else aim_at
+
+
+## Aliado caído al alcance, o null.
+func ally_to_revive() -> PlayerController:
+	return _find_downed_ally()
+
+
 func current_weapon() -> WeaponData:
 	return weapons[weapon_index] if weapon_index < weapons.size() else null
 
@@ -311,7 +323,7 @@ func _owner_process(delta: float) -> void:
 		return
 	if input_enabled:
 		# La puntería apunta al cuerpo (14 px sobre los pies), no a los pies.
-		aim_direction = global_position.direction_to(get_global_mouse_position() + Vector2(0, 8))
+		aim_direction = global_position.direction_to(aim_point() + Vector2(0, 8))
 	_handle_revive()
 	_handle_interact(delta)
 	if _reviving == null and input_enabled:
@@ -467,7 +479,7 @@ func _handle_combat_input() -> void:
 		# El ataque básico se repite manteniendo; las habilidades, una por pulsación.
 		try_use_skill(WeaponData.Slot.BASIC)
 	if Input.is_action_just_pressed(&"ultimate") and ultimate_charge >= MAX_ULTIMATE:
-		_server_request_ultimate.rpc_id(SERVER_ID, weapon_index, get_global_mouse_position())
+		_server_request_ultimate.rpc_id(SERVER_ID, weapon_index, aim_point())
 	if Input.is_action_just_pressed(&"use_consumable_1"):
 		use_consumable(&"potion")
 	if Input.is_action_just_pressed(&"use_consumable_2"):
@@ -525,7 +537,7 @@ func try_use_skill(slot: WeaponData.Slot) -> bool:
 	_cooldowns[key] = cooldown
 	_lock_left = skill.lock_time
 	_slow_left = maxf(_slow_left, skill.lock_time + 0.16)
-	var target := global_position + (get_global_mouse_position() - global_position).limit_length(maxf(skill.cast_range, 1.0))
+	var target := global_position + (aim_point() - global_position).limit_length(maxf(skill.cast_range, 1.0))
 	var focused := is_focused()
 	_focus_left = 0.0
 	_play_skill.rpc(weapon_index, slot, global_position, target, step, focused)

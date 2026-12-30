@@ -89,7 +89,7 @@ color = Color(1, 1, 1, 0.95)
 [sub_resource type="ParticleProcessMaterial" id="Spores_p"]
 particle_flag_disable_z = true
 emission_shape = 3
-emission_box_extents = Vector3(270, 160, 1)
+emission_box_extents = Vector3(360, 160, 1)
 direction = Vector3(0, -1, 0)
 spread = 180.0
 initial_velocity_min = 3.0

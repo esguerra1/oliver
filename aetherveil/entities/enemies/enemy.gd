@@ -536,7 +536,7 @@ func _broken(text: String) -> void:
 	visual.squash(Vector2(1.3, 0.72))
 	if text == "":
 		return
-	FloatingText.spawn(self, global_position - Vector2(0, data.bar_height + 12.0), text, FloatingText.Style.REACTION, Color("#ffb35c"))
+	FloatingText.spawn(self, global_position - Vector2(0, data.bar_height + 12.0), text, FloatingText.Style.REACTION if data.tier > 0 or elite else FloatingText.Style.INFO, Color("#ffb35c"))
 	Fx.pulse(self, PulseFx.Kind.DOTTED_RING, body_center(), 46.0, Color("#ffb35c"), 0.4)
 	Fx.debris(self, global_position, data.material, 16, Vector2.ZERO, 1.6, data.bar_height * 0.5)
 	Fx.light(self, body_center(), Color("#ffb35c"), 1.6, 0.4)

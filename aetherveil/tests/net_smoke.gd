@@ -11,7 +11,6 @@ var is_host: bool
 
 func _ready() -> void:
 	# Sin cajas que suelten monedas: las cuentas del comercio deben cuadrar al céntimo.
-	set_process(true)
 	is_host = "--host" in OS.get_cmdline_user_args()
 	get_tree().create_timer(60.0).timeout.connect(func() -> void: _finish("tiempo agotado"))
 	main = preload("res://main.tscn").instantiate()
