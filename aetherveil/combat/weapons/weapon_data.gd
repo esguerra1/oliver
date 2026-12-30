@@ -7,6 +7,8 @@ enum Slot { BASIC, SKILL_1, SKILL_2, ULTIMATE }
 @export var id: StringName
 @export var display_name: String
 @export var icon: Texture2D
+## Hoja del arma en la mano, con la cuadrícula de CharacterVisual. Sirve para todas las razas.
+@export var sheet: Texture2D
 @export var basic_attack: SkillData
 @export var skill_1: SkillData
 @export var skill_2: SkillData

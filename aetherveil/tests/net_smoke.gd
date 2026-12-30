@@ -32,6 +32,7 @@ func _host() -> void:
 	var from := ally.global_position
 	await until(func() -> bool: return ally.global_position.distance_to(from) > 40.0, "el movimiento del cliente llega al anfitrión")
 	await until(func() -> bool: return ally.weapon_index == 1, "el cambio de arma se replica")
+	check(ally.visual.weapon.texture == ally.weapons[1].sheet, "se ve la segunda arma en su mano")
 	await until(func() -> bool: return ally.is_dashing, "el dash se replica")
 	await until(func() -> bool: return ally.ultimate_charge > 0.0, "golpear al muñeco carga la Ultimate en el servidor")
 	ally.add_ultimate_charge(100.0)
@@ -86,6 +87,7 @@ func _client() -> void:
 	await until(func() -> bool: return me.ultimate_charge >= 100.0, "la barra de Ultimate llega al cliente")
 	me._server_request_ultimate.rpc_id(1, 0, dummy.global_position)
 	await until(func() -> bool: return me.life_state == PlayerController.LifeState.DOWNED, "el cliente se ve caído")
+	await until(func() -> bool: return remote().is_reviving, "ve al aliado agachado reanimando")
 	await until(func() -> bool: return me.life_state == PlayerController.LifeState.ALIVE, "el cliente se ve reanimado")
 
 

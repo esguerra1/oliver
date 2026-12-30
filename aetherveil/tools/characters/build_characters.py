@@ -1,0 +1,346 @@
+"""Genera las hojas de personajes y armas de Aetherveil. Requiere: pip install pillow numpy
+
+  python3 tools/characters/build_characters.py
+
+Esqueleto, sombreado y prendas base: figure.py de nb3-pixel-craft (código MIT, arte CC0). Aquí se definen las razas,
+las armas y las poses de combate. Cada hoja tiene 5 filas (S, SE, E, NE, N; el oeste es el espejo) y las columnas de
+COLUMNS, que deben coincidir con CharacterVisual.CLIPS. Cuerpo y arma usan la misma celda: se superponen sin ajustes.
+"""
+import math
+import os
+
+import numpy as np
+from PIL import Image
+
+import figure as F
+from figure import ARM, CHEST, HEAD, LEG, WAIST
+
+CELL, SCALE = 80, .75
+F.FOOT = 66.0                     # fila del suelo dentro de la celda
+YAWS = (0, 45, 90, 135, 180)
+ASSETS = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets')
+G = 100                           # partes de ropa y armas, como en figure.py
+
+F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
+    cap='#7a1f3d #b0304a #dd5250 #ff8f6b #4d1430', spot='#d9b9a0 #f3dcc0 #fff2dc #ffffff #8d5a55',
+    moss='#2c4a2e #44703a #6b9c48 #a3c963 #1c3324', bark='#3f2a2a #5f4036 #876049 #b38c65 #2a1a20',
+    iron='#25232e #3a3946 #595a69 #878a98 #15131c', ember='#d8431f #f4752a #ffab3d #ffe27a #8a2018',
+    night='#1f1a3a #322a5c #4c4187 #7466b5 #141029', gold='#8a5a24 #c48c34 #efc55a #fff0a0 #553216',
+    violet='#5b2a86 #8a3fc0 #b968ec #e6a8ff #38195a', ice='#3f7fb5 #69b4dd #a6e4f5 #ecfeff #2a5486',
+    frost='#7f93c4 #aebfe2 #dbe6f7 #ffffff #55659a', deep='#22406f #315f98 #4a8bc2 #82c1e6 #172a4d',
+    steel='#4a5470 #7886a3 #b0bfd3 #eef6ff #2b3148', wood='#45291f #6b412b #93613b #c08f57 #2a1716',
+    cyan='#1c8fa8 #2fc6d2 #7ff2ea #e0fffa #125a78').items()})
+F.NAMES[:] = list(F.MAT)
+
+
+class Raster(F.Raster):
+    """El de figure.py, con toda la figura reducida para la vista de 480x270."""
+
+    def __init__(self):
+        super().__init__(CELL)
+
+    def ell(self, c, r, yaw, part, mat, bias=0., **k):
+        super().ell([q * SCALE for q in c], [q * SCALE for q in r], yaw, part, mat, bias, **k)
+
+
+mix = F.part_of
+add = lambda a, b, k=1.: [a[i] + b[i] * k for i in range(3)]
+
+
+# ---------------------------------------------------------------- poses
+def with_weapon(J, grip, axis, two_hands=False, blade=None):
+    """Cierra la mano derecha (y la izquierda) sobre el asta y anota dónde va el arma."""
+    u = np.array(axis, float)
+    u /= np.linalg.norm(u)
+    v = np.array(blade if blade is not None else (u[2], 0, -u[0]), float)
+    v -= u * (v @ u)
+    v /= np.linalg.norm(v) + 1e-9
+    hands = [(1, grip)] + ([(0, add(grip, u, -6.5))] if two_hands else [])
+    for i, hand in hands:
+        s = 1 if i == 0 else -1
+        shoulder = J['arm'][i][0]
+        J['arm'][i] = (shoulder, *F.bend(shoulder, hand, F.A['upper'], F.A['fore'], (s * .7, -.6, -.5)))
+    J['weapon'] = (J['arm'][1][2], u, v)
+    return J
+
+
+def outward(yaw):
+    """Hacia dónde mira la hoja en reposo para que se vea de perfil y no tape la cara."""
+    a = math.radians(yaw)
+    return (-math.cos(a), 0, -math.sin(a)) if yaw <= 90 else (-.8, 0, .6)
+
+
+def carry(J, yaw, dz=0.):
+    v = outward(yaw)
+    tilt = .3 if yaw in (45, 90) else .1
+    return with_weapon(J, (-10.5, 24, (-2.5 if yaw in (45, 90) else 4.5) + dz), (v[0] * tilt, 1, v[2] * tilt), blade=v)
+
+
+def walk(f, yaw):
+    straight = yaw in (0, 180)
+    J = F.step(f, straight)
+    dip = -1.3 if f in (0, 1, 4, 5) else 0.
+    feet, pitch = [l[2] for l in J['leg']], []
+    for l in J['leg']:
+        pitch.append(math.degrees(math.atan2(l[3][1] - l[2][1] + .35, l[3][2] - l[2][2])))
+    K = F.joints(hip=(0, F.A['hip_y'] + dip, 0), lean=5, feet=feet, pitch=pitch)
+    K['arm'] = [tuple((q[0], q[1] + dip, q[2]) for q in a) for a in J['arm']]
+    K['sway'] = math.sin(f / 8 * 2 * math.pi)
+    return carry(K, yaw, 1.2 * math.cos(f / 8 * 2 * math.pi))
+
+
+def idle(dip, yaw):
+    return carry(F.joints(hip=(0, F.A['hip_y'] + dip, 0), swing=((4, 22), (0, 10))), yaw)
+
+
+STANCE = ((5.6, 3.1, 4.5), (-5.6, 3.1, -4.5))
+LUNGE = ((4.6, 3.1, -6.5), (-4.6, 3.1, 7.5))
+
+
+def strike(lean, feet, grip, axis, hip=19.6, **k):
+    return with_weapon(F.joints(hip=(0, hip, 0), lean=lean, feet=feet), grip, axis, True, **k)
+
+
+def columns(yaw):
+    v = outward(yaw)
+    up = (v[0] * .35, 1, v[2] * .35)
+    kneel = dict(hip=(0, 10.4, -3.5), feet=((4.6, 3.1, 1.6), (-4.6, 3.1, 1.6)), wide=3)
+    yield from (walk(f, yaw) for f in range(8))                                          # 0-7   run
+    yield from (idle(0, yaw), idle(-1.3, yaw))                                                          # 8-9   idle
+    yield strike(-4, STANCE, (-9.5, 31, -3), (-.75, .55, -.5))                                # 10-13 attack
+    yield strike(10, LUNGE, (-4, 27, 12), (-.6, .05, .85), hip=18.8)
+    yield strike(12, LUNGE, (4, 24, 12), (.8, -.1, .6), hip=18.6)
+    yield strike(5, LUNGE, (7, 25, 7), (.95, .15, -.3), hip=19.2)
+    yield strike(10, STANCE, (-4, 25, 10), up, hip=17.8, blade=v)        # 14-16 cast
+    yield strike(-6, STANCE, (-7, 45, 2), up, hip=20.6, blade=v)
+    yield strike(14, STANCE, (-2, 25, 12), (0, .9, .5), hip=17.4, blade=v)
+    dash = F.joints(hip=(0, 17.6, 2), lean=30, nod=.3, feet=((4.4, 5.6, -11), (-4.4, 4.2, 10)), pitch=(-35, 5), swing=((-60, 20), (-40, 10)))
+    dash['sway'] = -2.2
+    yield with_weapon(dash, (-9.5, 24, -2), (-.25, .3, -.9), blade=(0, -1, -.2))              # 17    dash
+    yield F.joints(lean=44, nod=.9, hands=((6.5, 6, 13), (-6.5, 6, 13)), **kneel)             # 18    downed
+    yield F.joints(lean=24, hands=((4, 13.5, 11), (-3, 12, 13)), **kneel)                     # 19    revive
+    yield F.joints(hip=(0, 4.6, 6), lean=-84, nod=1., feet=((4.4, 3.4, 22), (-4.4, 3.4, 22)),
+                   pitch=(60, 60), swing=((-88, 6), (-88, 6)))                                # 20    dead
+
+
+COLUMNS = 21
+
+
+# ---------------------------------------------------------------- prendas compartidas
+def boots(R, J, y, mat, high=.45):
+    for i, (h, k, f, t) in enumerate(J['leg']):
+        R.cap(mix(f, k, high), f, 3.9, 3.5, y, LEG + G + i, mat, .2)
+        R.cap(f, t, 3.7, 3.4, y, LEG + G + i, mat, .2)
+
+
+def cape(R, J, y, mat, length, wide=8.):
+    """Cuelga de los hombros hacia atrás; con lean o al caminar se abre."""
+    sway, top = J.get('sway', 0.), J['chest']
+    back = math.radians(J['lean'])
+    for i in range(11):
+        u = i / 10
+        c = (top[0] + sway * .8 * u, max(2.5, top[1] + 3 - length * u), top[2] - 5.6 - 3.2 * u - max(0., math.sin(back)) * 14 * u)
+        R.ell(c, (wide + 2.2 * u, 3.4, 2.5), y, WAIST + G, mat, -.2)
+
+
+def belt(R, J, y, mat, buckle=None):
+    c = mix(J['hip'], J['waist'], .55)
+    R.ell(c, (8.3, 1.9, 7.2), y, WAIST + G + 1, mat, .5)
+    if buckle:
+        R.ell(add(c, (0, 0, 6.8)), (2.1, 1.9, 1.4), y, WAIST + G + 2, buckle, .7)
+
+
+# ---------------------------------------------------------------- razas
+def mycelid(R, J, y):
+    boots(R, J, y, 'bark')
+    F.skirt(R, J, y, 'moss', .62)
+    F.sweater(R, J, y, 'moss', 'bark', .55)
+    belt(R, J, y, 'bark', 'cyan')
+    for s in (-1, 1):                                                       # hombreras de hongos
+        R.ell(add(J['arm'][0 if s > 0 else 1][0], (s * 1.2, 2.2, 0)), (4.6, 2.4, 4.4), y, CHEST + G + 1, 'cap', .6)
+    h = J['head']
+    dots = lambda a, b, c: (np.sin(a * 5.2 + 1.1) * np.sin(c * 5.2 + .4) > .52) & (b < .93)
+    R.ell(add(h, (0, 5.0, -.5)), (11.4, 1.9, 11.0), y, HEAD + G + 1, 'spot', .3)      # láminas
+    R.ell(add(h, (0, 6.4, -.9)), (14.2, 9.2, 13.6), y, HEAD + G, ('cap', dots, 'spot'), .9, keep=lambda a, b, c: b > -.05)
+
+
+def cinderforged(R, J, y):
+    crack = lambda a, b, c: np.abs(np.sin(a * 4.1 + b * 3.3)) < .2
+    boots(R, J, y, 'iron', .62)
+    F.trousers(R, J, y, 'bark')
+    R.ell(J['chest'], (9.0, 7.6, 7.7), y, CHEST + G, ('iron', crack, 'ember'), .2)
+    R.ell(J['waist'], (8.0, 5.0, 6.8), y, CHEST + G, 'iron', .2)
+    R.ell(add(J['chest'], (0, 1.2, 6.6)), (2.5, 2.7, 1.8), y, CHEST + G + 3, 'ember', .9)       # núcleo
+    belt(R, J, y, 'leather', 'gold')
+    for i, (sh, e, w) in enumerate(J['arm']):
+        s = 1 if i == 0 else -1
+        R.ell(add(sh, (s * 1.6, 1.4, 0)), (5.6, 4.7, 5.6), y, ARM + G + i, 'iron', .8)
+        R.ell(add(sh, (s * 2.0, 5.2, 0)), (2.0, 2.4, 2.0), y, CHEST + G + 4, 'ember', 1.)
+        R.cap(mix(e, w, .15), mix(e, w, .75), 3.9, 3.7, y, ARM + G + i, 'iron', .4)
+    h = J['head']
+    F.hair_short(R, J, y, 'ember')
+    for x, z, t in ((0, 3, 6), (-3.4, 0, 5), (3.4, 0, 5), (0, -4, 6.5)):                        # llamas
+        R.cap(add(h, (x, 7, z)), add(h, (x * 1.15, 8.5 + t, z - 2.5)), 3.4, 1.1, y, HEAD + G, 'ember', .6)
+    R.ell(add(h, (0, -6.4, 4.4)), (5.8, 3.4, 5.0), y, HEAD + G + 1, 'iron', .8)                 # barba de hierro
+
+
+def noctalid(R, J, y):
+    boots(R, J, y, 'night', .7)
+    F.trousers(R, J, y, 'dark')
+    F.sweater(R, J, y, 'dark', None, .35)
+    belt(R, J, y, 'leather', 'gold')
+    cape(R, J, y, 'night', 25)
+    sway, hip = J.get('sway', .5), J['hip']                                                    # cola
+    pts = [add(hip, (sway * 5 * u * u + 3 * math.sin(u * 3), -6 - 6 * u + 11 * u * u, -7 - 13 * u)) for u in np.linspace(0, 1, 7)]
+    for a, b in zip(pts, pts[1:]):
+        R.cap(a, b, 1.7, 1.7, y, WAIST + G + 3, 'skin', .1, n=6)
+    h = J['head']
+    hood = lambda a, b, c: ~((c > .22) & (b < .50 - .2 * np.abs(a)) & (b > -.86) & (np.abs(a) < .80))
+    R.ell(add(h, (0, .8, -.6)), (10.9, 10.4, 10.4), y, HEAD + G, 'night', .6, keep=hood)
+    for s in (-1, 1):                                                                          # orejas
+        R.cap(add(h, (s * 6.4, 7, -.5)), add(h, (s * 10.6, 17, -2.5)), 3.7, .9, y, HEAD + G, 'night', .7)
+        R.cap(add(h, (s * 7.0, 8.6, 1.4)), add(h, (s * 9.6, 14, -.6)), 1.7, .6, y, HEAD + G + 1, 'violet', 1.4)
+    R.ell(add(J['neck'], (0, .3, .4)), (6.2, 2.5, 6.0), y, CHEST + G + 1, 'violet', .6)
+
+
+def galid(R, J, y):
+    boots(R, J, y, 'deep')
+    F.skirt(R, J, y, ('frost', lambda a, b, c: b < -.62, 'deep'), 1.05)
+    F.sweater(R, J, y, 'frost', 'deep', .85)
+    belt(R, J, y, 'deep', 'cyan')
+    sway, n = J.get('sway', .4), J['neck']                                                     # bufanda
+    R.ell(add(n, (0, .4, .3)), (6.4, 2.7, 6.2), y, CHEST + G + 1, 'deep', .7)
+    R.cap(add(n, (3, 0, -5)), add(n, (5 + sway * 3, -13, -13 - abs(sway))), 2.6, 1.7, y, CHEST + G + 1, 'deep', .5)
+    h = J['head']
+    F.hair_bob(R, J, y, 'ice')
+    for x, yy, z, tx, ty, tz in ((-4, 7, 3, -7, 15, 1), (0, 8.5, 3.4, 0, 18.5, 2), (4, 7, 3, 7, 15, 1), (0, 7, -5, 0, 14, -9)):
+        R.cap(add(h, (x, yy, z)), add(h, (tx, ty, tz)), 2.3, .8, y, HEAD + G + 1, 'cyan', .8)   # corona de hielo
+
+
+# piel, ropa interior y ojos (color, brillo) de cada raza
+RACES = dict(
+    mycelid=(mycelid, '#a8907c #d2bba0 #f0dfc4 #fff6e4 #7c5f5a', 'moss', ('#2e1824', '#2e1824')),
+    cinderforged=(cinderforged, '#3a2830 #58404a #7b5c62 #a68484 #22161f', 'iron', ('#ffb23d', '#fff0a0')),
+    noctalid=(noctalid, '#4d3c70 #6d5a98 #9280bd #bcabdd #2e2348', 'night', ('#ffd84a', '#fffbd0')),
+    galid=(galid, '#7fa3cc #a9cbe6 #d3ebf7 #f5feff #557aa8', 'deep', ('#1f4f9c', '#7ff2ea')))
+
+
+def eyes(o, part, J, yaw, color):
+    """Dos por dos píxeles por ojo, solo donde la cara queda a la vista."""
+    if yaw > 90:
+        return
+    q, w = math.sin(math.radians(yaw)), math.cos(math.radians(yaw))
+    h = [c * SCALE for c in J['head']]
+    X = CELL / 2 + h[2] * q + h[0] * w
+    Y = F.FOOT - h[1] * F.COS + (h[2] * w - h[0] * q) * F.SIN
+    x, y = int(round(X)), int(round(Y)) + 1
+    for dx in {0: (-4, 2), 45: (0, 4), 90: (4,)}[yaw]:
+        for i in (0, 1):
+            for j in (0, 1, 2):
+                if part[y + j, x + dx + i] == HEAD:
+                    o[y + j, x + dx + i, :3] = F.hx(color[1] if j == 0 and i == 1 else color[0])
+
+
+# ---------------------------------------------------------------- armas
+def shaft(R, J, y, mat, up, down, r=1.35):
+    g, u, _ = J['weapon']
+    R.cap(add(g, u, -down), add(g, u, up), r, r, y, 201, mat, .5, n=40)
+
+
+def aether_scythe(R, J, y):
+    g, u, v = J['weapon']
+    shaft(R, J, y, 'night', 25, 17)
+    top = add(g, u, 24)
+    for i in range(24):
+        t = i / 23
+        p = add(add(top, v, 19 * t - 2), u, 3.2 * math.sin(t * 2.4) - 8.5 * t * t)
+        R.ell(p, [2.7 * (1 - t) + .9] * 3, y, 202, 'cyan', .8)
+    R.ell(top, (2.4, 2.4, 2.4), y, 203, 'gold', 1.)
+
+
+def seismic_axe(R, J, y):
+    g, u, v = J['weapon']
+    shaft(R, J, y, 'wood', 23, 15, 1.5)
+    top = add(g, u, 20)
+    for side in (1, -1):
+        for d in np.linspace(2, 9.5, 8):
+            for k in np.linspace(-1, 1, 9):
+                p = add(add(top, v, side * (d - 1.2 * k * k)), u, k * (1.6 + .72 * d))
+                R.ell(p, (1.2, 1.2, 1.2), y, 202, 'steel' if d < 8.5 else 'frost', .8)
+    R.ell(top, (3.0, 3.0, 3.0), y, 203, 'ember', 1.2)
+
+
+def prismatic_staff(R, J, y):
+    g, u, v = J['weapon']
+    shaft(R, J, y, 'wood', 22, 18)
+    for s in (-1, 1):
+        a, b, c = add(g, u, 21), add(add(g, u, 25), v, s * 5), add(add(g, u, 32), v, s * 3.6)
+        R.cap(a, b, 1.4, 1.3, y, 203, 'gold', .6)
+        R.cap(b, c, 1.3, .9, y, 203, 'gold', .6)
+    for t in np.linspace(-1, 1, 11):                                                           # cristal en rombo
+        R.ell(add(add(g, u, 29), u, t * 5.4), [3.5 * (1 - abs(t)) + .5] * 3, y, 202, 'violet' if t < 0 else 'cyan', 1.)
+
+
+WEAPONS = dict(aether_scythe=aether_scythe, seismic_axe=seismic_axe, prismatic_staff=prismatic_staff)
+
+
+# ---------------------------------------------------------------- hojas
+def sheet(cell):
+    o = np.zeros((CELL * len(YAWS), CELL * COLUMNS, 4), np.uint8)
+    for r, yaw in enumerate(YAWS):
+        poses = list(columns(yaw))
+        assert len(poses) == COLUMNS
+        for c, J in enumerate(poses):
+            o[r * CELL:(r + 1) * CELL, c * CELL:(c + 1) * CELL] = cell(J, yaw)
+    return o
+
+
+def race_cell(wear, color):
+    def f(J, yaw):
+        R = Raster()
+        F.body(R, J, yaw)
+        wear(R, J, math.radians(yaw))
+        o, part, _ = R.draw(yaw in (0, 180))
+        eyes(o, part, J, yaw, color)
+        return o
+    return f
+
+
+def weapon_cell(put):
+    """Solo los píxeles del arma que el cuerpo no tapa, con su contorno."""
+    def f(J, yaw):
+        R = Raster()
+        if 'weapon' not in J:
+            return np.zeros((CELL, CELL, 4), np.uint8)
+        F.body(R, J, yaw)
+        put(R, J, math.radians(yaw))
+        o, part, ring = R.draw()
+        mine = part > 200
+        o[~(mine | (ring & np.logical_or.reduce([F.roll(mine, d) for d in F.NEAR4])))] = 0
+        return o
+    return f
+
+
+def check(name, o):
+    """Nada puede tocar el borde de su celda: estaría cortado."""
+    a = o[..., 3].reshape(len(YAWS), CELL, COLUMNS, CELL).transpose(0, 2, 1, 3) > 0
+    cut = a[..., 0, :].any(-1) | a[..., -1, :].any(-1) | a[..., 0].any(-1) | a[..., -1].any(-1)
+    if cut.any():
+        print('  CORTADO', name, [tuple(map(int, q)) for q in np.argwhere(cut)])
+
+
+def save(folder, name, o):
+    check(name, o)
+    path = os.path.normpath(os.path.join(ASSETS, folder, name + '.png'))
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    Image.fromarray(o).save(path, optimize=True)
+    print(os.path.relpath(path), '%d x %d' % (o.shape[1], o.shape[0]))
+
+
+if __name__ == '__main__':
+    for name, (wear, skin, under, color) in RACES.items():
+        F.MAT['skin'] = [F.hx(c) for c in skin.split()]
+        F.MAT['teal'] = F.MAT[under]
+        save('characters', name, sheet(race_cell(wear, color)))
+    for name, put in WEAPONS.items():
+        save('weapons', name, sheet(weapon_cell(put)))

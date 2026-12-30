@@ -52,13 +52,26 @@ El movimiento y los golpes recibidos los informa cada cliente: es cómodo para c
 ```
 Player (CharacterBody2D)            Arena (Node2D)
 ├ Shape                             ├ Walls
-├ Sprite (AnimatedSprite2D)         ├ FxLayer            [grupo fx_layer]
+├ Visual (CharacterVisual)         ├ FxLayer            [grupo fx_layer]
 ├ Camera (CameraShake)              ├ Entities (y-sort)
 ├ RacePassive                       │  └ Players
 ├ OwnerSync  (autoridad: dueño)     ├ PlayerSpawner (MultiplayerSpawner)
 └ ServerSync (autoridad: servidor)  ├ TelegraphTester
                                     └ WeatherController
 ```
+
+## Personajes y armas
+
+`CharacterVisual` superpone dos hojas con la misma cuadrícula (`assets/characters/<raza>.png` y `assets/weapons/<arma>.png`,
+celdas de 80x80, 8 direcciones), así que cualquier raza lleva cualquier arma. Las hojas se generan por código:
+
+```bash
+pip install pillow numpy
+python3 tools/characters/build_characters.py
+```
+
+Para una raza nueva: una función con su ropa y una línea en `RACES` del script, más su `.tres` en `races/` y en `RaceDB`.
+Para un arma nueva: una función y una línea en `WEAPONS`, más su `.tres` en `combat/weapons/`.
 
 ## Clima
 
@@ -92,4 +105,7 @@ Los comandos están al principio de `tests/net_smoke.gd` y `tests/weather_smoke.
 
 ## Créditos
 
-Sprites provisionales y efectos de impacto y rayo: [pixelfx](https://github.com/patch-gg/pixelfx), MIT (`assets/PIXELFX_LICENSE.txt`).
+Personajes y armas: hechos con el esqueleto y el sombreado de [nb3-pixel-craft](https://github.com/cayden970207/nb3-pixel-craft),
+código MIT y arte CC0 (`tools/characters/NB3_PIXEL_CRAFT_LICENSE.txt`).
+
+Efectos de impacto y rayo: [pixelfx](https://github.com/patch-gg/pixelfx), MIT (`assets/PIXELFX_LICENSE.txt`).

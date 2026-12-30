@@ -59,6 +59,7 @@ var net_position: Vector2 = Vector2.ZERO
 var aim_direction: Vector2 = Vector2.RIGHT
 var is_dashing: bool = false
 var is_moving: bool = false
+var is_reviving: bool = false
 var weapon_index: int = 0:
 	set(value):
 		if value == weapon_index:
@@ -102,7 +103,7 @@ var _reviving: PlayerController
 var _revivers: Dictionary[int, bool] = {}
 var _ghost_left: float = 0.0
 
-@onready var sprite: AnimatedSprite2D = $Sprite
+@onready var visual: CharacterVisual = $Visual
 @onready var camera: Camera2D = $Camera
 
 
@@ -127,7 +128,9 @@ func _ready() -> void:
 	add_to_group(&"players")
 	if race == null:
 		race = RaceDB.get_race(RaceDB.DEFAULT)
-	sprite.sprite_frames = race.sprite_frames
+	visual.set_body_sheet(race.sheet)
+	weapon_swapped.connect(_show_weapon)
+	_show_weapon(weapon_index, current_weapon())
 	camera.enabled = is_local()
 	if is_local():
 		camera.make_current()
@@ -287,6 +290,7 @@ func _execute_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target:
 		return
 	var skill := weapons[weapon].get_skill(slot)
 	if skill != null:
+		visual.play_action(&"attack" if slot == WeaponData.Slot.BASIC else &"cast")
 		skill.execute(self, origin, target)
 
 
@@ -381,6 +385,7 @@ func _handle_revive() -> void:
 	_stop_reviving()
 	if target != null:
 		_reviving = target
+		is_reviving = true
 		target._server_set_reviver.rpc_id(SERVER_ID, true)
 
 
@@ -388,6 +393,7 @@ func _stop_reviving() -> void:
 	if is_instance_valid(_reviving):
 		_reviving._server_set_reviver.rpc_id(SERVER_ID, false)
 	_reviving = null
+	is_reviving = false
 
 
 func _find_downed_ally() -> PlayerController:
@@ -427,28 +433,26 @@ func _is_server_call_from_owner() -> bool:
 # ====================================================================================================
 
 func _update_visuals(delta: float) -> void:
-	sprite.flip_h = aim_direction.x < 0.0
-	var down := life_state != LifeState.ALIVE
-	sprite.rotation = -PI / 2.0 if down else 0.0
-	sprite.modulate = Color(0.5, 0.5, 0.6) if down else Color.WHITE
-	sprite.play(&"run" if is_moving and not down else &"idle")
+	visual.facing = aim_direction
+	visual.set_state(_visual_state())
+	visual.modulate = Color(0.55, 0.55, 0.65) if life_state == LifeState.DEAD else Color.WHITE
 	_ghost_left -= delta
 	if is_dashing and _ghost_left <= 0.0:
 		_ghost_left = ghost_interval
-		_spawn_ghost()
+		var layer := get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP)
+		if layer != null:
+			visual.spawn_ghost(layer, Color(0.45, 0.85, 1.0, 0.6), 0.28)
 
 
-func _spawn_ghost() -> void:
-	var layer := get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP)
-	if layer == null:
-		return
-	var ghost := Sprite2D.new()
-	ghost.texture = sprite.sprite_frames.get_frame_texture(sprite.animation, sprite.frame)
-	ghost.offset = sprite.offset
-	ghost.flip_h = sprite.flip_h
-	ghost.position = global_position
-	ghost.modulate = Color(0.45, 0.85, 1.0, 0.6)
-	layer.add_child(ghost)
-	var tween := ghost.create_tween()
-	tween.tween_property(ghost, ^"modulate:a", 0.0, 0.28)
-	tween.tween_callback(ghost.queue_free)
+func _visual_state() -> StringName:
+	if life_state != LifeState.ALIVE:
+		return &"downed" if life_state == LifeState.DOWNED else &"dead"
+	if is_dashing:
+		return &"dash"
+	if is_reviving:
+		return &"revive"
+	return &"run" if is_moving else &"idle"
+
+
+func _show_weapon(_index: int, weapon: WeaponData) -> void:
+	visual.set_weapon_sheet(weapon.sheet if weapon != null else null)

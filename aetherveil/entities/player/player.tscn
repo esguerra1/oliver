@@ -4,7 +4,7 @@
 [ext_resource type="Resource" path="res://combat/weapons/aether_scythe.tres" id="2"]
 [ext_resource type="Resource" path="res://combat/weapons/seismic_axe.tres" id="3"]
 [ext_resource type="Script" path="res://core/camera_shake.gd" id="5"]
-[ext_resource type="SpriteFrames" path="res://races/mycelid_frames.tres" id="4"]
+[ext_resource type="Script" path="res://entities/player/character_visual.gd" id="4"]
 
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 7.0
@@ -25,6 +25,9 @@ properties/3/replication_mode = 2
 properties/4/path = NodePath(".:weapon_index")
 properties/4/spawn = true
 properties/4/replication_mode = 2
+properties/5/path = NodePath(".:is_reviving")
+properties/5/spawn = true
+properties/5/replication_mode = 2
 
 [sub_resource type="SceneReplicationConfig" id="server"]
 properties/0/path = NodePath(".:health")
@@ -53,10 +56,18 @@ weapons = [ExtResource("2"), ExtResource("3")]
 [node name="Shape" type="CollisionShape2D" parent="."]
 shape = SubResource("shape")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
-sprite_frames = ExtResource("4")
-animation = &"idle"
-offset = Vector2(0, -20)
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("4")
+
+[node name="Body" type="Sprite2D" parent="Visual"]
+offset = Vector2(0, -26)
+hframes = 21
+vframes = 5
+
+[node name="Weapon" type="Sprite2D" parent="Visual"]
+offset = Vector2(0, -26)
+hframes = 21
+vframes = 5
 
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("5")

@@ -21,7 +21,8 @@ extends Resource
 @export var active_skill: SkillData
 
 @export_group("Visual")
-@export var sprite_frames: SpriteFrames
+## Hoja del cuerpo, con la cuadrícula de CharacterVisual.
+@export var sheet: Texture2D
 
 
 func damage_multiplier(type: HitInfo.DamageType) -> float:
