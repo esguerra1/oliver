@@ -128,7 +128,9 @@ func _ready() -> void:
 	_status = UiKit.paragraph("", 196, Color("#ffb35c"))
 	column.add_child(_status)
 
-	_visual = (load("res://entities/player/player.tscn") as PackedScene).instantiate().get_node(^"Visual").duplicate()
+	var model := (load("res://entities/player/player.tscn") as PackedScene).instantiate()
+	_visual = model.get_node(^"Visual").duplicate()
+	model.free()
 	_visual.position = Vector2(126, 200)
 	_visual.scale = Vector2(3, 3)
 	add_child(_visual)
