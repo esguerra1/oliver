@@ -187,4 +187,4 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if is_inside_tree() and map.map_id == id:
-		nav.build(map.bounds, map.landmarks.get(&"camp", Vector2.ZERO))
+		nav.build(map.bounds, map.landmarks.get(&"camp", Vector2.ZERO), run.doors())

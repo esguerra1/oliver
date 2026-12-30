@@ -436,6 +436,14 @@ func _build_gate() -> void:
 	add_child(_gate)
 
 
+## Puertas cerradas por ahora (véase NavGrid.build).
+func doors() -> Array[RID]:
+	var out: Array[RID] = []
+	if is_instance_valid(_gate):
+		out.append(_gate.get_rid())
+	return out
+
+
 func open_gate() -> void:
 	gate_open = true
 	if not is_instance_valid(_gate):

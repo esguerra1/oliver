@@ -23,7 +23,8 @@ func _ready() -> void:
 
 ## Llamar cuando la física del mapa ya existe (un par de fotogramas después de cargarlo).
 ## `home` es un punto desde el que se llega andando a todo lo jugable.
-func build(bounds: Rect2, home: Vector2 = Vector2.ZERO) -> void:
+## `doors`: puertas que se abrirán después; no cuentan como muro, o lo que hay detrás quedaría como fuera del mapa.
+func build(bounds: Rect2, home: Vector2 = Vector2.ZERO, doors: Array[RID] = []) -> void:
 	_space = get_world_2d().direct_space_state
 	_grid = AStarGrid2D.new()
 	_grid.region = Rect2i(Vector2i((bounds.position / CELL).floor()), Vector2i((bounds.size / CELL).ceil()))
@@ -36,6 +37,7 @@ func build(bounds: Rect2, home: Vector2 = Vector2.ZERO) -> void:
 	circle.radius = BODY
 	query.shape = circle
 	query.collision_mask = PhysicsLayers.WORLD
+	query.exclude = doors
 	for y in range(_grid.region.position.y, _grid.region.end.y):
 		for x in range(_grid.region.position.x, _grid.region.end.x):
 			query.transform = Transform2D(0.0, (Vector2(x, y) + Vector2(0.5, 0.5)) * CELL)

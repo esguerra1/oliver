@@ -167,7 +167,7 @@ Conectados: Eco de Éter, velocidad del jugador, curación recibida, daño eleme
 
 ## Pruebas
 
-Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `biome`; `v4`: aspecto, reliquias, ritual y pesca; `rejoin_smoke.sh`: el
+Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `biome`; `v4`: aspecto, reliquias, ritual y pesca; `gate`: subir andando hasta cada jefe; `rejoin_smoke.sh`: el
 anfitrión se cae y el invitado vuelve). Salen con código 0 si todo pasa.
 
 ## Créditos
