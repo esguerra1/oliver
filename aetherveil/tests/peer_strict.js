@@ -16,10 +16,19 @@ module.exports = (port, lib = 'peer') => {
 	const { WebSocketServer } = require(require.resolve('ws', { paths: [require.resolve(lib)] }));
 	return require(lib).PeerServer({ port, host: '127.0.0.1', path: '/', createWebSocketServer: (options) => {
 		const real = new WebSocketServer(options);
-		real.on('connection', (socket) => {
+		const offers = new Set(), here = new Set();
+		real.on('connection', (socket, request) => {
+			const me = new URL(request.url, 'http://x').searchParams.get('id');
+			here.add(me);
+			socket.on('close', () => here.delete(me));
 			const emit = socket.emit.bind(socket);
 			socket.emit = (name, ...args) => {
 				if (name === 'message' && !ok(JSON.parse(args[0]))) { console.log('MENSAJE NO VÁLIDO', String(args[0]).slice(0, 200)); socket.close(1008); return true; }
+				if (name === 'message') { // Como el público: una oferta ya entregada no se entrega otra vez.
+					const m = JSON.parse(args[0]), id = m.type === 'OFFER' && m.payload.connectionId;
+					if (id && offers.has(id)) return true;
+					if (id && here.has(m.dst)) offers.add(id);
+				}
 				return emit(name, ...args);
 			};
 		});

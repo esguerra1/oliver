@@ -269,9 +269,9 @@ func _send(type: String, to: String, payload: Dictionary) -> void:
 		_socket.send_text(text)
 
 
-## No puede entrar: se le dice por qué, en una OFFER (la única que admite datos propios) con su misma descripción.
+## No puede entrar: se le dice por qué, en una OFFER nueva (la única que admite datos propios) con su misma descripción.
 func _refuse(to: String, message: Dictionary, why: Dictionary) -> void:
-	_socket.send_text(PeerTalk.envelope("OFFER", to, PeerTalk.offer(message.sdp, message.id, why)))
+	_socket.send_text(PeerTalk.envelope("OFFER", to, PeerTalk.offer(message.sdp, PeerTalk.connection_id(), why)))
 
 
 func _repeat(to: String) -> void:

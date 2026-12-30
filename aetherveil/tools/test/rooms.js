@@ -24,7 +24,7 @@ const type=async(g,code)=>{await g.tap(320,210);await g.waitForTimeout(500);if(!
 const a=await open('Ana','cinderforged');await a.tap(354,192);await a.waitForTimeout(3500);const code=JSON.parse(await a.evaluate(()=>Velo.room())).code;say('sala',code);
 if(caso==='enlace'){const g=await open('Beto','galid','&sala='+code);await g.screenshot({path:S+'s_enlace0.png'});await g.tap(449,210);say('entra en',await inside(g,25));await g.waitForTimeout(2500);await g.screenshot({path:S+'s_enlace.png'});process.exit(process.exitCode||0)}
 older=caso==='version';const g=await open('Beto','galid');
-if(caso==='version'){await type(g,code);await g.waitForTimeout(6000);await g.screenshot({path:S+'s_version.png'});say('no debe entrar:',await st(g),'mira s_version.png')}
+if(caso==='version'){await type(g,code);await g.waitForTimeout(6000);await g.screenshot({path:S+'s_version.png'});say('no debe entrar:',await st(g),'mira s_version.png');console.log(pages.flatMap(p=>p.net.filter(x=>/sala/.test(x))).join('\n'))}
 if(caso==='codigo'){await type(g,code.toLowerCase());say('entra en',await inside(g,25));await g.waitForTimeout(2500);await Promise.all([a.screenshot({path:S+'s_codigo_a.png'}),g.screenshot({path:S+'s_codigo_g.png'})])}
 if(caso==='oculto'){await a.evaluate(()=>__hide(true));await type(g,code);await g.waitForTimeout(14000);await g.screenshot({path:S+'s_oculto.png'});say('mientras',await st(g));await a.evaluate(()=>__hide(false));say('al volver entra en',await inside(g,25));await g.waitForTimeout(1500);say(await st(a),await st(g))}
 if(caso==='mal'){await type(g,code[0]==='A'?'BBBBB':'AAAAA');await g.waitForTimeout(8500);await g.screenshot({path:S+'s_mal.png'});say('mal',await st(g));await type(g,code);say('corregido entra en',await inside(g,25))}
