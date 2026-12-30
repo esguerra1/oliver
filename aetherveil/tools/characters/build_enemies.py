@@ -32,6 +32,7 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     chitin='#1f2a3c #2f4358 #4a6a7c #86b0b4 #141b2a', gold='#8a5a1c #c98f2c #f3c64e #fff1a8 #573716', linen='#8b7a66 #b5a487 #dbcdac #f7eed3 #62533f', spirit='#1c8f96 #35c4c0 #8ff0dc #eafff6 #125f6c',
     shade='#2a2140 #40315f #5f4a86 #8f78b8 #171226', night='#1d1a33 #2d2850 #453d74 #6f64a8 #100e20', red='#e0283c #ff4d4d #ff8a78 #ffe0d0 #7a1230', drop='#2f7fd0 #4fb0f0 #9be4ff #ffffff #1f4f96',
     stone='#3b4150 #59616f #818a92 #b1b8b5 #232734', reef='#a83a5a #e0607a #ff9a92 #ffd6c0 #6b2446', scale='#12566a #1f8290 #46b8b4 #a6ecd8 #0c3a50', salt='#8fb6cc #c4e2ec #effbff #ffffff #5c84a4', jelly='#5a4fc0 #8a7cf0 #c0b4ff #f4eeff #3c3490', volt='#2aa8e0 #6fe2ff #d0fbff #ffffff #1a6cae', fin='#7a2f8a #b052b8 #e08ad8 #ffd0f4 #4c1c60',
+    amet='#4a2f8c #7a55c8 #b08cf4 #ece0ff #2c1a5c', prism='#1f7f9c #3fc4d8 #9ff0f4 #ffffff #125066', solar='#c07a1c #f4b436 #ffe07a #fffbe0 #7a4412', robe='#3a2a6a #56429a #7c66c4 #b8a8ec #241848',
     wing='#56408c #8566c4 #b99bea #e8d6ff #35265c').items()})
 F.NAMES[:] = list(F.MAT)
 
@@ -759,6 +760,229 @@ def leviathan(R, y, clip, u):
     R.cap(B.add(skull, up, 6), B.add(B.add(skull, up, 15), face, 3), 2.8, .8, y, 108, 'salt', 1.4, n=8)
 
 
+def shard(R, y, p, q, r, mat, part, bias=.4, n=9):
+    """Prisma de cristal entre dos puntos: una cara clara y otra oscura."""
+    for i in range(n + 1):
+        t = i / n
+        w = r * (.55 + .9 * t if t < .5 else 2. * (1 - t)) + .35
+        c = B.mix(p, q, t)
+        R.ell(B.add(c, (-w * .3, 0, 0)), (w * .75, w * .9 + .7, w * .7), y, part, mat, bias - .5)
+        R.ell(B.add(c, (w * .4, 0, .4)), (w * .6, w * .8 + .7, w * .6), y, part, mat, bias + .6)
+
+
+def quartz_scorpion(R, y, clip, u):
+    """Escorpión de Cuarzo: ariete acorazado. Cuerpo ancho, cuerno frontal, lomo de cristales y cola de maza que arrastra."""
+    d = drive(clip, u)
+    a = u * TAU
+    st, cr, hit, fall = d['step'], d['crouch'], d['hit'], d['fall']
+    ro = d['roar']
+    h = 11 + .6 * d['breath'] + .8 * abs(sin(a)) * st - 3 * cr + 2 * ro - 6 * fall
+    z = -7 * cr + 9 * hit - 4 * d['hurt']
+    for i in range(6):                                                             # seis patas gruesas en punta
+        s, j = (1 if i % 2 else -1), i // 2
+        ph = a + (0 if (i % 2) == (j % 2) else math.pi)
+        base = (s * 10, h, z + 7 - j * 8)
+        foot = (s * (21 + 4 * fall), 1.2 + 5 * max(0, sin(ph)) * st, base[2] + 3 - j * 4 + 6 * cos(ph) * st)
+        knee = B.add(B.mix(base, foot, .5), (s * 2, 9 - 5 * fall, 0))
+        R.cap(base, knee, 3, 2.6, y, 10 + i, 'dune', .1, n=8)
+        R.cap(knee, foot, 2.6, .8, y, 10 + i, 'amet', .4, n=9)
+    for i in range(4):                                                             # placas de arena petrificada
+        R.ell((0, h + .5, z + 9 - i * 7.4), (13.6 - abs(i - 1) * 1.4, 7.6, 6.6), y, 3 + i % 2, 'dune', .16 * (4 - i))
+    for i, (x, zz, k) in enumerate(((0, 6, 11), (0, -2, 15), (0, -10, 12), (-8, 2, 9), (8, 2, 9), (-7, -7, 10), (7, -7, 10))):
+        shard(R, y, (x * .8, h + 4, z + zz), (x * 1.5, h + 5 + k + 2 * cr, z + zz - 5), 3.6 if x == 0 else 2.9, 'amet' if i % 2 else 'prism', 60 + i)
+    head = (0, h + 1 - 3 * cr, z + 17)
+    R.ell(head, (9, 6.6, 7.4), y, 1, 'dune', .7)
+    R.ell(B.add(head, (0, 3.4, 1.4)), (9.6, 3.6, 7), y, 101, 'gold', .8)
+    shard(R, y, B.add(head, (0, 1, 4)), B.add(head, (0, 4 + 4 * cr, 22 + 3 * hit)), 4.4, 'solar' if cr or hit else 'prism', 102, 1.4)
+    for s in (-1, 1):
+        R.ell(B.add(head, (s * 5, .4, 6.2)), (1.7, 1.4, 1.4), y, 105, 'red', 2.6)
+        sh = B.add(head, (s * 8, -1, -3))                                          # pinzas de martillo, pegadas a los lados
+        claw = (s * (15 + 4 * cr + 4 * ro - 3 * hit), h - 1 + 9 * ro, z + 21 + 6 * hit)
+        R.cap(sh, claw, 3.2, 4, y, 30 + s, 'dune', .4, n=8)
+        R.ell(claw, (6, 5.4, 6.6), y, 33 + s, 'amet', .8)
+        shard(R, y, B.add(claw, (s * 1.5, 1, 3)), B.add(claw, (s * 1, 1, 13)), 2.8, 'prism', 36 + s, .9, 7)
+    pts = [(0, h + 1, z - 19)]                                                     # cola baja que barre
+    for i in range(1, 7):
+        t = i / 6
+        p = pts[-1]
+        pts.append((5 * sin(a + t * 3) * t * (1 - cr) + p[0] * .6, max(3, h + 1 + 12 * t * t + 13 * cr * t + 9 * ro * t - 10 * fall * t), p[2] - 5.6))
+    for i in range(6):
+        R.cap(pts[i], pts[i + 1], 5 - i * .4, 4.6 - i * .4, y, 40 + i % 2, 'dune' if i % 2 else 'amet', .4, n=6)
+    tip = pts[-1]
+    for i in range(6):                                                              # maza de puntas
+        t = i / 6 * TAU
+        shard(R, y, tip, B.add(tip, (9 * cos(t), 9 * sin(t), -3)), 2.8, 'prism' if i % 2 else 'solar', 50 + i, .8, 6)
+    R.ell(tip, (5, 5, 5), y, 57, 'solar', .9)
+
+
+def prism_golem(R, y, clip, u):
+    """Gólem de Prisma: un prisma vivo que flota, con bloques de arenisca en órbita y una lente por cara."""
+    d = drive(clip, u)
+    a = u * TAU
+    cr, hit, fall, ro = d['crouch'], d['hit'], d['fall'], d['roar']
+    up = max(cr, ro)
+    h = 13 + 2 * sin(a) * (1 - fall) + 3 * up - 11 * fall
+    lean = 5 * d['step'] + 7 * hit - 5 * cr - 7 * d['hurt']
+    core = lambda t, x=0., zz=0.: (x + .0, h + 46 * t * (1 - .45 * fall), lean * t + zz)
+    for i in range(24):                                                            # el cuerpo: prisma alto de tres caras
+        t = i / 23
+        w = 13.5 * min(1, t / .34) * (1 if t < .74 else (1 - t) / .26) + .5
+        R.ell(core(t, -w * .32), (w * .72, 2, w * .72), y, 3, 'amet', -.3)
+        R.ell(core(t, w * .42, .6), (w * .58, 2, w * .62), y, 3, 'amet', .8)
+        if .3 < t < .72:
+            R.ell(core(t, 0, w * .6), (w * .22, 1.9, w * .34), y, 4, 'prism', 1.2)
+    eye = B.add(core(.56), (0, 0, 13))                                             # lente
+    R.ell(eye, (6.6 + 1.6 * up, 6.6 + 1.6 * up, 2.6), y, 101, 'gold', .8)
+    R.ell(B.add(eye, (0, 0, 2.2)), (4.4 + 1.6 * up, 4.4 + 1.6 * up, 1.8), y, 102, 'solar' if up or hit else 'prism', 2.4)
+    R.ell(B.add(eye, (0, 0, 3.8)), (1.5, 1.5, 1), y, 103, 'cream' if up or hit else 'ink', 3.4)
+    spin = a * .125 if clip in ('idle', 'walk') else 1.4 * up + 2 * hit
+    for i in range(8):                                                             # cinturón de bloques
+        t = i / 8 * TAU + spin
+        r = 21 + 5 * up - 6 * hit + 4 * fall
+        c = (cos(t) * r, h + 17 + 2 * sin(t * 2 + a) - (h + 12) * fall, sin(t) * r * .9 + lean * .4)
+        R.ell(c, (4.6, 5.2, 4.6), y, 20 + i, 'dune', .3)
+        R.ell(B.add(c, (0, 2.6, .4)), (4.2, 2.2, 4.2), y, 20 + i, 'sand', .9)
+        if i % 2:
+            R.ell(B.add(c, (0, 0, 4)), (1.5, 2.2, 1.2), y, 30 + i, 'prism', 2)
+    for s in (-1, 1):                                                              # hombros: losas talladas, y puños sueltos
+        c = B.add(core(.78), (s * (17 + 4 * up), 1 - 34 * fall, 0))
+        R.cap(B.add(c, (s * -3, 3, 0)), B.add(c, (s * 6, -3, 0)), 6.4, 6.6, y, 40 + s, 'dune', .4, n=8)
+        R.ell(B.add(c, (s * 2, 5, 0)), (7, 2.4, 6.4), y, 43 + s, 'gold', .7)
+        shard(R, y, B.add(c, (s * 1, 5, -1)), B.add(c, (s * 5, 17, -4)), 3.4, 'prism', 46 + s, .6)
+        f = (s * (25 + 2 * up - 10 * hit), max(6, h + 7 + 26 * up - 6 * hit + 1.8 * sin(a + s) - 12 * fall), 7 + 14 * hit + lean * .5)
+        R.ell(f, (7, 7.4, 7), y, 50 + s, 'dune', .5)
+        R.ell(B.add(f, (0, 1, 5.4)), (3, 3, 2), y, 53 + s, 'solar' if up else 'prism', 1.8)
+    for x, k in ((-7, 10), (7, 10)):
+        shard(R, y, core(.84, x * .7), B.add(core(1.0, x), (0, k * (1 - fall), -3)), 3, 'solar', 60 + x, 1)
+
+
+def glass_wasp(R, y, clip, u):
+    """Avispa de Cristal: cintura fina, cuatro alas de vidrio y un aguijón-lanza."""
+    d = drive(clip, u)
+    a = u * TAU
+    cr, hit, fall = max(d['crouch'], d['roar']), d['hit'], d['fall']
+    h = 24 + 2 * sin(a) + 4 * cr - 3 * hit - 19 * fall
+    z = -4 * cr + 9 * hit - 4 * d['hurt']
+    head, chest = (0, h + 3 - 2 * hit, z + 10), (0, h + 2, z + 1)
+    R.ell(chest, (6.4, 6, 7), y, 3, 'chitin', .4)
+    R.ell(B.add(chest, (0, 3.4, 0)), (5.4, 3, 5.6), y, 103, 'solar', .7)
+    R.ell(head, (5.6, 5, 5), y, 1, 'chitin', .7)
+    for s in (-1, 1):
+        R.ell(B.add(head, (s * 3.6, 1, 2.4)), (2.6, 3.4, 2.8), y, 105 + s, 'red', 1.6)
+        R.cap(B.add(head, (s * 1.8, 4, 2)), B.add(head, (s * 6, 10, 7)), 1, .6, y, 108, 'solar', .8, n=7)
+        beat = sin(a * 4 + (.6 if clip == 'windup' else 0))
+        for k, (zz, lg, wd) in enumerate(((2, 25, 6.4), (-4, 18, 5))):                # alas
+            tip = B.add(chest, (s * lg * (1 - .3 * fall), 9 + 9 * beat * (1 - fall) - 4 * k, zz - 7 - 4 * k))
+            root = B.add(chest, (s * 4, 4, zz))
+            for i in range(10):
+                t = i / 9
+                c = B.mix(root, tip, t)
+                R.ell(c, (3, .9, wd * (.35 + .75 * sin(t * 2.7))), y, 60 + k + s * 3, 'prism' if (i + k) % 3 else 'cream', .5 + .3 * k)
+        for k in range(3):                                                          # patas recogidas
+            p = B.add(chest, (s * 4, -4, 4 - k * 4))
+            R.cap(p, B.add(p, (s * 4, -5 - 2 * cr, 2 - k * 2)), 1.2, .7, y, 70 + k, 'amet', .4, n=6)
+    R.cap(chest, B.add(chest, (0, -.4, -8)), 2.2, 2, y, 4, 'solar', .4, n=6)            # cintura
+    curl = 1. * cr + 1.7 * hit                                                       # abdomen que se dobla para clavar
+    p, ang = B.add(chest, (0, -.6, -9)), .45 + .5 * curl
+    for i in range(5):
+        R.ell(p, (6.6 - i * .9, 6.4 - i * .9, 4.4), y, 5 + i % 2, 'chitin' if i % 2 else 'solar', .3)
+        ang += .16 * curl
+        p = B.add(p, (0, -4.4 * sin(ang), -4.4 * cos(ang)))
+    shard(R, y, p, B.add(p, (0, -15 * sin(ang), -15 * cos(ang) + 8 * hit)), 2.4, 'prism', 80, 1.2)
+
+
+def sun_beetle(R, y, clip, u):
+    """Escarabajo Solar: caparazón de oro y cuarzo; se hace bola para rodar y estalla en luz al morir."""
+    d = drive(clip, u)
+    a = u * TAU
+    cr, hit, fall, st = d['crouch'], d['hit'], d['fall'], d['step']
+    if cr > .6 or hit:                                                              # hecho bola
+        turn = 5.2 * hit + 2 * cr
+        c = (0, 15 + 3 * hit, 3 * hit)
+        seams = lambda p, q, r: np.abs(np.sin(np.arctan2(q, r) * 3 + turn)) < .26
+        R.ell(c, (14, 15, 15), y, 3, ('gold', seams, 'solar'), .4)
+        for i in range(7):
+            t = i / 7 * TAU + turn
+            shard(R, y, B.add(c, (0, 13 * sin(t), 13 * cos(t))), B.add(c, (0, 22 * sin(t), 22 * cos(t))), 3, 'prism' if i % 2 else 'amet', 40 + i, .9, 7)
+        return
+    h = 10 + .8 * abs(sin(a)) * st + .5 * d['breath'] - 4 * fall - 3 * cr + 4 * d['roar']
+    z = -3 * d['hurt'] - 3 * cr
+    for i in range(6):
+        s, j = (1 if i % 2 else -1), i // 2
+        ph = a + (0 if (i % 2) == (j % 2) else math.pi)
+        base = (s * 10, h - 2, z + 7 - j * 7)
+        foot = (s * 18, 1.4 + 4 * max(0, sin(ph)) * st, base[2] + 3 - j * 3 + 5 * cos(ph) * st)
+        R.cap(base, B.add(B.mix(base, foot, .5), (0, 4, 0)), 2.4, 2, y, 10 + i, 'chitin', .2, n=6)
+        R.cap(B.add(B.mix(base, foot, .5), (0, 4, 0)), foot, 2, 1, y, 10 + i, 'chitin', .3, n=6)
+    R.ell((0, h, z), (13, 7, 14), y, 4, 'chitin')
+    split = .5 + 5 * d['roar'] + 3 * fall                                             # élitros que se abren
+    for s in (-1, 1):
+        R.ell((s * (5 + split), h + 5 + split * .6, z - 2), (9.4, 10.4, 13), y, 5 + s, 'gold', .5, keep=lambda p, q, r: q > -.35)
+        shard(R, y, (s * (6 + split), h + 13, z - 1), (s * (12 + split), h + 23, z - 5), 3.2, 'prism', 20 + s, .8, 7)
+        shard(R, y, (s * (7 + split), h + 11, z - 8), (s * (13 + split), h + 18, z - 14), 2.8, 'amet', 23 + s, .8, 7)
+    R.ell((0, h + 10, z + 3), (3.4, 4, 5), y, 26, 'solar', 2.2)                        # sol del lomo
+    head = (0, h + 1, z + 14)
+    R.ell(head, (8, 5.4, 6), y, 1, 'chitin', .6)
+    shard(R, y, B.add(head, (0, 2, 2)), B.add(head, (0, 15 + 3 * sin(a) * st, 11)), 3.2, 'solar', 102, 1.2)
+    for s in (-1, 1):
+        R.ell(B.add(head, (s * 4, 1, 4.6)), (1.8, 1.7, 1.4), y, 105, 'prism', 2.8)
+        R.cap(B.add(head, (s * 4, -1, 4)), B.add(head, (s * 2.4, -2, 10)), 1.8, .8, y, 106, 'gold', .8, n=6)
+
+
+def oracle(R, y, clip, u):
+    """Oráculo de Cristal: vidente gigante clavado en su estrado; halo de prismas, un solo ojo y dos manos que flotan."""
+    d = drive(clip, u)
+    a = u * TAU
+    cr, hit, fall, ro = d['crouch'], d['hit'], d['fall'], d['roar']
+    up = max(cr, ro)
+    sway = 1.6 * sin(a) * (clip in ('idle', 'walk'))
+    sink = 34 * fall
+    lean = 9 * hit - 5 * cr - 6 * d['hurt'] + 6 * fall
+
+    prism = lambda p, q, r, mat, part, bias=.4: shard(R, y, p, q, r, mat, part, bias, 11)
+    for i in range(11):                                                                     # corona de cristal en la base
+        t = i / 11 * TAU
+        r = 23 + 3 * sin(i * 5.)
+        p = (cos(t) * r, 0, sin(t) * r * .8)
+        prism(p, (cos(t) * (r + 9), 12 + 5 * sin(i * 3.1), sin(t) * (r + 7) * .8), 4.4, 'amet' if i % 3 else 'prism', 80 + i)
+    facet = lambda p, q, r: np.abs(np.sin(p * 4.1 + q * 5.3)) < .2
+    for i in range(9):                                                                      # manto que se abre hacia abajo
+        t = i / 8
+        r = 20 - 11 * t + 1.4 * sin(a + t * 5)
+        R.ell((sway * t, 3 + 40 * t - sink * t, lean * t * .6), (r, 5.4, r * .84), y, 3, ('robe', facet, 'prism'), .05 * i)
+    chest = (sway, 45 - sink, lean * .7)
+    R.ell(chest, (14, 10, 11), y, 4, 'robe', .4)
+    R.ell(B.add(chest, (0, 5, 0)), (17, 4.2, 12), y, 5, 'gold', .6, keep=lambda p, q, r: q > -.4)
+    prism(B.add(chest, (0, -8, 11)), B.add(chest, (0, 6, 12)), 4.4, 'solar', 6, 1.6)          # corazón solar
+    for s in (-1, 1):                                                                       # hombreras de cristal
+        for k in range(3):
+            prism(B.add(chest, (s * (11 + k * 3), 3, -3)), B.add(chest, (s * (18 + k * 7), 20 - k * 6, -6)), 4.2 - k * .5, 'amet', 7 + k + (s > 0) * 4)
+    head = B.add(chest, (sway * .3, 20 - 3 * hit, 3 + lean * .25))
+    R.cap(B.add(chest, (0, 6, 0)), B.add(head, (0, -5, 0)), 4.6, 4.2, y, 15, 'robe', .3)
+    R.ell(head, (9, 11.5, 9), y, 1, 'gold', .5)
+    R.ell(B.add(head, (0, .6, 4.6)), (6.6, 8.6, 5.6), y, 101, 'maw', .8)
+    wide = 1. + .5 * up + .7 * hit
+    R.ell(B.add(head, (0, 1, 8.6)), (4.6, 2.6 * wide, 2.4), y, 102, 'cream' if clip != 'death' else 'shade', 2.2)
+    R.ell(B.add(head, (0, 1, 10.6)), (2.0, 2.0 * wide, 1.2), y, 103, 'red' if (up or hit) and clip != 'death' else 'prism', 3.4)
+    for x, h in ((0, 17), (-6, 13), (6, 13)):                                                # mitra
+        prism(B.add(head, (x, 7, 0)), B.add(head, (x * 1.5, 7 + h, -2)), 3.8, 'solar' if x == 0 else 'amet', 16 + x, .9)
+    for i in range(10):                                                                     # halo de prismas que gira detrás
+        t = i / 10 * TAU + a * .1 * (1 if clip in ('idle', 'walk') else 2)
+        r = 27 + 6 * up - 4 * hit
+        c = B.add(head, (cos(t) * r, 2 + sin(t) * r - 20 * fall * (i % 3 == 0), -9))
+        e = (cos(t) * 9, sin(t) * 9, 0)
+        prism(B.add(c, (-e[0] * .5, -e[1] * .5, 0)), B.add(c, e), 3.4, 'prism' if i % 2 else 'amet', 30 + i, .7)
+    for s in (-1, 1):                                                                       # manos flotantes
+        bob = 1.8 * sin(a + s * 1.2)
+        hand = (s * (31 - 5 * up - 6 * hit + 4 * fall), 33 + bob + 32 * up - 18 * hit - 27 * fall, 12 + 16 * hit + 2 * up)
+        R.ell(hand, (7, 6.4, 6.4), y, 45 + s, 'gold', .7)
+        R.ell(B.add(hand, (0, 0, 5)), (3.4, 3.4, 2.4), y, 48 + s, 'solar' if up or hit else 'prism', 1.8)
+        for k in range(4):
+            q = (k - 1.5) * .42
+            tip = B.add(hand, (sin(q) * 14 + s * 1.5, (cos(q) * 13) * (1 if up else -1), 6 * hit + 2))
+            prism(B.add(hand, (sin(q) * 5, (4 if up else -4), 2)), tip, 2.8, 'amet', 52 + k + (s > 0) * 5, .8)
+
+
 def flame_pet(R, y, clip, u):
     """Brasita: una llama con cara que da brincos."""
     d = drive(clip, u)
@@ -804,6 +1028,7 @@ ENEMIES = dict(
     bronze_guard=(bronze_guard, 80, 69, .75), vulcanor=(vulcanor, 176, 142, 1.12),
     sand_worm=(worm(False), 96, 74, .92), dune_scorpion=(dune_scorpion, 96, 66, .82), sand_djinn=(sand_djinn, 80, 66, .80), dune_devourer=(worm(True), 176, 136, 1.95),
     coral_sentinel=(coral_sentinel, 96, 76, .84), ether_medusa=(ether_medusa, 80, 66, .84), salt_leviathan=(leviathan, 192, 146, 1.85),
+    quartz_scorpion=(quartz_scorpion, 112, 76, .82), prism_golem=(prism_golem, 112, 88, .86), glass_wasp=(glass_wasp, 96, 70, .92), sun_beetle=(sun_beetle, 80, 60, .80), crystal_oracle=(oracle, 208, 162, 1.48),
     pet_ember=(flame_pet, 48, 38, .62), pet_drop=(drop_pet, 48, 36, .56), pet_shade=(dressed(ether_moth, wing='night', fungus='shade', cream='shade', plum='night', mustard='night', glow='red', aqua='red'), 48, 38, .42),
     pet_moth=(ether_moth, 48, 38, .40), pet_spore=(sporeling, 48, 36, .42), pet_beast=(sapro_beast, 56, 42, .42))
 

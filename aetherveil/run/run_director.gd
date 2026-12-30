@@ -145,7 +145,7 @@ func objective() -> String:
 	if won:
 		return "¡%s ha caído! Vuelve por el portal" % biome.boss_name.get_slice(",", 0)
 	if is_instance_valid(boss) and boss.is_alive():
-		return ("Derrota a %s" % biome.boss_name.get_slice(",", 0)).replace("a Coloso", "al Coloso").replace("a Leviatán", "al Leviatán")
+		return ("Derrota a %s" % biome.boss_name.get_slice(",", 0)).replace("a Coloso", "al Coloso").replace("a Leviatán", "al Leviatán").replace("a Oráculo", "al Oráculo")
 	if channeling != &"":
 		return "Defiende el %s: oleada %d de 3" % [biome.monoliths[channeling].name, wave]
 	if _ritual.busy():
@@ -331,7 +331,7 @@ func _start_boss() -> void:
 		var enemy := node as Enemy
 		if enemy != null and enemy.is_alive():
 			enemy.dissolve()
-	boss = EnemySpawner.of(self).spawn_enemy(biome.boss, BOSS_AT) as Boss
+	boss = EnemySpawner.of(self).spawn_enemy(biome.boss, biome.get("boss_at", BOSS_AT)) as Boss
 	boss.died.connect(func(_enemy: Enemy) -> void: _victory())
 	_send()
 

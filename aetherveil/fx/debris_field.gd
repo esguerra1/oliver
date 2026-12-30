@@ -13,6 +13,7 @@ const SHATTER_STEP: int = 2
 const MATERIALS: Dictionary[StringName, Dictionary] = {
 	&"moss": { "colors": ["#3b7158", "#56905f", "#7db56c", "#2b5a52"], "size": [1, 3], "bounce": 0.25, "stay": 2.5, "speed": 90.0, "up": 130.0 },
 	&"bark": { "colors": ["#4b3843", "#63504f", "#806459", "#38293b"], "size": [2, 3], "bounce": 0.45, "stay": 3.5, "speed": 100.0, "up": 150.0 },
+	&"quartz": { "colors": ["#b08cf4", "#ece0ff", "#7a55c8", "#9ff0f4", "#ffe07a"], "size": [2, 3], "bounce": 0.62, "stay": 2.4, "speed": 125.0, "up": 175.0, "glow": true },
 	&"ice": { "colors": ["#8ff5e4", "#d8fbff", "#5ab4d6", "#ffffff"], "size": [1, 3], "bounce": 0.6, "stay": 2.0, "speed": 120.0, "up": 150.0, "glow": true },
 	&"stone": { "colors": ["#424a63", "#68748a", "#8a96a5"], "size": [2, 4], "bounce": 0.4, "stay": 3.0, "speed": 105.0, "up": 170.0 },
 	&"sand": { "colors": ["#e5b979", "#f5d79a", "#c18a4e", "#fff0c4"], "size": [1, 3], "bounce": 0.1, "stay": 1.2, "speed": 95.0, "up": 150.0 },

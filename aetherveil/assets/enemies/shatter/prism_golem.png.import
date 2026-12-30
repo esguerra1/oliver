@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://q0uupgqpnku2"
+path="res://.godot/imported/prism_golem.png-a324b0e73f67a5fc709cd384b5ce447a.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/prism_golem.png"
+dest_files=["res://.godot/imported/prism_golem.png-a324b0e73f67a5fc709cd384b5ce447a.image"]
+
+[params]
+

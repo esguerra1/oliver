@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bgmagr85sf0mq"
+path="res://.godot/imported/quartz_scorpion.png-1e93070eac63d94c868aecd72a097d44.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/quartz_scorpion.png"
+dest_files=["res://.godot/imported/quartz_scorpion.png-1e93070eac63d94c868aecd72a097d44.image"]
+
+[params]
+

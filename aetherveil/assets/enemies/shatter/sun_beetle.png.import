@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cvcchgj6p5t1q"
+path="res://.godot/imported/sun_beetle.png-0b1bb42ab622981b78374e593b98bc5c.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/sun_beetle.png"
+dest_files=["res://.godot/imported/sun_beetle.png-0b1bb42ab622981b78374e593b98bc5c.image"]
+
+[params]
+

@@ -9,7 +9,7 @@ const EVERY := Vector2(34.0, 52.0)
 ## Nombre y color del aviso de cada fenómeno.
 const NAMES: Dictionary[StringName, Array] = {
 	&"bloom": ["¡Florecen las esporas!", Color("#f29bc8")], &"eruption": ["¡La tierra entra en erupción!", Color("#ff9a3d")],
-	&"devils": ["¡Remolinos de arena!", Color("#ffd98a")], &"tide": ["¡Sube la marea!", Color("#7fe6f5")],
+	&"devils": ["¡Remolinos de arena!", Color("#ffd98a")], &"tide": ["¡Sube la marea!", Color("#7fe6f5")], &"prisms": ["¡Caen prismas del cielo!", Color("#c9a0ff")],
 }
 const BOTH: int = PhysicsLayers.PLAYERS | PhysicsLayers.ENEMIES
 
@@ -54,6 +54,17 @@ func play(event: StringName, at: Vector2) -> void:
 			for i in 3:
 				var side := 1.0 if i % 2 == 0 else -1.0
 				_devil.rpc(at + Vector2(-230.0 * side, -80.0 + 80.0 * i), Vector2(64.0 * side, randf_range(-12.0, 12.0)), 7.5)
+		&"prisms":
+			# Cuatro prismas se clavan alrededor y luego se unen con rayos: lo seguro es salir del cuadro o pegarse al centro.
+			var turn := randf() * TAU
+			var corners: Array[Vector2] = []
+			for i in 4:
+				corners.append(at + Vector2.from_angle(turn + TAU * i / 4.0) * randf_range(84.0, 112.0))
+				strike(TelegraphParams.Shape.CIRCLE, corners[i], 1.5 + 0.15 * i, 20.0, { "radius": 30.0, "fx": &"shard", "color": Color("#ff2448"), "knockback": 160.0 })
+				AttackRelay.of(self).bolt(corners[i] + Vector2(60, -230), corners[i], 1.5 + 0.15 * i, Color("#c9a0ff"), 20.0, &"quartz")
+			for i in 4:
+				var way := corners[(i + 1) % 4] - corners[i]
+				strike(TelegraphParams.Shape.LINE, corners[i], 3.0, 18.0, { "length": way.length(), "width": 20.0, "rotation": way.angle(), "fx": &"prism_line", "element": &"prismatic", "color": Color("#ff2448") })
 		&"tide":
 			# Tres olas que cruzan la zona, con un hueco cada una.
 			var way := -1.0 if randf() < 0.5 else 1.0

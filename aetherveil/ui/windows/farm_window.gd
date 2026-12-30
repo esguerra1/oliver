@@ -57,8 +57,8 @@ func refresh() -> void:
 		frame.add_child(UiKit.row([picture, state]))
 		grid.add_child(frame)
 	beds.add_child(grid)
-	if home.levels[&"farm"] < 2:
-		beds.add_child(UiKit.button("Añadir el Molino", func() -> void: service_wanted.emit(&"build_farm")))
+	if not home.next_level(&"farm").is_empty():
+		beds.add_child(UiKit.button("Mejorar la granja", func() -> void: service_wanted.emit(&"build_farm")))
 	_area.add_child(beds)
 	var free := 0
 	for i in home.bed_count():
@@ -68,7 +68,7 @@ func refresh() -> void:
 	for id: StringName in HomeState.CROPS:
 		var crop: Dictionary = HomeState.CROPS[id]
 		var cost := { EconomyManager.AMBER: int(crop.seed) }
-		var words := UiKit.label("%s\nTarda %s" % [crop.name, clock(crop.time)])
+		var words := UiKit.label("%s\nTarda %s" % [crop.name, clock(profile.home.crop_time(id))])
 		words.custom_minimum_size.x = 82
 		var one := UiKit.button("Plantar", _plant.bind(id, false))
 		one.disabled = free == 0

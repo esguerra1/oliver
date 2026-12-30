@@ -117,6 +117,8 @@ func _draw() -> void:
 	draw_rect(_skip(), Color("#6b5aa0"))
 	draw_rect(_skip().grow(-1), Color("#2b2546"))
 	draw_string(UiKit.FONT, _skip().position + Vector2(6, 11), "Omitir", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.DIM)
+	if not is_instance_valid(ui.player):
+		return # aún no ha entrado en la sala
 	var view := get_viewport().get_canvas_transform()
 	var feet := view * ui.player.global_position
 	if step == 0:

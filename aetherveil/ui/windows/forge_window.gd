@@ -86,7 +86,7 @@ func _priced(cost: Dictionary) -> Dictionary:
 		return cost
 	var out := {}
 	for id: StringName in cost:
-		out[id] = ceili(int(cost[id]) * (1.0 - HomeState.FORGE_OFF))
+		out[id] = ceili(int(cost[id]) * (1.0 - profile.home.forge_off()))
 	return out
 
 

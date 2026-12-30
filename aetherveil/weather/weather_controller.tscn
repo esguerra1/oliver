@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" path="res://assets/weather/splash.png" id="splash"]
 [ext_resource type="Texture2D" path="res://assets/weather/snow.png" id="snow"]
 [ext_resource type="Texture2D" path="res://assets/weather/spore.png" id="spore"]
+[ext_resource type="Texture2D" path="res://assets/weather/shard.png" id="shard"]
+[ext_resource type="Texture2D" path="res://assets/weather/glint.png" id="glint"]
 [ext_resource type="AudioStream" path="res://assets/audio/forest.wav" id="a_forest"]
 [ext_resource type="AudioStream" path="res://assets/audio/rain.wav" id="a_rain"]
 [ext_resource type="AudioStream" path="res://assets/audio/wind.wav" id="a_wind"]
@@ -128,6 +130,45 @@ turbulence_influence_max = 0.16
 color_ramp = SubResource("fade")
 color = Color(1, 0.55, 0.18, 1)
 
+[sub_resource type="Gradient" id="prism_g"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.34, 0.67)
+colors = PackedColorArray(0.76, 0.6, 1, 0.95, 0.5, 0.95, 1, 0.95, 1, 0.88, 0.45, 0.95)
+
+[sub_resource type="GradientTexture1D" id="prism_ramp"]
+gradient = SubResource("prism_g")
+
+[sub_resource type="ParticleProcessMaterial" id="Shards_p"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(330, 170, 1)
+direction = Vector3(0.5, 1, 0)
+spread = 10.0
+angle_min = -180.0
+angle_max = 180.0
+angular_velocity_min = -260.0
+angular_velocity_max = 260.0
+initial_velocity_min = 60.0
+initial_velocity_max = 150.0
+gravity = Vector3(0, 24, 0)
+scale_min = 1.0
+scale_max = 1.8
+color_ramp = SubResource("fade")
+color_initial_ramp = SubResource("prism_ramp")
+
+[sub_resource type="ParticleProcessMaterial" id="Glints_p"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(260, 150, 1)
+direction = Vector3(0, 0, 0)
+spread = 0.0
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+gravity = Vector3(0, 0, 0)
+anim_speed_min = 1.0
+anim_speed_max = 1.0
+color_initial_ramp = SubResource("prism_ramp")
+
 [sub_resource type="ParticleProcessMaterial" id="Snow_p"]
 particle_flag_disable_z = true
 emission_shape = 3
@@ -220,6 +261,24 @@ texture = ExtResource("snow")
 lifetime = 3.6
 visibility_rect = Rect2(-420, -320, 840, 640)
 process_material = SubResource("Embers_p")
+
+[node name="Shards" type="GPUParticles2D" parent="Emitters"]
+position = Vector2(-40, -40)
+emitting = false
+amount = 120
+texture = ExtResource("shard")
+lifetime = 2.6
+visibility_rect = Rect2(-420, -320, 840, 640)
+process_material = SubResource("Shards_p")
+
+[node name="Glints" type="GPUParticles2D" parent="Emitters"]
+material = SubResource("splash_m")
+emitting = false
+amount = 40
+texture = ExtResource("glint")
+lifetime = 0.5
+visibility_rect = Rect2(-420, -320, 840, 640)
+process_material = SubResource("Glints_p")
 
 [node name="Snow" type="GPUParticles2D" parent="Emitters"]
 position = Vector2(60, -20)

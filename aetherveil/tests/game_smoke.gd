@@ -56,6 +56,7 @@ func _profile() -> void:
 	profile.add_item(gem)
 	profile.add_rune(&"blood")
 	check(profile.socket_rune(gem, 0, &"blood") and gem.stats().get(&"lifesteal", 0.0) > 0.029, "la runa engarzada cuenta")
+	profile.restyle(Appearance.random(profile.race))
 	var copy := PlayerProfile.new()
 	copy.load_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
 	check(copy.to_dict().hash() == profile.to_dict().hash() or JSON.stringify(copy.to_dict()) == JSON.stringify(profile.to_dict()), "guardar y cargar conserva todo")

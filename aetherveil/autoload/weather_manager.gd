@@ -12,7 +12,7 @@ var indoors: bool = false
 
 signal weather_changed(new_weather: WeatherType)
 
-enum WeatherType { CLEAR, RAIN, SNOW, SPORE_FOG, STORM, SANDSTORM, ASHFALL }
+enum WeatherType { CLEAR, RAIN, SNOW, SPORE_FOG, STORM, SANDSTORM, ASHFALL, PRISM_RAIN }
 
 const PROFILES: Dictionary[WeatherType, WeatherProfile] = {
 	WeatherType.CLEAR: preload("res://weather/profiles/clear.tres"),
@@ -22,11 +22,12 @@ const PROFILES: Dictionary[WeatherType, WeatherProfile] = {
 	WeatherType.STORM: preload("res://weather/profiles/storm.tres"),
 	WeatherType.SANDSTORM: preload("res://weather/profiles/sandstorm.tres"),
 	WeatherType.ASHFALL: preload("res://weather/profiles/ashfall.tres"),
+	WeatherType.PRISM_RAIN: preload("res://weather/profiles/prism_rain.tres"),
 }
 const TRANSITION_TIME: float = 4.0
 ## Propiedades que se interpolan; se llaman igual aquí y en WeatherProfile.
 const _BLENDED: Array[StringName] = [
-	&"tint", &"fog_color", &"fog_density", &"rain", &"snow", &"spores", &"sand", &"ash", &"wind",
+	&"tint", &"fog_color", &"fog_density", &"rain", &"snow", &"spores", &"sand", &"ash", &"prism", &"wind",
 	&"forest_volume", &"rain_volume", &"wind_volume",
 ]
 
@@ -46,6 +47,7 @@ var snow: float = 0.0
 var spores: float = 0.0
 var sand: float = 0.0
 var ash: float = 0.0
+var prism: float = 0.0
 var wind: float = 0.0
 var forest_volume: float = 0.0
 var rain_volume: float = 0.0

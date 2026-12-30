@@ -6,6 +6,7 @@ extends Interactable
 const KINDS: Dictionary[StringName, Dictionary] = {
 	&"wood": { "prop": &"node_wood", "prompt": "Talar", "sound": &"chop", "chips": &"bark", "light": Color("#8ff5e4") },
 	&"ore": { "prop": &"node_ore", "prompt": "Picar", "sound": &"mine", "chips": &"stone", "light": Color("#ff7a2e") },
+	&"solar": { "prop": &"node_solar", "prompt": "Extraer", "sound": &"mine", "chips": &"gold", "light": Color("#ffd45e") },
 	&"fiber": { "prop": &"node_fiber", "prompt": "Recoger", "sound": &"pluck", "chips": &"leaf", "light": Color("#f29bc8") },
 }
 const HITS: int = 3

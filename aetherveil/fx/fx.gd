@@ -351,6 +351,42 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			light(context, spot, Color("#7fe9ff"), radius / 30.0, 0.3)
 			CameraShake.shake(context, 0.22, spot, 320.0)
 			Sfx.play(&"thunder", -4.0, spot, 1.3)
+		&"shard":
+			# Un cristal brota del suelo, se parte y sus trozos rebotan.
+			pulse(context, PulseFx.Kind.CRACKS, at, radius, Color("#7a55c8"), 0.6, null, true)
+			for i in 5:
+				var tip := Vector2.from_angle(TAU * i / 5.0 + 0.4) * radius * 0.55
+				var spike := pulse(context, PulseFx.Kind.BEAM, at + tip, radius * 0.4, [Color("#ece0ff"), Color("#9ff0f4")][i % 2], 0.28)
+				if spike != null:
+					spike.tip = tip * 0.3 - Vector2(0, radius * 0.9)
+			debris(context, at, &"quartz", clampi(int(radius * 0.5), 10, 30), Vector2.ZERO, 1.4, 4.0)
+			light(context, at, Color("#b08cf4"), radius / 26.0, 0.35)
+			CameraShake.shake(context, 0.22, at, 320.0)
+			Sfx.play(&"gem", 0.0, at, 0.7)
+		&"prism_line":
+			# Rayo de luz: violeta, cian y blanco a la vez.
+			var way := Vector2.from_angle(angle)
+			for i in 3:
+				var ray := pulse(context, PulseFx.Kind.BEAM, at + way.orthogonal() * (i - 1) * 3.0, 20.0, [Color("#b08cf4"), Color.WHITE, Color("#7ff0ff")][i], 0.32)
+				if ray != null:
+					ray.tip = way * length
+			for i in 4:
+				debris(context, at + way * length * (i + 0.5) / 4.0, &"quartz", 3, way, 0.9, 6.0)
+			pulse(context, PulseFx.Kind.IMPACT_STAR, at + way * length, 22.0, Color.WHITE, 0.2)
+			light(context, at + way * length * 0.5, Color("#c9a8ff"), 2.2, 0.3)
+			CameraShake.shake(context, 0.18, at, 380.0)
+			Sfx.play(&"spell_2", -3.0, at, 1.5)
+		&"zenith":
+			# Todo el suelo estalla menos el refugio.
+			for i in 16:
+				var spot := at + Vector2.from_angle(i * 2.4) * (70.0 + 13.0 * i)
+				debris(context, spot, &"quartz", 6, Vector2.ZERO, 1.5, 3.0)
+				if i % 3 == 0:
+					pulse(context, PulseFx.Kind.CRACKS, spot, 40.0, Color("#b08cf4"), 0.6, null, true)
+			pulse(context, PulseFx.Kind.RING, at, 210.0, Color("#ffe07a"), 0.6, null, true)
+			light(context, at, Color("#ffe9b0"), 7.0, 0.4)
+			CameraShake.shake(context, 0.6)
+			Sfx.play(&"thunder", 2.0, at, 1.3)
 		&"volt_line":
 			var way := Vector2.from_angle(angle)
 			for i in 3:

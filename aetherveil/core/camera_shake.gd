@@ -22,6 +22,10 @@ var trauma: float = 0.0
 ## La cinemática del jefe mueve la cámara por su cuenta.
 var held: bool = false
 
+## Píxeles que se adelanta para enseñar algo (un jefe que no se mueve de su sitio). Cambia poco a poco.
+var lookout: Vector2 = Vector2.ZERO
+
+var _look: Vector2 = Vector2.ZERO
 var _follow: Node2D
 var _last: Vector2
 var _lag: Vector2 = Vector2.ZERO
@@ -49,7 +53,7 @@ func settle() -> void:
 
 ## Donde le toca estar.
 func goal() -> Vector2:
-	return _pixel(_follow.global_position) - _step
+	return _pixel(_follow.global_position) - _step + _look.round()
 
 
 func _physics_process(delta: float) -> void:
@@ -62,6 +66,7 @@ func _physics_process(delta: float) -> void:
 	for axis in 2:
 		if absf(_lag[axis] - _step[axis]) > STICKY:
 			_step[axis] = roundf(_lag[axis])
+	_look = _look.move_toward(lookout, 60.0 * delta)
 	if not held:
 		global_position = goal()
 

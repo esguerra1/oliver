@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cur7xkrpvvbxd"
+path="res://.godot/imported/glass_wasp.png-9a7d46010f9b24db8ae3facbb13235b8.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/glass_wasp.png"
+dest_files=["res://.godot/imported/glass_wasp.png-9a7d46010f9b24db8ae3facbb13235b8.image"]
+
+[params]
+

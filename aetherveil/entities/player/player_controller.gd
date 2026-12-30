@@ -25,6 +25,9 @@ signal notice(text: String)
 
 enum LifeState { ALIVE, DOWNED, DEAD }
 
+## Agarre y empuje sobre el cristal pulido (Desierto de Cristal).
+const CRYSTAL_GRIP: float = 0.16
+const CRYSTAL_SPEED: float = 1.22
 const SERVER_ID: int = 1
 const MAX_ULTIMATE: float = 100.0
 const ACTIONS: Dictionary[StringName, WeaponData.Slot] = {
@@ -458,6 +461,10 @@ func _move(delta: float) -> void:
 		var rate := friction if input.is_zero_approx() else acceleration
 		if velocity.dot(input) < 0.0:
 			rate *= turn_boost
+		if _ground == &"crystal":
+			# Cristal pulido: cuesta arrancar, cuesta frenar y se llega más lejos.
+			rate *= CRYSTAL_GRIP
+			target *= CRYSTAL_SPEED
 		velocity = velocity.move_toward(target, rate * delta)
 	# Esquivando o saltando se atraviesa a los enemigos, nunca los muros.
 	collision_mask = PhysicsLayers.WORLD if _dash_left > 0.0 or _forced_left > 0.0 else PhysicsLayers.WORLD | PhysicsLayers.ENEMIES
@@ -574,6 +581,9 @@ func _feel_ground(delta: float) -> void:
 	elif _ground == &"water" and _burn_left <= 0.0 and is_moving:
 		_burn_left = 0.14
 		Fx.debris(self, global_position, &"water", 3, -velocity.normalized(), 0.6, 2.0)
+	elif _ground == &"crystal" and _burn_left <= 0.0 and velocity.length_squared() > 1600.0:
+		_burn_left = 0.12
+		Fx.debris(self, global_position, &"spark", 2, -velocity.normalized(), 0.35, 1.0)
 	elif _ground == &"quicksand" and _burn_left <= 0.0 and is_moving:
 		_burn_left = 0.16
 		Fx.debris(self, global_position, &"sand", 3, Vector2.ZERO, 0.6, 2.0)

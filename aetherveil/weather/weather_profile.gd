@@ -16,6 +16,8 @@ extends Resource
 @export_range(0.0, 1.0, 0.01) var spores: float = 0.0
 @export_range(0.0, 1.0, 0.01) var sand: float = 0.0
 @export_range(0.0, 1.0, 0.01) var ash: float = 0.0
+## Esquirlas de cristal que caen girando y destellan.
+@export_range(0.0, 1.0, 0.01) var prism: float = 0.0
 @export_range(-1.0, 1.0, 0.05) var wind: float = 0.1
 
 @export_group("Sonido (volumen 0 a 1)")

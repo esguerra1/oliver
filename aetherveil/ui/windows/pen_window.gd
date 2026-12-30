@@ -18,7 +18,9 @@ func refresh() -> void:
 			line.add_child(card)
 		content.add_child(line)
 		content.add_child(UiKit.label("Toca una para llevártela contigo.", UiKit.DIM))
-	content.add_child(UiKit.label("Regalos juntados: %d de %d" % [ready, HomeState.GIFT_CAP], UiKit.GOLD if ready > 0 else UiKit.DIM))
+	content.add_child(UiKit.label("Regalos juntados: %d de %d" % [ready, profile.home.gift_cap()], UiKit.GOLD if ready > 0 else UiKit.DIM))
+	if not profile.home.next_level(&"pen").is_empty():
+		content.add_child(UiKit.button("Mejorar el corral", func() -> void: service_wanted.emit(&"build_pen"), &"hammer"))
 	content.add_child(UiKit.big_button("Recoger regalos" if ready > 0 else "Aún no hay nada", _collect.bind(ready), ready > 0))
 
 

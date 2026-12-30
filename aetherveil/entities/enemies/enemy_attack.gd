@@ -18,6 +18,11 @@ var arch: float = -1.0
 ## Cuántas zonas y con qué separación (abanico en grados o lluvia en px).
 var count: int = 1
 var spread: float = 0.0
+## Rebotes: el recorrido (LINE) se refleja en los muros, y si no encuentra ninguno se quiebra hacia el objetivo. Con `lunge`, el
+## enemigo lo recorre rodando; sin él, es un rayo.
+var bounces: int = 0
+## Segundos entre un tramo y el siguiente.
+var beat: float = 0.16
 ## Clip que se ve durante el aviso.
 var clip: StringName = &"windup"
 

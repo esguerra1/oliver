@@ -16,11 +16,14 @@ const PLOTS: Dictionary[StringName, Dictionary] = {
 		{ "text": "Casa con torre de éter: 30 huecos y el salón entero.", "cost": { &"ambar_savia": 1400, &"wood": 48, &"ore": 32, &"fiber": 28 } } ] },
 	&"farm": { "name": "Huerta", "at": Vector2(190, -62), "sign": Vector2(190, -40), "levels": [
 		{ "text": "Cuatro bancales para Trigo de Éter, Hierba de Sal y Hongo Luminoso.", "cost": { &"ambar_savia": 120, &"wood": 8, &"fiber": 6 } },
-		{ "text": "Molino de Éter: dos bancales más y una pieza extra en cada cosecha.", "cost": { &"ambar_savia": 600, &"wood": 26, &"ore": 14, &"fiber": 14 } } ] },
+		{ "text": "Molino de Éter: dos bancales más y una pieza extra en cada cosecha.", "cost": { &"ambar_savia": 600, &"wood": 26, &"ore": 14, &"fiber": 14 } },
+		{ "text": "Luz solar: todo madura un 35% antes. Necesita Cristal Solar del Desierto de Cristal.", "cost": { &"ambar_savia": 1200, &"solar": 10, &"wood": 30 } } ] },
 	&"craft": { "name": "Taller", "at": Vector2(-190, 108), "sign": Vector2(-190, 126), "levels": [
-		{ "text": "Alambique para tus cosechas y mini-forja con un 10% de descuento.", "cost": { &"ambar_savia": 300, &"wood": 10, &"ore": 14 } } ] },
+		{ "text": "Alambique para tus cosechas y mini-forja con un 10% de descuento.", "cost": { &"ambar_savia": 300, &"wood": 10, &"ore": 14 } },
+		{ "text": "Crisol Solar: la mini-forja descuenta un 20% y aprendes a tallar runas de nivel II.", "cost": { &"ambar_savia": 1300, &"solar": 12, &"ore": 30 } } ] },
 	&"pen": { "name": "Corral", "at": Vector2(190, 140), "sign": Vector2(190, 166), "levels": [
-		{ "text": "Las mascotas que no llevas pasean aquí y te juntan regalos con el tiempo.", "cost": { &"ambar_savia": 250, &"wood": 14, &"fiber": 10 } } ] },
+		{ "text": "Las mascotas que no llevas pasean aquí y te juntan regalos con el tiempo.", "cost": { &"ambar_savia": 250, &"wood": 14, &"fiber": 10 } },
+		{ "text": "Nido Solar: los regalos llegan el doble de rápido y caben 10.", "cost": { &"ambar_savia": 900, &"solar": 8, &"fiber": 24 } } ] },
 }
 ## Cultivos: semilla, segundos hasta madurar, piezas y lo que paga el mercader por cada una.
 const CROPS: Dictionary[StringName, Dictionary] = {
@@ -39,11 +42,17 @@ const RECIPES: Array[Dictionary] = [
 	{ "id": &"mush", "kind": "food", "name": "Seta de la suerte", "icon": &"food_mush", "cost": { &"glow": 2, &"wheat": 2 }, "text": "Más suerte en la próxima incursión." },
 	{ "id": &"treat", "kind": "treat", "name": "Golosina de éter", "icon": &"treat", "cost": { &"wheat": 5, &"glow": 1 }, "text": "Sube de nivel a tu mascota." },
 	{ "id": &"rune", "kind": "rune", "name": "Runa al azar", "icon": &"rune_echo", "cost": { &"ore": 10, &"glow": 2, &"lagrimas_eter": 4 }, "text": "Una runa básica cualquiera." },
+	{ "id": &"rune2", "kind": "rune2", "name": "Runa solar", "icon": &"rune", "level": 2, "cost": { &"solar": 5, &"glow": 3, &"lagrimas_eter": 10 }, "text": "Una runa de nivel II cualquiera." },
 ]
-const FORGE_OFF: float = 0.10
+const BED_COUNT: Array[int] = [0, 4, 6, 6]
+## Descuento de la mini-forja por nivel del Taller.
+const FORGE_OFF: Array[float] = [0.0, 0.10, 0.20]
+## Con el Invernadero Solar, los cultivos tardan esta parte.
+const SOLAR_GROWTH: float = 0.65
 ## Corral: un regalo por mascota cada tantos segundos, y cuántos caben sin recoger.
 const GIFT_TIME: int = 7200
 const GIFT_CAP: int = 6
+const SOLAR_GIFT_CAP: int = 10
 
 var levels: Dictionary[StringName, int] = { &"cabin": 0, &"farm": 0, &"craft": 0, &"pen": 0 }
 ## Un hueco por bancal: { crop, planted } o vacío.
@@ -77,7 +86,20 @@ func build(id: StringName) -> void:
 
 
 func bed_count() -> int:
-	return [0, 4, 6][levels[&"farm"]]
+	return BED_COUNT[levels[&"farm"]]
+
+
+## Segundos que tarda aquí un cultivo.
+func crop_time(crop: StringName) -> int:
+	return int(int(CROPS[crop].time) * (SOLAR_GROWTH if levels[&"farm"] >= 3 else 1.0))
+
+
+func forge_off() -> float:
+	return FORGE_OFF[levels[&"craft"]]
+
+
+func gift_cap() -> int:
+	return SOLAR_GIFT_CAP if levels[&"pen"] >= 2 else GIFT_CAP
 
 
 func chest_size() -> int:
@@ -100,13 +122,13 @@ func left(bed: int) -> int:
 		return -1
 	if int(beds[bed].planted) > now():
 		beds[bed].planted = now()
-	return maxi(0, int(CROPS[beds[bed].crop].time) - (now() - int(beds[bed].planted)))
+	return maxi(0, crop_time(beds[bed].crop) - (now() - int(beds[bed].planted)))
 
 
 ## 0 brote, 1 a medias, 2 madura.
 func stage(bed: int) -> int:
 	var remaining := left(bed)
-	return 2 if remaining == 0 else 1 if remaining < int(CROPS[beds[bed].crop].time) / 2 else 0
+	return 2 if remaining == 0 else 1 if remaining < crop_time(beds[bed].crop) / 2 else 0
 
 
 ## Vacía el bancal y devuelve { crop, amount }; vacío si aún no está.
@@ -126,7 +148,7 @@ func gifts(animals: int) -> int:
 		return 0
 	if pen_since > now() or pen_since <= 0:
 		pen_since = now()
-	return mini(GIFT_CAP, (now() - pen_since) * animals / GIFT_TIME)
+	return mini(gift_cap(), (now() - pen_since) * animals * (2 if levels[&"pen"] >= 2 else 1) / GIFT_TIME)
 
 
 func empty_pen() -> void:

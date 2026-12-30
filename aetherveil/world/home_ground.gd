@@ -15,7 +15,7 @@ const FURNITURE: Array[Array] = [
 	[[&"fireplace", Vector2(0, -62)], [&"home_bed", Vector2(-112, -44)], [&"coffer", Vector2(58, -56)], [&"bookshelf", Vector2(-58, -62)], [&"table", Vector2(-98, 34)], [&"plant", Vector2(126, 56)], [&"plant", Vector2(-126, 58)], [&"stand", Vector2(104, -34)]],
 	[[&"fireplace", Vector2(0, -76)], [&"home_bed", Vector2(-150, -56)], [&"coffer", Vector2(60, -70)], [&"bookshelf", Vector2(-60, -76)], [&"bookshelf", Vector2(-102, -76)], [&"table", Vector2(-132, 30)], [&"table", Vector2(132, 30)], [&"plant", Vector2(164, 68)], [&"plant", Vector2(-164, 68)], [&"plant", Vector2(160, -72)], [&"stand", Vector2(116, -48)], [&"lantern", Vector2(-30, 66)], [&"lantern", Vector2(30, 66)]],
 ]
-const TROPHY_ORDER: Array[String] = ["grove", "cinder", "dunes", "sunken"]
+const TROPHY_ORDER: Array[String] = ["grove", "cinder", "dunes", "sunken", "quartz"]
 
 var _link: HomeLink
 var _arena: Arena
@@ -109,7 +109,7 @@ func _build(id: StringName, level: int) -> void:
 			_use(plot.at + Vector2(0, 12), "Entrar", &"", root, func(player: PlayerController) -> void: _walk(player, true), 30.0)
 		&"farm":
 			_beds.clear()
-			for i in [0, 4, 6][level]:
+			for i in HomeState.BED_COUNT[level]:
 				_beds.append(_bed(i, root, mine))
 			for x: float in [118.0, 160.0, 202.0]:
 				_prop(&"fence", Vector2(x, -136), root)
@@ -118,6 +118,9 @@ func _build(id: StringName, level: int) -> void:
 				_sails = MillSails.new()
 				_sails.position = Vector2(258, -83.5)
 				root.add_child(_sails)
+			if level > 2:
+				for x: float in [104.0, 216.0]:
+					_prop(&"prism_lamp", Vector2(x, -12), root)
 			if mine:
 				_use(Vector2(236, -40), "Huerta", &"home_farm", root, Callable(), 26.0)
 		&"craft":
@@ -125,6 +128,9 @@ func _build(id: StringName, level: int) -> void:
 			_prop(&"furnace", plot.at + Vector2(30, -26), root)
 			_prop(&"anvil", plot.at + Vector2(38, 6), root)
 			_prop(&"crate", plot.at + Vector2(-62, 6), root)
+			if level > 1:
+				_prop(&"crystal_solar", plot.at + Vector2(-2, -44), root)
+				_prop(&"prism_lamp", plot.at + Vector2(66, -14), root)
 			if mine:
 				_use(plot.at + Vector2(0, 4), "Taller", &"home_craft", root, Callable(), 46.0)
 		&"pen":
@@ -133,6 +139,8 @@ func _build(id: StringName, level: int) -> void:
 			for x: float in [-60.0, 60.0]:
 				_prop(&"fence", plot.at + Vector2(x, 34), root)
 			_prop(&"log", plot.at + Vector2(-46, -20), root)
+			if level > 1:
+				_prop(&"prism_lamp", plot.at + Vector2(48, -24), root)
 			for entry: Array in _shown.pets:
 				root.add_child(PenPet.create(StringName(entry[0]), entry[1], plot.at - Vector2(0, 6)))
 			if mine:
@@ -235,7 +243,7 @@ func _furnish(level: int) -> void:
 	var won := TROPHY_ORDER.filter(func(id: String) -> bool: return id in _shown.trophies)
 	if level > 1:
 		for i in won.size():
-			_prop(StringName("trophy_" + won[i]), Vector2(-half.x + 22 + i * 24.0, half.y - 8) if i < 2 else Vector2(half.x - 22 - (i - 2) * 24.0, half.y - 8), _room)
+			_prop(StringName("trophy_" + won[i]), Vector2(-half.x + 22 + i * 24.0, half.y - 8) if i < 2 else Vector2(half.x - 20 - (i - 2) * 20.0, half.y - 8), _room)
 	_use(Vector2(0, half.y - 4), "Salir", &"", _room, func(player: PlayerController) -> void: _walk(player, false), 22.0)
 	if _link.is_mine():
 		_use(Vector2(0, -half.y + 26), "Mejorar la cabaña", &"build_cabin", _room, Callable(), 24.0)

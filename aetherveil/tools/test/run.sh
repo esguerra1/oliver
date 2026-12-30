@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pruebas del juego, a la vez y cada una en su propia red:   tools/test/run.sh [game maps net home cloud weather biomes progress social rejoin]
+# Pruebas del juego, a la vez y cada una en su propia red:   tools/test/run.sh [game maps net home cloud weather biomes progress v4 social rejoin]
 # Resume cada una y sale con 1 si algo falla. Con todas tarda cerca de un minuto.
 . "$(dirname "$0")/env.sh"
 L=$VELO_TMP/log; export L
@@ -11,18 +11,19 @@ export -f one
 # solo <orden>: con red propia, para que no choquen los puertos
 solo() { unshare -n bash -c "python3 -c \"\$LO\"; $1"; }
 game() { solo 'FAST="--fixed-fps 60" one game 200 game_smoke --no-save'; }
-maps() { for k in grove cinder dunes sunken; do solo "one map_$k 40 map_smoke --map=$k" & done; wait; }
+maps() { for k in grove cinder dunes sunken quartz; do solo "one map_$k 40 map_smoke --map=$k" & done; wait; }
 net() { solo 'one net_host 45 net_smoke --host --race=cinderforged & sleep 1; one net_guest 45 net_smoke --join=127.0.0.1 --race=noctalid; wait'; }
 home() { solo 'one home_host 60 home_smoke --host --no-save --race=cinderforged & sleep 1; one home_guest 60 home_smoke --join=127.0.0.1 --no-save & sleep 15; one home_late 45 home_smoke --join=127.0.0.1 --no-save --late; wait'; }
 cloud() { solo 'one cloud 45 cloud_smoke --profile=user://prueba_nube.json' & node tests/cloud_node.js > "$L/t_cloudjs.txt" 2>&1; echo "salida=$?" >> "$L/t_cloudjs.txt"; wait; }
 weather() { solo 'one weather_host 55 weather_smoke --host --race=cinderforged & sleep 1; one weather_guest 55 weather_smoke --join=127.0.0.1 --race=galid & sleep 6; one weather_late 30 weather_smoke --join=127.0.0.1 --late; wait'; }
-biomes() { for k in cinder dunes sunken; do solo "FAST='--fixed-fps 60' one biome_$k 150 biome_smoke --no-save --biome=$k" & done; wait; }
+biomes() { for k in cinder dunes sunken quartz; do solo "FAST='--fixed-fps 60' one biome_$k 150 biome_smoke --no-save --biome=$k" & done; wait; }
 progress() { solo 'FAST="--fixed-fps 60" one progress 90 progress_smoke --no-save'; }
+v4() { solo 'FAST="--fixed-fps 60" one v4 90 v4_smoke --no-save'; }
 social() { solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--relay=ws://127.0.0.1:9101/mqtt --no-save"
 	one social_ana 85 social_smoke $A --who=ana --hub & P1=$!; sleep 1; one social_beto 85 social_smoke $A --who=beto --join=127.0.0.1 & P2=$!
 	one social_carla 85 social_smoke $A --who=carla; wait $P1 $P2; kill $B'; }
 rejoin() { solo 'tests/rejoin_smoke.sh > "$L/t_rejoin.txt" 2>&1; echo "salida=$?" >> "$L/t_rejoin.txt"'; }
-for t in ${*:-game maps net home cloud weather biomes progress social rejoin}; do $t & done; wait
+for t in ${*:-game maps net home cloud weather biomes progress v4 social rejoin}; do $t & done; wait
 bad=0
 for f in "$L"/t_*.txt; do
 	code=$(grep -o 'salida=.*' "$f" | cut -d= -f2); [ "$code" = 0 ] && ! grep -q FALLA "$f" || bad=1

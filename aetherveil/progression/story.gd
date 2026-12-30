@@ -18,6 +18,7 @@ const STEPS: Array[Dictionary] = [
 	{ "who": "Lyra", "title": "La marea que recuerda", "goal": &"boss", "count": 1, "done": "sunken", "task": "Vence al Leviatán en el Santuario Hundido", "text": "El Santuario guardaba nuestra memoria. El Leviatán la bebe cada noche.", "reward": { &"ambar_savia": 400, &"lagrimas_eter": 30, &"fragmentos_cromaticos": 30 } },
 	{ "who": "Lyra", "title": "Donde el Velo se rompe", "goal": &"rift", "count": 1, "task": "Cierra una Grieta Fracturada", "text": "Al caer el Leviatán, el Velo se ha agrietado. Dentro nada obedece las reglas.", "reward": { &"ambar_savia": 500, &"lagrimas_eter": 40 } },
 	{ "who": "Tork", "title": "Leyenda del Velo", "goal": &"rift", "count": 5, "task": "Cierra 5 Grietas Fracturadas", "text": "Una vez es suerte. Cinco es que ya no te asusta nada. Vuelve cuando lo sepas.", "reward": { &"ambar_savia": 1000, &"lagrimas_eter": 60, &"fragmentos_cromaticos": 80 } },
+	{ "who": "Lyra", "title": "El ojo que ya lo vio", "goal": &"boss", "count": 1, "done": "quartz", "task": "Vence al Oráculo en el Desierto de Cristal", "text": "Más allá del Santuario la arena se volvió vidrio. Algo nos mira desde allí, y nunca parpadea.", "reward": { &"ambar_savia": 700, &"solar": 8, &"lagrimas_eter": 50 } },
 ]
 const EXTRAS: Dictionary[String, Array] = { "potion": [&"potion", "Poción"], "ether": [&"ether", "Frasco"], "rune": [&"rune_echo", "Runa"], "xp": [&"quest", "Exp."] }
 

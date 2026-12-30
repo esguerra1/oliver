@@ -21,6 +21,8 @@ const INDOORS := Color(0.86, 0.76, 0.74)
 @onready var sand: GPUParticles2D = $Emitters/Sand
 @onready var ash: GPUParticles2D = $Emitters/Ash
 @onready var embers: GPUParticles2D = $Emitters/Embers
+@onready var shards: GPUParticles2D = $Emitters/Shards
+@onready var glints: GPUParticles2D = $Emitters/Glints
 @onready var spores: GPUParticles2D = $Emitters/Spores
 @onready var fog: ColorRect = $FogLayer/Fog
 @onready var flash: ColorRect = $LightningLayer/Flash
@@ -58,6 +60,8 @@ func _process(_delta: float) -> void:
 	_set_density(sand, WeatherManager.sand)
 	_set_density(ash, WeatherManager.ash)
 	_set_density(embers, WeatherManager.ash)
+	_set_density(shards, WeatherManager.prism)
+	_set_density(glints, WeatherManager.prism)
 	_set_density(spores, WeatherManager.spores)
 
 	fog.visible = WeatherManager.fog_density > 0.005 and not WeatherManager.indoors

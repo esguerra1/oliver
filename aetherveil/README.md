@@ -8,7 +8,7 @@ Abre `project.godot` y ejecuta; una ventana crea la partida y las demás se unen
 Para abrir varias ventanas: **Depurar > Personalizar instancias de ejecución**. Sin menú:
 
 ```bash
-godot --path . -- --host --race=galid --weather=storm   # clear, rain, snow, spore_fog, storm
+godot --path . -- --host --race=galid --weather=storm   # clear, rain, snow, spore_fog, storm, sandstorm, ashfall, prism_rain
 godot --path . -- --join=127.0.0.1 --race=noctalid      # mycelid, cinderforged, noctalid, galid
 godot --path . -- --hub --touch                         # hub, con controles táctiles
 ```
@@ -46,6 +46,15 @@ que no copie el audio en cada sonido (hacía crecer la memoria hasta que el celu
 La Raíz Flotante (hub) → Portal del Velo → Arboleda: purificar dos monolitos (3 oleadas cada uno) abre el Santuario → Coloso de
 Musgo (fases al 70% y 35%; en la furia, Eco al doble y Tormenta de Esporas) → vuelta al hub. El **Eco de Éter** sube con el
 tiempo: enemigos más duros, mejor botín y más lágrimas.
+
+**Incursiones** (`run/biomes.gd`): Arboleda, Páramo de Ceniza, Dunas del Olvido, Santuario Hundido y **Desierto de Cristal**, que se abre al
+vencer el Santuario. En el desierto el cristal pulido resbala, llueven prismas (`WeatherType.PRISM_RAIN`), los rayos del Gólem de
+Prisma rebotan en los muros (`EnemyAttack.bounces`) y el Escorpión de Cuarzo se aturde si choca (`EnemyData.rams`). Su jefe, el
+Oráculo de Cristal, no se mueve del estrado norte. Su mineral, el Cristal Solar, paga las últimas mejoras de la isla.
+
+En cada incursión aparece una **Cámara de Ritual** (`RitualArena`): 30 segundos sin salir del círculo a cambio de un Cofre Dorado. Los
+enemigos dan orbes y, al subir de nivel, se elige una **reliquia** (`Relics`, `RelicSystem`) que dura toda la incursión. En el muelle de
+la isla y en los charcos del Santuario se **pesca** (`FishDB`, `FishingGame`). El **aspecto** de cada raza se elige en el creador (`Appearance`).
 
 Cada monolito purificado da a elegir una **bendición** (`Boons`) que dura toda la incursión. Hay cofres fuera del camino, élites con
 rasgo (veloz, blindado, volátil) y un resumen con rango al terminar.
@@ -138,7 +147,7 @@ izquierda; contorno de 1 px; las copas que tapan al jugador se vuelven translúc
 WeatherController (Node2D)
 ├ Tint (CanvasModulate)
 ├ Emitters (Node2D, sigue a la cámara en píxeles enteros)
-│  ├ Splashes, Rain, Snow, Spores (GPUParticles2D)
+│  ├ Splashes, Rain, Snow, Sand, Ash, Embers, Shards, Glints, Spores (GPUParticles2D)
 ├ FogLayer (CanvasLayer) └ Fog (ColorRect + fog.gdshader)
 ├ LightningLayer (CanvasLayer) └ Flash (ColorRect)
 ├ Ambience (Node)
@@ -158,7 +167,7 @@ Conectados: Eco de Éter, velocidad del jugador, curación recibida, daño eleme
 
 ## Pruebas
 
-Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `rejoin_smoke.sh`: el
+Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `biome`; `v4`: aspecto, reliquias, ritual y pesca; `rejoin_smoke.sh`: el
 anfitrión se cae y el invitado vuelve). Salen con código 0 si todo pasa.
 
 ## Créditos

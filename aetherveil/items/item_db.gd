@@ -26,6 +26,7 @@ const SETS: Dictionary[StringName, Dictionary] = {
 	&"ash": { "name": "Ceniza Voraz", "stats": { &"power": 0.10, &"crit": 0.10 } },
 	&"salt": { "name": "Sal Abisal", "stats": { &"haste": 0.20, &"tide": 0.25 } },
 	&"sand": { "name": "Sol Errante", "stats": { &"crit_damage": 0.20, &"speed": 0.06 } },
+	&"quartz": { "name": "Prisma Eterno", "stats": { &"element": 0.12, &"ult": 0.15 } },
 }
 ## Consumibles: precio en ámbar y curación (parte de la vida) o carga de Ultimate.
 const CONSUMABLES: Dictionary[StringName, Dictionary] = {
@@ -60,16 +61,19 @@ static func _build_items() -> Dictionary[StringName, ItemData]:
 		ItemData.make(&"chest_ash", "Coraza de Ceniza", S.CHEST, &"chest_ash", { &"health": 0.04, &"power": 0.04 }, &"ash"),
 		ItemData.make(&"chest_salt", "Coraza de Sal", S.CHEST, &"chest_salt", { &"health": 0.05, &"haste": 0.03 }, &"salt"),
 		ItemData.make(&"chest_sand", "Coraza del Errante", S.CHEST, &"chest_sand", { &"health": 0.05, &"crit": 0.02 }, &"sand"),
+		ItemData.make(&"chest_quartz", "Coraza de Prisma", S.CHEST, &"chest_quartz", { &"health": 0.05, &"element": 0.03 }, &"quartz"),
 		ItemData.make(&"cape_plain", "Capa raída", S.CAPE, &"cape_plain", { &"speed": 0.02 }),
 		ItemData.make(&"cape_bark", "Manto de raíces", S.CAPE, &"cape_bark", { &"armor": 0.03, &"regen": 0.3 }, &"bark"),
 		ItemData.make(&"cape_ash", "Manto de ascuas", S.CAPE, &"cape_ash", { &"crit": 0.03, &"crit_damage": 0.08 }, &"ash"),
 		ItemData.make(&"cape_salt", "Manto abisal", S.CAPE, &"cape_salt", { &"speed": 0.02, &"dash": 0.05 }, &"salt"),
 		ItemData.make(&"cape_sand", "Velo del Errante", S.CAPE, &"cape_sand", { &"speed": 0.03, &"crit_damage": 0.05 }, &"sand"),
+		ItemData.make(&"cape_quartz", "Manto de Facetas", S.CAPE, &"cape_quartz", { &"dash": 0.04, &"crit": 0.02 }, &"quartz"),
 		ItemData.make(&"nexus_plain", "Nexo apagado", S.NEXUS, &"nexus_plain", { &"ult": 0.05 }),
 		ItemData.make(&"nexus_bark", "Nexo de Corteza", S.NEXUS, &"nexus_bark", { &"health": 0.04, &"thorns": 0.06 }, &"bark"),
 		ItemData.make(&"nexus_ash", "Nexo Voraz", S.NEXUS, &"nexus_ash", { &"lifesteal": 0.01, &"power": 0.03 }, &"ash"),
 		ItemData.make(&"nexus_salt", "Nexo Abisal", S.NEXUS, &"nexus_salt", { &"healing": 0.06, &"ult": 0.06 }, &"salt"),
 		ItemData.make(&"nexus_sand", "Nexo del Sol", S.NEXUS, &"nexus_sand", { &"crit_damage": 0.08, &"ult": 0.04 }, &"sand"),
+		ItemData.make(&"nexus_quartz", "Nexo del Cénit", S.NEXUS, &"nexus_quartz", { &"element": 0.05, &"ult": 0.05 }, &"quartz"),
 		ItemData.make(&"nexus_prism", "Nexo del Velo", S.NEXUS, &"nexus_prism", { &"element": 0.08, &"area": 0.03, &"luck": 0.05 }),
 	]
 	var table: Dictionary[StringName, ItemData] = {}

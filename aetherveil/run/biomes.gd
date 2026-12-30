@@ -81,6 +81,23 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"chests": [Vector2(-370, -40), Vector2(350, -20), Vector2(600, -240)],
 		"fishing": [Vector2(176, -40), Vector2(-356, -304), Vector2(260, -228), Vector2(-40, -324)],
 	},
+	&"quartz": {
+		"name": "Desierto de Cristal", "kind": "Arena dorada y prismas", "color": Color("#c9a0ff"), "needs": &"sunken", "set": &"quartz",
+		"text": "El cristal pulido resbala: úsalo para coger velocidad. Los rayos rebotan en los muros y los escorpiones se aturden si chocan.",
+		"boss": &"crystal_oracle", "boss_name": "Oráculo de Cristal", "epithet": "El ojo que ya vio tu derrota", "lair": "Estrado del Oráculo", "boss_at": Vector2(0, -838), "material": &"quartz",
+		"weather": { 0: 1.5, 5: 1.0, 7: 3.0 }, "event": &"prisms", "gather": &"solar",
+		"monoliths": {
+			&"prism": { "at": Vector2(-445, -372), "name": "Monolito del Prisma", "color": Color("#c29cff"),
+				"waves": [[&"quartz_scorpion", &"glass_wasp"], [&"sun_beetle", &"sun_beetle", &"glass_wasp"], [&"prism_golem", &"quartz_scorpion!"]] },
+			&"zenith": { "at": Vector2(460, -277), "name": "Monolito del Cénit", "color": Color("#ffe07a"),
+				"waves": [[&"glass_wasp", &"glass_wasp", &"sun_beetle"], [&"quartz_scorpion", &"quartz_scorpion"], [&"prism_golem!", &"glass_wasp", &"sun_beetle"]] },
+		},
+		"camps": [
+			[Vector2(-10, -200), [&"quartz_scorpion", &"glass_wasp"]], [Vector2(-265, -100), [&"sun_beetle", &"sun_beetle"]], [Vector2(290, -70), [&"glass_wasp", &"glass_wasp", &"sun_beetle"]],
+			[Vector2(232, -345), [&"prism_golem"]], [Vector2(0, -355), [&"quartz_scorpion!"]],
+		],
+		"chests": [Vector2(-330, -90), Vector2(610, -230), Vector2(-600, -300)],
+	},
 }
 
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeatherProfile" format=3]
+
+[ext_resource type="Script" path="res://weather/weather_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Lluvia de Prismas"
+weight = 0.0
+tint = Color(0.97, 0.91, 1, 1)
+fog_color = Color(0.86, 0.74, 1, 1)
+fog_density = 0.12
+prism = 1.0
+wind = 0.35
+wind_volume = 0.35
+enemy_damage_by_element = Dictionary[StringName, float]({&"electric": 1.1, &"prismatic": 1.15})
+ether_echo_rate = 1.1

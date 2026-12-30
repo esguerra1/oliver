@@ -9,7 +9,7 @@ signal travel_started(map_id: StringName)
 ## Escena del mapa; la de sus objetos se llama igual con «_props». Se cargan al viajar: en un celular no caben todos a la vez.
 const MAPS: Dictionary[StringName, String] = {
 	&"hub": "res://world/maps/hub", &"grove": "res://world/maps/whispering_grove", &"cinder": "res://world/maps/cinder_moor", &"dunes": "res://world/maps/lost_dunes",
-	&"sunken": "res://world/maps/sunken_sanctuary", &"island": "res://world/maps/island",
+	&"sunken": "res://world/maps/sunken_sanctuary", &"quartz": "res://world/maps/crystal_desert", &"island": "res://world/maps/island",
 }
 const TRAVEL_TIME: float = 2.2
 

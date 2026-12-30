@@ -70,6 +70,9 @@ var _tags: Array[int] = []
 var _impulse: Vector2 = Vector2.ZERO
 var _lunge_left: float = 0.0
 var _lunge_velocity: Vector2 = Vector2.ZERO
+## Tramos que le quedan por rodar, y lo que tarda en cada uno.
+var _roll: PackedVector2Array = []
+var _roll_beat: float = 0.4
 var _path: PackedVector2Array = []
 var _repath: float = 0.0
 var _taunter: PlayerController
@@ -370,6 +373,10 @@ func begin_attack(attack: EnemyAttack, at: Vector2) -> void:
 	_act.rpc(attack.clip, attack.params.windup)
 	var relay := AttackRelay.of(self)
 	_tags.clear()
+	_roll.clear()
+	if attack.bounces > 0:
+		_ricochet(attack, relay)
+		return
 	for i in attack.count:
 		var params: TelegraphParams = attack.params.duplicate()
 		var angle := _aim.angle()
@@ -399,11 +406,56 @@ func begin_attack(attack: EnemyAttack, at: Vector2) -> void:
 		_lunge_left = 0.0
 
 
+## Ataque que rebota: un aviso por tramo, y cada uno golpea un poco después que el anterior.
+func _ricochet(attack: EnemyAttack, relay: AttackRelay) -> void:
+	var from := global_position
+	var way := _aim
+	var rolls := attack.lunge > 0.0
+	for i in attack.bounces + 1:
+		var ray := PhysicsRayQueryParameters2D.create(from, from + way * attack.params.length, PhysicsLayers.WORLD)
+		var wall := get_world_2d().direct_space_state.intersect_ray(ray)
+		var to: Vector2 = from + way * attack.params.length if wall.is_empty() else wall.position - way * (data.radius if rolls else 2.0)
+		var params: TelegraphParams = attack.params.duplicate()
+		params.damage *= damage_scale
+		params.source_enemy = name
+		params.position = from
+		params.rotation = way.angle()
+		params.length = maxf(12.0, from.distance_to(to))
+		params.windup += attack.beat * (i + (0.5 if rolls else 0.0))
+		_tags.append(relay.fire(params))
+		if rolls:
+			_roll.append(to)
+			_roll_beat = attack.beat
+		if wall.is_empty():
+			var turn := way.angle_to(target.global_position - to) if target != null else 1.8
+			way = way.rotated(clampf(turn, -2.1, 2.1) if absf(turn) > 0.7 else 1.8 * (1.0 if turn >= 0.0 else -1.0))
+		else:
+			way = way.bounce(wall.normal).normalized()
+		from = to
+
+
+## Rodando: va de tramo en tramo a velocidad constante y suelta polvo en cada rebote.
+func _roll_on(delta: float) -> Vector2:
+	var gap := _roll[0] - global_position
+	var speed := maxf(gap.length() / maxf(_roll_left, delta), 40.0)
+	_roll_left -= delta
+	if gap.length() < 6.0 or _roll_left <= 0.0:
+		_roll.remove_at(0)
+		_roll_left = _roll_beat
+		_crashed.rpc(-gap.normalized(), true)
+	return gap.normalized() * minf(speed, 420.0)
+
+var _roll_left: float = 0.0
+
+
 func _release() -> void:
 	state = State.RECOVER
-	_state_left = data.recover
+	_state_left = data.recover + _roll_beat * _roll.size()
 	_attack = null
 	_strike.rpc()
+	if not _roll.is_empty():
+		_roll_left = _roll_beat
+		_act.rpc(&"strike", _roll_beat * _roll.size())
 
 
 func _cancel_attack() -> void:
@@ -413,6 +465,7 @@ func _cancel_attack() -> void:
 			relay.cancel(tag)
 	_tags.clear()
 	_lunge_left = 0.0
+	_roll.clear()
 	_attack = null
 
 
@@ -425,6 +478,9 @@ func _move(delta: float) -> void:
 	if state == State.WINDUP and _attack != null and _attack.lunge > 0.0 and _state_left <= 0.16 and _lunge_left > 0.0:
 		_lunge_left -= delta
 		own = _lunge_velocity
+	elif state == State.RECOVER and not _roll.is_empty():
+		own = _roll_on(delta)
+	var ramming := own == _lunge_velocity and _lunge_left > 0.0 and data.rams
 	velocity = own + _impulse
 	if not data.flies and not data.burrows and data.tier < 3:
 		# Las arenas movedizas también tiran de ellos: se les puede llevar a una.
@@ -434,6 +490,14 @@ func _move(delta: float) -> void:
 	move_and_slide()
 	if Fence.hold(self, from):
 		_impulse = Vector2.ZERO
+	if ramming and _hits_wall():
+		_cancel_attack()
+		_crashed.rpc(-own.normalized(), true)
+		_stagger(1.6, "¡Contra el muro!")
+		return
+	if ramming and _lunge_left <= delta and GameMap.hazard_at(self, global_position) == &"crystal":
+		# Sobre cristal no frena: sigue patinando.
+		_impulse += own * 0.35
 	if _impulse.length() > 120.0:
 		for i in get_slide_collision_count():
 			_crash(get_slide_collision(i), before)
@@ -441,6 +505,14 @@ func _move(delta: float) -> void:
 	_impulse *= exp(-6.0 * delta)
 	if _impulse.length_squared() < 60.0:
 		_impulse = Vector2.ZERO
+
+
+func _hits_wall() -> bool:
+	for i in get_slide_collision_count():
+		var hit := get_slide_collision(i)
+		if hit.get_collider() is StaticBody2D and hit.get_normal().dot(-_aim) > 0.55:
+			return true
+	return false
 
 
 ## Choque de alguien lanzado: contra otro enemigo pasa el impulso (bolos); contra un muro duele y rebota.

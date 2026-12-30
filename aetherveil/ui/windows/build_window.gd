@@ -36,5 +36,5 @@ func refresh() -> void:
 		card.add_child(column)
 		body.add_child(card)
 	content.add_child(body)
-	content.add_child(purse([&"wood", &"ore", &"fiber"]))
+	content.add_child(purse([&"wood", &"ore", &"fiber", &"solar"]))
 	content.add_child(UiKit.label("Los materiales se recogen en las incursiones: busca troncos, vetas y setas que brillan.", UiKit.DIM))

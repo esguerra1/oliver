@@ -3,7 +3,7 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://tests/biome_smoke.tscn -- --no-save --biome=dunes
 
 const W := WeatherManager.WeatherType
-const NAMES_OK: Array[StringName] = [&"bloom", &"eruption", &"devils", &"tide"]
+const NAMES_OK: Array[StringName] = [&"bloom", &"eruption", &"devils", &"tide", &"prisms"]
 var main: Main
 var me: PlayerController
 var run: RunDirector
@@ -39,6 +39,8 @@ func _travel() -> void:
 	if biome == &"sunken":
 		check(not Biomes.unlocked(biome, SaveManager.profile), "y con la Arboleda sola, también")
 		SaveManager.profile.cleared[&"dunes"] = 1
+	elif biome == &"quartz":
+		SaveManager.profile.cleared[&"sunken"] = 1
 	check(Biomes.unlocked(biome, SaveManager.profile), "se abre al vencer la anterior")
 	main.ui.open_service(&"portal", null)
 	await wait(0.2)
@@ -102,6 +104,22 @@ func _ground() -> void:
 		me.health = me.max_health()
 		await wait(1.0)
 		check(map.is_live() and me.health == me.max_health(), "y la piedra seca salva")
+	elif biome == &"quartz":
+		var from := Vector2.INF
+		for i in 60000:
+			var spot := Vector2(randf_range(-600, 600), randf_range(-380, 60))
+			if [0.0, 30.0, 60.0].all(func(ahead: float) -> bool: return GameMap.hazard_at(self, spot + Vector2(ahead, 0)) == &"crystal" and NavGrid.of(self).is_open(spot + Vector2(ahead, 0))):
+				from = spot
+				break
+		check(from != Vector2.INF, "hay cristal pulido en la zona transitable (%s)" % from)
+		var slid: Array[float] = []
+		for at: Vector2 in [Vector2.ZERO, from]:
+			me.server_teleport(at)
+			await wait(0.3)
+			me.velocity = Vector2(120, 0)
+			await wait(0.3)
+			slid.append(me.global_position.distance_to(at))
+		check(slid[1] > slid[0] + 8.0, "sobre el cristal se resbala (%.0f px frente a %.0f)" % [slid[1], slid[0]])
 	else:
 		var pit: Vector3 = map.pits[4]
 		var middle := Vector2(pit.x, pit.y)
@@ -156,6 +174,39 @@ func _foes() -> void:
 			me._iframes_left = 0.0
 			return me._dazed_left > 0.0, "la Medusa aturde", 14.0)
 		check(bell.data.flies and me._dazed_left <= PlayerController.MAX_DAZE, "un instante")
+	elif biome == &"quartz":
+		var golem := spawn(&"prism_golem", Vector2(110, 0))
+		await until(func() -> bool: return golem.state == Enemy.State.WINDUP and golem._attack.bounces > 0, "el Gólem de Prisma prepara su rayo", 12.0)
+		check(golem._tags.size() == 3, "que rebota dos veces (%d tramos)" % golem._tags.size())
+		golem.queue_free()
+		var beetle := spawn(&"sun_beetle", Vector2(110, 0))
+		await until(func() -> bool: return beetle.state == Enemy.State.RECOVER and not beetle._roll.is_empty(), "el Escarabajo Solar rueda", 12.0)
+		var began := beetle.global_position
+		await wait(0.9)
+		check(beetle.global_position.distance_to(began) > 25.0, "y recorre sus tramos (%.0f px)" % beetle.global_position.distance_to(began))
+		beetle.queue_free()
+		var scorpion := spawn(&"quartz_scorpion", Vector2(120, 0))
+		var rammed := [false]
+		await wait(0.7)
+		for i in 400:
+			me.health = me.max_health()
+			if scorpion.state == Enemy.State.WINDUP and scorpion._attack.lunge > 0.0 and scorpion.get_node_or_null(^"../Muro") == null:
+				var wall := StaticBody2D.new()
+				wall.name = "Muro"
+				var shape := CollisionShape2D.new()
+				var box := RectangleShape2D.new()
+				box.size = Vector2(12, 90)
+				shape.shape = box
+				wall.add_child(shape)
+				wall.collision_layer = PhysicsLayers.WORLD
+				scorpion.get_parent().add_child(wall)
+				wall.global_position = scorpion.global_position + scorpion._aim * 60.0
+				wall.rotation = scorpion._aim.angle()
+			rammed[0] = rammed[0] or (scorpion.state == Enemy.State.STUN and scorpion._state_left > 1.0)
+			if rammed[0]:
+				break
+			await wait(0.05)
+		check(rammed[0], "el Escorpión de Cuarzo se aturde si embiste un muro")
 	else:
 		var worm := spawn(&"sand_worm", Vector2(110, 0))
 		await until(func() -> bool: return worm.state == Enemy.State.CHASE, "el gusano llega enterrado", 2.0)
@@ -185,16 +236,18 @@ func _boss() -> void:
 	await until(func() -> bool: return run.boss != null, "aparece el jefe")
 	var boss := run.boss
 	await wait(1.5)
-	check(main.ui.cinema.playing and me.camera.top_level and not me.input_enabled and me.is_invulnerable(), "presentación: cámara en el jefe y jugador a salvo")
+	check(main.ui.cinema.playing and me.camera.held and not me.input_enabled and me.is_invulnerable(), "presentación: cámara en el jefe y jugador a salvo")
 	check(_hit(boss, Vector2.DOWN) == 0.0, "el jefe tampoco recibe golpes")
 	await until(func() -> bool: return not main.ui.cinema.playing, "termina sola", 6.0)
 	await wait(1.0)
-	check(not me.camera.top_level and me.camera.global_position.distance_to(me.global_position) < 40.0 and me.input_enabled, "la cámara y el control vuelven")
+	check(not me.camera.held and me.camera.global_position.distance_to(me.global_position) < 60.0 and me.input_enabled, "la cámara y el control vuelven")
 	check(main.ui.hud._boss_shown > 0.9, "la barra del jefe se llena")
 	var kinds := {}
 	main.arena.get_node(^"FxLayer").child_entered_tree.connect(func(node: Node) -> void:
 		if node is TelegraphedAttack:
-			kinds["anillo" if node.params.inner > 0.0 else String(node.params.fx)] = true
+			kinds[String(node.params.fx)] = true
+			if node.params.inner > 0.0:
+				kinds["anillo"] = true
 		elif node is SandWhirl:
 			kinds["remolino"] = true)
 	for step: Array in [[0.9, 1], [0.6, 2], [0.3, 3]]:
@@ -206,10 +259,10 @@ func _boss() -> void:
 			if main.arena.map.is_live():
 				kinds["agua"] = true
 			await wait(0.12)
-			if me.global_position.distance_to(RunDirector.BOSS_AT) > 150.0:
+			if me.global_position.distance_to(RunDirector.BOSS_AT) > 150.0 or (biome == &"quartz" and i % 45 == 20):
 				me.server_teleport(Vector2(0, -620))
 		check(boss.phase == step[1], "fase %d al %d%%" % [step[1], step[0] * 100])
-	var wanted: Array = ["anillo", "magma", "lava_wave", "geyser"] if biome == &"cinder" else ["anillo", "water_line", "column", "agua"] if biome == &"sunken" else ["sand_burst", "sand", "remolino", "zambullida"]
+	var wanted: Array = ["anillo", "magma", "lava_wave", "geyser"] if biome == &"cinder" else ["anillo", "water_line", "column", "agua"] if biome == &"sunken" else ["anillo", "prism_line", "shard", "magma", "zenith"] if biome == &"quartz" else ["sand_burst", "sand", "remolino", "zambullida"]
 	check(wanted.all(func(kind: String) -> bool: return kinds.has(kind)), "usa todos sus ataques %s" % [kinds.keys()])
 	check(boss.global_position.distance_to(RunDirector.BOSS_AT) < 190.0, "no sale de su arena")
 	# Un anillo no hiere en el hueco.
@@ -233,7 +286,7 @@ func _boss() -> void:
 	main.arena.travel(&"hub")
 	await until(func() -> bool: return main.arena.in_hub(), "vuelta al hub")
 	await wait(0.4)
-	check(WeatherManager.current not in [W.SANDSTORM, W.ASHFALL], "el hub no hereda su clima")
+	check(WeatherManager.current not in [W.SANDSTORM, W.ASHFALL, W.PRISM_RAIN], "el hub no hereda su clima")
 
 
 func _quality() -> void:

@@ -3,7 +3,7 @@ extends GameWindow
 ## Selector de Incursiones: una tarjeta por mazmorra y la dificultad. Decide el líder del escuadrón; los demás ven su
 ## elección en directo.
 
-const CARD := Vector2(100, 92)
+const CARD := Vector2(84, 92)
 
 var _tabs: HBoxContainer
 var _cards: HBoxContainer
@@ -120,7 +120,7 @@ func _card(id: StringName, chosen: bool, leader: bool) -> Button:
 	picture.texture = load("res://assets/ui/run_%s.png" % id)
 	picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	picture.position = Vector2(4, 4)
-	picture.size = Vector2(92, 59)
+	picture.size = Vector2(76, 59)
 	picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	picture.modulate = Color.WHITE if open or chosen else Color(0.42, 0.4, 0.52)
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -131,7 +131,7 @@ func _card(id: StringName, chosen: bool, leader: bool) -> Button:
 		var label := UiKit.label(line[0], line[2])
 		label.clip_text = true
 		label.position = Vector2(2, line[1])
-		label.size = Vector2(96, 10)
+		label.size = Vector2(80, 10)
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		card.add_child(label)
 	card.pressed.connect(func() -> void: ui.arena.choose(id, ui.arena.choice.difficulty))

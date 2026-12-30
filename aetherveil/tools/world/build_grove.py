@@ -1,13 +1,13 @@
 """Pinta el terreno de las incursiones y calcula su colisión y la colocación de los objetos.
 
-  python3 tools/world/build_grove.py [grove|cinder|dunes]    Arboleda Susurrante (por defecto), Páramo de Ceniza o Dunas del Olvido
+  python3 tools/world/build_grove.py [grove|cinder|dunes|sunken|quartz]    Arboleda Susurrante (por defecto) o cualquiera de las otras incursiones
   python3 tools/world/build_grove.py             suelo, agua y colisión
   python3 tools/world/build_grove.py --scene     además reescribe los objetos (whispering_grove_props.tscn);
                                                  borra lo que hayas movido a mano en el editor
 
 El mapa se describe abajo con formas (REGIONS, PATHS, POND...). Cada píxel de suelo tiene una altura en píxeles y se
 proyecta hacia arriba: los acantilados, escalones y taludes salen solos de esa altura.
-Los tres mapas comparten el método y el Santuario; cambian la distribución, la paleta, los objetos y el suelo peligroso
+Los mapas comparten el método y el Santuario; cambian la distribución, la paleta, los objetos y el suelo peligroso
 (grietas de lava o arenas movedizas), que se guarda en una máscara pequeña que lee GameMap.
 """
 import math
@@ -22,10 +22,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 W, H, OX, OY = 1440, 1300, 720, 1040            # tamaño y dónde cae el (0, 0) del juego: el Campamento
 LEVEL = 30                                     # alto de un acantilado
-BIOME = next((q for q in sys.argv[1:] if q in ('grove', 'cinder', 'dunes', 'sunken')), 'grove')
-CINDER, DUNES, SUNKEN = (BIOME == q for q in ('cinder', 'dunes', 'sunken'))
-FILE = dict(grove='whispering_grove', cinder='cinder_moor', dunes='lost_dunes', sunken='sunken_sanctuary')[BIOME]
-SEED = dict(grove=0, cinder=100, dunes=200, sunken=300)[BIOME]
+BIOME = next((q for q in sys.argv[1:] if q in ('grove', 'cinder', 'dunes', 'sunken', 'quartz')), 'grove')
+CINDER, DUNES, SUNKEN, QUARTZ = (BIOME == q for q in ('cinder', 'dunes', 'sunken', 'quartz'))
+FILE = dict(grove='whispering_grove', cinder='cinder_moor', dunes='lost_dunes', sunken='sunken_sanctuary', quartz='crystal_desert')[BIOME]
+SEED = dict(grove=0, cinder=100, dunes=200, sunken=300, quartz=400)[BIOME]
 rng = np.random.default_rng(7)
 RND = random.Random(7)
 
@@ -49,6 +49,12 @@ elif SUNKEN:                                   # un anillo de terrazas: se puede
     REGIONS = ((*CAMP, 225, 145), (*CROSS, 170, 100), (*RUINS, 205, 165), (*GLADE, 215, 170), (-330, -60, 120, 75), (300, -30, 105, 66))
     PATHS = ((CAMP, (0, -130), CROSS), (CROSS, (-160, -300), (-300, -310), RUINS), (CROSS, (170, -300), (320, -270), GLADE), (CAMP, (-170, -20), (-330, -60), (-440, -150), RUINS),
              (CAMP, (160, -5), (300, -30), (430, -100), GLADE), (CROSS, (0, -470)), (CAMP, (-10, 120), (12, 300)))
+    POND = (5000, 5000, 88, 56)
+elif QUARTZ:                                   # dos mesetas unidas por un arco por el sur y otro por el norte
+    CROSS, RUINS, GLADE = (-10, -248), (-445, -320), (460, -225)
+    REGIONS = ((*CAMP, 240, 142), (*CROSS, 178, 100), (*RUINS, 215, 150), (*GLADE, 215, 165), (-255, -92, 122, 76), (232, -352, 108, 60))
+    PATHS = ((CAMP, (14, -130), CROSS), (CROSS, (-160, -290), (-300, -330), RUINS), (CROSS, (110, -320), (232, -352), (350, -300), GLADE), (CAMP, (-130, -60), (-255, -92), (-390, -200), RUINS),
+             (CAMP, (190, -25), (370, -95), GLADE), (CROSS, (0, -470)), (CAMP, (-10, 120), (12, 300)))
     POND = (5000, 5000, 88, 56)
 STAIRS = (-46, 46, -462, -402)                 # x0, x1, y arriba, y abajo
 
@@ -95,6 +101,9 @@ height[low < 0] = 0
 north = Y < -430 + 10 * N40                                                      # la mitad norte sube un nivel
 height[north] = LEVEL * 2
 height[high < 0] = LEVEL
+DAIS = np.maximum(np.abs(X) - 92, np.abs(Y + 812) - 42) + 5 * np.clip(np.abs(X) / 92, 0, 1) ** 4 * 3
+if QUARTZ:                                     # el estrado del Oráculo: nadie sube, y desde allí domina toda la arena
+    height[DAIS < 0] = LEVEL + 22
 steps = 10
 tread = np.clip(np.floor((Y - STAIRS[2]) / (STAIRS[3] - STAIRS[2]) * steps), 0, steps - 1)
 height = np.where(stairs, np.round(LEVEL * (1 - (tread + 1) / (steps + 1))), height).astype(int)
@@ -135,6 +144,10 @@ elif SUNKEN:
     GRASS, SPORE, FROST = hx('#1c4a58 #27626c #357a7e #4b9690 #8ccdb8'), hx('#3c3358 #51456e #6a5a86 #87749e #c0a8c8'), hx('#24587a #33749a #4a92b0 #72b4c6 #b4e2e2')
     DIRT, SLAB = hx('#2c5058 #3d6a6e #528480 #6fa094 #a4cdb4'), hx('#1f4a58 #347078 #46888a #5ea29c #9cd4c0')
     ROCK, WATER = hx('#0f2c40 #183f54 #24586c #37788a #64a8ac'), hx('#165a7c #1d7894 #2c9aac #62c8c8')
+elif QUARTZ:
+    GRASS, SPORE, FROST = hx('#b5743a #d09247 #e6ae5c #f4c878 #ffe6a8'), hx('#a8674c #c5835a #dba06e #ecbd8a #fbdcb0'), hx('#b08a5c #cca672 #e0c08c #efd6a8 #fff0cc')
+    DIRT, SLAB = hx('#94603a #b27c48 #c8935a #daab70 #f0cd96'), hx('#7a5a6c #a07c80 #bc9a92 #d2b4a6 #f0dcc6')
+    ROCK, WATER = hx('#4a2c4c #6e4458 #96645c #be8e66 #e6be84'), hx('#5a4a9c #7a6cc8 #7fb4e0 #c4f0f4')
 img = np.zeros((H, W, 3), np.uint8)
 grid = lambda n: (at(X).astype(int) // n, at(Y).astype(int) // n)
 
@@ -179,6 +192,8 @@ elif DUNES:
     BLOOM = (hx('#fff0c4 #8f5f3a #e0685c'), hx('#fff0c4 #6f5c50 #dba86c'), hx('#8ff5e4 #fff0c4 #35c4c0'))
 elif SUNKEN:
     BLOOM = (hx('#ff9a92 #f6c8c4 #a6ecd8'), hx('#e08ad8 #ffd0f4 #7fe6f5'), hx('#ffffff #bfe2f2 #ffc863'))
+if QUARTZ:
+    BLOOM = (hx('#c29cff #fff6d8 #7fe6f5'), hx('#8d63e8 #e8d6ff #c29cff'), hx('#3fd0c9 #eafff7 #8ff5e4'))
 for x, y in scatter(15, 30000, 12):
     if N40[y, x] + .6 * N16[y, x] > .60:
         c = BLOOM[zone[y, x]][(x // 37 + y // 41) % 3]
@@ -186,7 +201,7 @@ for x, y in scatter(15, 30000, 12):
         if RND.random() < .6:
             ground[y, x + 1], ground[y + 1, x] = c, PAL[zone[y, x], 0]
 
-if DUNES:                                                                          # rizos del viento en la arena
+if DUNES or QUARTZ:                                                                # rizos del viento en la arena
     rip = np.sin((Y * 1.0 + .35 * X + 16 * N40 + 6 * N16) / 3.4)
     calm = N90 + .4 * N40 > -.35
     ground[(rip > .86) & calm] = PAL[zone, np.minimum(g_tone + 1, 4)][(rip > .86) & calm]
@@ -197,6 +212,13 @@ elif CINDER:                                                                    
 if SUNKEN:                                                                         # redes de luz del agua sobre el fondo
     net = np.abs(np.sin((X + 14 * N40 + 5 * N16) / 15) + np.sin((Y * 1.4 + 11 * N16 - 9 * N40) / 13))
     ground[net < .10] = PAL[zone, np.minimum(g_tone + 1, 4)][net < .10]
+if QUARTZ:                                                                         # vetas de cristal a ras de arena: violeta y cian, con el filo claro
+    for field, tones in ((N40 + .30 * N16 + .10 * N8, hx('#5a3bb5 #8d63e8 #d9c2ff')), (N90 + .45 * N40 + .16 * N16, hx('#1f7f9c #3fc4d8 #c9fbff'))):
+        wide = .020 + .030 * np.clip(N16, 0, 1)
+        ground = np.where((np.abs(field) < wide + .014)[..., None], ROCK[2], ground)
+        ground = np.where((np.abs(field) < wide)[..., None], tones[1], ground)
+        ground = np.where(((field > 0) & (field < wide * .5))[..., None], tones[2], ground)
+        ground = np.where(((field < -wide * .55) & (field > -wide))[..., None], tones[0], ground)
 # --- suelo peligroso: grietas de lava o arenas movedizas, siempre lejos de lo que hay que pisar
 safe = np.minimum.reduce([np.hypot(X - q[0], (Y - q[1]) * 1.2) - r for q, r in ((CAMP, 130), (RUINS, 62), (GLADE, 62), ((0, -470), 90))])
 hazard = np.zeros((H, W), bool)
@@ -216,6 +238,8 @@ elif SUNKEN:                                                                    
     DRY = [(SANCT[0] + 122 * math.cos(math.radians(q)), SANCT[1] + 112 * math.sin(math.radians(q)), 35) for q in (30, 90, 150, 210, 270, 330)] + [(0, SANCT[1], 40)]
     islands = np.minimum.reduce([np.hypot(X - q, (Y - w) * 1.12) - e for q, w, e in DRY]) + 1.5 * N8
     hazard |= (arena < ARENA_R - 15) & (islands > 0)
+elif QUARTZ:                                                                       # placas de cristal pulido: resbalan
+    hazard = (N40 + .55 * N90 + .20 * N16 < -.36) & (safe > 0) & (path > 16) & (arena > ARENA_R)
 # --- camino de tierra, con borde oscuro y piedrecitas
 p = path - 25 + 9 * N40 + 5 * N16 + 2.6 * N8
 in_path = (p < 0) & (arena > ARENA_R - 24)
@@ -270,8 +294,8 @@ sigil |= (np.abs(((ang * 8 / 6.2832) % 1) - .5) * 6.28 * arena / 8 < 1.4) & (are
 petal = 34 + 14 * np.cos(ang * 4)
 sigil |= np.abs(arena - petal) < 1.8
 sigil &= N8 + N16 > -.9
-ground = np.where(sigil[..., None], hx('#3fa7a0 #d8481c #2f9ea0 #3fd0c9')[CINDER + 2 * DUNES + 3 * SUNKEN], ground)
-ground = np.where((sigil & ~np.roll(sigil, 1, 0))[..., None], hx('#7fe0cf #ffb23c #9ff5e8 #d0fbff')[CINDER + 2 * DUNES + 3 * SUNKEN], ground)
+ground = np.where(sigil[..., None], hx('#3fa7a0 #d8481c #2f9ea0 #3fd0c9 #7a55c8')[CINDER + 2 * DUNES + 3 * SUNKEN + 4 * QUARTZ], ground)
+ground = np.where((sigil & ~np.roll(sigil, 1, 0))[..., None], hx('#7fe0cf #ffb23c #9ff5e8 #d0fbff #9ff0f4')[CINDER + 2 * DUNES + 3 * SUNKEN + 4 * QUARTZ], ground)
 
 if CINDER:
     core = hazard & np.roll(hazard, 2, 0) & np.roll(hazard, -2, 0) & np.roll(hazard, 2, 1) & np.roll(hazard, -2, 1)
@@ -306,6 +330,19 @@ if SUNKEN:                                                                      
     ground = np.where(foam[..., None], hx('#a6ecd8')[0], ground)
     lip = ~hazard & (np.roll(hazard, -1, 0) | np.roll(hazard, 1, 0) | np.roll(hazard, 1, 1) | np.roll(hazard, -1, 1))
     ground = np.where(lip[..., None], SLAB[4], ground)
+if QUARTZ:                                                                         # facetas grandes con brillos en diagonal
+    a, b = np.floor((X * .9 + Y * .5 + 5 * N16) / 26), np.floor((Y * 1.1 - X * .45 + 5 * N16) / 19)
+    tone = ((a * 7 + b * 13) % 3).astype(int)
+    seam = (((X * .9 + Y * .5 + 5 * N16) / 26) % 1 < .06) | (((Y * 1.1 - X * .45 + 5 * N16) / 19) % 1 < .08)
+    glint = ((X + Y) % 74 < 5) & (tone > 0) & (N8 > -.2)
+    ground = np.where(hazard[..., None], WATER[tone], ground)
+    ground = np.where((hazard & seam)[..., None], WATER[3], ground)
+    ground = np.where((hazard & glint)[..., None], hx('#f4ffff')[0], ground)
+    rim_q = hazard & (~np.roll(hazard, 2, 0) | ~np.roll(hazard, 1, 1) | ~np.roll(hazard, -1, 1))
+    ground = np.where(rim_q[..., None], hx('#c4f0f4')[0], ground)
+    under = ~hazard & np.roll(hazard, 2, 0)
+    ground = np.where(under[..., None], ROCK[1], ground)
+    ground = np.where((DAIS < 0)[..., None], SLAB[np.where(DAIS > -4, 4, np.where((np.abs(X) % 23 < 1.5) | ((Y + 812) % 17 < 1.5), 1, 3))], ground)
 # --- escalones: huella clara, canto oscuro
 st = np.where(stairs)
 ground[st] = SLAB[np.where((X[st].astype(int) + (tread[st] % 2).astype(int) * 11) % 23 == 0, 1, 3)]
@@ -430,6 +467,9 @@ def place_new():
     if SUNKEN:
         k = dict(tent='tent_sea', light='pearl_lamp', pillar='pillar_sea', broken='pillar_sea_broken', wall='wall_sea', box='urn', big='rock_sea_big', rock='rock_sea', stone='brain_coral', left='monolith_tide', right='monolith_pearl',
                  gem_l='coral_red', gem_r='coral_violet', back='great_shell', tall=('coral_red', 'kelp', 'rock_sea_big', 'coral_violet', 'kelp_b', 'rock_sea', 'pillar_sea_broken'), low=('coral_gold', 'brain_coral', 'rock_sea_b', 'kelp'))
+    if QUARTZ:
+        k = dict(tent='tent_sand', light='prism_lamp', pillar='pillar_quartz', broken='pillar_quartz_broken', wall='wall_quartz', box='urn', big='rock_quartz_big', rock='rock_quartz', stone='rock_quartz_b', left='monolith_prism', right='monolith_zenith',
+                 gem_l='crystal_violet', gem_r='crystal_cyan', back='great_prism', tall=('spire_violet', 'cactus', 'rock_quartz_big', 'spire_cyan', 'crystal_violet', 'rock_quartz', 'crystal_cyan'), low=('crystal_violet', 'rock_quartz_b', 'crystal_cyan', 'dry_bush'))
     for q in ((k['tent'], -96, -52), (k['tent'], 100, -62, True), ('campfire', 0, 38), (k['stone'], -46, 62), (k['stone'], 52, 60, True), (k['box'], -136, -22), (k['box'], -122, -10), (k['box'], 142, -30), (k['light'], -40, -92), (k['light'], 58, -98, True)):
         add(*q)
     x, y = CROSS
@@ -440,11 +480,11 @@ def place_new():
         for q in ((k['pillar'], -108, -66), (k['broken'], 108, -62), (k['broken'], -104, 58), (k['pillar'], 104, 62), (k['wall'], -52, -92), (k['wall'], 60, -94, True), (gem, -146, -6), (gem, 140, 8, True), (k['light'], -44, 88), (k['light'], 46, 90, True), (k['box'], 74, -44), (k['box'], -78, -40)):
             if reach[(y + q[2] + OY) // Q, (x + q[1] + OX) // Q]:
                 add(q[0], x + q[1], y + q[2], *q[3:])
-    add(k['back'], 0, -834)
+    add(k['back'], 0, -872 if QUARTZ else -834)
     for i in range(8):
         a = math.radians(22.5 + i * 45)
         px, py = SANCT[0] + math.cos(a) * 168, SANCT[1] - LEVEL + math.sin(a) * 158
-        if abs(px) > 60 or py < SANCT[1]:
+        if (abs(px) > 60 or py < SANCT[1]) and not (QUARTZ and abs(px) < 130 and py < -760):
             add(k['pillar'] if i % 3 else k['broken'], px, py)
     fixed = list(out)
     for ix, iy in scatter(44, 60000, 21 + SEED):                                      # fuera del camino: alto y espaciado

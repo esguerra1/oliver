@@ -942,6 +942,11 @@ def trophy(kind):
             for i in range(9):
                 t = i / 8 * 5.6
                 s.ball(math.cos(t) * 7, 27 + math.sin(t) * 7, z, 4.4 - i * .28, 'gold' if i % 2 else 'bone', 3 + i % 2, .3)
+        elif kind == 'quartz':
+            for x, h, w in ((0, 26, 4.6), (-7, 16, 3.2), (7, 18, 3.2)):
+                for i in range(int(h * 1.6)):
+                    u = i / (h * 1.6)
+                    s.ball(x * (1 + .5 * u), 18 + h * u, z, w * (1 if u < .65 else (1 - u) / .35) + .4, 'aether' if x else 'gold', 3 + (x > 0) + 2 * (x < 0), .5)
         else:
             s.rod((0, 18, z), (0, 40, z), 3, 1.4, 'pearl', 3, .3)
             for x in (-1, 1):
@@ -984,11 +989,58 @@ def nexus_heart():
     return s.image()
 
 
+def node_solar():
+    """Cristal Solar: cuarzo dorado que asoma de la roca."""
+    s = Scene(72, seed=8)
+    s.ball(-3, 4, 0, (15, 6, 10), 'darksand', 1)
+    s.ball(10, 3, 5, (8, 4, 6), 'sandst', 2)
+    for i, (x, z, dx, h, w) in enumerate(((-1, 2, 1, 30, 5.2), (-11, 6, -8, 17, 3.8), (9, 7, 8, 20, 3.8))):
+        for j in range(int(h * 1.6)):
+            u = j / (h * 1.6)
+            q = w * (1 if u < .7 else (1 - u) / .3)
+            s.ball(x + dx * u - q * .35, 4 + h * u, z + 6, (max(.7, q * .65), 1.6, 2), 'gold', 3 + i, 1.2)
+            s.ball(x + dx * u + q * .45, 4 + h * u, z + 6, (max(.6, q * .55), 1.6, 1.6), 'warm', 3 + i, 1.8)
+    return s.image()
+
+
+def prism_lamp():
+    """Farol del desierto: un cristal dorado flotando sobre un pie de piedra."""
+    s = Scene(72)
+    block(s, -8, 8, 0, 6, 9, 'stone', 1, 1)
+    block(s, -4, 4, 6, 20, 5, 'stone', 2, 2)
+    block(s, -7, 7, 20, 24, 8, 'darkstone', 3, 3)
+    for j in range(24):
+        u = j / 23
+        s.ball(0, 28 + 16 * u, 6, 5.2 * math.sin(math.pi * (.08 + .88 * u)) + .4, 'gold', 4, 1.6)
+    return s.image()
+
+
+def great_prism():
+    """Corona de cristales gigantes detrás del Oráculo."""
+    s = Scene(250, seed=5)
+    for i, (x, z, dx, h, w, mat) in enumerate(((0, -10, 0, 150, 17, 'aether'), (-34, -4, -16, 122, 13, 'glow'), (35, -4, 17, 128, 13, 'aether'), (-62, 4, -26, 84, 11, 'aether'), (64, 4, 26, 88, 11, 'glow'),
+                                               (-88, 10, -20, 46, 9, 'glow'), (90, 10, 20, 50, 9, 'aether'), (-17, 6, -7, 70, 8, 'gold'), (19, 6, 8, 76, 8, 'gold'))):
+        for j in range(int(h * .9)):
+            u = j / (h * .9)
+            q = w * (1 if u < .74 else (1 - u) / .26)
+            s.ball(x + dx * u - q * .35, h * u, z, (max(.7, q * .66), 2.4, 3), mat, 1 + i, -.35)
+            s.ball(x + dx * u + q * .45, h * u, z, (max(.6, q * .55), 2.4, 2.4), mat, 1 + i, .55)
+    for i in range(12):
+        s.ball(-92 + i * 17, 5, 14, (12, 7, 8), 'darksand' if i % 2 else 'sandst', 20 + i)
+    return s.image()
+
+
+QUARTZ = dict(stone='sandst', darkstone='darksand', mossy='aether')
 SEA = dict(stone='sea', darkstone='darksea', mossy='kelp', basalt='sea')
 PROPS = dict(
-    home_bed=home_bed, fireplace=fireplace, bookshelf=bookshelf, coffer=coffer, plant=plant, stand=stand, **{'trophy_' + k: trophy(k) for k in ('grove', 'cinder', 'dunes', 'sunken')},
+    home_bed=home_bed, fireplace=fireplace, bookshelf=bookshelf, coffer=coffer, plant=plant, stand=stand, **{'trophy_' + k: trophy(k) for k in ('grove', 'cinder', 'dunes', 'sunken', 'quartz')},
     cabin_1=cabin(1), cabin_2=cabin(2), cabin_3=cabin(3), mill=mill, bed=bed, fence=fence, alembic=alembic, sign=sign, boat=boat, nexus_heart=nexus_heart, node_wood=node_wood, node_ore=node_ore, node_fiber=node_fiber,
     **{'crop_%s_%d' % (k, i): crop(k, i) for k in ('wheat', 'glow', 'salt') for i in range(3)},
+    node_solar=node_solar, crystal_solar=crystal('gold', 72, ((0, 0, 2, 46, 7), (-11, 5, -8, 26, 5), (11, 4, 8, 30, 5))), prism_lamp=dressed(prism_lamp, **QUARTZ), great_prism=great_prism,
+    rock_quartz=dressed(rock(ROCK_A, 72, 2), **QUARTZ), rock_quartz_b=dressed(rock(ROCK_B, 44, 5), **QUARTZ), rock_quartz_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **QUARTZ),
+    pillar_quartz=dressed(pillar(56, False), **QUARTZ), pillar_quartz_broken=dressed(pillar(30, True), **QUARTZ), wall_quartz=dressed(wall_piece, **QUARTZ), monolith_prism=dressed(monolith('aether'), **QUARTZ), monolith_zenith=dressed(monolith('gold'), **QUARTZ),
+    crystal_violet=crystal('aether', 72, ((0, 0, -3, 44, 7), (11, 4, 9, 27, 5), (-11, 5, -9, 22, 5))), crystal_cyan=crystal('glow', 72, ((-1, 0, 3, 42, 6.5), (-11, 4, -8, 24, 5), (10, 5, 9, 28, 5))),
+    spire_violet=crystal('aether', 130, ((0, 0, 5, 96, 11), (15, 5, 14, 52, 7.5), (-14, 6, -13, 60, 8), (3, 10, -2, 30, 6))), spire_cyan=crystal('glow', 130, ((0, 0, -6, 88, 10.5), (-15, 5, -13, 48, 7.5), (13, 6, 15, 58, 8), (-3, 10, 3, 26, 6))),
     coral_red=coral_fan('coral', 3), coral_gold=coral_fan('warm', 8, 26), coral_violet=coral_fan('aether', 12, 34), brain_coral=brain_coral('shell', 1), kelp=kelp(4), kelp_b=kelp(9), pearl_lamp=pearl_lamp, great_shell=great_shell,
     rock_sea=dressed(rock(ROCK_A, 72, 2), **SEA), rock_sea_b=dressed(rock(ROCK_B, 44, 5), **SEA), rock_sea_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **SEA),
     pillar_sea=dressed(pillar(56, False), **SEA), pillar_sea_broken=dressed(pillar(30, True), **SEA), wall_sea=dressed(wall_piece, **SEA), monolith_tide=dressed(monolith('glow'), **SEA), monolith_pearl=dressed(monolith('pearl'), **SEA),

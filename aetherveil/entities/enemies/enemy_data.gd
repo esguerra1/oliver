@@ -35,6 +35,8 @@ var shield: bool = false
 var explodes: float = 0.0
 ## Se mueve bajo tierra: ahí ni recibe golpes ni choca. Sale para atacar y queda expuesto un rato.
 var burrows: bool = false
+## Embestida ciega: si acaba contra un muro, se aturde solo.
+var rams: bool = false
 ## Cuánto queda expuesto tras golpear.
 var recover: float = 0.5
 
@@ -57,6 +59,8 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 	var fire := Color("#ff2f55")
 	var sand := Color("#ff3a52")
 	var volt := Color("#ffd23a")
+	# Rojo intenso: sobre arena dorada y cristal violeta es lo único que salta a la vista.
+	var glass := Color("#ff2448")
 	var list: Array[EnemyData] = [
 		_make(&"sporeling", "Esporín", { "cell": 64, "foot": 52, "health": 46.0, "speed": 66.0, "radius": 7.0, "poise": 26.0, "amber": 5, "xp": 9, "ultimate": 4.0, "material": &"spore", "bar_height": 32.0 }, [
 			EnemyAttack.make(CIRCLE, 0.55, 9.0, { "radius": 26.0, "far": 62.0, "cooldown": 1.9, "lunge": 34.0, "leap": 22.0, "knockback": 130.0, "fx": &"spore", "element": &"spore" }),
@@ -114,6 +118,23 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 			EnemyAttack.make(CIRCLE, 0.95, 12.0, { "radius": 46.0, "far": 62.0, "cooldown": 4.4, "stun": 0.55, "fx": &"volt", "element": &"electric", "damage_type": ELEMENTAL, "color": volt, "clip": &"roar" }),
 			EnemyAttack.make(CIRCLE, 0.8, 11.0, { "radius": 20.0, "near": 40.0, "far": 170.0, "cooldown": 2.6, "ranged": true, "at_target": true, "arch": 18.0, "small": true, "stun": 0.25, "fx": &"flash", "element": &"electric", "damage_type": ELEMENTAL, "color": volt }),
 		]),
+		# --- Desierto de Cristal
+		_make(&"quartz_scorpion", "Escorpión de Cuarzo", { "cell": 112, "foot": 76, "health": 145.0, "speed": 74.0, "radius": 12.0, "mass": 2.8, "poise": 78.0, "armor": 0.12, "recover": 1.0, "rams": true, "amber": 17, "xp": 33, "ultimate": 7.0, "material": &"quartz", "bar_height": 44.0, "cry": &"growl" }, [
+			EnemyAttack.make(CIRCLE, 0.6, 17.0, { "radius": 44.0, "far": 42.0, "cooldown": 2.4, "knockback": 220.0, "fx": &"shard", "color": glass }),
+			EnemyAttack.make(LINE, 0.85, 25.0, { "length": 225.0, "width": 32.0, "near": 50.0, "far": 215.0, "cooldown": 3.6, "knockback": 360.0, "fx": &"claw", "lunge": 215.0, "color": glass, "clip": &"windup" }),
+		]),
+		_make(&"prism_golem", "Gólem de Prisma", { "cell": 112, "foot": 88, "health": 250.0, "speed": 36.0, "radius": 15.0, "mass": 4.4, "poise": 120.0, "armor": 0.10, "tier": 1, "keep_away": 86.0, "amber": 29, "xp": 56, "ultimate": 8.0, "material": &"quartz", "bar_height": 62.0, "cry": &"stone" }, [
+			EnemyAttack.make(CIRCLE, 0.9, 24.0, { "radius": 58.0, "far": 54.0, "cooldown": 3.0, "knockback": 300.0, "fx": &"shard", "color": glass }),
+			EnemyAttack.make(LINE, 1.05, 18.0, { "length": 170.0, "width": 18.0, "far": 200.0, "cooldown": 3.4, "ranged": true, "bounces": 2, "fx": &"prism_line", "element": &"prismatic", "damage_type": ELEMENTAL, "color": glass, "clip": &"roar" }),
+		]),
+		_make(&"glass_wasp", "Avispa de Cristal", { "cell": 96, "foot": 70, "health": 62.0, "speed": 104.0, "radius": 8.0, "mass": 0.7, "poise": 22.0, "flies": true, "keep_away": 92.0, "amber": 13, "xp": 25, "ultimate": 5.0, "material": &"quartz", "bar_height": 52.0, "cry": &"spell" }, [
+			EnemyAttack.make(LINE, 0.55, 15.0, { "length": 140.0, "width": 18.0, "near": 40.0, "far": 135.0, "cooldown": 3.2, "lunge": 135.0, "fx": &"claw", "color": glass }),
+			EnemyAttack.make(CIRCLE, 0.75, 9.0, { "radius": 17.0, "far": 175.0, "cooldown": 4.4, "ranged": true, "at_target": true, "count": 3, "spread": 34.0, "arch": 26.0, "small": true, "fx": &"shard", "damage_type": ELEMENTAL, "color": glass }),
+		]),
+		_make(&"sun_beetle", "Escarabajo Solar", { "cell": 80, "foot": 60, "health": 115.0, "speed": 60.0, "radius": 11.0, "mass": 2.2, "poise": 60.0, "armor": 0.08, "recover": 1.3, "explodes": 58.0, "amber": 16, "xp": 30, "ultimate": 7.0, "material": &"gold", "bar_height": 42.0, "cry": &"stone" }, [
+			EnemyAttack.make(LINE, 0.9, 19.0, { "length": 150.0, "width": 28.0, "far": 190.0, "cooldown": 3.4, "knockback": 260.0, "bounces": 2, "beat": 0.42, "lunge": 1.0, "fx": &"slam", "color": glass }),
+		]),
+		_make(&"crystal_oracle", "Oráculo de Cristal", { "cell": 208, "foot": 162, "health": 2600.0, "speed": 0.0, "radius": 40.0, "mass": 90.0, "poise": 480.0, "armor": 0.10, "tier": 3, "amber": 270, "xp": 740, "ultimate": 3.0, "material": &"quartz", "bar_height": 132.0, "cry": &"spell" }, []),
 		_make(&"salt_leviathan", "Leviatán de Sal", { "cell": 192, "foot": 146, "health": 2450.0, "speed": 24.0, "radius": 28.0, "mass": 90.0, "poise": 470.0, "armor": 0.10, "tier": 3, "amber": 250, "xp": 680, "ultimate": 3.0, "material": &"salt", "bar_height": 122.0, "cry": &"roar" }, []),
 	]
 	var table: Dictionary[StringName, EnemyData] = {}

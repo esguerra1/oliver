@@ -11,7 +11,7 @@ const FADED: float = 0.38
 @export var music: StringName = &"grove"
 @export var peaceful: bool = false
 ## Suelo peligroso: &"lava" quema a quien la pisa; &"quicksand" frena y arrastra hacia el centro de `pits` (x, y, radio);
-## &"water" frena un poco (y a los Gálidos los acelera).
+## &"water" frena un poco (y a los Gálidos los acelera); &"crystal" está pulido y resbala.
 @export var hazard: StringName = &""
 @export var hazard_mask: Texture2D
 @export var pits: Array[Vector3] = []
