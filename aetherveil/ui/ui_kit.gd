@@ -97,6 +97,65 @@ static func button(text: String, action: Callable, icon: StringName = &"") -> Bu
 	return node
 
 
+## Cabeza del personaje, como en el retrato del HUD.
+static func face(race_id: StringName) -> TextureRect:
+	var sheet := RaceDB.get_race(race_id).sheet
+	var cell := Vector2(sheet.get_size()) / Vector2(CharacterVisual.COLUMNS, CharacterVisual.ROWS)
+	var head := AtlasTexture.new()
+	head.atlas = sheet
+	head.region = Rect2(Vector2(cell.x * 32, 0) + Vector2(cell.x * 0.5 - 14, cell.y * 0.5 - 17), Vector2(28, 24))
+	var node := TextureRect.new()
+	node.texture = head
+	node.custom_minimum_size = Vector2(28, 24)
+	return node
+
+
+## Campo de texto. En el celular se escribe en uno de la página (WebShell.ask): así el teclado no mueve el juego.
+## `submit`: aceptar allí equivale a pulsar Intro.
+static func field(hint: String, limit: int, title: String, submit: bool = false) -> LineEdit:
+	var node := LineEdit.new()
+	node.placeholder_text = hint
+	node.max_length = limit
+	node.gui_input.connect(func(event: InputEvent) -> void:
+		var press := event as InputEventMouseButton
+		if press == null or not press.pressed or not TouchControls.active:
+			return
+		var asked := WebShell.ask(title, node.text, limit, func(answer: Variant) -> void:
+			if answer == null or not is_instance_valid(node) or not node.is_inside_tree():
+				return
+			node.text = str(answer).left(limit)
+			node.text_changed.emit(node.text)
+			if submit:
+				node.text_submitted.emit(node.text))
+		if asked:
+			node.accept_event()
+			node.release_focus.call_deferred())
+	node.virtual_keyboard_enabled = not OS.has_feature("web")
+	return node
+
+
+## Botón principal de una ventana: alto, para el dedo.
+static func big_button(text: String, action: Callable, enabled: bool = true) -> Button:
+	var node := button(text, action)
+	node.custom_minimum_size = Vector2(0, 22)
+	node.disabled = not enabled
+	return node
+
+
+## Pestañas: la activa queda pulsada.
+static func tabs(names: Array[String], current: int, pick: Callable) -> HBoxContainer:
+	var bar := HBoxContainer.new()
+	for i in names.size():
+		var tab := button(names[i], pick.bind(i))
+		tab.custom_minimum_size = Vector2(56, 20)
+		tab.disabled = i == current
+		if i == current:
+			tab.add_theme_color_override(&"font_disabled_color", GOLD)
+			tab.add_theme_stylebox_override(&"disabled", theme().get_stylebox(&"pressed", &"Button"))
+		bar.add_child(tab)
+	return bar
+
+
 static func icon(id: StringName, small: bool = true) -> TextureRect:
 	var node := TextureRect.new()
 	node.texture = ItemDB.icon(id, small)

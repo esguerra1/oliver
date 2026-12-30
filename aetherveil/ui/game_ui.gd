@@ -3,10 +3,11 @@ extends Control
 ## Une HUD, rueda de gestos, ventanas, avisos y chispas de interfaz. También mantiene al jugador al día con su perfil.
 
 static var SERVICES: Dictionary[StringName, Array] = {
-	&"forge": [ForgeWindow, "Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "Taberna del Nexo"],
+	&"forge": [ForgeWindow, "Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "Taberna de Mira"], &"bazaar": [BazaarWindow, "Bazar del Velo"],
 	&"contracts": [ContractsWindow, "Tablón de Contratos"], &"portal": [PortalWindow, "Portal del Velo"],
 	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
 	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"results": [ResultsWindow, "Incursión"],
+	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
 }
 
 var arena: Arena
@@ -15,6 +16,7 @@ var hud: Hud
 var wheel: EmoteWheel
 var touch: TouchControls
 var cinema: BossCinema
+var social: SocialBar
 
 var _window: GameWindow
 var _window_id: StringName = &""
@@ -36,6 +38,9 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.ui = self
 	add_child(hud)
+	social = SocialBar.new()
+	social.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
+	add_child(social)
 	wheel = EmoteWheel.new()
 	add_child(wheel)
 	touch = TouchControls.new()
@@ -123,6 +128,15 @@ func _arrive(map: GameMap) -> void:
 	var tween := create_tween()
 	tween.tween_property(_curtain, ^"modulate:a", 0.0, 0.6)
 	banner(map.title())
+	Social.set_state(&"hub" if map.peaceful else &"run")
+	var profile := SaveManager.profile
+	if not map.peaceful:
+		profile.food_used = profile.food != &""
+	elif profile.food_used:
+		profile.food_used = false
+		profile.food = &""
+		profile.changed.emit()
+		notice("Se acabó el efecto de la comida")
 	if map.peaceful and RunTally.result != "":
 		_open_later(&"results", 1.0)
 
@@ -167,6 +181,7 @@ func open_service(service: StringName, node: Node2D) -> void:
 	_window_id = service
 	_window_origin = node
 	_window.close_requested.connect(close)
+	_window.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
 	_layer.add_child(_window)
 	Sfx.play(&"open", -6.0)
 
@@ -205,6 +220,26 @@ func _unhandled_input(event: InputEvent) -> void:
 		toggle(&"inventory")
 	elif event.is_action_pressed(&"talents"):
 		toggle(&"talents")
+	elif event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:
+		toggle(&"chat")
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_O:
+		toggle(&"social")
+	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not TouchControls.active and not busy():
+		inspect_at(event.position)
+
+
+## Tocar a otro jugador en el hub abre su tarjeta.
+func inspect_at(at: Vector2) -> bool:
+	if not arena.in_hub():
+		return false
+	var spot := get_viewport().get_canvas_transform().affine_inverse() * at
+	for node in get_tree().get_nodes_in_group(&"players"):
+		var other := node as PlayerController
+		if other != player and Rect2(other.global_position - Vector2(15, 46), Vector2(30, 52)).has_point(spot):
+			InspectWindow.subject = { "tag": other.tag, "card": SocialBook.card_of(other) }
+			open_service(&"inspect", null)
+			return true
+	return false
 
 
 func _process(delta: float) -> void:
@@ -218,12 +253,6 @@ func _process(delta: float) -> void:
 			player.loadout = profile.loadout()
 		if _window != null:
 			_window.refresh()
-	if profile.food_left > 0.0:
-		profile.food_left -= delta
-		if profile.food_left <= 0.0:
-			profile.food = &""
-			profile.changed.emit()
-			notice("Se acabó el efecto de la comida")
 	wheel.tick(player, not busy() and player.life_state == PlayerController.LifeState.ALIVE, delta)
 	player.input_enabled = not busy() and not wheel.is_open() and not cinema.playing
 	# Alejarse del puesto lo cierra.

@@ -39,7 +39,7 @@ func color() -> Color:
 
 
 func strength() -> float:
-	return ItemDB.RARITY_POWER[rarity] * (1.0 + 0.08 * upgrade) * (1.0 + 0.035 * (item_level - 1))
+	return ItemDB.RARITY_POWER[rarity] * (1.0 + ItemDB.UPGRADE_STEP * upgrade) * (1.0 + 0.035 * (item_level - 1))
 
 
 ## Bonificaciones totales, runas incluidas.
@@ -60,16 +60,16 @@ func score() -> float:
 
 
 func sell_price() -> int:
-	return int(ItemDB.RARITY_VALUE[rarity] * (1.0 + 0.10 * item_level) * (1.0 + 0.15 * upgrade))
+	return int(ItemDB.RARITY_VALUE[rarity] * (1.0 + 0.10 * item_level) * (1.0 + 0.3 * upgrade))
 
 
 func upgrade_cost() -> int:
-	return int(20.0 * ItemDB.RARITY_POWER[rarity] * pow(1.38, upgrade))
+	return int(20.0 * ItemDB.RARITY_POWER[rarity] * pow(1.9, upgrade))
 
 
-## Desde +5 la forja pide también lágrimas.
+## Desde +2 la forja pide también lágrimas.
 func upgrade_tears() -> int:
-	return maxi(0, upgrade - 4) * 2
+	return upgrade * 2
 
 
 func to_dict() -> Dictionary:

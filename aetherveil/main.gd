@@ -18,6 +18,17 @@ func _ready() -> void:
 	Input.set_custom_mouse_cursor(preload("res://assets/ui/cursor.png"), Input.CURSOR_ARROW, Vector2(22, 22))
 	TouchControls.detect()
 	_watch_orientation()
+	var toasts := SocialToasts.new()
+	toasts.service_wanted.connect(func(id: StringName) -> void:
+		if is_instance_valid(ui):
+			ui.open_service(id, null)
+		elif menu != null:
+			menu.open_window(id))
+	$UI.add_child(toasts)
+	Social.room_wanted.connect(_go_to_room)
+	NetworkManager.progress.connect(func(text: String) -> void:
+		if menu != null:
+			menu.show_status(text))
 	_show_menu(WebShell.REASONS.get(WebShell.last_closure, ""))
 	_read_arguments()
 	if WebShell.should_resume():
@@ -58,6 +69,18 @@ func _show_menu(message: String) -> void:
 func _host(start: StringName, code: String = "") -> void:
 	Arena.start_map = start
 	_report(NetworkManager.host(NetworkManager.DEFAULT_PORT, code))
+
+
+## Entrar en la sala de un amigo con un toque: se deja la partida actual y se entra en la suya.
+func _go_to_room(code: String) -> void:
+	SaveManager.save_game()
+	if arena != null:
+		await NetworkManager.leave()
+	if menu != null:
+		if SaveManager.profile.player_name == "":
+			SaveManager.profile.player_name = "Viajero"
+		menu.show_status("Entrando en la sala %s…" % code)
+		_report(NetworkManager.join(code))
 
 
 ## Vuelve a la sala de hace un momento: el anfitrión la reabre con el mismo código; el invitado entra otra vez.

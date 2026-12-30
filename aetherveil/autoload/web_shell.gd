@@ -13,6 +13,7 @@ const REASONS: Dictionary[String, String] = {
 var last_closure: String = ""
 var _shell: JavaScriptObject
 var _callbacks: Array[JavaScriptObject] = []
+var _answer: JavaScriptObject
 
 
 func _ready() -> void:
@@ -54,6 +55,20 @@ func music_volume(value: float) -> void:
 		_shell.musicVolume(value)
 
 
+## 32 cifras hexadecimales del generador seguro del navegador; "" fuera de él.
+func random_hex() -> String:
+	return str(_shell.random()) if _shell != null else ""
+
+
+## Pide un texto con un campo de la página, arriba del todo: el teclado del celular no mueve ni tapa el juego.
+func ask(title: String, text: String, limit: int, done: Callable) -> bool:
+	if _shell == null:
+		return false
+	_answer = JavaScriptBridge.create_callback(func(args: Array) -> void: done.call(str(args[0]) if not args.is_empty() and args[0] != null else null))
+	_shell.ask(title, text, limit, _answer)
+	return true
+
+
 func keep_room() -> void:
 	if _shell != null:
 		_shell.touchRoom()
@@ -64,6 +79,12 @@ func invite(code: String) -> void:
 		_shell.invite(code)
 	else:
 		DisplayServer.clipboard_set(code)
+
+
+## Abre WhatsApp con el código y el enlace ya escritos.
+func whatsapp(code: String) -> void:
+	if _shell != null:
+		_shell.whatsapp(code)
 
 
 ## Copia al portapapeles. En el navegador hay que hacerlo desde la página.

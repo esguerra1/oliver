@@ -170,6 +170,17 @@ body {
 	// Quien sale de pantalla completa a propósito no quiere que se la vuelvan a poner.
 	document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.visibilityState === 'visible') Velo.keepWindowed = true; });
 
+	// Mientras el anfitrión manda el código por WhatsApp el juego está parado: la página sigue avisando al servidor de salas.
+	const Socket = window.WebSocket, lines = new Set();
+	window.WebSocket = class extends Socket {
+		constructor(...args) { super(...args); if (String(args[0]).includes('/peerjs?')) { lines.add(this); this.addEventListener('close', () => lines.delete(this)); } }
+	};
+	setInterval(() => { if (document.visibilityState === 'hidden') for (const line of lines) if (line.readyState === 1) line.send('{"type":"HEARTBEAT"}'); }, 10000);
+
+	Velo.whatsapp = (code) => {
+		const url = location.origin + location.pathname + '?sala=' + code;
+		window.open('https://wa.me/?text=' + encodeURIComponent('Entra en mi sala de Velo de Éter. Código: ' + code + '\n' + url), '_blank', 'noopener');
+	};
 	Velo.copy = async (text) => { try { await navigator.clipboard.writeText(text); } catch (e) { prompt('Copia esto:', text); } };
 	Velo.invite = async (code) => {
 		const url = location.origin + location.pathname + '?sala=' + code;
@@ -216,8 +227,37 @@ body {
 	for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, () => { if (audio && element.src) sound(); }, true);
 	document.addEventListener('visibilitychange', () => { if (!audio || !element.src) return; if (document.visibilityState === 'hidden') element.pause(); else sound(); });
 
+	Velo.random = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join('');
+	// Escribir: un campo de verdad arriba de la página. El teclado se abre encima del juego sin cambiar su tamaño.
+	const meta = document.querySelector('meta[name=viewport]');
+	if (meta && !/interactive-widget/.test(meta.content)) meta.content += ', interactive-widget=overlays-content';
+	Velo.ask = (title, text, limit, done) => {
+		if (Velo.asking) return;
+		Velo.asking = true;
+		const box = document.createElement('div');
+		box.className = 'velo-ask';
+		box.innerHTML = '<form><label></label><div><input enterkeyhint="send" autocomplete="off" autocapitalize="sentences"><button type="submit">✓</button><button type="button">✕</button></div></form>';
+		const form = box.firstChild, input = form.querySelector('input');
+		form.querySelector('label').textContent = title;
+		input.maxLength = limit;
+		input.value = text;
+		const end = (value) => { if (!Velo.asking) return; Velo.asking = false; input.blur(); box.remove(); scrollTo(0, 0); const canvas = document.querySelector('canvas'); if (canvas) canvas.focus({ preventScroll: true }); done(value); };
+		form.onsubmit = (event) => { event.preventDefault(); end(input.value); };
+		form.querySelector('button[type=button]').onclick = () => end(null);
+		box.onpointerdown = (event) => { if (event.target === box) end(null); };
+		for (const kind of ['keydown', 'keyup', 'keypress', 'touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'mouseup']) box.addEventListener(kind, (event) => event.stopPropagation());
+		document.body.appendChild(box);
+		input.focus({ preventScroll: true });
+		input.select();
+	};
+
 	const style = document.createElement('style');
-	style.textContent = 'html,body{overscroll-behavior:none;touch-action:none;position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
+	style.textContent = 'html,body{overscroll-behavior:none;touch-action:none;position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}'
+		+ '.velo-ask{position:fixed;inset:0;z-index:99;background:#120e1e99;display:flex;justify-content:center;align-items:flex-start;padding:max(8px,env(safe-area-inset-top)) 12px;touch-action:auto}'
+		+ '.velo-ask form{width:min(560px,94vw);background:#1c1830;border:3px solid #c79a4b;outline:3px solid #120e1e;box-shadow:inset 0 0 0 3px #4a3f70;padding:10px 12px;box-sizing:border-box;font:700 14px ui-monospace,monospace;color:#f3d9a0}'
+		+ '.velo-ask label{display:block;margin-bottom:6px}.velo-ask div{display:flex;gap:6px}'
+		+ '.velo-ask input{flex:1;min-width:0;font:16px ui-monospace,monospace;color:#efe6ff;background:#120e1e;border:2px solid #4a3f70;border-radius:0;padding:8px;-webkit-user-select:text;user-select:text;outline:none}'
+		+ '.velo-ask button{font:700 18px monospace;min-width:46px;color:#efe6ff;background:#3a3160;border:2px solid #8a7cc0;border-radius:0}.velo-ask button[type=submit]{color:#8df0a0}';
 	document.head.appendChild(style);
 })();
 </script>
@@ -239,7 +279,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":6610848,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":6735824,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

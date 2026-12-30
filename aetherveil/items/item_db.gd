@@ -9,7 +9,9 @@ const RARITY_COLORS: Array[Color] = [Color("#d8d6e6"), Color("#6fdc7a"), Color("
 const RARITY_POWER: Array[float] = [1.0, 1.45, 2.0, 2.7, 3.1]
 const RARITY_SOCKETS: Array[int] = [0, 1, 1, 2, 2]
 const RARITY_VALUE: Array[int] = [12, 35, 90, 160, 320]
-const MAX_UPGRADE: int = 10
+const MAX_UPGRADE: int = 5
+const UPGRADE_STEP: float = 0.16
+const RUNE_POWER: Array[float] = [1.0, 1.7, 2.6]
 const LINEAGE: StringName = &"lineage"
 
 ## Se carga al primer uso: con preload habría un ciclo (arma → habilidad → jugador → catálogo → arma).
@@ -30,26 +32,11 @@ const CONSUMABLES: Dictionary[StringName, Dictionary] = {
 	&"ether": { "name": "Frasco de Éter", "icon": &"ether", "price": 45, "heal": 0.0, "ult": 40.0, "text": "Carga 40 puntos de Ultimate." },
 }
 const FOODS: Dictionary[StringName, Dictionary] = {
-	&"stew": { "name": "Estofado de bestia", "icon": &"food_stew", "price": 60, "stats": { &"power": 0.10 } },
-	&"pie": { "name": "Empanada de raíz", "icon": &"food_pie", "price": 60, "stats": { &"health": 0.15 } },
+	&"stew": { "name": "Estofado de bestia", "icon": &"food_stew", "price": 60, "stats": { &"power": 0.15 } },
+	&"pie": { "name": "Empanada de raíz", "icon": &"food_pie", "price": 60, "stats": { &"health": 0.20 } },
 	&"berry": { "name": "Moras del Velo", "icon": &"food_berry", "price": 60, "stats": { &"speed": 0.08, &"haste": 0.05 } },
 	&"mush": { "name": "Seta de la suerte", "icon": &"food_mush", "price": 90, "stats": { &"luck": 0.35 } },
 }
-const FOOD_SECONDS: float = 900.0
-## Cosméticos: se pagan con fragmentos cromáticos y no cambian el combate.
-const TRAILS: Dictionary[StringName, Dictionary] = {
-	&"aether": { "name": "Estela de éter", "color": Color("#73d9ff"), "price": 0 },
-	&"ember": { "name": "Estela de ascuas", "color": Color("#ff9a3d"), "price": 15 },
-	&"spore": { "name": "Estela de esporas", "color": Color("#f29bc8"), "price": 15 },
-	&"gold": { "name": "Estela dorada", "color": Color("#ffe27a"), "price": 40 },
-}
-const PETS: Dictionary[StringName, Dictionary] = {
-	&"": { "name": "Sin mascota", "price": 0 },
-	&"pet_spore": { "name": "Esporín", "price": 25 },
-	&"pet_moth": { "name": "Polilla de éter", "price": 40 },
-	&"pet_beast": { "name": "Cachorro sapro", "price": 60 },
-}
-
 static var ITEMS: Dictionary[StringName, ItemData] = _build_items()
 static var RUNES: Dictionary[StringName, RuneData] = _build_runes()
 
@@ -106,7 +93,30 @@ static func _build_runes() -> Dictionary[StringName, RuneData]:
 	var table: Dictionary[StringName, RuneData] = {}
 	for rune in list:
 		table[rune.id] = rune
+	for rune in list:
+		for rank in [2, 3]:
+			var stats := {}
+			for key: StringName in rune.stats:
+				stats[key] = rune.stats[key] * RUNE_POWER[rank - 1]
+			var text := "Efecto x%.1f de la runa básica: %s" % [RUNE_POWER[rank - 1], Stats.describe_all(stats, ", ")]
+			var id := StringName("%s%d" % [rune.id, rank])
+			table[id] = RuneData.make(id, "%s %s" % [rune.display_name, "II" if rank == 2 else "III"], rune.icon, rune.color, stats, text)
 	return table
+
+
+## Fundir tres iguales da la del nivel siguiente; vacío si ya es la máxima.
+static func next_rune(id: StringName) -> StringName:
+	var rank := rune_rank(id)
+	return &"" if rank >= 3 else StringName("%s%d" % [String(id).trim_suffix(str(rank)), rank + 1])
+
+
+static func rune_rank(id: StringName) -> int:
+	return int(String(id).right(1)) if String(id).right(1).is_valid_int() else 1
+
+
+## Las que se encuentran: solo de nivel I.
+static func base_runes() -> Array:
+	return RUNES.keys().filter(func(id: StringName) -> bool: return rune_rank(id) == 1)
 
 
 static var _icons: Dictionary[String, Texture2D] = {}

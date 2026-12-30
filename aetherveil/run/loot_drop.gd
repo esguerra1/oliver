@@ -37,6 +37,9 @@ func _ready() -> void:
 		&"tears":
 			_icon = ItemDB.icon(&"tears", true)
 			_color = Color("#7fb4ff")
+		&"treat":
+			_icon = ItemDB.icon(&"treat", true)
+			_color = Color("#b07cf0")
 		&"rune":
 			_icon = ItemDB.icon(ItemDB.RUNES[drop.rune].icon, true)
 			_color = ItemDB.RUNES[drop.rune].color
@@ -54,7 +57,17 @@ func _physics_process(delta: float) -> void:
 	var player := PlayerController.local(self)
 	var near := player != null and player.life_state == PlayerController.LifeState.ALIVE and _age > 0.55 \
 			and player.global_position.distance_to(global_position) < (130.0 if _age > 1.2 and drop.kind in [&"amber", &"tears"] else 44.0)
-	if near and not (drop.kind == &"item" and SaveManager.profile.bag_full()):
+	var pet: Pet = _carrier(player) if not near and _age > 0.55 else null
+	if pet != null:
+		_pull = minf(_pull + delta * 700.0, 360.0)
+		var gap := pet.global_position - global_position
+		_velocity = gap.normalized() * _pull
+		_z = lerpf(_z, 8.0, 0.2)
+		if gap.length() < 10.0:
+			pet.hop()
+			_collect(player)
+			return
+	elif near and not (drop.kind == &"item" and SaveManager.profile.bag_full()):
 		_pull = minf(_pull + delta * 900.0, 420.0)
 		var gap := player.global_position - global_position
 		_velocity = gap.normalized() * _pull
@@ -83,6 +96,14 @@ func _physics_process(delta: float) -> void:
 	queue_redraw()
 
 
+## Honguito Recolector: se encarga solo de lo menudo.
+func _carrier(player: PlayerController) -> Pet:
+	if player == null or player.life_state != PlayerController.LifeState.ALIVE or drop.kind in [&"item", &"rune"]:
+		return null
+	var pet := Pet.mine(self, &"pet_spore")
+	return pet if pet != null and pet.global_position.distance_to(global_position) < PetDB.reach(pet.level) else null
+
+
 func _collect(player: PlayerController) -> void:
 	var profile := SaveManager.profile
 	match drop.kind:
@@ -92,6 +113,11 @@ func _collect(player: PlayerController) -> void:
 		&"tears":
 			EconomyManager.add(EconomyManager.TEARS, drop.amount)
 			Sfx.play(&"gem", -6.0)
+		&"treat":
+			profile.treats += 1
+			profile.changed.emit()
+			player.notice.emit("Golosina de éter para tu mascota")
+			Sfx.play(&"pick", 0.0, Vector2.INF, 1.3)
 		&"rune":
 			profile.add_rune(drop.rune)
 			player.notice.emit("Has encontrado: %s" % ItemDB.RUNES[drop.rune].display_name)
@@ -111,7 +137,7 @@ func _collect(player: PlayerController) -> void:
 			Sfx.play(&"pick", -4.0)
 	var field := DebrisField.of(self)
 	if field != null:
-		field.burst(player.global_position, &"gold" if drop.kind == &"amber" else &"spark", 3, Vector2.ZERO, 0.5, 18.0)
+		field.burst(global_position, &"gold" if drop.kind == &"amber" else &"spark", 3, Vector2.ZERO, 0.5, 18.0)
 	queue_free()
 
 

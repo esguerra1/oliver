@@ -14,6 +14,8 @@ var tint: Color = Color.WHITE
 var count: int = -1
 var selected: bool = false
 var dimmed: bool = false
+## Elegir no gasta nada: en táctil basta un toque.
+var direct: bool = false
 
 static var _tapped: int = 0
 
@@ -57,7 +59,7 @@ func _gui_input(event: InputEvent) -> void:
 	if press != null and press.pressed:
 		accept_event()
 		# En táctil no hay «pasar por encima»: el primer toque enseña los detalles y el segundo actúa.
-		if TouchControls.active and _tapped != get_instance_id():
+		if TouchControls.active and not direct and _tapped != get_instance_id():
 			_tapped = get_instance_id()
 			hovered.emit(true)
 			return

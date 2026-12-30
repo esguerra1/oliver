@@ -2,10 +2,20 @@ shader_type canvas_item;
 // Destello de un color sobre el sprite y tramado: `dither` borra píxeles alternos (estelas, apariciones).
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
+// Tinte cosmético: el brillo de cada píxel elige el tono de una rampa de tres.
+uniform float skin : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 skin_dark : source_color = vec4(0.0);
+uniform vec4 skin_mid : source_color = vec4(0.5);
+uniform vec4 skin_light : source_color = vec4(1.0);
 uniform float dither : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
 	vec4 pixel = COLOR; // ya trae la textura
+	if (skin > 0.0) {
+		float light = dot(pixel.rgb, vec3(0.3, 0.55, 0.15));
+		vec3 ramp = light < 0.45 ? mix(skin_dark.rgb, skin_mid.rgb, light / 0.45) : mix(skin_mid.rgb, skin_light.rgb, (light - 0.45) / 0.55);
+		pixel.rgb = mix(pixel.rgb, ramp, skin);
+	}
 	pixel.rgb = mix(pixel.rgb, tint.rgb, amount);
 	ivec2 cell = ivec2(UV / TEXTURE_PIXEL_SIZE) % 4;
 	int index = cell.x + cell.y * 4;

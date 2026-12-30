@@ -97,7 +97,7 @@ def segment(ax, ay, bx, by):
     return np.hypot(X - ax - u * (bx - ax), Y - ay - u * (by - ay))
 
 
-PATHS = ((0, 30, -200, 22), (0, 30, 196, 22), (0, 30, 0, -150), (0, 30, 0, 152), (0, 30, 150, -120))
+PATHS = ((0, 30, -200, 22), (0, 30, 196, 22), (0, 30, 0, -150), (0, 30, 0, 152), (0, 30, 150, -120), (0, 30, -158, -106))
 path = np.minimum.reduce([segment(*q) for q in PATHS]) + 3 * N14
 i, off = np.floor(Y / 11).astype(int), (np.floor(Y / 11).astype(int) % 2) * 9
 j = np.floor((X + off) / 18).astype(int)
@@ -142,12 +142,12 @@ with open(os.path.join(ROOT, 'world', 'maps', 'hub_walls.tres'), 'w') as f:
 PROPS = (('portal', 0, -14), ('furnace', -246, -34), ('anvil', -196, -6), ('crate', -292, 6), ('crate', -276, 18), ('barrel', -160, -44), ('lantern', -150, 48),
          ('board', 0, -186), ('lantern', -50, -170), ('lantern', 46, -170, True), ('crystal_aether', -84, -176), ('bush_violet', 74, -204),
          ('table', -52, 172), ('table', 54, 178), ('barrel', -98, 200), ('barrel', -80, 210), ('barrel', 100, 196), ('campfire', 0, 196), ('log', -20, 226), ('lantern', 34, 128),
-         ('stall', 164, -132), ('crate', 218, -124), ('barrel', 112, -150), ('lantern', 132, -92),
-         ('lantern', 150, 48, True), ('crate', 296, -34), ('rock_b', 292, 52), ('root_arch', -150, -150), ('root_arch', 190, 158, True),
+         ('stall', 164, -132), ('stall', -172, -132), ('crystal', -214, -122), ('lantern', -136, -96), ('crate', 218, -124), ('barrel', 112, -150), ('lantern', 132, -92),
+         ('lantern', 150, 48, True), ('crate', 296, -34), ('rock_b', 292, 52), ('root_arch', -118, -206), ('root_arch', 190, 158, True),
          ('mushroom_big', -190, 130), ('mushroom_small', -216, 112), ('mushroom_small', -160, 150), ('fern', -120, 92), ('fern', 250, 120), ('bush_flower', -250, 84), ('bush', 262, 96),
          ('bush_flower', 116, -206), ('bush', -262, -96), ('fern', -224, -118), ('tree_coral', -286, -70), ('tree_a', 300, 70), ('crystal', 268, -92), ('mushroom_small', 92, 96))
-NPCS = (('brasa', 'Brasa, forjadora', 'cinderforged', 'forge', -222, 8), ('hifa', 'Hifa, tabernera', 'mycelid', 'tavern', 0, 168), ('ocaso', 'Ocaso, contratista', 'noctalid', 'contracts', 26, -164),
-        ('nacar', 'Nácar, mercader', 'galid', 'shop', 164, -112))
+NPCS = (('brasa', 'Brasa, forjadora', 'cinderforged', 'forge', -222, 8), ('hifa', 'Mira, tabernera', 'mycelid', 'tavern', 0, 168), ('ocaso', 'Ocaso, contratista', 'noctalid', 'contracts', 26, -164),
+        ('nacar', 'Nácar, mercader', 'galid', 'shop', 164, -112), ('velia', 'Velia, del Bazar', 'noctalid', 'bazaar', -172, -112))
 with open(os.path.join(ROOT, 'world', 'maps', 'hub_props.tscn'), 'w') as f:
     f.write('[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]\n[ext_resource type="PackedScene" path="res://entities/npc/npc.tscn" id="2"]\n'
             '[ext_resource type="Script" path="res://world/interactable.gd" id="3"]\n\n[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')

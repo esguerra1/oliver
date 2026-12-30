@@ -50,5 +50,7 @@ static func roll_drops(tier: int, amber: int, level: int, echo: int, luck: float
 		if randf() < chance:
 			drops.append({ "kind": &"item", "item": roll_item(tier, level, echo, luck + (scale - 1.0) * 0.35, favoured) })
 	if randf() < [0.015, 0.08, 0.6, 1.0][tier] * (1.0 + luck) * scale:
-		drops.append({ "kind": &"rune", "rune": ItemDB.RUNES.keys().pick_random() })
+		drops.append({ "kind": &"rune", "rune": ItemDB.base_runes().pick_random() })
+	if randf() < [0.012, 0.10, 0.5, 1.0][tier] * scale:
+		drops.append({ "kind": &"treat", "amount": 1 })
 	return drops

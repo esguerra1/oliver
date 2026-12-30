@@ -17,6 +17,8 @@ var _race_skills: VBoxContainer
 var _visual: CharacterVisual
 var _clip_left: float = 1.5
 var _time: float = 0.0
+var _social: Button
+var _window: GameWindow
 var _motes: Array[Vector3] = []
 
 
@@ -60,9 +62,7 @@ func _ready() -> void:
 	column.custom_minimum_size.x = 218
 	column.add_theme_constant_override(&"separation", 3)
 	panel.add_child(column)
-	_name = LineEdit.new()
-	_name.placeholder_text = "Tu nombre"
-	_name.max_length = PlayerProfile.NAME_LENGTH
+	_name = UiKit.field("Tu nombre", PlayerProfile.NAME_LENGTH, "Tu nombre")
 	_name.text = SaveManager.profile.player_name
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	column.add_child(UiKit.row([UiKit.label("Nombre"), _name]))
@@ -89,7 +89,7 @@ func _ready() -> void:
 	column.add_child(UiKit.button("Crear partida", func() -> void:
 		_store()
 		host_pressed.emit()))
-	_address = LineEdit.new()
+	_address = UiKit.field("", 200, "Código de sala")
 	if NetworkManager.uses_rooms():
 		_address.placeholder_text = "Código de sala"
 		# Se puede pegar el código con espacios, en minúsculas o el enlace entero: se arregla solo.
@@ -122,6 +122,27 @@ func _ready() -> void:
 	var version := UiKit.label("Versión %s" % ProjectSettings.get_setting("application/config/version", "1"), UiKit.DIM)
 	version.position = Vector2(8, 256)
 	add_child(version)
+	_social = UiKit.big_button("Amigos", func() -> void:
+		_store()
+		Social.set_state(&"menu")
+		open_window(&"social"))
+	_social.position = Vector2(8, 228)
+	_social.size = Vector2(64, 22)
+	add_child(_social)
+
+
+## Desde el menú solo se abren las ventanas sociales.
+func open_window(id: StringName) -> void:
+	if is_instance_valid(_window):
+		_window.queue_free()
+	if id not in [&"social", &"chat", &"inspect"]:
+		return
+	_window = GameUi.SERVICES[id][0].new(GameUi.SERVICES[id][1])
+	_window.profile = SaveManager.profile
+	_window.close_requested.connect(_window.queue_free)
+	_window.service_wanted.connect(open_window)
+	_window.top_level = true
+	add_child(_window)
 
 
 ## Más ancho que 16:9 (celulares): el menú queda centrado y el fondo sobra a los lados.
@@ -163,6 +184,8 @@ func _store() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	var news: int = Social.book("requests").size() + Social.unread()
+	_social.text = "Amigos" + (" (%d)" % news if news > 0 else "")
 	for i in _motes.size():
 		_motes[i].y -= _motes[i].z * delta
 		if _motes[i].y < 0.0:

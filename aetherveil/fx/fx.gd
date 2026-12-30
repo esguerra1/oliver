@@ -150,6 +150,9 @@ static func hit(context: Node, at: Vector2, direction: Vector2, element: StringN
 
 ## Impacto de una habilidad en el suelo, por estilo.
 static func impact(context: Node, style: StringName, at: Vector2, radius: float, angle: float = 0.0, length: float = 0.0) -> void:
+	# Quien golpea puede desaparecer antes de que acabe el efecto: los trozos tardíos cuelgan de la capa.
+	var layer := context.get_tree().get_first_node_in_group(&"fx_layer")
+	context = layer if layer != null else context
 	match style:
 		&"slam":
 			pulse(context, PulseFx.Kind.CRACKS, at, radius, Color("#ffb35c"), 1.6, null, true)

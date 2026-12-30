@@ -164,6 +164,7 @@ def frames():
                         c[p] = INK
     c[7, 7] = (255, 110, 90, 255)
     Image.fromarray(c).resize((45, 45), 0).save(os.path.join(ROOT, 'ui', 'cursor.png'), optimize=True)
+    # emote_friends y emote_chat (botones sociales) se dibujaron igual, a 16 px.
     names = 'wave heart skull help laugh star go wait'.split()                                      # emotes de 16 px
     art = dict(
         wave=('....#..#........', '..#.#..#.#......', '..#.#..#.#......', '..########..#...', '..########.##...', '..##########....', '..#########.....', '...#######......', '....#####.......'),

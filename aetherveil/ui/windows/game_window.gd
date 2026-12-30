@@ -3,6 +3,8 @@ extends PanelContainer
 ## Base de toda ventana: título, cierre, animación de entrada y zona de detalles a la derecha.
 
 signal close_requested
+## Pide abrir otra ventana en su lugar.
+signal service_wanted(id: StringName)
 
 var ui: GameUi
 var profile: PlayerProfile
@@ -55,6 +57,24 @@ func on_open() -> void:
 
 func on_close() -> void:
 	pass
+
+
+## Da el aviso de error o, si no lo hay, el de éxito. Devuelve si salió bien.
+func tell(problem: String, done: String) -> bool:
+	if problem != "" or done != "":
+		Social.alerted.emit(&"info", "", problem if problem != "" else done, "")
+	return problem == ""
+
+
+## Cobra o avisa de que no alcanza.
+func _pay(cost: Dictionary) -> bool:
+	if not EconomyManager.spend(cost):
+		ui.notice("No te alcanza")
+		Sfx.play(&"lock", -4.0)
+		return false
+	Sfx.play(&"coin", -2.0)
+	ui.sparkle(get_global_mouse_position(), Color("#ffc84a"))
+	return true
 
 
 # --- Panel de detalles ------------------------------------------------------------------------------

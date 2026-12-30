@@ -15,13 +15,14 @@ const BUTTONS: Dictionary[StringName, Array] = {
 	&"use_consumable_2": [Vector2(284, 252), 13.0, false], &"interact": [Vector2(338, 212), 18.0, false],
 	&"inventory": [Vector2(18, 70), 12.0, false], &"talents": [Vector2(46, 70), 12.0, false],
 	&"emote_wheel": [Vector2(74, 70), 12.0, false], &"pause": [Vector2(102, 70), 12.0, false],
+	&"social": [Vector2(130, 70), 12.0, false], &"chat": [Vector2(158, 70), 12.0, false],
 	&"ping": [Vector2(254, 252), 11.0, true],
 }
 const SKILLS: Dictionary[StringName, WeaponData.Slot] = {
 	&"attack": WeaponData.Slot.BASIC, &"skill_1": WeaponData.Slot.SKILL_1, &"skill_2": WeaponData.Slot.SKILL_2,
 	&"race_skill": WeaponData.Slot.RACE, &"ultimate": WeaponData.Slot.ULTIMATE,
 }
-const MENUS: Array[StringName] = [&"inventory", &"talents", &"pause"]
+const MENUS: Array[StringName] = [&"inventory", &"talents", &"pause", &"social", &"chat"]
 
 static var active: bool = false
 
@@ -76,6 +77,8 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	var drag := event as InputEventScreenDrag
 	if touch != null:
+		if touch.pressed and SocialToasts.covers(touch.position):
+			return
 		if touch.pressed:
 			_press(touch.index, touch.position)
 		else:
@@ -108,6 +111,8 @@ func _press(finger: int, at: Vector2) -> void:
 		if gap < 7.0 and gap < closest and _shown(id):
 			best = id
 			closest = gap
+	if best == &"" and ui.inspect_at(at):
+		return
 	if best == &"":
 		if _stick_finger < 0 and STICK_ZONE.has_point(at):
 			_stick_finger = finger
@@ -306,6 +311,8 @@ func _draw_button(id: StringName, down: bool) -> void:
 		&"inventory": icon = ItemDB.icon(&"chest", true)
 		&"talents": icon = ItemDB.icon(&"book", true)
 		&"emote_wheel": icon = EmoteWheel.icon(&"laugh")
+		&"social": icon = EmoteWheel.icon(&"friends")
+		&"chat": icon = EmoteWheel.icon(&"chat")
 		&"pause": text = "II"
 	draw_circle(at, radius + 2.0, Color(UiKit.INK, 0.75))
 	draw_circle(at, radius, Color("#2b2340", 0.95 if down else 0.7))

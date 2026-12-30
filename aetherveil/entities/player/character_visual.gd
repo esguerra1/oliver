@@ -77,6 +77,8 @@ var _leap_time: float = 0.0
 var _leap_total: float = 0.0
 var _leap_height: float = 0.0
 var _last_step: int = -1
+var _cape: Cape
+var _aura: Aura
 
 signal stepped
 
@@ -133,6 +135,50 @@ func set_body_sheet(sheet: Texture2D) -> void:
 
 func set_weapon_sheet(sheet: Texture2D) -> void:
 	weapon.texture = sheet
+
+
+## Copia suelta para ventanas: mismo dibujo, sin jugador detrás.
+static func portrait(sheet: Texture2D, weapon_id: StringName = &"") -> CharacterVisual:
+	var copy := CharacterVisual.new()
+	for id: String in ["Body", "Weapon"]:
+		var sprite := Sprite2D.new()
+		sprite.name = id
+		sprite.offset = Vector2(0, -26)
+		sprite.hframes = COLUMNS
+		sprite.vframes = ROWS
+		sprite.texture = sheet if id == "Body" else ItemDB.WEAPONS[weapon_id].sheet if weapon_id != &"" else null
+		copy.add_child(sprite)
+	return copy
+
+
+## Pone capa, aura y tinte. `look`: tipo -> id de Cosmetics; vacío, sin nada.
+func dress(look: Dictionary) -> void:
+	if not is_node_ready():
+		await ready
+	for node: Node in [_cape, _aura]:
+		if is_instance_valid(node):
+			node.queue_free()
+	_cape = null
+	_aura = null
+	var cape := Cosmetics.valid(&"cape", look.get(&"cape", ""))
+	if cape != &"":
+		_cape = Cape.new()
+		_cape.info = Cosmetics.ALL[cape]
+		_cape.visual = self
+		add_child(_cape)
+	var aura := Cosmetics.valid(&"aura", look.get(&"aura", ""))
+	if aura != &"":
+		_aura = Aura.new()
+		_aura.info = Cosmetics.ALL[aura]
+		add_child(_aura)
+	var skin := Cosmetics.valid(&"skin", look.get(&"skin", ""))
+	var shader := body.material as ShaderMaterial
+	shader.set_shader_parameter(&"skin", Cosmetics.ALL[skin].mix if skin != &"" else 0.0)
+	if skin != &"":
+		var ramp: Array = Cosmetics.ALL[skin].ramp
+		shader.set_shader_parameter(&"skin_dark", ramp[0])
+		shader.set_shader_parameter(&"skin_mid", ramp[1])
+		shader.set_shader_parameter(&"skin_light", ramp[2])
 
 
 func set_state(state: StringName) -> void:

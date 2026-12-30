@@ -63,12 +63,3 @@ func refresh() -> void:
 		shelf.add_child(UiKit.row([slot, UiKit.price(entry.cost), UiKit.space(), buy]))
 	_area.add_child(shelf)
 
-
-func _pay(cost: Dictionary) -> bool:
-	if not EconomyManager.spend(cost):
-		ui.notice("No te alcanza")
-		Sfx.play(&"lock", -4.0)
-		return false
-	Sfx.play(&"coin", -2.0)
-	ui.sparkle(get_global_mouse_position(), Color("#ffc84a"))
-	return true

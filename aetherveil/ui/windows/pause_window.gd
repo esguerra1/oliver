@@ -32,7 +32,7 @@ func build() -> void:
 			ui.notice("Código %s copiado" % code, Color("#8ff5e4"))), UiKit.button("Copiar enlace", func() -> void:
 			WebShell.copy(WebShell.room_link(code))
 			ui.notice("Enlace copiado: quien lo abra entra directo", Color("#8ff5e4")))]))
-		left.add_child(UiKit.button("Enviar invitación", func() -> void: WebShell.invite(code)))
+		left.add_child(UiKit.row([UiKit.button("WhatsApp", func() -> void: WebShell.whatsapp(code)), UiKit.button("Enviar invitación", func() -> void: WebShell.invite(code))]))
 	if OS.has_feature("web"):
 		left.add_child(UiKit.button("Pantalla completa", WebShell.fullscreen))
 	var right := VBoxContainer.new()

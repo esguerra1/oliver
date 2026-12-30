@@ -11,6 +11,7 @@ var ui: GameUi
 var player: PlayerController
 
 var _time: float = 0.0
+var _alarm: float = 0.0
 ## Rastros blancos de las barras: lo que se acaba de perder tarda en irse.
 var _health_lag: float = 1.0
 var _health_shown: float = 1.0
@@ -37,6 +38,7 @@ var _head: AtlasTexture
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	mouse_filter = MOUSE_FILTER_IGNORE
+	add_to_group(&"hud")
 	EconomyManager.currency_changed.connect(func(id: StringName, _amount: int, _delta: int) -> void: _money_pop[id] = 1.0)
 
 
@@ -60,6 +62,7 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player):
 		return
 	_time += delta
+	_alarm = maxf(0.0, _alarm - delta)
 	var ratio := player.health / player.max_health()
 	if ratio > _health_shown + 0.01:
 		_heal = 1.0
@@ -182,6 +185,20 @@ func _draw() -> void:
 	_draw_marks()
 	_draw_prompt()
 	_draw_danger()
+	_draw_alarm()
+
+
+## Sombra Alada: el borde de la pantalla late en rojo.
+func alarm() -> void:
+	_alarm = 0.7
+
+
+func _draw_alarm() -> void:
+	if _alarm <= 0.0:
+		return
+	var power := _alarm / 0.7 * (0.55 + 0.45 * sin(_time * 34.0))
+	for i in 5:
+		draw_rect(Rect2(Vector2.ZERO, size).grow(-i * 3.0 - 1.5), Color(1.0, 0.16, 0.25, power * (0.7 - i * 0.13)), false, 3.0)
 
 
 func _draw_player() -> void:
@@ -215,10 +232,9 @@ func _draw_player() -> void:
 	if player.is_focused():
 		_text(at + Vector2(x, 44), "¡FOCO!", Color("#fff2a8"))
 		x += 34.0
-	if profile.food != &"" and profile.food_left > 0.0:
+	if profile.food != &"":
 		draw_texture_rect(ItemDB.icon(ItemDB.FOODS[profile.food].icon, true), Rect2(at + Vector2(x, 34), Vector2(12, 12)), false)
-		_text(at + Vector2(x + 14, 44), "%d:%02d" % [int(profile.food_left / 60.0), int(profile.food_left) % 60], UiKit.DIM)
-		x += 40.0
+		x += 16.0
 	if profile.talent_points() > 0:
 		_text(at + Vector2(x, 44), ("K: talentos (%d)" if not TouchControls.active else "Talentos (%d)") % profile.talent_points(), Color("#8df0a0") if fmod(_time, 1.2) < 0.8 else UiKit.DIM)
 
@@ -313,7 +329,7 @@ func _draw_run() -> void:
 	for i in SaveManager.profile.boons.size():
 		draw_texture_rect(ItemDB.icon(Boons.ALL[SaveManager.profile.boons[i]].icon, true), Rect2(size.x - 20 - i * 16, 37, 14, 14), false)
 	if NetworkManager.room_code() != "" and not run.active:
-		_text(Vector2(size.x * 0.5, 12), "Sala: %s" % NetworkManager.room_code(), Color("#8ff5e4"), 0.5)
+		_text(Vector2(size.x * 0.5, 12), ("Sala: %s" if NetworkManager.room.is_ready else "Sala: %s (conectando…)") % NetworkManager.room_code(), Color("#8ff5e4"), 0.5)
 	if not run.active:
 		var dps := DamageNumbers.dps()
 		if dps > 0.0:

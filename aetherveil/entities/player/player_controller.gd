@@ -129,6 +129,11 @@ var level: int = 1
 var stats: Dictionary = {}
 var trail_color: Color = Color("#73d9ff")
 var pet_id: StringName = &""
+var pet_level: int = 1
+## Player Tag; vacío si aún no tiene.
+var tag: String = ""
+## Apariencia: tipo -> id de Cosmetics.
+var look: Dictionary[StringName, StringName] = {}
 
 var veil_left: float = 0.0
 ## Hojas de sus armas, retenidas para que cambiar de arma no lea del disco.
@@ -175,6 +180,8 @@ var _reviving: PlayerController
 var _revivers: Dictionary[int, bool] = {}
 var _shield_left: float = 0.0
 var _regen_left: float = 1.0
+var _bubble_left: float = PetDB.BUBBLE_EVERY
+var _worn_look: Dictionary = {}
 var _leech_pool: float = 0.0
 var _shield_fx: PulseFx
 var _nexus_glow: Sprite2D
@@ -244,17 +251,29 @@ func _apply_loadout() -> void:
 	if ids.size() == 2 and ItemDB.WEAPONS.has(StringName(str(ids[0]))) and ItemDB.WEAPONS.has(StringName(str(ids[1]))):
 		weapons = [ItemDB.WEAPONS[StringName(str(ids[0]))], ItemDB.WEAPONS[StringName(str(ids[1]))]]
 	_sheets.assign(weapons.map(func(weapon: WeaponData) -> Texture2D: return weapon.sheet))
-	trail_color = (ItemDB.TRAILS.get(StringName(str(loadout.get("trail", ""))), ItemDB.TRAILS[&"aether"]) as Dictionary).color
+	var sent_tag := str(loadout.get("tag", ""))
+	tag = sent_tag if SocialBook.is_tag(sent_tag) else ""
+	look.clear()
+	var sent: Dictionary = loadout.get("look") if loadout.get("look") is Dictionary else {}
+	for kind in Cosmetics.KINDS:
+		look[kind] = Cosmetics.valid(kind, sent.get(String(kind), ""))
+	trail_color = Cosmetics.ALL[look[&"trail"]].color
 	pet_id = StringName(str(loadout.get("pet", "")))
+	pet_level = clampi(int(loadout.get("pet_level", 1)), 1, PetDB.MAX_LEVEL)
 	# Al cerrar la partida el jugador sale del árbol antes de liberarse: ahí ya no hay red.
 	if is_node_ready() and is_inside_tree():
 		_show_weapon(weapon_index, current_weapon())
 		_show_nexus(int(loadout.get("nexus", -1)))
 		_show_pet()
+		if look != _worn_look:
+			_worn_look = look.duplicate()
+			visual.dress(look)
 		# La vida sube o baja en proporción al cambiar el equipo.
 		if multiplayer.is_server() and before > 0.0 and not is_equal_approx(before, max_health()) and life_state == LifeState.ALIVE:
 			health = health * max_health() / before
 		health_changed.emit(health, max_health())
+	if is_inside_tree():
+		Social.meet(self)
 	loadout_changed.emit()
 
 
@@ -962,6 +981,18 @@ func _play_gesture(clip: StringName) -> void:
 	visual.play_action(clip)
 
 
+## Gotita Rúnica: burbuja de vida, en todos los peers.
+@rpc("any_peer", "call_local", "reliable")
+func _pet_bubble() -> void:
+	if multiplayer.get_remote_sender_id() != SERVER_ID:
+		return
+	if is_instance_valid(_pet):
+		_pet.hop()
+		Fx.pulse(self, PulseFx.Kind.RING, _pet.global_position - Vector2(0, 10), 16.0, Color("#7fe6f5"), 0.4)
+	Fx.pulse(self, PulseFx.Kind.SHIELD, global_position, 20.0, Color("#7fe6f5"), 0.8, self)
+	Sfx.play(&"slime", -8.0, global_position, 1.8)
+
+
 func _server_process(delta: float) -> void:
 	if shield > 0.0:
 		_shield_left -= delta
@@ -977,6 +1008,12 @@ func _server_process(delta: float) -> void:
 				regen += 1.5 * WeatherManager.symbiosis_multiplier()
 			if regen > 0.0 and health < max_health():
 				heal(regen, false)
+			if pet_id == &"pet_drop":
+				_bubble_left -= 1.0
+				if _bubble_left <= 0.0 and health < max_health():
+					_bubble_left = PetDB.BUBBLE_EVERY
+					heal(PetDB.bubble(pet_level) * max_health())
+					_pet_bubble.rpc()
 		return
 	if life_state != LifeState.DOWNED:
 		return
@@ -1175,8 +1212,11 @@ func _show_eyes() -> void:
 
 func _show_pet() -> void:
 	if is_instance_valid(_pet) and _pet.id == pet_id:
+		if _pet.level != pet_level:
+			_pet.grow(pet_level)
+			_pet.hop()
 		return
 	if is_instance_valid(_pet):
 		_pet.queue_free()
-	if pet_id != &"" and ItemDB.PETS.has(pet_id):
-		_pet = Pet.create(self, pet_id)
+	if pet_id != &"" and PetDB.ALL.has(pet_id):
+		_pet = Pet.create(self, pet_id, pet_level)

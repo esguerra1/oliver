@@ -43,6 +43,8 @@ static func try_echo(target: Node2D, hit: HitInfo) -> void:
 	copy.element = &"prismatic"
 	copy.origin = hit.origin
 	copy.source_peer = hit.source_peer
+	var id := target.get_instance_id()
 	target.get_tree().create_timer(0.16).timeout.connect(func() -> void:
-		if is_instance_valid(target) and target.is_inside_tree():
-			target.call(&"receive_hit", copy))
+		var again := instance_from_id(id) as Node
+		if again != null and again.is_inside_tree():
+			again.call(&"receive_hit", copy))

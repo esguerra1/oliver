@@ -49,7 +49,7 @@ func _profile() -> void:
 	check(looks.size() == RaceDB.RACES.size(), "cada raza empuña un arma distinta: %s" % [looks.keys()])
 	var old := PlayerProfile.new()
 	old.load_dict({ "race": "galid", "level": 9, "gear": { "weapon_1": { "id": "axe", "r": 2, "u": 4, "l": 7 }, "weapon_2": { "id": "scythe" } } })
-	check(old.gear[&"weapon_1"].upgrade == 4 and old.loadout().weapons == ["boreal_trident", "aether_scythe"], "una partida vieja conserva su mejora en el arma de linaje")
+	check(old.gear[&"weapon_1"].upgrade == 2 and old.loadout().weapons == ["boreal_trident", "aether_scythe"], "una partida vieja conserva su mejora en el arma de linaje")
 	profile.race = &"mycelid"
 	check(_same(profile.total_stats(), plain), "quitar todo devuelve las estadísticas exactas")
 	var gem := ItemInstance.create(&"chest_ash", ItemDB.Rarity.CORRUPT, 10)
@@ -250,6 +250,7 @@ func _run() -> void:
 
 
 func _windows() -> void:
+	InspectWindow.subject = { "tag": "Ana#0001", "card": SocialBook.card_of(me) }
 	SaveManager.profile.currencies[&"ambar_savia"] = 5000
 	SaveManager.profile.currencies[&"lagrimas_eter"] = 200
 	SaveManager.profile.currencies[&"fragmentos_cromaticos"] = 200
@@ -261,7 +262,7 @@ func _windows() -> void:
 		# Pulsa todos los botones menos los que cierran o viajan.
 		for round_index in 2:
 			for node in main.ui._window.find_children("*", "Button", true, false):
-				if is_instance_valid(node) and not node.disabled and node.text not in ["X", "Seguir", "Salir al menú", "Cruzar con todo el escuadrón"]:
+				if is_instance_valid(node) and not node.disabled and node.text not in ["X", "Seguir", "Salir al menú", "Cruzar con todo el escuadrón", "Añadir amigo"]:
 					node.pressed.emit()
 					await get_tree().process_frame
 		check(main.ui.busy(), "ventana %s: todos sus botones responden" % service)

@@ -112,6 +112,7 @@ func _entrance() -> void:
 
 ## Quien entra con el jefe ya en pie no ve la presentación.
 func _arrive() -> void:
+	add_to_group(&"boss")
 	_introduce.call_deferred()
 
 

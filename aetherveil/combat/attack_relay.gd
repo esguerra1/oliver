@@ -60,7 +60,11 @@ func register_ultimate(peer: int, at: Vector2) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _spawn_telegraph(data: Dictionary) -> void:
-	TelegraphedAttack.spawn(self, TelegraphParams.from_dict(data))
+	var params := TelegraphParams.from_dict(data)
+	TelegraphedAttack.spawn(self, params)
+	var boss := get_tree().get_first_node_in_group(&"boss")
+	if boss != null and params.source_enemy == String(boss.name):
+		get_tree().call_group(&"pets", &"warn", params.windup)
 
 
 @rpc("authority", "call_local", "reliable")

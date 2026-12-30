@@ -3,6 +3,8 @@ extends Node
 
 signal session_started
 signal session_ended(reason: String)
+## Cómo va la entrada en una sala, para contarlo en el menú.
+signal progress(text: String)
 
 const DEFAULT_PORT: int = 24565
 const MAX_PLAYERS: int = 4
@@ -131,6 +133,9 @@ func _join_room(code: String) -> Error:
 	_close_room()
 	room = WebRoom.guest(code)
 	room.failed.connect(_on_failed)
+	room.waiting.connect(func(text: String) -> void:
+		if not rejoining:
+			progress.emit(text))
 	add_child(room)
 	multiplayer.multiplayer_peer = room.peer
 	return OK

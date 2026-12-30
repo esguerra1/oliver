@@ -1,79 +1,113 @@
 class_name ForgeWindow
 extends GameWindow
-## Forja de Ceniza: mejorar, forjar armadura, fundir runas y vender.
+## Forja de Ceniza: templar hasta +5, engarzar y fundir runas, reciclar y encargar piezas.
 
-enum Mode { UPGRADE, CRAFT, RUNES, SELL }
+enum Mode { UPGRADE, RUNES, RECYCLE, CRAFT }
 
 const CRAFT_COST: Array[int] = [70, 190]
+const SIDE: float = 158.0
 
 var _mode: Mode = Mode.UPGRADE
 var _tabs: HBoxContainer
-var _area: HBoxContainer
+var _area: VBoxContainer
+var _action: VBoxContainer
 var _picked: ItemInstance
+var _rune: StringName = &""
+var _scrap: Array = []
 
 
 func build() -> void:
 	_tabs = HBoxContainer.new()
 	content.add_child(_tabs)
-	for entry: Array in [["Mejorar", Mode.UPGRADE], ["Forjar", Mode.CRAFT], ["Fundir runas", Mode.RUNES], ["Vender", Mode.SELL]]:
-		_tabs.add_child(UiKit.button(entry[0], func() -> void:
-			_mode = entry[1]
-			_picked = null
-			refresh()))
 	var body := HBoxContainer.new()
-	_area = HBoxContainer.new()
-	_area.custom_minimum_size = Vector2(230, 150)
+	body.add_theme_constant_override(&"separation", 6)
+	_area = VBoxContainer.new()
+	_area.custom_minimum_size = Vector2(206, 172)
 	body.add_child(_area)
-	body.add_child(details_panel(112, 150))
+	var side := VBoxContainer.new()
+	side.add_child(details_panel(SIDE, 112))
+	_action = VBoxContainer.new()
+	_action.custom_minimum_size.y = 58
+	side.add_child(_action)
+	body.add_child(side)
 	content.add_child(body)
 
 
 func refresh() -> void:
 	UiKit.clear(_area)
-	for i in _tabs.get_child_count():
-		(_tabs.get_child(i) as Button).disabled = i == _mode
+	UiKit.clear(_action)
+	UiKit.clear(_tabs)
+	_tabs.add_child(UiKit.tabs(["Mejorar", "Runas", "Reciclar", "Forjar"], _mode, func(i: int) -> void:
+		_mode = i as Mode
+		_picked = null
+		_rune = &""
+		_scrap.clear()
+		describe_text("", "")
+		refresh()))
+	# Lo que ya no se tiene (vendido, cambiado) deja de estar elegido.
+	if _picked != null and _picked not in profile.bag and _picked not in profile.gear.values():
+		_picked = null
 	match _mode:
 		Mode.UPGRADE: _show_upgrade()
-		Mode.CRAFT: _show_craft()
 		Mode.RUNES: _show_runes()
-		Mode.SELL: _show_sell()
+		Mode.RECYCLE: _show_recycle()
+		Mode.CRAFT: _show_craft()
 
+
+## Lo puesto primero (marcado) y luego la bolsa.
+func _items(columns: int, filter: Callable, on_pick: Callable, marked: Callable, limit: int = 35, worn: bool = true) -> void:
+	var grid := GridContainer.new()
+	grid.columns = columns
+	var options: Array[ItemInstance] = []
+	if worn:
+		for gear_slot in PlayerProfile.GEAR:
+			if profile.gear[gear_slot] != null:
+				options.append(profile.gear[gear_slot])
+	options.append_array(profile.bag)
+	var shown := options.filter(filter)
+	for item: ItemInstance in shown.slice(0, limit):
+		var slot := ItemSlot.create(27).show_item(item)
+		slot.direct = true
+		slot.selected = marked.call(item)
+		slot.clicked.connect(func(_button: int) -> void: on_pick.call(item))
+		if not TouchControls.active:
+			slot.hovered.connect(func(inside: bool) -> void:
+				if inside:
+					describe_item(item, worn_like(item)))
+		grid.add_child(slot)
+	_area.add_child(grid)
+	if shown.is_empty():
+		_area.add_child(UiKit.paragraph("No tienes nada para esto. El botín de las incursiones te lo dará.", 200, UiKit.DIM))
+
+
+func _pick(item: ItemInstance) -> void:
+	_picked = item
+	describe_item(item)
+	refresh()
+
+
+# --- Mejorar ----------------------------------------------------------------------------------------
 
 func _show_upgrade() -> void:
-	var list := GridContainer.new()
-	list.columns = 5
-	var options: Array[ItemInstance] = []
-	for gear_slot in PlayerProfile.GEAR:
-		if profile.gear[gear_slot] != null:
-			options.append(profile.gear[gear_slot])
-	options.append_array(profile.bag)
-	for item in options.slice(0, 25):
-		var slot := ItemSlot.create().show_item(item)
-		slot.selected = item == _picked
-		slot.hovered.connect(func(inside: bool) -> void:
-			if inside:
-				describe_item(item))
-		slot.clicked.connect(func(_button: int) -> void:
-			_picked = item
-			refresh())
-		list.add_child(slot)
-	_area.add_child(list)
-	var side := VBoxContainer.new()
-	_area.add_child(side)
+	_items(7, func(_item: ItemInstance) -> bool: return true, _pick, func(item: ItemInstance) -> bool: return item == _picked)
 	if _picked == null:
-		side.add_child(UiKit.paragraph("Elige un objeto para templarlo.", 84))
+		_action.add_child(UiKit.paragraph("Elige una pieza para templarla: de +1 a +%d." % ItemDB.MAX_UPGRADE, SIDE))
 		return
-	describe_item(_picked)
-	side.add_child(UiKit.paragraph(_picked.title(), 84, _picked.color()))
+	var pips := ""
+	for i in ItemDB.MAX_UPGRADE:
+		pips += "■ " if i < _picked.upgrade else "□ "
 	if _picked.upgrade >= ItemDB.MAX_UPGRADE:
-		side.add_child(UiKit.label("Mejora máxima", UiKit.GOLD))
+		describe_item(_picked)
+		_action.add_child(UiKit.label(pips + " ¡Al máximo!", UiKit.GOLD))
 		return
+	# El panel enseña cómo quedará; en verde, lo que sube.
+	var after := ItemInstance.from_dict(_picked.to_dict())
+	after.upgrade += 1
+	describe_item(after, _picked)
 	var cost := { EconomyManager.AMBER: _picked.upgrade_cost(), EconomyManager.TEARS: _picked.upgrade_tears() }
-	side.add_child(UiKit.label("Pasa a +%d: +8%%" % (_picked.upgrade + 1), Color("#8df0a0")))
-	side.add_child(UiKit.price(cost))
-	side.add_child(UiKit.button("Templar", func() -> void:
-		if not EconomyManager.spend(cost):
-			ui.notice("No te alcanza")
+	_action.add_child(UiKit.row([UiKit.label(pips, UiKit.GOLD), UiKit.space(), UiKit.price(cost)]))
+	_action.add_child(UiKit.big_button("Templar a +%d" % after.upgrade, func() -> void:
+		if not _pay(cost):
 			return
 		_picked.upgrade += 1
 		_forged(_picked.color())
@@ -81,16 +115,128 @@ func _show_upgrade() -> void:
 		profile.changed.emit()))
 
 
+# --- Runas ------------------------------------------------------------------------------------------
+
+func _show_runes() -> void:
+	var grid := GridContainer.new()
+	grid.columns = 7
+	for rank in 3:
+		grid.add_child(_center_label(["I", "II", "III"][rank]))
+		for base: StringName in ItemDB.base_runes():
+			var id := base if rank == 0 else StringName("%s%d" % [base, rank + 1])
+			var amount: int = profile.runes.get(id, 0)
+			var slot := ItemSlot.create(27).show_icon(ItemDB.RUNES[id].icon, amount, ItemDB.RUNES[id].color)
+			slot.direct = true
+			slot.dimmed = amount <= 0
+			slot.selected = id == _rune
+			slot.clicked.connect(func(_button: int) -> void:
+				_rune = id
+				refresh())
+			grid.add_child(slot)
+	_area.add_child(grid)
+	_area.add_child(UiKit.label("Piezas con hueco", UiKit.GOLD))
+	_items(7, func(item: ItemInstance) -> bool: return not item.runes.is_empty(), _pick, func(item: ItemInstance) -> bool: return item == _picked, 14)
+	if _rune == &"":
+		if _picked != null:
+			describe_item(_picked)
+		_action.add_child(UiKit.paragraph("Toca una runa para fundirla, o una runa y una pieza para engarzarla.", SIDE))
+		return
+	var owned: int = profile.runes.get(_rune, 0)
+	if _picked == null:
+		describe_text("%s (tienes %d)" % [ItemDB.RUNES[_rune].display_name, owned], ItemDB.RUNES[_rune].description, ItemDB.RUNES[_rune].color)
+	else:
+		describe_item(_picked)
+		var holes := HBoxContainer.new()
+		for i in _picked.runes.size():
+			var there := _picked.runes[i]
+			holes.add_child(UiKit.big_button("Engarzar" if there == &"" else "Cambiar %s" % ItemDB.RUNES[there].display_name.trim_prefix("Runa de "), func() -> void:
+				if profile.socket_rune(_picked, i, _rune):
+					Sfx.play(&"gem", 0.0)
+					ui.sparkle(get_global_mouse_position(), ItemDB.RUNES[_rune].color, 24)
+					refresh(), owned > 0))
+		_action.add_child(holes)
+	var next := ItemDB.next_rune(_rune)
+	if next == &"":
+		_action.add_child(UiKit.label("Nivel máximo de runa", UiKit.GOLD))
+		return
+	_action.add_child(UiKit.big_button("Fundir 3 en %s (%d/3)" % [ItemDB.RUNES[next].display_name.trim_prefix("Runa de "), mini(owned, 3)], func() -> void:
+		profile.runes[_rune] -= 3
+		profile.add_rune(next)
+		_forged(ItemDB.RUNES[next].color)
+		ui.notice("Obtienes: %s" % ItemDB.RUNES[next].display_name, ItemDB.RUNES[next].color)
+		_rune = next
+		refresh(), owned >= 3))
+
+
+func _center_label(text: String) -> Label:
+	var label := UiKit.label(text, UiKit.GOLD)
+	label.custom_minimum_size.x = 14
+	label.size_flags_vertical = SIZE_SHRINK_CENTER
+	return label
+
+
+# --- Reciclar ---------------------------------------------------------------------------------------
+
+func _show_recycle() -> void:
+	_scrap = _scrap.filter(func(item: ItemInstance) -> bool: return item in profile.bag)
+	_items(7, func(_item: ItemInstance) -> bool: return true, func(item: ItemInstance) -> void:
+		if item in _scrap:
+			_scrap.erase(item)
+		else:
+			_scrap.append(item)
+		describe_item(item, worn_like(item))
+		refresh(), func(item: ItemInstance) -> bool: return item in _scrap, 35, false)
+	var gain := { EconomyManager.AMBER: 0, EconomyManager.TEARS: 0 }
+	for item: ItemInstance in _scrap:
+		gain[EconomyManager.AMBER] += item.sell_price()
+		gain[EconomyManager.TEARS] += _tears(item)
+	var marks := HBoxContainer.new()
+	for rarity: int in [ItemDB.Rarity.COMMON, ItemDB.Rarity.RARE]:
+		var mark := UiKit.button("+ %s" % ["Comunes", "Raros"][rarity], func() -> void:
+			for item in profile.bag:
+				if item.rarity == rarity and item.upgrade == 0 and item not in _scrap:
+					_scrap.append(item)
+			refresh())
+		mark.add_theme_color_override(&"font_color", ItemDB.RARITY_COLORS[rarity])
+		marks.add_child(mark)
+	marks.add_child(UiKit.button("Nada", func() -> void:
+		_scrap.clear()
+		refresh()))
+	_action.add_child(marks)
+	var total := "" if _scrap.is_empty() else ": +%d ámbar%s" % [gain[EconomyManager.AMBER], ", +%d lágr." % gain[EconomyManager.TEARS] if gain[EconomyManager.TEARS] > 0 else ""]
+	_action.add_child(UiKit.big_button("Reciclar %d%s" % [_scrap.size(), total], func() -> void:
+		for item: ItemInstance in _scrap.duplicate():
+			_recycle(item)
+		_scrap.clear()
+		_forged(Color("#ffc84a"))
+		profile.changed.emit(), not _scrap.is_empty()))
+
+
+## Lo corrupto y lo mítico deja también lágrimas de éter.
+func _tears(item: ItemInstance) -> int:
+	return [0, 0, 1, 3, 6][item.rarity]
+
+
+func _recycle(item: ItemInstance) -> void:
+	for rune in item.runes:
+		if rune != &"":
+			profile.runes[rune] = profile.runes.get(rune, 0) + 1
+	EconomyManager.add(EconomyManager.AMBER, item.sell_price())
+	EconomyManager.add(EconomyManager.TEARS, _tears(item))
+	Sfx.play(&"coin", -4.0)
+	profile.remove_item(item)
+
+
+# --- Forjar -----------------------------------------------------------------------------------------
+
 func _show_craft() -> void:
-	var column := VBoxContainer.new()
-	_area.add_child(column)
-	column.add_child(UiKit.paragraph("Encarga una pieza de tu nivel. Con lágrimas sale siempre Rara o mejor.", 220))
+	_area.add_child(UiKit.paragraph("Encarga una pieza de tu nivel. La fina sale siempre Rara o mejor.", 204))
 	for entry: Array in [["Arma", ItemData.Slot.WEAPON, &"scythe"], ["Coraza", ItemData.Slot.CHEST, &"chest_bark"], ["Capa", ItemData.Slot.CAPE, &"cape_ash"], ["Nexo", ItemData.Slot.NEXUS, &"nexus_prism"]]:
 		var name_label := UiKit.label(entry[0])
-		name_label.custom_minimum_size.x = 38
+		name_label.custom_minimum_size.x = 34
 		var cheap := { EconomyManager.AMBER: _craft_price(0) }
 		var fine := { EconomyManager.AMBER: _craft_price(1), EconomyManager.TEARS: 4 }
-		column.add_child(UiKit.row([UiKit.icon(entry[2]), name_label, UiKit.button("Normal", _craft.bind(entry[1], cheap, false)), UiKit.price(cheap),
+		_area.add_child(UiKit.row([UiKit.icon(entry[2]), name_label, UiKit.button("Normal", _craft.bind(entry[1], cheap, false)), UiKit.price(cheap),
 				UiKit.button("Fina", _craft.bind(entry[1], fine, true)), UiKit.price(fine)]))
 
 
@@ -102,8 +248,7 @@ func _craft(slot: ItemData.Slot, cost: Dictionary, fine: bool) -> void:
 	if profile.bag_full():
 		ui.notice("Bolsa llena")
 		return
-	if not EconomyManager.spend(cost):
-		ui.notice("No te alcanza")
+	if not _pay(cost):
 		return
 	var pool := ItemDB.ITEMS.keys().filter(func(id: StringName) -> bool: return ItemDB.ITEMS[id].slot == slot and not String(id).ends_with("_plain"))
 	var rarity := LootManager.roll_rarity(1 if fine else 0, 0, 0.0)
@@ -113,55 +258,7 @@ func _craft(slot: ItemData.Slot, cost: Dictionary, fine: bool) -> void:
 	profile.add_item(item)
 	describe_item(item)
 	_forged(item.color())
-	ui.notice("Forjado: %s (%s)" % [item.title(), ItemDB.RARITY_NAMES[item.rarity]])
-
-
-func _show_runes() -> void:
-	var column := VBoxContainer.new()
-	_area.add_child(column)
-	column.add_child(UiKit.paragraph("Funde 3 runas iguales en otra distinta al azar.", 220))
-	var grid := GridContainer.new()
-	grid.columns = 3
-	column.add_child(grid)
-	for id: StringName in ItemDB.RUNES:
-		var amount: int = profile.runes.get(id, 0)
-		var slot := ItemSlot.create(28).show_icon(ItemDB.RUNES[id].icon, amount, ItemDB.RUNES[id].color)
-		slot.dimmed = amount < 3
-		slot.hovered.connect(func(inside: bool) -> void:
-			if inside:
-				describe_text(ItemDB.RUNES[id].display_name, ItemDB.RUNES[id].description, ItemDB.RUNES[id].color))
-		var fuse := UiKit.button("Fundir", func() -> void:
-			var others := ItemDB.RUNES.keys().filter(func(other: StringName) -> bool: return other != id)
-			var made: StringName = others.pick_random()
-			profile.runes[id] -= 3
-			profile.add_rune(made)
-			_forged(ItemDB.RUNES[made].color)
-			ui.notice("Obtienes: %s" % ItemDB.RUNES[made].display_name))
-		fuse.disabled = amount < 3
-		grid.add_child(UiKit.row([slot, fuse]))
-
-
-func _show_sell() -> void:
-	var grid := GridContainer.new()
-	grid.columns = 6
-	_area.add_child(grid)
-	fill_bag(grid, func(item: ItemInstance, _button: int) -> void: _sell(item))
-	var side := VBoxContainer.new()
-	_area.add_child(side)
-	side.add_child(UiKit.paragraph("Clic en un objeto para venderlo.", 56))
-	side.add_child(UiKit.button("Comunes", func() -> void:
-		for item: ItemInstance in profile.bag.duplicate():
-			if item.rarity == ItemDB.Rarity.COMMON:
-				_sell(item)))
-
-
-func _sell(item: ItemInstance) -> void:
-	for rune in item.runes:
-		if rune != &"":
-			profile.runes[rune] = profile.runes.get(rune, 0) + 1
-	EconomyManager.add(EconomyManager.AMBER, item.sell_price())
-	Sfx.play(&"coin", -4.0)
-	profile.remove_item(item)
+	ui.notice("Forjado: %s (%s)" % [item.title(), ItemDB.RARITY_NAMES[item.rarity]], item.color())
 
 
 func _forged(color: Color) -> void:

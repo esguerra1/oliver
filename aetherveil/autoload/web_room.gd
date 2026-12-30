@@ -2,10 +2,12 @@ class_name WebRoom
 extends Node
 ## Sala con código para jugar desde el navegador (celular incluido).
 ##
-## El servidor público de PeerJS solo presenta a los jugadores: reenvía la oferta y la respuesta de WebRTC.
+## El servidor público de PeerJS solo presenta a los jugadores: reenvía la oferta y la respuesta de WebRTC (véase PeerTalk).
 ## Después cada invitado habla directamente con el anfitrión, y Godot retransmite entre invitados como con ENet.
 
 signal failed(reason: String)
+## Aún se busca la sala: qué contarle a quien espera.
+signal waiting(text: String)
 
 const SERVER: String = "wss://0.peerjs.com"
 const ROUTE: String = "/peerjs?key=peerjs&version=1.5.4&id=%s&token=%d"
@@ -13,8 +15,16 @@ const PREFIX: String = "velo-de-eter-"
 const CODE_LENGTH: int = 5
 ## Sin letras que se confundan al dictarlas (0/O, 1/I...).
 const LETTERS: String = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
-const ICE: Dictionary = { "iceServers": [{ "urls": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] }] }
-const JOIN_TIMEOUT: float = 20.0
+## STUN para verse directamente. Los TURN públicos que trae PeerJS retransmiten cuando las redes no lo permiten (datos móviles).
+const ICE: Dictionary = { "iceServers": [
+	{ "urls": ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"] },
+	{ "urls": ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"], "username": "peerjs", "credential": "peerjsp" },
+] }
+## Quien creó la sala puede estar aún en WhatsApp mandando el código: se le espera un buen rato.
+const JOIN_TIMEOUT: float = 90.0
+## Una vez que la sala contestó, lo que puede tardar en abrirse el camino entre los dos teléfonos.
+const LINK_TIMEOUT: float = 30.0
+const ASK_AGAIN: float = 3.0
 const HEARTBEAT: float = 5.0
 
 var peer: WebRTCMultiplayerPeer
@@ -35,6 +45,13 @@ var _links: Dictionary[String, WebRTCPeerConnection] = {}
 var _heartbeat: float = HEARTBEAT
 var _retry: float = 0.0
 var _waiting: float = JOIN_TIMEOUT
+## Lo enviado a cada uno, por si hay que repetirlo: el otro no estaba o se cortó el aviso.
+var _sent: Dictionary[String, Array] = {}
+var _calls: Dictionary[String, String] = {}
+var _again: float = -1.0
+var _answered: bool = false
+var _warned: float = 0.0
+var _last_ms: int = 0
 
 
 ## Deja solo las letras y cifras, en mayúsculas; también entiende un enlace de invitación pegado entero.
@@ -99,11 +116,14 @@ func _ready() -> void:
 func _connect_socket() -> void:
 	_socket = WebSocketPeer.new()
 	_socket.inbound_buffer_size = 1 << 18
-	_socket.connect_to_url(_server() + ROUTE % [_my_id, _token])
+	_socket.connect_to_url(server() + ROUTE % [_my_id, _token])
 
 
 ## Con ?servidor=wss://… en la dirección se usa otro servidor PeerJS (uno propio, o el de las pruebas).
-static func _server() -> String:
+static func server() -> String:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--servidor="):
+			return arg.trim_prefix("--servidor=")
 	if OS.has_feature("web"):
 		var custom: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('servidor')", true)
 		if custom is String and (custom.begins_with("wss://") or custom.begins_with("ws://localhost")):
@@ -112,6 +132,12 @@ static func _server() -> String:
 
 
 func _process(delta: float) -> void:
+	# Al volver de otra app el servidor puede habernos olvidado sin que la conexión lo note: se entra de nuevo.
+	var now := Time.get_ticks_msec()
+	if _last_ms > 0 and now - _last_ms > 20000:
+		_socket.close()
+		_connect_socket()
+	_last_ms = now
 	_socket.poll()
 	match _socket.get_ready_state():
 		WebSocketPeer.STATE_OPEN:
@@ -125,7 +151,7 @@ func _process(delta: float) -> void:
 			# Quien ya está jugando no nota el corte; el anfitrión vuelve a apuntarse para admitir a más gente.
 			is_ready = false
 			_retry += delta
-			if _retry > 1.5 and (_hosting or not _sent_offer):
+			if _retry > 1.5 and (_hosting or not _answered):
 				_retry = 0.0
 				_connect_socket()
 	if not _hosting and _waiting > 0.0:
@@ -133,17 +159,26 @@ func _process(delta: float) -> void:
 			_waiting = -1.0
 			return
 		_waiting -= delta
+		_warned += delta
+		if _again > 0.0:
+			_again -= delta
+			if _again <= 0.0:
+				_repeat(PREFIX + code)
+		if _warned > 8.0 and not _answered:
+			_warned = -9999.0
+			waiting.emit("Esperando a la sala %s… Pide a quien la creó que vuelva al juego; entrarás sin hacer nada." % code)
 		if _waiting <= 0.0:
-			_fail("No se pudo entrar en la sala %s. Prueben en la misma WiFi." % code)
+			_fail("La sala %s respondió, pero sus redes no se dejan conectar. Prueben los dos con la misma WiFi, o uno con datos y otro con WiFi." % code if _answered
+					else "Nadie contesta en la sala %s: revisa el código y que quien la creó tenga el juego abierto." % code)
 
 
 func _receive(text: String) -> void:
-	var message: Variant = JSON.parse_string(text)
-	if not message is Dictionary:
+	var message := PeerTalk.read(text)
+	if message.is_empty():
 		return
-	var from := str(message.get("src", ""))
-	var payload: Dictionary = message.payload if message.get("payload") is Dictionary else {}
-	match str(message.get("type", "")):
+	var from: String = message.src
+	var meta: Dictionary = message.meta
+	match message.type:
 		"OPEN":
 			is_ready = true
 			if not _hosting and not _sent_offer:
@@ -151,37 +186,52 @@ func _receive(text: String) -> void:
 				var link := _link(PREFIX + code, 1)
 				if link != null:
 					link.create_offer()
+			elif not _hosting and not _answered:
+				_repeat(PREFIX + code)
 		"OFFER":
-			var id := int(payload.get("id", 0))
-			var who := str(payload.get("who", from))
+			var id := int(str(meta.get("id", 0)))
+			var who := str(meta.get("who", from))
 			if not _hosting or id <= 1:
 				return
-			if str(payload.get("v", "")) != version():
-				_send("ANSWER", from, { "no": "version", "v": version() })
+			# La misma petición otra vez: no le llegó la respuesta.
+			if _links.has(from):
+				_repeat(from)
+				return
+			if str(meta.get("v", "")) != version():
+				_refuse(from, message, { "no": "version", "v": version() })
 				return
 			if _seats.get(who, 0) not in multiplayer.get_peers() and multiplayer.get_peers().size() >= NetworkManager.MAX_PLAYERS - 1:
-				_send("ANSWER", from, { "no": "full" })
+				_refuse(from, message, { "no": "full" })
 				return
 			# Vuelve quien se cortó: su asiento viejo se libera antes de sentarlo otra vez.
 			if _hosting and _seats.has(who) and _seats[who] in multiplayer.get_peers():
 				peer.disconnect_peer(_seats[who], true)
+			elif _seats.has(who) and peer.has_peer(_seats[who]):
+				peer.remove_peer(_seats[who])
 			if _hosting and id > 1 and not _links.has(from) and multiplayer.get_peers().size() < NetworkManager.MAX_PLAYERS - 1 and not id in multiplayer.get_peers():
 				_seats[who] = id
+				_calls[from] = message.id
 				var link := _link(from, id)
 				if link != null:
-					link.set_remote_description("offer", str(payload.get("sdp", "")))
+					link.set_remote_description("offer", message.sdp)
 		"ANSWER":
-			if payload.has("no") and not _hosting:
-				_fail("La sala %s está llena (%d jugadores)." % [code, NetworkManager.MAX_PLAYERS] if payload.no == "full"
-						else "Tu versión (%s) y la de la sala (%s) no coinciden: cierren y vuelvan a abrir el juego." % [version(), payload.get("v", "?")])
-			elif _links.has(from):
-				_links[from].set_remote_description("answer", str(payload.get("sdp", "")))
+			if meta.has("no") and not _hosting:
+				_fail("La sala %s está llena (%d jugadores)." % [code, NetworkManager.MAX_PLAYERS] if meta.no == "full"
+						else "Tu versión (%s) y la de la sala (%s) no coinciden: cierren y vuelvan a abrir el juego." % [version(), meta.get("v", "?")])
+			elif _links.has(from) and not _answered:
+				_answered = true
+				_waiting = LINK_TIMEOUT
+				waiting.emit("Sala %s encontrada: conectando…" % code)
+				_links[from].set_remote_description("answer", message.sdp)
 		"CANDIDATE":
-			if _links.has(from):
-				_links[from].add_ice_candidate(str(payload.get("media", "")), int(payload.get("index", 0)), str(payload.get("name", "")))
+			if _links.has(from) and message.candidate != "":
+				_links[from].add_ice_candidate(message.media, message.index, message.candidate)
 		"EXPIRE":
-			if not _hosting:
-				_fail("No existe la sala %s: revisa el código o pide que la abran." % code)
+			# Ahora mismo no está: código mal escrito, o quien la creó tiene el juego en segundo plano.
+			if not _hosting and not _answered and _again <= 0.0:
+				_again = ASK_AGAIN
+				_warned = -9999.0
+				waiting.emit("No encuentro la sala %s. ¿Está bien el código? Sigo buscando: que quien la creó abra el juego." % code)
 
 
 func _fail(reason: String) -> void:
@@ -197,16 +247,36 @@ func _link(other: String, id: int) -> WebRTCPeerConnection:
 		return null
 	link.session_description_created.connect(func(type: String, sdp: String) -> void:
 		link.set_local_description(type, sdp)
-		_send(type.to_upper(), other, { "sdp": sdp, "id": peer.get_unique_id(), "who": _who, "v": version() }))
+		var mine := { "id": str(peer.get_unique_id()), "who": _who, "v": version() }
+		_send(type.to_upper(), other, PeerTalk.offer(sdp, _calls[other], mine) if type == "offer" else PeerTalk.answer(sdp, _calls[other])))
 	link.ice_candidate_created.connect(func(media: String, index: int, title: String) -> void:
-		_send("CANDIDATE", other, { "media": media, "index": index, "name": title }))
+		if title != "":
+			_send("CANDIDATE", other, PeerTalk.candidate(media, index, title, _calls[other])))
+	if not _calls.has(other):
+		_calls[other] = PeerTalk.connection_id()
 	peer.add_peer(link, id)
 	_links[other] = link
 	return link
 
 
 func _send(type: String, to: String, payload: Dictionary) -> void:
-	_socket.send_text(JSON.stringify({ "type": type, "dst": to, "payload": payload }))
+	var text := PeerTalk.envelope(type, to, payload)
+	if not _sent.has(to):
+		_sent[to] = []
+	_sent[to].append(text)
+	if _socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		_socket.send_text(text)
+
+
+## No puede entrar: se le dice por qué. El servidor exige una descripción de verdad, así que se le devuelve la suya.
+func _refuse(to: String, message: Dictionary, why: Dictionary) -> void:
+	_socket.send_text(PeerTalk.envelope("ANSWER", to, PeerTalk.answer(message.sdp, message.id, why)))
+
+
+func _repeat(to: String) -> void:
+	if _socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+		for text: String in _sent.get(to, []):
+			_socket.send_text(text)
 
 
 func _exit_tree() -> void:

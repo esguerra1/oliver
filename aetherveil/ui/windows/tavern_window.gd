@@ -1,57 +1,70 @@
 class_name TavernWindow
 extends GameWindow
-## Taberna del Nexo: comida con mejoras de 15 minutos, estelas y mascotas.
+## Taberna de Mira: un plato que dura la próxima incursión y la recarga de frascos.
 
-var _area: HBoxContainer
+const FULL: Dictionary[StringName, int] = { &"potion": 5, &"ether": 2 }
+const DISCOUNT: float = 0.7
+
+var _menu: GridContainer
+var _side: VBoxContainer
+var _picked: StringName = &"stew"
 
 
 func build() -> void:
-	_area = HBoxContainer.new()
-	_area.add_theme_constant_override(&"separation", 12)
-	content.add_child(_area)
+	content.add_child(UiKit.label("Un plato por persona. El efecto dura toda la próxima incursión.", UiKit.DIM))
+	var body := HBoxContainer.new()
+	body.add_theme_constant_override(&"separation", 8)
+	_menu = GridContainer.new()
+	_menu.columns = 2
+	body.add_child(_menu)
+	_side = VBoxContainer.new()
+	_side.custom_minimum_size.x = 168
+	body.add_child(_side)
+	content.add_child(body)
+	_picked = profile.food if profile.food != &"" else _picked
 
 
 func refresh() -> void:
-	UiKit.clear(_area)
-	var menu := VBoxContainer.new()
-	menu.add_child(UiKit.label("Cocina (15 min)", UiKit.GOLD))
+	UiKit.clear(_menu)
+	UiKit.clear(_side)
 	for id: StringName in ItemDB.FOODS:
 		var food: Dictionary = ItemDB.FOODS[id]
-		var active := profile.food == id and profile.food_left > 0.0
-		var cost := { EconomyManager.AMBER: int(food.price) }
-		var text := UiKit.label("%s\n%s" % [food.name, Stats.describe_all(food.stats, ", ")], Color("#8df0a0") if active else UiKit.TEXT)
-		text.custom_minimum_size.x = 118
-		menu.add_child(UiKit.row([UiKit.icon(food.icon), text, UiKit.price(cost), UiKit.button("Comer", func() -> void:
-			if EconomyManager.spend(cost):
-				profile.food = id
-				profile.food_left = ItemDB.FOOD_SECONDS
-				profile.changed.emit()
-				Sfx.play(&"slime", -4.0, Vector2.INF, 1.6)
-				ui.eat_effect()
-			else:
-				ui.notice("No te alcanza el ámbar"))]))
-	_area.add_child(menu)
-	_area.add_child(_cosmetics("Estelas", ItemDB.TRAILS, "trail"))
-	_area.add_child(_cosmetics("Mascotas", ItemDB.PETS, "pet"))
+		var card := GoodsCard.create(ItemDB.icon(food.icon), food.name, Color("#8df0a0") if profile.food == id else Color("#c79a4b"), Vector2(96, 64))
+		card.cost = _cost(id)
+		card.state = "En el estómago" if profile.food == id else ""
+		card.selected = id == _picked
+		card.picked.connect(func() -> void:
+			_picked = id
+			refresh())
+		_menu.add_child(card)
+	var dish: Dictionary = ItemDB.FOODS[_picked]
+	_side.add_child(UiKit.label(dish.name, UiKit.GOLD, true))
+	_side.add_child(UiKit.label(Stats.describe_all(dish.stats, "\n"), Color("#8df0a0")))
+	var eaten := profile.food == _picked
+	_side.add_child(UiKit.big_button("Ya lo has comido" if eaten else "Cambiar de plato" if profile.food != &"" else "Servir", func() -> void:
+		if _pay(_cost(_picked)):
+			profile.food = _picked
+			profile.changed.emit()
+			Sfx.play(&"slime", -4.0, Vector2.INF, 1.6)
+			ui.eat_effect(), not eaten))
+	_side.add_child(HSeparator.new())
+	_side.add_child(UiKit.label("Frascos", UiKit.GOLD))
+	var price := 0
+	var line := HBoxContainer.new()
+	for id: StringName in FULL:
+		var owned: int = profile.consumables.get(id, 0)
+		price += int(maxi(0, FULL[id] - owned) * ItemDB.CONSUMABLES[id].price * DISCOUNT)
+		line.add_child(UiKit.row([UiKit.icon(ItemDB.CONSUMABLES[id].icon), UiKit.label("%d/%d" % [owned, FULL[id]], UiKit.TEXT if owned >= FULL[id] else Color("#ff9a8a"))]))
+	var cost := { EconomyManager.AMBER: price }
+	line.add_child(UiKit.space())
+	line.add_child(UiKit.price(cost))
+	_side.add_child(line)
+	_side.add_child(UiKit.big_button("Recargar todo" if price > 0 else "Vas lleno", func() -> void:
+		if _pay(cost):
+			for id: StringName in FULL:
+				profile.consumables[id] = maxi(FULL[id], profile.consumables.get(id, 0))
+			profile.changed.emit(), price > 0))
 
 
-func _cosmetics(heading: String, catalog: Dictionary, field: String) -> VBoxContainer:
-	var column := VBoxContainer.new()
-	column.add_child(UiKit.label(heading, UiKit.GOLD))
-	for id: StringName in catalog:
-		var info: Dictionary = catalog[id]
-		var owned: bool = int(info.price) == 0 or id in profile.cosmetics
-		var worn: bool = profile.get(field) == id
-		column.add_child(UiKit.label(info.name, info.get("color", UiKit.TEXT)))
-		var choose := UiKit.button("Puesto" if worn else "Usar" if owned else "Comprar", func() -> void:
-			if not owned:
-				if not EconomyManager.spend({ EconomyManager.FRAGMENTS: int(info.price) }):
-					ui.notice("Faltan fragmentos: consíguelos con contratos")
-					return
-				profile.cosmetics.append(id)
-				Sfx.play(&"gem_2", -2.0)
-			profile.set(field, id)
-			profile.changed.emit())
-		choose.disabled = worn
-		column.add_child(UiKit.row([choose] if owned else [choose, UiKit.price({ EconomyManager.FRAGMENTS: int(info.price) })]))
-	return column
+func _cost(id: StringName) -> Dictionary:
+	return { EconomyManager.AMBER: int(ItemDB.FOODS[id].price) }

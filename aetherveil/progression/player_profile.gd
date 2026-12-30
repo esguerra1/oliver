@@ -33,10 +33,19 @@ var currencies: Dictionary[StringName, int] = { &"ambar_savia": 60, &"lagrimas_e
 ## clave de contrato -> progreso; -1 cuando ya se cobró.
 var contracts: Dictionary = {}
 var food: StringName = &""
-var food_left: float = 0.0
-var trail: StringName = &"aether"
-var pet: StringName = &""
+## La comida dura una incursión: se marca al entrar y se acaba al volver al hub. La marca no se guarda, así un corte no la gasta.
+var food_used: bool = false
+## Apariencia puesta: tipo -> id de Cosmetics.
+var look: Dictionary[StringName, StringName] = { &"cape": &"", &"aura": &"", &"skin": &"", &"trail": &"aether" }
 var cosmetics: Array[StringName] = [&"aether"]
+var pet: StringName = &""
+## Mascotas nacidas -> golosinas comidas.
+var pets: Dictionary[StringName, int] = {}
+## Huevos sin abrir, por la mascota que llevan dentro.
+var eggs: Dictionary[StringName, int] = {}
+var treats: int = 0
+## Tag, amigos, solicitudes y susurros (véase SocialBook).
+var social: Dictionary = SocialBook.blank()
 var runs_won: int = 0
 ## Incursión -> mayor dificultad ganada (1 Normal, 2 Corrupto, 3 Cataclismo).
 var cleared: Dictionary[StringName, int] = {}
@@ -201,8 +210,10 @@ func total_stats() -> Dictionary:
 		if counts[id] >= 2:
 			Stats.add(total, ItemDB.SETS[id].stats)
 	Stats.add(total, Talents.stats(talents))
-	if food != &"" and food_left > 0.0:
+	if food != &"":
 		Stats.add(total, ItemDB.FOODS[food].stats)
+	if pet == &"pet_ember":
+		Stats.add(total, { &"crit": PetDB.crit(pet_level(pet)) })
 	for id in boons:
 		Stats.add(total, Boons.ALL[id].stats)
 	return total
@@ -213,11 +224,69 @@ func loadout() -> Dictionary:
 	var stats := total_stats()
 	var rune_effects := { "echo": stats.get(&"echo_hit", 0.0), "gravity": stats.get(&"gravity", 0.0) }
 	return {
-		"name": player_name, "level": level, "stats": Stats.sanitized(stats), "runes": rune_effects,
+		"name": player_name, "tag": str(social.tag), "level": level, "stats": Stats.sanitized(stats), "runes": rune_effects,
 		"weapons": [String(gear[&"weapon_1"].data().weapon_id), String(gear[&"weapon_2"].data().weapon_id)],
-		"trail": String(trail), "pet": String(pet),
+		"look": plain(look), "pet": String(pet), "pet_level": pet_level(pet),
 		"nexus": gear[&"nexus"].rarity if gear[&"nexus"] != null else -1,
 	}
+
+
+# --- Apariencia y mascotas ---------------------------------------------------------------------------
+
+func own_cosmetic(id: StringName) -> void:
+	if id not in cosmetics:
+		cosmetics.append(id)
+	wear(id)
+
+
+## Pone un cosmético propio; si ya lo llevaba, se lo quita (la estela solo se cambia).
+func wear(id: StringName) -> void:
+	if id not in cosmetics or not Cosmetics.ALL.has(id):
+		return
+	var kind: StringName = Cosmetics.ALL[id].kind
+	if look.get(kind, &"") == id:
+		look[kind] = &"aether" if kind == &"trail" else &""
+	else:
+		look[kind] = id
+	changed.emit()
+
+
+func pet_level(id: StringName) -> int:
+	return PetDB.level_for(pets.get(id, 0))
+
+
+func add_egg(id: StringName) -> void:
+	eggs[id] = eggs.get(id, 0) + 1
+	changed.emit()
+
+
+## Abre un huevo: nace la mascota y sale contigo. Si ya la tenías, deja golosinas.
+func hatch(id: StringName) -> bool:
+	if eggs.get(id, 0) <= 0:
+		return false
+	eggs[id] -= 1
+	if pets.has(id):
+		treats += 4
+	else:
+		pets[id] = 0
+		pet = id
+	changed.emit()
+	return true
+
+
+func call_pet(id: StringName) -> void:
+	if id == &"" or pets.has(id):
+		pet = &"" if pet == id else id
+		changed.emit()
+
+
+func feed_pet(id: StringName) -> bool:
+	if treats <= 0 or not pets.has(id) or pet_level(id) >= PetDB.MAX_LEVEL:
+		return false
+	treats -= 1
+	pets[id] += 1
+	changed.emit()
+	return true
 
 
 # --- Contratos --------------------------------------------------------------------------------------
@@ -241,14 +310,15 @@ func to_dict() -> Dictionary:
 	for slot in GEAR:
 		stored_gear[slot] = gear[slot].to_dict() if gear[slot] != null else {}
 	return {
-		"version": 1, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
+		"version": 2, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "gear": stored_gear, "runes": runes,
-		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food), "food_left": food_left,
-		"trail": String(trail), "pet": String(pet), "cosmetics": cosmetics, "runs_won": runs_won, "cleared": cleared, "best_time": best_time,
+		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
+		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "cleared": cleared, "best_time": best_time,
 	}
 
 
 func load_dict(raw: Dictionary) -> void:
+	var old := int(raw.get("version", 1)) < 2
 	player_name = clean_name(str(raw.get("name", "")))
 	race = RaceDB.get_race(StringName(str(raw.get("race", "")))).id
 	level = clampi(int(raw.get("level", 1)), 1, MAX_LEVEL)
@@ -259,6 +329,8 @@ func load_dict(raw: Dictionary) -> void:
 		for node: Dictionary in Talents.BRANCHES[branch].nodes:
 			if stored_talents.has(String(node.id)):
 				talents[node.id] = clampi(int(stored_talents[String(node.id)]), 0, Talents.RANKS)
+	if old:
+		_modernize(raw)
 	bag.clear()
 	for entry: Variant in raw.get("bag", []):
 		var item := ItemInstance.from_dict(entry)
@@ -287,14 +359,33 @@ func load_dict(raw: Dictionary) -> void:
 			contracts[key] = int(contracts[key])
 	food = StringName(str(raw.get("food", "")))
 	food = food if ItemDB.FOODS.has(food) else &""
-	food_left = clampf(float(raw.get("food_left", 0.0)), 0.0, ItemDB.FOOD_SECONDS)
+	if old and float(raw.get("food_left", 0.0)) <= 0.0:
+		food = &""
 	cosmetics.clear()
 	for entry: Variant in raw.get("cosmetics", ["aether"]):
 		cosmetics.append(StringName(str(entry)))
-	trail = StringName(str(raw.get("trail", "aether")))
-	trail = trail if ItemDB.TRAILS.has(trail) else &"aether"
+	var stored_look := _dictionary(raw, "look")
+	if old:
+		stored_look = { "trail": raw.get("trail", "aether") }
+	look.clear()
+	for kind in Cosmetics.KINDS:
+		look[kind] = Cosmetics.valid(kind, stored_look.get(String(kind), ""))
+	pets.clear()
+	eggs.clear()
+	_load_counts(_dictionary(raw, "pets"), pets, PetDB.ALL.keys())
+	_load_counts(_dictionary(raw, "eggs"), eggs, PetDB.ALL.keys())
+	treats = maxi(0, int(raw.get("treats", 0)))
+	social = SocialBook.restore(raw.get("social"))
+	if old:
+		# Antes las mascotas eran un cosmético más.
+		for id in cosmetics:
+			if PetDB.ALL.has(id):
+				pets[id] = 0
+	cosmetics.assign(cosmetics.filter(func(id: StringName) -> bool: return Cosmetics.ALL.has(id)))
+	if &"aether" not in cosmetics:
+		cosmetics.append(&"aether")
 	pet = StringName(str(raw.get("pet", "")))
-	pet = pet if ItemDB.PETS.has(pet) else &""
+	pet = pet if pets.has(pet) else &""
 	runs_won = int(raw.get("runs_won", 0))
 	cleared.clear()
 	_load_counts(_dictionary(raw, "cleared"), cleared, Biomes.ALL.keys())
@@ -302,6 +393,23 @@ func load_dict(raw: Dictionary) -> void:
 		cleared[&"grove"] = 1 # partidas de cuando solo existía la Arboleda
 	best_time = maxf(0.0, float(raw.get("best_time", 0.0)))
 	changed.emit()
+
+
+## Partidas de la versión 1: la mejora iba de +0 a +10 y ahora de +0 a +5 con el doble de efecto.
+static func _modernize(raw: Dictionary) -> void:
+	var items: Array = _dictionary(raw, "gear").values()
+	if raw.get("bag") is Array:
+		items.append_array(raw.bag)
+	for entry: Variant in items:
+		if entry is Dictionary and entry.has("u"):
+			entry.u = ceili(int(entry.u) / 2.0)
+
+
+static func plain(source: Dictionary) -> Dictionary:
+	var plain := {}
+	for key: StringName in source:
+		plain[String(key)] = String(source[key])
+	return plain
 
 
 static func _dictionary(raw: Dictionary, key: String) -> Dictionary:
