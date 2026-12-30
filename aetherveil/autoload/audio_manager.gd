@@ -2,7 +2,7 @@ extends Node
 ## Autoload "Sfx": sonidos cortos con tono variable y música con fundido. Los nombres son archivos de assets/sfx.
 
 const VOICES: int = 16
-const MUSIC_DB: float = -12.0
+const MUSIC_DB: float = -4.0
 ## Varias tomas del mismo sonido para que no canse.
 const GROUPS: Dictionary[StringName, Array] = {
 	&"swing": [&"swing_1", &"swing_2", &"swing_3"], &"hit": [&"hit_1", &"hit_2"], &"coin": [&"coin", &"coin_2"],

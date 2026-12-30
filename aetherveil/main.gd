@@ -52,7 +52,7 @@ func _show_menu(message: String) -> void:
 		menu.join_pressed.connect(func(address: String) -> void: _report(NetworkManager.join(address)))
 		$UI.add_child(menu)
 	menu.show_status(message)
-	Sfx.music(&"hub")
+	Sfx.music(&"menu")
 
 
 func _host(start: StringName, code: String = "") -> void:

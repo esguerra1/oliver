@@ -344,6 +344,10 @@ func _sync(state: Dictionary) -> void:
 		node.enabled = channeling == &"" and node.service not in purified and not won
 	if won and _exit == null:
 		_build_exit()
+	if won:
+		Sfx.music(&"victory")
+	elif state.boss != "":
+		Sfx.music(&"boss")
 	echo_changed.emit(echo, echo_level())
 	if echo_level() > before and PlayerController.local(self) != null:
 		Sfx.play(&"growl", 2.0, Vector2.INF, 0.6)

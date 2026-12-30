@@ -112,7 +112,7 @@
 			fade(volume, 1.4);
 		}, first ? 0 : 650);
 	};
-	Velo.musicVolume = (value) => { volume = value * 0.25; if (audio) fade(volume, 0.1); };
+	Velo.musicVolume = (value) => { volume = value * 0.8; if (audio) fade(volume, 0.1); };
 	for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, () => { if (audio && element.src) sound(); }, true);
 	document.addEventListener('visibilitychange', () => { if (!audio || !element.src) return; if (document.visibilityState === 'hidden') element.pause(); else sound(); });
 

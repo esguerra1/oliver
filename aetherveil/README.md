@@ -170,4 +170,4 @@ Efectos de impacto y rayo: [pixelfx](https://github.com/patch-gg/pixelfx), MIT (
 
 Iconos: [496 pixel art icons](https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg) de Henrique Lazarini (7Soul1), CC0.
 Explosiones: Free Pixel Effects Pack de CodeManu, CC0. Sonidos: 80 CC0 RPG SFX de rubberduck, CC0.
-Música y otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Tiny5 y Jersey 10, OFL.
+Música: «The Bard's Tale», «The Old Tower Inn», «Exploration», «Battle» y «Victory Theme», de RandomMind (OpenGameArt), CC0. Otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Tiny5 y Jersey 10, OFL.
