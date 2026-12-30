@@ -24,7 +24,7 @@ func reset() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not multiplayer.is_server() or not _run.active or not _run.spawning or _run.won or _run.boss != null:
+	if not multiplayer.is_server() or not _run.active or not _run.spawning or _run.won or _run.boss != null or RitualArena.of(self).busy():
 		return
 	_left -= delta
 	if _left > 0.0:
@@ -43,12 +43,12 @@ func play(event: StringName, at: Vector2) -> void:
 			# Una mancha que se abre desde el centro hacia fuera.
 			for i in 11:
 				var spot := at + Vector2.from_angle(i * 2.4) * (26.0 * sqrt(float(i)) + (0.0 if i == 0 else 24.0))
-				_strike(TelegraphParams.Shape.CIRCLE, spot, 1.6 + 0.16 * i, 15.0, { "radius": 30.0, "fx": &"spore", "element": &"spore", "color": Color("#ff6fae"), "knockback": 90.0 })
+				strike(TelegraphParams.Shape.CIRCLE, spot, 1.6 + 0.16 * i, 15.0, { "radius": 30.0, "fx": &"spore", "element": &"spore", "color": Color("#ff6fae"), "knockback": 90.0 })
 		&"eruption":
 			for i in 12:
 				var spot := at + Vector2.from_angle(randf() * TAU) * randf_range(0.0 if i < 2 else 46.0, 190.0)
 				var wait := 1.6 + 0.2 * i
-				_strike(TelegraphParams.Shape.CIRCLE, spot, wait, 20.0, { "radius": 28.0, "fx": &"geyser", "element": &"fire", "color": Color("#ff2f55"), "knockback": 150.0 })
+				strike(TelegraphParams.Shape.CIRCLE, spot, wait, 20.0, { "radius": 28.0, "fx": &"geyser", "element": &"fire", "color": Color("#ff2f55"), "knockback": 150.0 })
 				AttackRelay.of(self).bolt(spot + Vector2(randf_range(-90, 90), -230), spot, wait, Color("#ff9a3d"), 30.0, &"lava")
 		&"devils":
 			for i in 3:
@@ -62,11 +62,12 @@ func play(event: StringName, at: Vector2) -> void:
 				for lane in 6:
 					if lane == gap or lane == gap - 1:
 						continue
-					_strike(TelegraphParams.Shape.LINE, at + Vector2(-190.0 * way, -125.0 + 50.0 * lane), 1.7 + 1.1 * wave, 17.0, { "length": 380.0, "width": 44.0,
+					strike(TelegraphParams.Shape.LINE, at + Vector2(-190.0 * way, -125.0 + 50.0 * lane), 1.7 + 1.1 * wave, 17.0, { "length": 380.0, "width": 44.0,
 							"rotation": 0.0 if way > 0.0 else PI, "fx": &"water_line", "element": &"water", "color": Color("#ff4f72"), "knockback": 240.0 })
 
 
-func _strike(shape: TelegraphParams.Shape, at: Vector2, windup: float, damage: float, options: Dictionary) -> void:
+## Servidor: una zona avisada que hiere a los dos bandos.
+func strike(shape: TelegraphParams.Shape, at: Vector2, windup: float, damage: float, options: Dictionary) -> void:
 	var hard: Dictionary = Biomes.DIFFICULTIES[_run.difficulty]
 	var params := EnemyAttack.make(shape, windup, damage * float(hard.damage), options).params
 	params.position = at

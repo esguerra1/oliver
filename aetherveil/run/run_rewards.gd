@@ -55,6 +55,17 @@ static func drop_loot(context: Node, at: Vector2, tier: int, amber: int, level: 
 		LootDrop.spawn(context, at, drop)
 
 
+## Cofre Dorado: una pieza de alta rareza asegurada, además del botín de un monolito.
+static func treasure(context: Node, at: Vector2, level: int, echo: int) -> void:
+	var run := RunDirector.of(context)
+	var epic := run.difficulty > 0 or randf() < RunChest.GOLDEN_EPIC
+	var item := LootManager.roll_item(3, level, echo, 0.0, run.biome.set)
+	item = ItemInstance.create(item.base_id, maxi(item.rarity, ItemDB.Rarity.EPIC if epic else ItemDB.Rarity.RARE) as ItemDB.Rarity, item.item_level)
+	LootDrop.spawn(context, at, { "kind": &"item", "item": item })
+	drop_loot(context, at, 2, 60, level, echo)
+	tears(context, at, 10, echo)
+
+
 ## Las lágrimas crecen con el riesgo: ×1 sin Eco, ×3 con el Eco al máximo.
 static func tears(context: Node, at: Vector2, base: int, echo: int) -> void:
 	var run := RunDirector.of(context)

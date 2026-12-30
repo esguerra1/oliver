@@ -36,6 +36,7 @@ var _traveling: bool = false
 @onready var events: MapEvents = $Events
 @onready var home: HomeLink = $Home
 @onready var relics: RelicSystem = $Relics
+@onready var ritual: RitualArena = $Ritual
 
 
 func _ready() -> void:
@@ -138,6 +139,7 @@ func _request_map() -> void:
 		home.send_to(peer)
 		run.send_to(peer)
 		relics.send_to(peer)
+		ritual.send_to(peer)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -174,6 +176,7 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 	run.setup(map, difficulty, Rifts.read_mods(extra.get("mods", [])))
 	home.enter(int(extra.get("owner", 0)) if id == &"island" else 0)
 	events.reset()
+	ritual.reset()
 	$Critters.setup(id)
 	var player := PlayerController.local(self)
 	if player != null:

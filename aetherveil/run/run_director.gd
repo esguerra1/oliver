@@ -64,6 +64,9 @@ static func of(context: Node) -> RunDirector:
 	return context.get_tree().get_first_node_in_group(GROUP) as RunDirector
 
 
+@onready var _ritual: RitualArena = get_node(^"../Ritual")
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
 
@@ -113,7 +116,7 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 			add_child(node)
 			_monolith_nodes.append(node)
 		for at: Vector2 in biome.chests:
-			_add_chest(at)
+			add_child(RunChest.create(at))
 		for at: Vector2 in biome.get("fishing", []):
 			add_child(FishingSpot.create(at, biome_id))
 	changed.emit()
@@ -145,6 +148,10 @@ func objective() -> String:
 		return ("Derrota a %s" % biome.boss_name.get_slice(",", 0)).replace("a Coloso", "al Coloso").replace("a Leviatán", "al Leviatán")
 	if channeling != &"":
 		return "Defiende el %s: oleada %d de 3" % [biome.monoliths[channeling].name, wave]
+	if _ritual.busy():
+		return "Resiste dentro del círculo: %d s" % ceili(_ritual.left)
+	if _ritual.charge > 0.0:
+		return "Quédate en el círculo rúnico"
 	if gate_open:
 		return "Sube la escalinata: %s" % biome.lair
 	return "Purifica los 2 monolitos" if purified.is_empty() else "Purifica el último monolito"
@@ -171,7 +178,7 @@ func _physics_process(delta: float) -> void:
 	EnemySpawner.of(self).difficulty = difficulty
 	_wake_camps(players)
 	_run_waves(delta)
-	if gate_open and boss == null:
+	if gate_open and boss == null and not _ritual.busy():
 		for player: PlayerController in players:
 			if player.life_state == PlayerController.LifeState.ALIVE and player.global_position.y < -560.0:
 				_start_boss()
@@ -210,7 +217,7 @@ func _build_nodes() -> void:
 
 func _wake_camps(players: Array[Node]) -> void:
 	# En plena defensa no se suma nadie de fuera.
-	if channeling != &"" or not NavGrid.of(self).is_ready():
+	if channeling != &"" or _ritual.busy() or not NavGrid.of(self).is_ready():
 		return
 	for i: int in biome.camps.size():
 		if _woken.has(i):
@@ -262,7 +269,7 @@ func _clear_spot(nav: NavGrid, center: Vector2, near: float, far: float) -> Vect
 
 @rpc("any_peer", "call_local", "reliable")
 func _request_purify(id: StringName) -> void:
-	if not multiplayer.is_server() or channeling != &"" or id in purified or not biome.monoliths.has(id):
+	if not multiplayer.is_server() or channeling != &"" or _ritual.busy() or id in purified or not biome.monoliths.has(id):
 		return
 	var player := PlayerController.find(self, multiplayer.get_remote_sender_id())
 	if player == null or player.global_position.distance_to(biome.monoliths[id].at) > 90.0:
@@ -441,33 +448,6 @@ func open_gate() -> void:
 	Sfx.play(&"open", 4.0, Vector2.INF, 0.6)
 	_gate.queue_free()
 	_gate = null
-
-
-## Cofre propio de cada jugador: explorar tiene premio, y nadie se lo quita a nadie.
-func _add_chest(at: Vector2) -> void:
-	var chest := Interactable.new()
-	chest.position = at
-	chest.prompt = "Abrir"
-	chest.hold_time = 0.7
-	chest.reach = 30.0
-	var sprite := Sprite2D.new()
-	sprite.texture = ItemDB.icon(&"chest_gold")
-	sprite.position = Vector2(0, -10)
-	chest.add_child(sprite)
-	chest.used.connect(func(player: PlayerController) -> void:
-		chest.enabled = false
-		Fx.debris(self, at, &"gold", 24, Vector2.ZERO, 1.6, 10.0)
-		Fx.light(self, at - Vector2(0, 10), Color("#ffd98a"), 2.0, 0.6)
-		Sfx.play(&"open", 0.0, at)
-		RunRewards.drop_loot(self, at + Vector2(0, 14), 1, 40, player.level, echo_level())
-		if randf() < 0.5:
-			LootDrop.spawn(self, at + Vector2(0, 14), { "kind": &"potion", "amount": 1 })
-		var tween := sprite.create_tween()
-		tween.tween_property(sprite, ^"scale", Vector2(1.3, 0.7), 0.08)
-		tween.tween_property(sprite, ^"scale", Vector2(0.9, 1.1), 0.1)
-		tween.tween_property(sprite, ^"modulate:a", 0.0, 0.5)
-		tween.tween_callback(chest.queue_free))
-	add_child(chest)
 
 
 func _build_exit() -> void:
