@@ -2,6 +2,8 @@ extends Node
 ## Autoload "Settings": volumen y accesibilidad, en user://settings.cfg.
 
 const PATH: String = "user://settings.cfg"
+## Fuerza de la sacudida con «Reducir sacudida de cámara».
+const CALM_SHAKE: float = 0.35
 
 var music: float = 0.8
 var effects: float = 0.8

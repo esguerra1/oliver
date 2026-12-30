@@ -80,8 +80,6 @@ vframes = 5
 [node name="Camera" type="Camera2D" parent="."]
 script = ExtResource("5")
 enabled = false
-position_smoothing_enabled = true
-position_smoothing_speed = 8.0
 
 [node name="Nameplate" type="Node2D" parent="."]
 z_index = 10

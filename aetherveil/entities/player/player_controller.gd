@@ -209,7 +209,7 @@ var _motion := NetMotion.new(0.033)
 var _ghost_left: float = 0.0
 
 @onready var visual: CharacterVisual = $Visual
-@onready var camera: Camera2D = $Camera
+@onready var camera: CameraShake = $Camera
 
 
 # ====================================================================================================
@@ -464,7 +464,6 @@ func _move(delta: float) -> void:
 	if get_slide_collision_count() > 0 and _knockback.length() > 150.0:
 		var normal := get_slide_collision(0).get_normal()
 		Fx.debris(self, global_position, &"dust", 8, normal, 1.6, 6.0)
-		CameraShake.kick(self, -normal * 4.0)
 		_knockback = _knockback.bounce(normal) * 0.35
 	# Frenado exponencial: el empujón entra fuerte y se apaga suave.
 	_knockback *= exp(-7.5 * delta)
@@ -489,7 +488,7 @@ func _stay_inside(delta: float) -> void:
 		velocity = Vector2.ZERO
 		_knockback = Vector2.ZERO
 		_forced_left = 0.0
-		camera.reset_smoothing()
+		camera.settle()
 		Fx.arrive(self, trail_color)
 
 
@@ -597,7 +596,7 @@ func _cross(at: Vector2) -> void:
 	_knockback = Vector2.ZERO
 	_safe_at = Vector2.INF
 	if is_local():
-		camera.reset_smoothing()
+		camera.settle()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -613,7 +612,7 @@ func _teleport(at: Vector2) -> void:
 	_safe_at = Vector2.INF
 	_dazed_left = 0.0
 	if is_local():
-		camera.reset_smoothing()
+		camera.settle()
 	Fx.arrive(self, trail_color)
 
 
@@ -819,8 +818,8 @@ func on_attack_landed(targets: Array[Node2D], params: TelegraphParams, cast: Ski
 	if is_local():
 		if _hitstop_left <= 0.0:
 			_hitstop_left = stop
-		CameraShake.kick(self, Vector2.from_angle(params.rotation) * (5.0 if heavy else 2.5))
-		CameraShake.shake(self, clampf(0.08 + params.damage / 220.0, 0.1, 0.55))
+		if cast.slot == WeaponData.Slot.ULTIMATE:
+			CameraShake.shake(self, 0.55)
 
 
 ## Dueño: un crítico propio pesa más que un golpe normal.
@@ -940,8 +939,8 @@ func _show_hurt(amount: float, absorbed: float, origin: Vector2) -> void:
 	if is_local():
 		RunTally.hurt += amount
 		Settings.buzz(clampi(int(amount * 1.5), 25, 70))
-		CameraShake.kick(self, away * 7.0)
-		CameraShake.shake(self, clampf(amount / 50.0, 0.25, 0.7))
+		# Solo un golpe de los que duelen (los de jefe) mueve la cámara.
+		CameraShake.shake(self, minf(amount / max_health() * 2.0, 0.65))
 		FloatingText.spawn(self, at - Vector2(0, 16), "-%d" % ceili(amount), FloatingText.Style.HURT)
 
 

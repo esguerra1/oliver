@@ -136,7 +136,7 @@ func echo_level() -> int:
 
 func objective() -> String:
 	if not active:
-		return "Tu hogar en el Velo" if (get_parent() as Arena).map.map_id == &"island" else "Cruza el Portal del Velo"
+		return "Tu hogar en el Velo" if (get_parent() as Arena).map.map_id == &"island" else "Entra al Portal del Velo"
 	if won:
 		return "¡%s ha caído! Vuelve por el portal" % biome.boss_name.get_slice(",", 0)
 	if is_instance_valid(boss) and boss.is_alive():
@@ -145,7 +145,7 @@ func objective() -> String:
 		return "Defiende el %s: oleada %d de 3" % [biome.monoliths[channeling].name, wave]
 	if gate_open:
 		return "Sube la escalinata: %s" % biome.lair
-	return "Purifica los monolitos (%d/2)" % purified.size()
+	return "Purifica los 2 monolitos" if purified.is_empty() else "Purifica el último monolito"
 
 
 # ====================================================================================================

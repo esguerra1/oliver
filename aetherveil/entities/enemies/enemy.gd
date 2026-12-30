@@ -716,8 +716,6 @@ func _crashed(normal: Vector2, wall: bool) -> void:
 	Fx.debris(self, global_position, &"dust", 8, normal, 1.8, 6.0)
 	Fx.debris(self, global_position, data.material, 5, normal, 1.1)
 	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, body_center() - normal * data.radius, 14.0, Color.WHITE, 0.14)
-	if wall:
-		CameraShake.shake(self, 0.16, global_position, 260.0)
 	Sfx.play(&"stone", -6.0, global_position, 1.2)
 
 

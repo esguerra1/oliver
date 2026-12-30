@@ -13,10 +13,6 @@ const BUTTONS: Dictionary[StringName, Array] = {
 	&"race_skill": [Vector2(444, 150), 17.0, true], &"ultimate": [Vector2(462, 183), 15.0, true],
 	&"swap_weapon": [Vector2(346, 252), 13.0, false], &"use_consumable_1": [Vector2(314, 252), 13.0, false],
 	&"use_consumable_2": [Vector2(284, 252), 13.0, false], &"interact": [Vector2(338, 212), 18.0, false],
-	&"inventory": [Vector2(18, 70), 12.0, false], &"talents": [Vector2(46, 70), 12.0, false],
-	&"emote_wheel": [Vector2(74, 70), 12.0, false], &"pause": [Vector2(102, 70), 12.0, false],
-	&"social": [Vector2(130, 70), 12.0, false], &"chat": [Vector2(158, 70), 12.0, false],
-	&"ping": [Vector2(254, 252), 11.0, true],
 }
 const SKILLS: Dictionary[StringName, WeaponData.Slot] = {
 	&"attack": WeaponData.Slot.BASIC, &"skill_1": WeaponData.Slot.SKILL_1, &"skill_2": WeaponData.Slot.SKILL_2,
@@ -29,7 +25,6 @@ const AIM_REACH: float = 46.0
 ## Soltar sobre la X roja, o volver al centro del botón, cancela sin gastar nada.
 const CANCEL_AT := Vector2(396, 116)
 const CANCEL_RADIUS: float = 15.0
-const MENUS: Array[StringName] = [&"inventory", &"talents", &"pause", &"social", &"chat"]
 
 static var active: bool = false
 
@@ -84,7 +79,7 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	var drag := event as InputEventScreenDrag
 	if touch != null:
-		if touch.pressed and (SocialToasts.covers(touch.position) or ui.quick.covers(touch.position)):
+		if touch.pressed and (SocialToasts.covers(touch.position)):
 			return
 		if touch.pressed:
 			_press(touch.index, touch.position)
@@ -117,6 +112,12 @@ func _press(finger: int, at: Vector2) -> void:
 	if ui.wheel.sticky:
 		ui.wheel.tap(ui.player, at)
 		return
+	var menu := ui.top.button_at(at)
+	if menu != &"":
+		ui.toggle(menu)
+		return
+	if ui.steps.tap(at) or ui.tap_guide(at):
+		return
 	var best: StringName = &""
 	var closest := INF
 	for id: StringName in BUTTONS:
@@ -140,10 +141,7 @@ func _press(finger: int, at: Vector2) -> void:
 		_tap_at = at
 		return
 	_fingers[finger] = { "action": best, "at": at, "drag": Vector2.ZERO, "aimed": false, "cancel": false }
-	if best in MENUS:
-		_fingers.erase(finger)
-		ui.toggle(best)
-	elif best == &"interact":
+	if best == &"interact":
 		Input.action_press(&"interact")
 		Input.action_press(&"revive")
 	elif not BUTTONS[best][2]:
@@ -208,9 +206,6 @@ func _process(delta: float) -> void:
 		_axis(&"move_up", -way.y)
 		_axis(&"move_down", way.y)
 	ui.wheel.touch_way = Vector2.INF
-	for finger in _fingers:
-		if _fingers[finger].action == &"emote_wheel":
-			ui.wheel.touch_way = _fingers[finger].drag
 	queue_redraw()
 
 
@@ -229,9 +224,6 @@ func _aim() -> Vector2:
 		if SKILLS.has(info.action) and info.aimed and not info.cancel:
 			_last_way = (info.drag as Vector2).normalized()
 			return player.global_position + _point(info)
-	for finger in _fingers:
-		if _fingers[finger].action == &"ping" and (_fingers[finger].drag as Vector2).length() > 10.0:
-			return player.global_position + (_fingers[finger].drag as Vector2) * 3.2
 	if _manual_left > 0.0:
 		return player.global_position + _manual
 	var best := Vector2.INF
@@ -359,8 +351,6 @@ func _draw_button(id: StringName, down: bool) -> void:
 			var wait := player.weapon_cooldown(other)
 			cooling = float(wait.left) / float(wait.total)
 			text = str(ceili(wait.left)) if wait.left > 0.0 else ""
-		&"ping":
-			edge = Color("#8ff5e4")
 		&"use_consumable_1", &"use_consumable_2":
 			var kind: StringName = &"potion" if id == &"use_consumable_1" else &"ether"
 			icon = ItemDB.icon(kind, true)
@@ -370,20 +360,12 @@ func _draw_button(id: StringName, down: bool) -> void:
 		&"interact":
 			icon = EmoteWheel.icon(&"help")
 			edge = Color("#8df0a0")
-		&"inventory": icon = ItemDB.icon(&"chest", true)
-		&"talents": icon = ItemDB.icon(&"book", true)
-		&"emote_wheel": icon = EmoteWheel.icon(&"laugh")
-		&"social": icon = EmoteWheel.icon(&"friends")
-		&"chat": icon = EmoteWheel.icon(&"chat")
-		&"pause": text = "II"
 	draw_circle(at, radius + 2.0, Color(UiKit.INK, 0.75))
 	draw_circle(at, radius, Color("#2b2340", 0.95 if down else 0.7))
 	draw_arc(at, radius, 0, TAU, 32, Color(edge, 1.0 if down else 0.8), 1.5)
 	if icon != null:
 		var span := icon.get_size() if radius > 11.0 else icon.get_size() * 0.8
 		draw_texture_rect(icon, Rect2((at - span * 0.5).round(), span), false, Color(1, 1, 1, 0.35 if off or cooling > 0.02 else 1.0))
-	if id == &"ping":
-		PingMark.draw_icon(self, at, edge, false)
 	if cooling > 0.02:
 		_shade(at, radius - 1.0, clampf(cooling, 0.0, 1.0))
 		draw_arc(at, radius - 1.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - clampf(cooling, 0.0, 1.0)), 28, UiKit.GOLD, 2.0)

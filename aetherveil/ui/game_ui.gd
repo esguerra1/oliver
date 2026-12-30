@@ -10,6 +10,7 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
 	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"results": [ResultsWindow, "Incursión"],
 	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
+	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"account": [AccountWindow, "Tu cuenta"],
 }
 
 var arena: Arena
@@ -18,10 +19,11 @@ var hud: Hud
 var wheel: EmoteWheel
 var touch: TouchControls
 var cinema: BossCinema
-var social: SocialBar
-var quick: QuickTravel
+var top: TopBar
+var steps: FirstSteps
 
 var _window: GameWindow
+var _guide: GuideCard
 var _window_id: StringName = &""
 var _window_origin: Node2D
 var _layer: Control
@@ -41,13 +43,12 @@ func _ready() -> void:
 	hud = Hud.new()
 	hud.ui = self
 	add_child(hud)
-	social = SocialBar.new()
-	social.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
-	add_child(social)
-	quick = QuickTravel.new()
-	quick.ui = self
-	quick.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
-	add_child(quick)
+	steps = FirstSteps.new()
+	steps.ui = self
+	add_child(steps)
+	top = TopBar.new()
+	top.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
+	add_child(top)
 	wheel = EmoteWheel.new()
 	add_child(wheel)
 	touch = TouchControls.new()
@@ -85,10 +86,11 @@ func _ready() -> void:
 		if busy():
 			close()
 		else:
-			toggle(&"pause"))
+			toggle(&"menu"))
 	Settings.quality_changed.connect(func(tier: int, by_itself: bool) -> void:
 		if by_itself:
 			notice("Gráficos en %s para ir más fluido" % ["Bajo", "Medio", "Alto"][tier]))
+	CloudSave.notice.connect(func(text: String) -> void: notice(text, Color("#8ff5e4")))
 	profile.leveled_up.connect(_on_level_up)
 	profile.story_ready.connect(func(step: Dictionary) -> void:
 		notice("Historia: «%s» cumplido. Habla con Lyra." % step.title, UiKit.GOLD)
@@ -196,11 +198,42 @@ func open_service(service: StringName, node: Node2D) -> void:
 	_window.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
 	_layer.add_child(_window)
 	Sfx.play(&"open", -6.0)
+	steps.opened(service)
+	guide(&"pets" if service == &"inventory" and InventoryWindow.page == 1 else service)
+
+
+## Enseña la tarjeta de ese puesto si es la primera vez.
+func guide(id: StringName) -> void:
+	if not Guides.ALL.has(id) or SaveManager.profile.seen_guides.has(id):
+		return
+	SaveManager.profile.seen_guides[id] = true
+	SaveManager.mark_dirty()
+	_drop_guide()
+	_guide = GuideCard.create(id, _drop_guide)
+	add_child(_guide)
+	# Sin ventana delante (pesca, reliquias) se retira sola: no hay que parar de jugar para cerrarla.
+	if not busy():
+		_guide.create_tween().tween_callback(_drop_guide).set_delay(7.0)
+
+
+## Toque en la tarjeta mientras se juega: la cierra.
+func tap_guide(at: Vector2) -> bool:
+	if not is_instance_valid(_guide) or not _guide.get_global_rect().has_point(at):
+		return false
+	_drop_guide()
+	return true
+
+
+func _drop_guide() -> void:
+	if is_instance_valid(_guide):
+		_guide.queue_free()
+	_guide = null
 
 
 func close() -> void:
 	if _window == null:
 		return
+	_drop_guide()
 	var old := _window
 	_window = null
 	_window_id = &""
@@ -237,6 +270,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_O:
 		toggle(&"social")
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT and not TouchControls.active and not busy():
+		if wheel.sticky:
+			wheel.tap(player, event.position)
+			return
 		inspect_at(event.position)
 
 

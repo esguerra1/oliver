@@ -177,6 +177,7 @@ func _draw() -> void:
 	_draw_player()
 	if not TouchControls.active:
 		_draw_skills()
+	_draw_powers()
 	_draw_allies()
 	_draw_purse()
 	if not ui.busy():
@@ -272,8 +273,27 @@ func _draw_skills() -> void:
 		draw_rect(Rect2(at + Vector2(2, 2), Vector2(18, fill)), Color(0.05, 0.03, 0.1, 0.65))
 
 
+## Bendiciones de la incursión, en fila bajo el retrato.
+func _powers() -> int:
+	return SaveManager.profile.boons.size()
+
+
+func _draw_powers() -> void:
+	var x := 6.0
+	for id in SaveManager.profile.boons:
+		_power(x, ItemDB.icon(Boons.ALL[id].icon, true), UiKit.GOLD)
+		x += 17.0
+
+
+func _power(x: float, icon: Texture2D, color: Color) -> void:
+	draw_rect(Rect2(x, 57, 16, 16), UiKit.INK)
+	draw_rect(Rect2(x + 1, 58, 14, 14), color)
+	draw_rect(Rect2(x + 2, 59, 12, 12), Color("#1d1730"))
+	draw_texture_rect(icon, Rect2(x + 1, 58, 14, 14), false)
+
+
 func _draw_allies() -> void:
-	var y := 62.0 if not TouchControls.active else 88.0
+	var y := 62.0 if _powers() == 0 else 78.0
 	for node in get_tree().get_nodes_in_group(&"players"):
 		var ally := node as PlayerController
 		if ally == player:
@@ -321,9 +341,9 @@ func _draw_run() -> void:
 	if ui.arena == null:
 		return
 	var run := ui.arena.run
-	_text(Vector2(size.x - 6, 12), ui.arena.map.title(), UiKit.GOLD, 1.0)
-	_text(Vector2(size.x - 6, 22), "%s · %s" % [WeatherManager.profile.display_name, DayCycle.label()], UiKit.DIM, 1.0)
-	_text(Vector2(size.x - 6, 33), run.objective(), UiKit.TEXT, 1.0)
+	_text(Vector2(size.x - 76, 12), ui.arena.map.title(), UiKit.GOLD, 1.0)
+	_text(Vector2(size.x - 76, 22), "%s · %s" % [WeatherManager.profile.display_name, DayCycle.label()], UiKit.DIM, 1.0)
+	_text(Vector2(size.x - 6, 36), "Objetivo: " + run.objective(), UiKit.TEXT, 1.0)
 	if not run.active:
 		_draw_story()
 	elif run.is_rift():
@@ -331,8 +351,6 @@ func _draw_run() -> void:
 	var host_away := not multiplayer.is_server() and NetworkManager.is_away(1)
 	if host_away:
 		_text(Vector2(size.x * 0.5, 62), "Esperando al anfitrión…", Color("#ffb35c") if fmod(_time, 1.0) < 0.6 else UiKit.DIM, 0.5, true)
-	for i in SaveManager.profile.boons.size():
-		draw_texture_rect(ItemDB.icon(Boons.ALL[SaveManager.profile.boons[i]].icon, true), Rect2(size.x - 20 - i * 16, 37, 14, 14), false)
 	if NetworkManager.room_code() != "" and not run.active:
 		_text(Vector2(size.x * 0.5, 12), ("Sala: %s" if NetworkManager.room.is_ready else "Sala: %s (conectando…)") % NetworkManager.room_code(), Color("#8ff5e4"), 0.5)
 	if not run.active:
@@ -359,7 +377,7 @@ func _draw_story() -> void:
 		return
 	var done := Story.is_done(SaveManager.profile)
 	var text: String = "¡Listo! Habla con Lyra" if done else step.task + ("" if int(step.count) == 1 else " (%d/%d)" % [SaveManager.profile.chapter_count, step.count])
-	_text(Vector2(size.x - 6, 44), text, Color("#8df0a0") if done else Color("#8ff5e4"), 1.0)
+	_text(Vector2(size.x - 6, 47), text, Color("#8df0a0") if done else Color("#8ff5e4"), 1.0)
 
 
 ## Grieta: el reloj contra tu marca y las dos reglas rotas.

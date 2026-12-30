@@ -12,7 +12,8 @@ var _bag: GridContainer
 var _runes: GridContainer
 var _stats: Label
 var _rune: StringName = &""
-var _page: int = 0
+## 0 equipo, 1 mascotas.
+static var page: int = 0
 var _tabs: HBoxContainer
 var _outfit: HBoxContainer
 var _pets: PetsPage
@@ -47,13 +48,13 @@ func build() -> void:
 func refresh() -> void:
 	UiKit.clear(_tabs)
 	var waiting := profile.eggs.values().any(func(amount: int) -> bool: return amount > 0)
-	_tabs.add_child(UiKit.tabs(["Equipo", "Mascotas" + (" (!)" if waiting else "")], _page, func(i: int) -> void:
-		_page = i
+	_tabs.add_child(UiKit.tabs(["Equipo", "Mascotas" + (" (!)" if waiting else "")], page, func(i: int) -> void:
+		page = i
 		refresh()
 		_center.call_deferred()))
-	_outfit.visible = _page == 0
-	_pets.visible = _page == 1
-	if _page == 1:
+	_outfit.visible = page == 0
+	_pets.visible = page == 1
+	if page == 1:
 		_pets.refresh()
 		return
 	UiKit.clear(_gear)

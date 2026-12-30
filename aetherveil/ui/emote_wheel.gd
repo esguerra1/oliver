@@ -56,6 +56,14 @@ func tick(player: PlayerController, allowed: bool, delta: float) -> void:
 	queue_redraw()
 
 
+## Abierta desde el menú: espera el toque o clic.
+func open_sticky() -> void:
+	sticky = true
+	_open = 0.05
+	_held = 0.0
+	_chosen = -1
+
+
 ## Toque con la rueda fija: elige un gesto o la cierra.
 func tap(player: PlayerController, at: Vector2) -> void:
 	sticky = false

@@ -18,6 +18,7 @@ var _visual: CharacterVisual
 var _clip_left: float = 1.5
 var _time: float = 0.0
 var _social: Button
+var _account: Button
 var _window: GameWindow
 var _motes: Array[Vector3] = []
 
@@ -144,13 +145,37 @@ func _ready() -> void:
 	_social.position = Vector2(8, 236)
 	_social.size = Vector2(64, 22)
 	add_child(_social)
+	if CloudSave.available():
+		_account = UiKit.button("", func() -> void: open_window(&"account"), &"key")
+		_account.position = Vector2(8, 212)
+		add_child(_account)
+		CloudSave.state_changed.connect(_show_account)
+		CloudSave.notice.connect(show_status)
+		_show_account()
+	SaveManager.profile_loaded.connect(_show_profile)
+
+
+## Se ha entrado o salido de una cuenta: otra partida, otros datos.
+func _show_profile() -> void:
+	_name.text = SaveManager.profile.player_name
+	_pick_race(SaveManager.profile.race)
+
+
+func _show_account() -> void:
+	_account.text = "Vinculado" if CloudSave.linked() else "Invitado"
+
+
+## La primera vez se pregunta cómo entrar.
+func welcome() -> void:
+	if CloudSave.must_choose():
+		open_window(&"account")
 
 
 ## Desde el menú solo se abren las ventanas sociales.
 func open_window(id: StringName) -> void:
 	if is_instance_valid(_window):
 		_window.queue_free()
-	if id not in [&"social", &"chat", &"inspect"]:
+	if id not in [&"social", &"chat", &"inspect", &"account"]:
 		return
 	_window = GameUi.SERVICES[id][0].new(GameUi.SERVICES[id][1])
 	_window.profile = SaveManager.profile

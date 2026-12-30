@@ -35,7 +35,11 @@ func _ready() -> void:
 	if WebShell.should_resume():
 		_resume.call_deferred()
 	elif OS.get_cmdline_user_args().is_empty() or "--splash" in OS.get_cmdline_user_args():
-		$UI.add_child(StudioSplash.new())
+		var splash := StudioSplash.new()
+		splash.tree_exited.connect(func() -> void:
+			if menu != null and menu.is_inside_tree():
+				menu.welcome())
+		$UI.add_child(splash)
 
 
 ## Con el celular en vertical no caben los controles: se pide girarlo.

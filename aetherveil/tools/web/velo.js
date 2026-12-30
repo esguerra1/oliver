@@ -134,7 +134,7 @@
 	// Escribir: un campo de verdad arriba de la página. El teclado se abre encima del juego sin cambiar su tamaño.
 	const meta = document.querySelector('meta[name=viewport]');
 	if (meta && !/interactive-widget/.test(meta.content)) meta.content += ', interactive-widget=overlays-content';
-	Velo.ask = (title, text, limit, done) => {
+	Velo.ask = (title, text, limit, secret, done) => {
 		if (Velo.asking) return;
 		Velo.asking = true;
 		const box = document.createElement('div');
@@ -142,6 +142,7 @@
 		box.innerHTML = '<form><label></label><div><input enterkeyhint="send" autocomplete="off" autocapitalize="sentences"><button type="submit">✓</button><button type="button">✕</button></div></form>';
 		const form = box.firstChild, input = form.querySelector('input');
 		form.querySelector('label').textContent = title;
+		if (secret) input.type = 'password';
 		input.maxLength = limit;
 		input.value = text;
 		const end = (value) => { if (!Velo.asking) return; Velo.asking = false; input.blur(); box.remove(); scrollTo(0, 0); const canvas = document.querySelector('canvas'); if (canvas) canvas.focus({ preventScroll: true }); done(value); };

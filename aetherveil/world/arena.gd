@@ -40,7 +40,7 @@ var _traveling: bool = false
 func _ready() -> void:
 	spawner.local_player_spawned.connect(func(player: PlayerController) -> void:
 		map.limit_camera(player.camera)
-		player.camera.reset_smoothing())
+		player.camera.settle())
 	run.finished.connect(func(victory: bool) -> void:
 		if not victory:
 			travel(&"hub"))
@@ -175,7 +175,7 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 	var player := PlayerController.local(self)
 	if player != null:
 		map.limit_camera(player.camera)
-		player.camera.reset_smoothing()
+		player.camera.settle()
 	map_changed.emit(map)
 	# En todos los peers: el servidor busca caminos con ella y cada uno vigila con ella que su jugador no se salga.
 	await get_tree().physics_frame

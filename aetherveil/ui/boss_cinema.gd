@@ -17,8 +17,7 @@ var _epithet: String = ""
 var _tone: Color = UiKit.GOLD
 var _fallen: float = -1.0
 var _time: float = 0.0
-var _camera: Camera2D
-var _home: Vector2
+var _camera: CameraShake
 var _run_id: int = 0
 
 
@@ -44,10 +43,7 @@ func present(boss: Boss) -> void:
 	mouse_filter = MOUSE_FILTER_STOP
 	player.shelter(Boss.INTRO_TIME)
 	_camera = player.camera
-	_home = _camera.position
-	var from := _camera.global_position
-	_camera.top_level = true
-	_camera.global_position = from
+	_camera.held = true
 	var tween := create_tween()
 	tween.tween_property(_camera, ^"global_position", boss.global_position - Vector2(0, 46), PAN_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	Sfx.music(&"boss")
@@ -69,16 +65,14 @@ func finish() -> void:
 	if not is_instance_valid(_camera) or not _camera.is_inside_tree():
 		return
 	var camera := _camera
-	var owner_node := camera.get_parent() as Node2D
 	var start := camera.global_position
 	var tween := create_tween()
 	tween.tween_method(func(t: float) -> void:
-		if is_instance_valid(camera) and camera.top_level:
-			camera.global_position = start.lerp(owner_node.global_position + _home, t), 0.0, 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		if is_instance_valid(camera) and camera.held:
+			camera.global_position = start.lerp(camera.goal(), t), 0.0, 1.0, 0.55).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_callback(func() -> void:
 		if is_instance_valid(camera):
-			camera.top_level = false
-			camera.position = _home)
+			camera.held = false)
 
 
 ## Cartel de victoria.

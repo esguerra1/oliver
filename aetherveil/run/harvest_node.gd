@@ -62,7 +62,6 @@ func _strike(player: PlayerController) -> void:
 	_sprite.scale = Vector2(1.14, 0.88)
 	Fx.debris(self, global_position - Vector2(0, 6), info.chips, 7, player.global_position.direction_to(global_position), 1.0, 14.0)
 	Sfx.play(info.sound, -2.0, global_position, randf_range(0.94, 1.08))
-	CameraShake.shake(self, 0.08, global_position, 200.0)
 
 
 func _gather(player: PlayerController) -> void:

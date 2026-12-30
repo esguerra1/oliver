@@ -58,6 +58,9 @@ var treats: int = 0
 ## Tag, amigos, solicitudes y susurros (véase SocialBook).
 var social: Dictionary = SocialBook.blank()
 var runs_won: int = 0
+## Primeros Pasos hechos (u omitidos) y tarjetas de Guides ya leídas.
+var tutorial_done: bool = false
+var seen_guides: Dictionary[StringName, bool] = {}
 ## Incursión -> mayor dificultad ganada (1 Normal, 2 Corrupto, 3 Cataclismo).
 var cleared: Dictionary[StringName, int] = {}
 var best_time: float = 0.0
@@ -363,7 +366,7 @@ func to_dict() -> Dictionary:
 		"version": 2, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
-		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "cleared": cleared, "best_time": best_time,
+		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "tutorialCompleted": tutorial_done, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
 		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "chapter": chapter, "chapter_count": chapter_count,
 	}
 
@@ -438,6 +441,12 @@ func load_dict(raw: Dictionary) -> void:
 	pet = StringName(str(raw.get("pet", "")))
 	pet = pet if pets.has(pet) else &""
 	runs_won = int(raw.get("runs_won", 0))
+	# Quien ya jugaba antes de los Primeros Pasos no los necesita.
+	tutorial_done = bool(raw.get("tutorialCompleted", runs_won > 0 or level > 2))
+	seen_guides.clear()
+	for id in Guides.ALL:
+		if _dictionary(raw, "seenGuides").get(String(id), false):
+			seen_guides[id] = true
 	cleared.clear()
 	_load_counts(_dictionary(raw, "cleared"), cleared, Biomes.ALL.keys())
 	if runs_won > 0 and cleared.is_empty():

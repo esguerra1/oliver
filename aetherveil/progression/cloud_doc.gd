@@ -8,7 +8,7 @@ const SECTIONS: Dictionary[String, Dictionary] = {
 	"profile": { "nombre": "name", "raza": "race", "nivel": "level", "xp": "xp", "talentos": "talents", "capitulo": "chapter", "capitulo_avance": "chapter_count" },
 	"equipment": { "equipado": "gear", "inventario": "bag", "runas": "runes", "consumibles": "consumables", "comida": "food", "apariencia": "look", "cosmeticos": "cosmetics" },
 	"pets": { "lista": "pets", "activa": "pet", "huevos": "eggs", "golosinas": "treats" },
-	"stats": { "records_grietas": "rift_best", "grietas_cerradas": "rifts_won", "mazmorras_completadas": "runs_won", "mazmorras": "cleared", "mejor_tiempo": "best_time", "contratos": "contracts", "guias": "guides", "tutorialCompleted": "tutorial_done", "saveVersion": "version" },
+	"stats": { "records_grietas": "rift_best", "grietas_cerradas": "rifts_won", "mazmorras_completadas": "runs_won", "mazmorras": "cleared", "mejor_tiempo": "best_time", "contratos": "contracts", "seenGuides": "seenGuides", "tutorialCompleted": "tutorialCompleted", "saveVersion": "version" },
 }
 const COINS: Array[String] = ["ambar_savia", "lagrimas_eter", "fragmentos_cromaticos"]
 

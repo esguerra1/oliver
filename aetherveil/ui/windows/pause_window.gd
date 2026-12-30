@@ -13,6 +13,9 @@ func build() -> void:
 	left.add_child(UiKit.button("Salir al menú", func() -> void:
 		SaveManager.save_game()
 		NetworkManager.leave("")))
+	if CloudSave.available():
+		left.add_child(UiKit.label("Cuenta: Vinculado" if CloudSave.linked() else "Cuenta: Invitado", Color("#8df0a0") if CloudSave.linked() else Color("#ffb35c")))
+		left.add_child(UiKit.button("Ver cuenta" if CloudSave.linked() else "¡Crea una cuenta para no perder tu progreso!", func() -> void: service_wanted.emit(&"account")))
 	left.add_child(UiKit.label("Comerciar con", UiKit.GOLD))
 	var anyone := false
 	for player: PlayerController in ui.get_tree().get_nodes_in_group(&"players"):
@@ -39,7 +42,14 @@ func build() -> void:
 	right.add_child(UiKit.label("Ajustes", UiKit.GOLD))
 	right.add_child(_slider("Música", Settings.music, func(value: float) -> void: Settings.set_music(value)))
 	right.add_child(_slider("Efectos", Settings.effects, func(value: float) -> void: Settings.set_effects(value)))
-	right.add_child(_slider("Temblor", CameraShake.strength, func(value: float) -> void: Settings.set_shake(value)))
+	var calm := UiKit.button("", func() -> void: pass)
+	var show_calm := func() -> void: calm.text = "Reducir sacudida de cámara: %s" % ("no" if CameraShake.strength > 0.5 else "sí" if CameraShake.strength > 0.0 else "quitarla")
+	calm.pressed.connect(func() -> void:
+		# Normal -> reducida -> sin sacudida.
+		Settings.set_shake(Settings.CALM_SHAKE if CameraShake.strength > 0.5 else 0.0 if CameraShake.strength > 0.0 else 1.0)
+		show_calm.call())
+	show_calm.call()
+	right.add_child(calm)
 	if TouchControls.active:
 		var opacity := _slider("Botones", Settings.controls, func(value: float) -> void: Settings.set_controls(value))
 		(opacity.get_child(1) as HSlider).min_value = 0.2
@@ -68,7 +78,7 @@ func build() -> void:
 			show_buzz.call())
 		show_buzz.call()
 		right.add_child(buzz)
-	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú (X cancela)\nToca la cara: gestos\nDoble toque: marcar un punto", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos · G marcar", UiKit.DIM))
+	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú (X cancela)\nDoble toque: marcar un punto", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos · G marcar", UiKit.DIM))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 16)
 	body.add_child(left)

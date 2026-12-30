@@ -112,10 +112,11 @@ static func face(race_id: StringName) -> TextureRect:
 
 ## Campo de texto. En el celular se escribe en uno de la página (WebShell.ask): así el teclado no mueve el juego.
 ## `submit`: aceptar allí equivale a pulsar Intro.
-static func field(hint: String, limit: int, title: String, submit: bool = false) -> LineEdit:
+static func field(hint: String, limit: int, title: String, submit: bool = false, secret: bool = false) -> LineEdit:
 	var node := LineEdit.new()
 	node.placeholder_text = hint
 	node.max_length = limit
+	node.secret = secret
 	node.gui_input.connect(func(event: InputEvent) -> void:
 		var press := event as InputEventMouseButton
 		if press == null or not press.pressed or not TouchControls.active:
@@ -126,7 +127,7 @@ static func field(hint: String, limit: int, title: String, submit: bool = false)
 			node.text = str(answer).left(limit)
 			node.text_changed.emit(node.text)
 			if submit:
-				node.text_submitted.emit(node.text))
+				node.text_submitted.emit(node.text), secret)
 		if asked:
 			node.accept_event()
 			node.release_focus.call_deferred())

@@ -22,7 +22,7 @@ static func show_on(target: Node2D, height: float, amount: float, crit: bool, el
 		Fx.debris(target, target.global_position, &"spark", 8, Vector2.ZERO, 1.3, 16.0)
 		if mine:
 			# Proporcional a lo que ha quitado.
-			CameraShake.shake(target, clampf(0.12 + amount / 400.0, 0.12, 0.45))
+			CameraShake.shake(target, clampf(0.3 + amount / 600.0, 0.3, 0.45))
 			var player := PlayerController.local(target)
 			if player != null:
 				player.crit_stop()

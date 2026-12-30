@@ -268,7 +268,7 @@ func _walk(player: PlayerController, enter: bool) -> void:
 		WeatherManager.indoors = enter
 		player.step_through(ROOM_AT + Vector2(0, ROOMS[_shown.levels.cabin - 1].y * 0.5 - 18) if enter else HomeState.PLOTS[&"cabin"].at + Vector2(0, 24))
 		_frame(player.camera)
-		player.camera.reset_smoothing())
+		player.camera.settle())
 
 
 func _frame(camera: Camera2D) -> void:

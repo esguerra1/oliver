@@ -61,11 +61,11 @@ func random_hex() -> String:
 
 
 ## Pide un texto con un campo de la página, arriba del todo: el teclado del celular no mueve ni tapa el juego.
-func ask(title: String, text: String, limit: int, done: Callable) -> bool:
+func ask(title: String, text: String, limit: int, done: Callable, secret: bool = false) -> bool:
 	if _shell == null:
 		return false
 	_answer = JavaScriptBridge.create_callback(func(args: Array) -> void: done.call(str(args[0]) if not args.is_empty() and args[0] != null else null))
-	_shell.ask(title, text, limit, _answer)
+	_shell.ask(title, text, limit, secret, _answer)
 	return true
 
 

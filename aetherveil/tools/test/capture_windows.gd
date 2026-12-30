@@ -28,7 +28,7 @@ func _run() -> void:
 	main._host(&"hub")
 	await wait(1.8)
 	await snap("hub")
-	for id: StringName in [&"inventory", &"forge", &"shop", &"tavern", &"bazaar", &"talents", &"contracts", &"portal", &"pause", &"social", &"chat"]:
+	for id: StringName in [&"inventory", &"forge", &"shop", &"tavern", &"bazaar", &"talents", &"contracts", &"portal", &"pause", &"social", &"chat", &"menu", &"guides", &"account"]:
 		if main.ui.SERVICES.has(id):
 			main.ui.open_service(id, null)
 			await snap(String(id))

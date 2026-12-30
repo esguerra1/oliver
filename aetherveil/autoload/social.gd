@@ -31,6 +31,7 @@ var state: StringName = &"menu"
 var cooldown: float = 0.0
 
 var _links: Array[Node] = []
+var _listening: String = ""
 var _seen: Dictionary[String, bool] = {}
 var _here_left: float = 0.0
 var _resend_left: float = 5.0
@@ -43,7 +44,8 @@ func _ready() -> void:
 		logs = { &"local": [], &"party": [] }
 		set_state(&"menu"))
 	NetworkManager.session_started.connect(func() -> void: set_state(&"hub"))
-	_introduce.call_deferred()
+	introduce.call_deferred()
+	SaveManager.profile_loaded.connect(_change_person.call_deferred)
 
 
 func _process(delta: float) -> void:
@@ -81,13 +83,14 @@ func book(shelf: String) -> Variant:
 
 
 ## El tag nace la primera vez que se juega con nombre y ya no cambia, aunque cambie el nombre.
-func _introduce() -> void:
+func introduce() -> void:
 	if tag() == "" and _profile().player_name != "":
 		_profile().social.tag = "%s#%04d" % [_profile().player_name.replace("#", ""), randi_range(1, 9999)]
 		_keep()
 	if tag() == "" or not _links.is_empty() or not SaveManager.enabled and _relays() == RELAYS:
 		return
 	# El buzón del servidor PeerJS va por el puerto 443, que ninguna red cierra; los MQTT son el respaldo.
+	_listening = tag()
 	var ways: Array[Node] = [MailLink.new(tag())]
 	for url in _relays():
 		ways.append(MqttLink.new(url))
@@ -103,6 +106,17 @@ func _introduce() -> void:
 		_listen(book("friends")[friend].link)
 	for asked: String in book("sent"):
 		_listen(book("sent")[asked].link)
+
+
+## Otra partida (se entró o salió de una cuenta): los buzones del tag anterior se cierran.
+func _change_person() -> void:
+	if not _links.is_empty() and _listening != tag():
+		for link in _links:
+			link.queue_free()
+		_links.clear()
+		live.clear()
+	introduce()
+	changed.emit()
 
 
 static func _relays() -> Array[String]:
@@ -132,7 +146,7 @@ func card() -> Dictionary:
 
 func set_state(value: StringName) -> void:
 	state = value
-	_introduce()
+	introduce()
 	announce()
 
 
