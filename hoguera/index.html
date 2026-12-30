@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>La Última Hoguera</title>
+<meta name="claude:search" content="Juego de acción y supervivencia por oleadas en pixel art, de noche en un claro del bosque. Se juega en el navegador, con teclado o con el dedo: te mueves, los hechizos salen solos, subes de nivel y mantienes viva una hoguera durante diez oleadas con dos jefes. Del género de los survivors o bullet heaven.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#120d18">
+<style>
+@font-face{font-family:"Jersey 10";src:url(fuentes/jersey-10-latin-400-normal.woff2) format("woff2");font-display:swap}
+:root{--noche:#120d18;--panel:#1d1a33;--borde:#4b4f86;--crema:#fff0cf;--fuego:#ff8a2a;--luz:#ffd34a;--rojo:#e8443c;--cian:#48ccf0}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--noche);color:var(--crema);color-scheme:dark;font-synthesis:none;font:22px/1.15 "Jersey 10",ui-monospace,monospace;overflow:hidden;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{image-rendering:pixelated}
+#juego{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--luz);outline-offset:3px}
+[hidden]{display:none!important}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 2px 0 var(--noche),0 0 6px var(--noche)}
+#xp{height:10px;background:#0b0912;border-bottom:2px solid var(--borde)}
+#xp i,.barra i{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0)}
+#xp i{background:var(--cian)}
+.izq{position:absolute;left:12px;top:20px;width:min(42vw,210px)}
+.fila{display:flex;justify-content:space-between;gap:8px;font-size:20px;line-height:1.2;margin-bottom:3px}
+.barra{height:14px;background:#0b0912;border:2px solid var(--noche);box-shadow:0 0 0 2px var(--borde);margin:0 2px 10px}
+#vida i{background:var(--rojo)}#fuego i{background:var(--fuego)}
+.der{position:absolute;right:12px;top:18px;text-align:right;line-height:1.2}
+.der b{font-size:32px;display:block}
+.der div{pointer-events:auto;display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
+.der button{width:44px;height:44px;background:var(--panel);box-shadow:inset 0 0 0 2px var(--borde);display:grid;place-items:center}
+.der svg{width:22px;height:22px;fill:var(--crema);shape-rendering:crispEdges}
+#armas{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:6px}
+#armas div{position:relative;width:40px;height:40px;background:#1d1a33cc;box-shadow:inset 0 0 0 2px var(--borde)}
+#armas canvas{width:40px;height:40px}
+#armas b{position:absolute;right:3px;bottom:-3px;font-size:20px}
+#jefe{position:absolute;left:50%;bottom:70px;transform:translateX(-50%);width:min(80vw,460px);text-align:center}
+#jefe .barra i{background:#b45cff}
+#aviso{position:absolute;left:0;right:0;top:21%;text-align:center;padding:0 16px;opacity:0;transition:opacity .3s}
+#aviso.ver{opacity:1}
+#aviso b{display:block;font-size:clamp(40px,8vw,62px);line-height:1.05;color:var(--luz)}
+#aviso span{font-size:24px}
+#dedo{position:absolute;width:112px;height:112px;margin:-56px;border:3px solid #fff0cf55;border-radius:50%}
+#dedo i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:#fff0cf88}
+.capa{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;overflow:auto;background:#120d18b8}
+.capa>:first-child{margin-top:auto}.capa>:last-child{margin-bottom:auto}
+h1,h2{margin:0;line-height:1;font-weight:700;text-wrap:balance}
+h1{font-size:clamp(64px,13vw,128px);color:var(--luz);text-shadow:0 4px 0 #b9501f,0 8px 0 var(--noche)}
+h2{font-size:clamp(42px,9vw,62px);color:var(--luz);text-shadow:0 3px 0 #b9501f}
+p{margin:0;max-width:60ch;text-wrap:balance}
+#inicio{background:linear-gradient(#120d1833,#120d1800 40%,#120d18d0);justify-content:space-between}
+#inicio>*{margin:0!important}
+#inicio>div{display:flex;flex-direction:column;align-items:center;gap:14px}
+#inicio>:first-child{padding-top:4vh}
+.boton{background:var(--fuego);color:#2a0f0a;font-size:30px;padding:12px 30px;min-height:52px;box-shadow:inset 0 -5px 0 #b9501f,0 0 0 3px var(--noche)}
+.boton:hover{background:var(--luz)}.boton:active{box-shadow:inset 0 4px 0 #b9501f,0 0 0 3px var(--noche)}
+.boton.dos{background:var(--panel);color:var(--crema);box-shadow:inset 0 0 0 2px var(--borde)}
+.boton:disabled{background:var(--panel);color:var(--crema);box-shadow:inset 0 0 0 2px var(--borde);cursor:default;position:relative}
+.chico{font-size:19px;opacity:.85}
+.chico a{color:inherit}
+#cartas{display:grid;grid-template-columns:repeat(3,minmax(0,220px));gap:14px;justify-content:center;width:100%}
+.carta{background:var(--panel);box-shadow:inset 0 0 0 3px var(--borde);padding:16px 14px;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:230px}
+.carta:hover,.carta:focus-visible{box-shadow:inset 0 0 0 3px var(--luz);background:#2a2650}
+.carta canvas{width:96px;height:96px;background:#120d18}
+.carta b{font-size:27px;line-height:1}.carta em{font-style:normal;color:var(--luz);font-size:20px}.carta span{font-size:21px;line-height:1.05}
+@media(max-width:640px){
+#cartas{grid-template-columns:minmax(0,420px);gap:10px}
+.carta{min-height:0;display:grid;grid-template-columns:72px 1fr;column-gap:12px;row-gap:0;text-align:left;padding:10px;align-items:center}
+.carta canvas{width:72px;height:72px;grid-row:1/4}}
+@media(max-height:460px){.carta{min-height:0;padding:8px}.carta canvas{width:56px;height:56px}.capa{gap:9px;padding:10px}h1{font-size:64px}#jefe{bottom:8px;width:44vw}#inicio>div{gap:8px}}
+</style>
+</head>
+<body>
+<canvas id="juego"></canvas>
+<div id="hud" hidden>
+  <div id="xp"><i></i></div>
+  <div class="izq">
+    <div class="fila"><span>Vida</span><span id="tvida"></span></div><div class="barra" id="vida"><i></i></div>
+    <div class="fila"><span>Hoguera</span><span id="tbrasas"></span></div><div class="barra" id="fuego"><i></i></div>
+  </div>
+  <div class="der"><b id="tola"></b><span id="treloj"></span><br><span id="tnivel"></span>
+    <div><button id="bmudo" aria-label="Silenciar"><svg viewBox="0 0 11 11"><path d="M0 4h2V3h1V2h1V1h1v9H4V9H3V8H2V7H0z"/><path id="ondas" d="M7 3h1v5H7zM9 1h1v9H9z"/></svg></button><button id="bpausa" aria-label="Pausa"><svg viewBox="0 0 11 11"><path d="M2 1h3v9H2zM6 1h3v9H6z"/></svg></button></div></div>
+  <div id="jefe" hidden><span></span><div class="barra"><i></i></div></div>
+  <div id="aviso"><b></b><span></span></div>
+  <div id="dedo" hidden><i></i></div>
+  <div id="armas"></div>
+</div>
+<div id="inicio" class="capa">
+  <div><h1>La Última Hoguera</h1><p>Aguanta diez oleadas en el claro. Los hechizos salen solos: tú muévete.</p></div>
+  <div><button id="jugar" class="boton" disabled>Encendiendo… 0%</button>
+  <p>Muévete con WASD, las flechas o el dedo. Cerca del fuego te curas y pegas más fuerte. Lleva brasas para que no se apague.</p>
+  <p class="chico"><span id="record"></span>Efectos y criaturas de <a href="https://github.com/patch-gg/pixelfx">pixelfx</a> (MIT), de Patch y Hugo Duprez.</p></div>
+</div>
+<div id="subir" class="capa" hidden><h2>¡Subes de nivel!</h2><div id="cartas"></div><p class="chico">Toca una carta o pulsa 1, 2 o 3.</p></div>
+<div id="pausa" class="capa" hidden><h2>Pausa</h2><button id="seguir" class="boton">Seguir</button><button id="dejar" class="boton dos">Empezar de nuevo</button></div>
+<div id="final" class="capa" hidden><h2></h2><p></p><button id="infinito" class="boton">Seguir sin fin</button><button id="otra" class="boton">Jugar otra vez</button></div>
+<script type="module" src="src/juego.js"></script>
+</body>
+</html>
