@@ -53,7 +53,12 @@ func cancel() -> void:
 	queue_free()
 
 
+func _ready() -> void:
+	_cancel_ambient_tint()
+
+
 func _physics_process(delta: float) -> void:
+	_cancel_ambient_tint()
 	_elapsed += delta
 	if not _resolved and _elapsed >= params.windup:
 		_resolve()
@@ -99,6 +104,12 @@ func _inside_cone(body: Node2D) -> bool:
 		return true
 	var local := to_local(body.global_position)
 	return local.length() < 4.0 or absf(local.angle()) <= deg_to_rad(params.angle_degrees) * 0.5
+
+
+## Deshace el tinte del CanvasModulate: el aviso conserva su color con tormenta o de noche.
+func _cancel_ambient_tint() -> void:
+	var tint := WeatherManager.tint * WeatherManager.ambient_tint
+	modulate = Color(1.0 / maxf(tint.r, 0.1), 1.0 / maxf(tint.g, 0.1), 1.0 / maxf(tint.b, 0.1))
 
 
 # --- Dibujo -----------------------------------------------------------------------------------------

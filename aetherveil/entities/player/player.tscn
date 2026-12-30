@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://entities/player/player_controller.gd" id="1"]
 [ext_resource type="Resource" path="res://combat/weapons/aether_scythe.tres" id="2"]
 [ext_resource type="Resource" path="res://combat/weapons/seismic_axe.tres" id="3"]
+[ext_resource type="Script" path="res://core/camera_shake.gd" id="5"]
 [ext_resource type="SpriteFrames" path="res://races/mycelid_frames.tres" id="4"]
 
 [sub_resource type="CircleShape2D" id="shape"]
@@ -58,6 +59,7 @@ animation = &"idle"
 offset = Vector2(0, -20)
 
 [node name="Camera" type="Camera2D" parent="."]
+script = ExtResource("5")
 enabled = false
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0

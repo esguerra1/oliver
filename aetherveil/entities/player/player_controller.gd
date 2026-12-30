@@ -215,7 +215,7 @@ func _move(delta: float) -> void:
 		velocity = _dash_direction * dash_speed
 	else:
 		is_dashing = false
-		var target := input * base_speed * race.speed_multiplier
+		var target := input * base_speed * race.speed_multiplier * WeatherManager.speed_multiplier(race.id)
 		velocity = velocity.move_toward(target, (friction if input.is_zero_approx() else acceleration) * delta)
 
 	var own_velocity := velocity
@@ -342,7 +342,7 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType) -> void:
 ## Servidor. Cura a un jugador en pie; a uno caído hay que reanimarlo.
 func heal(amount: float) -> void:
 	if multiplayer.is_server() and life_state == LifeState.ALIVE:
-		health = minf(max_health(), health + maxf(0.0, amount))
+		health = minf(max_health(), health + maxf(0.0, amount) * WeatherManager.healing_multiplier(race.id))
 
 
 func _server_process(delta: float) -> void:

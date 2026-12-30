@@ -6,6 +6,8 @@ enum DamageType { PHYSICAL, ELEMENTAL }
 
 var damage: float = 0.0
 var type: DamageType = DamageType.PHYSICAL
+## Elemento para reacciones y clima: &"fire", &"ice", &"electric", &"prismatic"... Vacío si no tiene.
+var element: StringName = &""
 var origin: Vector2 = Vector2.ZERO
 var knockback: float = 0.0
 ## Segundos de aturdimiento (micro-stun del Hacha Sísmica).

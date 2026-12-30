@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/vfx/lightning_strike.png" id="1"]
+[ext_resource type="Script" path="res://core/one_shot_fx.gd" id="2"]
+
+[node name="LightningStrike" type="Sprite2D"]
+modulate = Color(1.7, 1.6, 1.25, 1)
+texture = ExtResource("1")
+offset = Vector2(0, -96)
+hframes = 8
+vframes = 6
+script = ExtResource("2")
+fps = 18.0
+frame_count = 46
+first_frame = 11

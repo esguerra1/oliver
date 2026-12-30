@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="WeatherProfile" format=3]
+
+[ext_resource type="Script" path="res://weather/weather_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Ventisca de Sal"
+weight = 2.0
+tint = Color(0.84, 0.94, 1, 1)
+fog_color = Color(0.86, 0.96, 1, 1)
+fog_density = 0.3
+snow = 1.0
+wind = 0.7
+wind_volume = 0.6
+speed_multiplier = 0.9
+speed_immune_races = Array[StringName]([&"cinderforged"])
+duration_by_element = Dictionary[StringName, float]({&"ice": 1.3, &"salt": 1.3})

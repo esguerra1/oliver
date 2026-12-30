@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeatherProfile" format=3]
+
+[ext_resource type="Script" path="res://weather/weather_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Fractura Eléctrica"
+weight = 1.2
+tint = Color(0.56, 0.6, 0.86, 1)
+fog_color = Color(0.3, 0.32, 0.6, 1)
+fog_density = 0.22
+rain = 1.0
+wind = 0.6
+rain_volume = 0.8
+wind_volume = 0.35
+ether_echo_rate = 1.25

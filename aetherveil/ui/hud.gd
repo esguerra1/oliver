@@ -12,6 +12,12 @@ const STATE_TEXT: Dictionary[PlayerController.LifeState, String] = {
 @onready var ultimate_bar: ProgressBar = $Bars/Ultimate
 @onready var weapon_label: Label = $Bars/Weapon
 @onready var state_label: Label = $State
+@onready var weather_label: Label = $Weather
+
+
+func _ready() -> void:
+	WeatherManager.weather_changed.connect(_on_weather_changed)
+	_on_weather_changed(WeatherManager.current)
 
 
 func bind(player: PlayerController) -> void:
@@ -41,3 +47,7 @@ func _on_weapon_swapped(_index: int, weapon: WeaponData) -> void:
 
 func _on_life_state_changed(state: PlayerController.LifeState) -> void:
 	state_label.text = STATE_TEXT[state]
+
+
+func _on_weather_changed(_weather: WeatherManager.WeatherType) -> void:
+	weather_label.text = WeatherManager.profile.display_name

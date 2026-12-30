@@ -23,7 +23,10 @@ func _process(delta: float) -> void:
 
 ## Solo se llama en el servidor (ver TelegraphedAttack).
 func receive_hit(hit: HitInfo) -> void:
-	health = health - hit.damage if health > hit.damage else max_health
+	var damage := hit.damage * WeatherManager.enemy_damage_multiplier(hit.element)
+	health = health - damage if health > damage else max_health
+	if hit.source_peer == 0:
+		return
 	for node in get_tree().get_nodes_in_group(&"players"):
 		var player := node as PlayerController
 		if player.peer_id == hit.source_peer:

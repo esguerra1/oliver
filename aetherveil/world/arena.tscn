@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://entities/training_dummy/training_dummy.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="6"]
 [ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="7"]
+[ext_resource type="PackedScene" path="res://weather/weather_controller.tscn" id="8"]
 
 [sub_resource type="Resource" id="circle"]
 script = ExtResource("7")
@@ -85,3 +86,5 @@ position = Vector2(0, -150)
 script = ExtResource("3")
 attacks = [SubResource("circle"), SubResource("line"), SubResource("cone")]
 impact_fx = ExtResource("6")
+
+[node name="WeatherController" parent="." instance=ExtResource("8")]

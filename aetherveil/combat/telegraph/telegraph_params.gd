@@ -18,6 +18,7 @@ enum Shape { CIRCLE, LINE, CONE }
 @export_flags_2d_physics var target_mask: int = PhysicsLayers.PLAYERS
 @export var damage: float = 20.0
 @export var damage_type: HitInfo.DamageType = HitInfo.DamageType.PHYSICAL
+@export var element: StringName = &""
 @export var knockback: float = 0.0
 @export_range(0.0, 5.0, 0.05, "suffix:s") var stun: float = 0.0
 @export var interrupts: bool = false
@@ -32,7 +33,7 @@ var source_peer: int = 0
 
 const _NET_FIELDS: Array[StringName] = [
 	&"shape", &"windup", &"radius", &"length", &"width", &"angle_degrees", &"target_mask", &"damage",
-	&"damage_type", &"knockback", &"stun", &"interrupts", &"color", &"position", &"rotation", &"source_peer",
+	&"damage_type", &"element", &"knockback", &"stun", &"interrupts", &"color", &"position", &"rotation", &"source_peer",
 ]
 
 
@@ -55,6 +56,7 @@ func to_hit() -> HitInfo:
 	var hit := HitInfo.new()
 	hit.damage = damage
 	hit.type = damage_type
+	hit.element = element
 	hit.origin = position
 	hit.knockback = knockback
 	hit.stun = stun
