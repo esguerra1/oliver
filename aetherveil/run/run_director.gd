@@ -526,6 +526,7 @@ func _victory_fx() -> void:
 		RunTally.record = SaveManager.profile.record_rift(difficulty, RunTally.seconds)
 		RunTally.rift = true
 		SaveManager.profile.track(&"rift")
+	CloudSave.soon()
 	finished.emit(true)
 	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
 		if player.life_state == PlayerController.LifeState.ALIVE:

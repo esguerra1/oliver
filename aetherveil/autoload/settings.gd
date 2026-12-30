@@ -168,3 +168,20 @@ func _store(really: bool) -> void:
 	file.set_value("access", "shake", CameraShake.strength)
 	file.set_value("access", "flashes", CharacterVisual.flashes)
 	file.save(PATH)
+
+
+## Lo que viaja con la cuenta. Los gráficos no: dependen de cada aparato.
+func export() -> Dictionary:
+	return { "musica": music, "efectos": effects, "temblor": CameraShake.strength, "destellos": CharacterVisual.flashes, "botones": controls, "vibracion": haptics, "mantener": hold_to_aim }
+
+
+func adopt(raw: Dictionary) -> void:
+	if raw.is_empty():
+		return
+	set_music(clampf(float(raw.get("musica", music)), 0.0, 1.0), false)
+	set_effects(clampf(float(raw.get("efectos", effects)), 0.0, 1.0), false)
+	set_shake(clampf(float(raw.get("temblor", CameraShake.strength)), 0.0, 1.0), false)
+	set_flashes(bool(raw.get("destellos", CharacterVisual.flashes)), false)
+	haptics = bool(raw.get("vibracion", haptics))
+	hold_to_aim = bool(raw.get("mantener", hold_to_aim))
+	set_controls(float(raw.get("botones", controls)))

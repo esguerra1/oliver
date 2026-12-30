@@ -27,7 +27,7 @@ if result.returncode or "ERROR" in result.stderr:
         sys.exit(1)
 
 page = OUT / "index.html"
-page.write_text(swap(page.read_text(), "</head>", "<script>\n" + (ROOT / "tools/web/velo.js").read_text() + "</script>\n</head>"))
+page.write_text(swap(page.read_text(), "</head>", "".join("<script>\n" + (ROOT / "tools/web" / name).read_text() + "</script>\n" for name in ("velo.js", "CloudSaveManager.js")) + "</head>"))
 
 # El motor duplica el audio entero cada vez que suena y crea un procesador por sonido: en un celular, la pestaña acababa
 # muriendo por memoria. Los búferes se pueden compartir y nadie pregunta por la posición de reproducción.

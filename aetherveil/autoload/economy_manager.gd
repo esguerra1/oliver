@@ -62,5 +62,5 @@ func spend(cost: Dictionary) -> bool:
 		elif int(cost[id]) > 0:
 			SaveManager.profile.currencies[id] -= int(cost[id])
 			currency_changed.emit(id, amount(id), -int(cost[id]))
-	SaveManager.mark_dirty()
+	CloudSave.soon()
 	return true
