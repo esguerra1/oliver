@@ -322,7 +322,109 @@ def log():
     return s.image()
 
 
+def furnace():
+    """Horno de la Forja de Ceniza."""
+    s = Scene(110, seed=2)
+    block(s, -24, 24, 0, 30, 18, 'darkstone', 1, 1)
+    block(s, -16, 16, 30, 42, 12, 'stone', 2, 2)
+    block(s, -9, 9, 42, 64, 8, 'darkstone', 3, 3)
+    block(s, -12, 12, 4, 19, 0, 'ink', 4, 4)
+    for x, h, r in ((-6, 13, 4), (0, 17, 5), (6, 12, 4)):
+        s.rod((x, 5, 9), (x * .7, h, 9), r, 1, 'warm', 30, 90, n=14, dark=-.2)
+    return s.image()
+
+
+def anvil():
+    s = Scene(56, seed=1)
+    s.rod((0, 0, 0), (0, 9, 0), 8, 7, 'trunk', 1, n=12)
+    block(s, -5, 5, 9, 14, 5, 'darkstone', 2, 1)
+    block(s, -12, 11, 14, 20, 8, 'stone', 3, 2)
+    s.rod((11, 17, 0), (18, 18, 0), 3, 1, 'stone', 4, 3, n=10)
+    return s.image()
+
+
+def board():
+    """Tablón de Contratos."""
+    s = Scene(110, seed=1)
+    for x in (-22, 22):
+        s.rod((x, 0, 0), (x, 46, 0), 2.8, 2.6, 'trunk', 1, n=40)
+    block(s, -24, 24, 14, 42, 4, 'trunk', 2, 5)
+    for i, (x, y, w, h, m) in enumerate(((-20, 26, 11, 13, 'stem'), (-6, 29, 10, 10, 'warm'), (7, 24, 13, 15, 'stem'), (-13, 16, 10, 8, 'stem'), (1, 17, 6, 9, 'glow'))):
+        block(s, x, x + w, y, y + h, 0, m, 3 + i, i)
+    for x in (-26, 26):
+        s.rod((0, 54, 2), (x, 43, 2), 3.4, 3.4, 'cloth', 9, 2, n=26)
+    return s.image()
+
+
+def barrel():
+    s = Scene(48, seed=1)
+    for i in range(18):
+        s.ball(0, 1 + i, 0, 7.5 + 2 * math.sin(i / 17 * math.pi), 'trunk', 1)
+    for y in (4, 14):
+        s.ball(0, y, .6, (9.6, 1.4, 9.6), 'stone', 2, .6)
+    s.ball(0, 18.5, 0, (6.6, 1.2, 6.6), 'cloth', 3, 1)
+    return s.image()
+
+
+def table():
+    s = Scene(72, seed=1)
+    for x in (-14, 14):
+        s.rod((x, 0, 4), (x, 11, 4), 2, 2, 'trunk', 1, n=10)
+    s.ball(0, 12, 0, (21, 3, 15), 'trunk', 2, 1)
+    s.ball(0, 14, 0, (20, 1.4, 14), 'cloth', 3, 2)
+    for x, z in ((-9, 3), (7, -2)):
+        s.rod((x, 15, z), (x, 19, z), 2.4, 2.4, 'warm', 4, 4, n=6)
+    s.ball(2, 16, 6, (4, 1.6, 3.4), 'stem', 5, 5)
+    return s.image()
+
+
+def stall():
+    """Puesto del mercader: mostrador con toldo a rayas."""
+    s = Scene(130, foot=108, seed=1)
+    for x in (-30, 30):
+        s.rod((x, 0, -8), (x, 50, -8), 2.4, 2.2, 'trunk', 1, n=40)
+    block(s, -32, 32, 0, 15, 12, 'trunk', 2, 5)
+    for i, (x, m) in enumerate(((-22, 'aether'), (-10, 'warm'), (2, 'glow'), (13, 'coral'), (23, 'mossy'))):
+        s.ball(x, 20, 9, (3.6, 4.6, 3.6), m, 40 + i, 60)
+    for i in range(8):
+        x = -35 + i * 10
+        for j in range(12):
+            u = j / 11
+            s.ball(x, 54 - 13 * u + 5 * math.sin(u * 3), -10 + 30 * u, (5.2, 2.2, 3), 'cloth' if i % 2 else 'stem', 60 + i % 2, 70)
+        s.ball(x, 40, 20, (5, 3.6, 2.4), 'cloth' if i % 2 else 'stem', 60 + i % 2, 71)
+    return s.image()
+
+
+def portal():
+    """Portal del Velo: aro rúnico con el velo dentro."""
+    s = Scene(150, foot=128, seed=1)
+    for i in range(48):
+        a = i / 48 * 6.283
+        x, y = math.cos(a) * 34, 44 + math.sin(a) * 36
+        if y > 6:
+            s.ball(x, y, 0, 6.4 if i % 6 else 8, 'darkstone' if i % 6 else 'stone', 1 + i % 2 + 2 * (i % 6 == 0), 0)
+            if i % 6 == 3:
+                s.ball(x, y, 5.5, 2.2, 'glow', 9, 3, -.4)
+    for i in range(14):
+        a, r = i * 2.4, 5 + i * 1.7
+        s.ball(math.cos(a) * r, 44 + math.sin(a) * r, -5, (11, 11, 2), 'aether' if i % 3 else 'glow', 20, -8, -.2 + .3 * (i % 2))
+    block(s, -46, 46, 0, 6, 16, 'stone', 30, 3)
+    block(s, -36, 36, 6, 11, 10, 'darkstone', 31, 4)
+    return s.image()
+
+
+def root_arch():
+    """Raíz gigante que sale del suelo."""
+    s = Scene(150, foot=128, seed=4)
+    for i in range(40):
+        u = i / 39
+        s.ball(-46 + 92 * u, 5 + 46 * math.sin(u * math.pi) ** .8, 5 * math.sin(u * 5), 9 - 4 * abs(u - .4), 'trunk', 1)
+    moss_on(s, ((-30, 34, 7), (-8, 50, 8), (16, 48, 6), (34, 26, 5)))
+    return s.image()
+
+
 PROPS = dict(
+    furnace=furnace, anvil=anvil, board=board, barrel=barrel, table=table, stall=stall, portal=portal, root_arch=root_arch,
     tree_a=tree('leaf', 1), tree_b=tree('leaf2', 5, 82, 27), tree_coral=tree('coral', 3, 70, 29), tree_violet=tree('violetleaf', 7, 76, 30),
     pine=pine('leaf2', 1), pine_frost=pine('frostleaf', 2), great_tree=great_tree,
     bush=bush('leaf', 1), bush_flower=bush('leaf2', 2, 'coral'), bush_frost=bush('frostleaf', 3), bush_violet=bush('violetleaf', 4, 'glow'),

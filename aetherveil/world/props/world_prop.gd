@@ -44,6 +44,14 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"campfire": { "radius": 11.0, "shadow": 14.0, "glow": Color("#f0953e"), "at": Vector2(0, -8), "size": 1.9 },
 	&"tent": { "radius": 19.0, "shadow": 28.0 },
 	&"crate": { "radius": 9.0, "shadow": 12.0 },
+	&"furnace": { "radius": 20.0, "shadow": 28.0, "tall": true, "glow": Color("#f0953e"), "at": Vector2(0, -12), "size": 1.7 },
+	&"anvil": { "radius": 10.0, "shadow": 14.0 },
+	&"board": { "radius": 7.0, "length": 20.0, "shadow": 0.0, "tall": true },
+	&"barrel": { "radius": 9.0, "shadow": 12.0 },
+	&"table": { "radius": 16.0, "shadow": 22.0, "glow": Color("#f0953e"), "at": Vector2(0, -16), "size": 0.8 },
+	&"stall": { "radius": 12.0, "length": 24.0, "shadow": 0.0, "tall": true },
+	&"portal": { "radius": 9.0, "length": 30.0, "shadow": 0.0, "glow": Color("#8d63e8"), "at": Vector2(0, -44), "size": 2.0 },
+	&"root_arch": { "shadow": 0.0, "tall": true },
 	&"log": { "radius": 6.0, "length": 16.0, "shadow": 0.0 },
 }
 
@@ -119,7 +127,7 @@ func _setup_glow(data: Dictionary) -> void:
 	_glow.modulate = data["glow"]
 	_glow.z_index = 1
 	add_child(_glow)
-	_flicker = 0.10 if kind in [&"campfire", &"lantern"] else 0.0
+	_flicker = 0.10 if kind in [&"campfire", &"lantern", &"furnace"] else 0.0
 
 
 func _process(_delta: float) -> void:

@@ -121,9 +121,28 @@ def columns(yaw):
     yield F.joints(lean=24, hands=((4, 13.5, 11), (-3, 12, 13)), **kneel)                     # 19    revive
     yield F.joints(hip=(0, 4.6, 6), lean=-84, nod=1., feet=((4.4, 3.4, 22), (-4.4, 3.4, 22)),
                    pitch=(60, 60), swing=((-88, 6), (-88, 6)))                                # 20    dead
+    yield strike(-3, LUNGE, (8, 27, -1), (.9, .4, -.4), hip=19.2)                              # 21-24 attack_b: el revés
+    yield strike(9, STANCE, (3, 26, 12), (.65, .05, .85), hip=18.6)
+    yield strike(11, STANCE, (-6, 24, 11), (-.85, -.1, .5), hip=18.4)
+    yield strike(3, STANCE, (-9, 26, 3), (-.95, .2, -.3), hip=19.4)
+    yield strike(-10, STANCE, (-5, 44, -3), (-.1, .7, -.8), hip=21, blade=(0, -.7, -.7))       # 25-29 attack_c: remate por encima
+    yield strike(-12, STANCE, (-3, 48, -1), (0, .85, -.6), hip=21.6, blade=(0, -.6, -.85))
+    yield strike(20, LUNGE, (-2, 33, 15), (0, .35, .95), hip=17.6, blade=(0, -.95, .35))
+    yield strike(26, LUNGE, (-1, 20, 16), (0, -.35, .95), hip=16.2, blade=(0, -.95, -.35))
+    yield strike(18, LUNGE, (-2, 21, 13), (-.15, -.1, .95), hip=17.2, blade=(0, -1, 0))
+    for lean, dip in ((-16, -1.5), (-9, -.8)):                                                 # 30-31 hurt
+        yield carry(F.joints(hip=(0, F.A['hip_y'] + dip, -2), lean=lean, nod=1.3, feet=((5.4, 3.1, -3), (-5, 3.1, 4)), swing=((-34, 40), (0, 10))), yaw, -2)
+    for q in range(4):                                                                         # 32-35 respirar
+        yield idle((0, -.7, -1.4, -.7)[q], yaw)
+    for g, a in (((-6, 32, 9), (-.5, .8, .4)), ((-2, 42, 3), (.3, .7, -.6)), ((-9, 34, -1), (-.3, .9, -.2))):      # 36-38 cambiar de arma
+        yield with_weapon(F.joints(lean=4, feet=STANCE, swing=((20, 60), (0, 10))), g, a, blade=v)
+    for h, lean in (((3, 40, 10), -4), ((2, 45, 8.5), -11)):                                   # 39-40 beber
+        J = carry(F.joints(lean=lean, nod=1.2, feet=STANCE, hands=(h, (-9, 24, 4)), elbow=(1., -.3, .1)), yaw)
+        J['flask'] = J['arm'][0][2]
+        yield J
 
 
-COLUMNS = 21
+COLUMNS = 41
 
 
 # ---------------------------------------------------------------- prendas compartidas
@@ -300,6 +319,8 @@ def race_cell(wear, color):
         R = Raster()
         F.body(R, J, yaw)
         wear(R, J, math.radians(yaw))
+        if 'flask' in J:
+            R.ell(add(J['flask'], (0, 3, 1)), (2.3, 3.2, 2.3), math.radians(yaw), 190, 'cap', 1.5)
         o, part, _ = R.draw(yaw in (0, 180))
         eyes(o, part, J, yaw, color)
         return o
@@ -337,10 +358,17 @@ def save(folder, name, o):
     print(os.path.relpath(path), '%d x %d' % (o.shape[1], o.shape[0]))
 
 
-if __name__ == '__main__':
-    for name, (wear, skin, under, color) in RACES.items():
+def build(name):
+    if name in RACES:
+        wear, skin, under, color = RACES[name]
         F.MAT['skin'] = [F.hx(c) for c in skin.split()]
         F.MAT['teal'] = F.MAT[under]
         save('characters', name, sheet(race_cell(wear, color)))
-    for name, put in WEAPONS.items():
-        save('weapons', name, sheet(weapon_cell(put)))
+    else:
+        save('weapons', name, sheet(weapon_cell(WEAPONS[name])))
+
+
+if __name__ == '__main__':
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor() as pool:
+        list(pool.map(build, [*RACES, *WEAPONS]))
