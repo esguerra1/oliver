@@ -1,0 +1,108 @@
+class_name ItemDB
+extends RefCounted
+## Catálogo de armas, equipo, runas, sets y consumibles. Por la red y al disco viajan ids, nunca Resources.
+
+enum Rarity { COMMON, RARE, EPIC, CORRUPT, MYTHIC }
+
+const RARITY_NAMES: Array[String] = ["Común", "Raro", "Épico", "Corrupto", "Mítico"]
+const RARITY_COLORS: Array[Color] = [Color("#d8d6e6"), Color("#6fdc7a"), Color("#5fa8ff"), Color("#b968ec"), Color("#ffc84a")]
+const RARITY_POWER: Array[float] = [1.0, 1.45, 2.0, 2.7, 3.1]
+const RARITY_SOCKETS: Array[int] = [0, 1, 1, 2, 2]
+const RARITY_VALUE: Array[int] = [12, 35, 90, 160, 320]
+const MAX_UPGRADE: int = 10
+
+## Se carga al primer uso: con preload habría un ciclo (arma → habilidad → jugador → catálogo → arma).
+static var WEAPONS: Dictionary[StringName, WeaponData] = {}:
+	get:
+		if WEAPONS.is_empty():
+			for id: StringName in [&"aether_scythe", &"seismic_axe", &"prismatic_staff"]:
+				WEAPONS[id] = load("res://combat/weapons/%s.tres" % id)
+		return WEAPONS
+const SETS: Dictionary[StringName, Dictionary] = {
+	&"bark": { "name": "Corteza Viva", "stats": { &"health": 0.15, &"regen": 1.5 } },
+	&"ash": { "name": "Ceniza Voraz", "stats": { &"power": 0.10, &"crit": 0.10 } },
+	&"salt": { "name": "Sal Abisal", "stats": { &"haste": 0.12, &"healing": 0.20 } },
+}
+## Consumibles: precio en ámbar y curación (parte de la vida) o carga de Ultimate.
+const CONSUMABLES: Dictionary[StringName, Dictionary] = {
+	&"potion": { "name": "Poción de Vida", "icon": &"potion", "price": 25, "heal": 0.40, "ult": 0.0, "text": "Recupera el 40% de la vida." },
+	&"ether": { "name": "Frasco de Éter", "icon": &"ether", "price": 45, "heal": 0.0, "ult": 40.0, "text": "Carga 40 puntos de Ultimate." },
+}
+const FOODS: Dictionary[StringName, Dictionary] = {
+	&"stew": { "name": "Estofado de bestia", "icon": &"food_stew", "price": 60, "stats": { &"power": 0.10 } },
+	&"pie": { "name": "Empanada de raíz", "icon": &"food_pie", "price": 60, "stats": { &"health": 0.15 } },
+	&"berry": { "name": "Moras del Velo", "icon": &"food_berry", "price": 60, "stats": { &"speed": 0.08, &"haste": 0.05 } },
+	&"mush": { "name": "Seta de la suerte", "icon": &"food_mush", "price": 90, "stats": { &"luck": 0.35 } },
+}
+const FOOD_SECONDS: float = 900.0
+## Cosméticos: se pagan con fragmentos cromáticos y no cambian el combate.
+const TRAILS: Dictionary[StringName, Dictionary] = {
+	&"aether": { "name": "Estela de éter", "color": Color("#73d9ff"), "price": 0 },
+	&"ember": { "name": "Estela de ascuas", "color": Color("#ff9a3d"), "price": 15 },
+	&"spore": { "name": "Estela de esporas", "color": Color("#f29bc8"), "price": 15 },
+	&"gold": { "name": "Estela dorada", "color": Color("#ffe27a"), "price": 40 },
+}
+const PETS: Dictionary[StringName, Dictionary] = {
+	&"": { "name": "Sin mascota", "price": 0 },
+	&"pet_spore": { "name": "Esporín", "price": 25 },
+	&"pet_moth": { "name": "Polilla de éter", "price": 40 },
+	&"pet_beast": { "name": "Cachorro sapro", "price": 60 },
+}
+
+static var ITEMS: Dictionary[StringName, ItemData] = _build_items()
+static var RUNES: Dictionary[StringName, RuneData] = _build_runes()
+
+
+static func _build_items() -> Dictionary[StringName, ItemData]:
+	var S := ItemData.Slot
+	var list: Array[ItemData] = [
+		ItemData.make(&"scythe", "Guadaña de Éter", S.WEAPON, &"scythe", { &"power": 0.06, &"crit": 0.02 }),
+		ItemData.make(&"axe", "Hacha Sísmica", S.WEAPON, &"axe", { &"power": 0.08 }),
+		ItemData.make(&"staff", "Báculo Prismático", S.WEAPON, &"staff", { &"power": 0.05, &"element": 0.05 }),
+		ItemData.make(&"chest_plain", "Coraza de viajero", S.CHEST, &"chest_plain", { &"health": 0.05 }),
+		ItemData.make(&"chest_bark", "Coraza de Corteza", S.CHEST, &"chest_bark", { &"health": 0.08, &"armor": 0.02 }, &"bark"),
+		ItemData.make(&"chest_ash", "Coraza de Ceniza", S.CHEST, &"chest_ash", { &"health": 0.04, &"power": 0.04 }, &"ash"),
+		ItemData.make(&"chest_salt", "Coraza de Sal", S.CHEST, &"chest_salt", { &"health": 0.05, &"haste": 0.03 }, &"salt"),
+		ItemData.make(&"cape_plain", "Capa raída", S.CAPE, &"cape_plain", { &"speed": 0.02 }),
+		ItemData.make(&"cape_bark", "Manto de raíces", S.CAPE, &"cape_bark", { &"armor": 0.03, &"regen": 0.3 }, &"bark"),
+		ItemData.make(&"cape_ash", "Manto de ascuas", S.CAPE, &"cape_ash", { &"crit": 0.03, &"crit_damage": 0.08 }, &"ash"),
+		ItemData.make(&"cape_salt", "Manto abisal", S.CAPE, &"cape_salt", { &"speed": 0.02, &"dash": 0.05 }, &"salt"),
+		ItemData.make(&"nexus_plain", "Nexo apagado", S.NEXUS, &"nexus_plain", { &"ult": 0.05 }),
+		ItemData.make(&"nexus_bark", "Nexo de Corteza", S.NEXUS, &"nexus_bark", { &"health": 0.04, &"thorns": 0.06 }, &"bark"),
+		ItemData.make(&"nexus_ash", "Nexo Voraz", S.NEXUS, &"nexus_ash", { &"lifesteal": 0.01, &"power": 0.03 }, &"ash"),
+		ItemData.make(&"nexus_salt", "Nexo Abisal", S.NEXUS, &"nexus_salt", { &"healing": 0.06, &"ult": 0.06 }, &"salt"),
+		ItemData.make(&"nexus_prism", "Nexo del Velo", S.NEXUS, &"nexus_prism", { &"element": 0.08, &"area": 0.03, &"luck": 0.05 }),
+	]
+	var table: Dictionary[StringName, ItemData] = {}
+	for item in list:
+		table[item.id] = item
+	table[&"scythe"].weapon_id = &"aether_scythe"
+	table[&"axe"].weapon_id = &"seismic_axe"
+	table[&"staff"].weapon_id = &"prismatic_staff"
+	return table
+
+
+static func _build_runes() -> Dictionary[StringName, RuneData]:
+	var list: Array[RuneData] = [
+		RuneData.make(&"echo", "Runa de Eco", &"rune_echo", Color("#8ff5e4"), { &"echo_hit": 0.18 }, "18% de repetir el golpe con la mitad del daño."),
+		RuneData.make(&"blood", "Runa de Sangre", &"rune_blood", Color("#ff6b6b"), { &"lifesteal": 0.03 }, "Roba el 3% del daño como vida."),
+		RuneData.make(&"gravity", "Runa de Gravedad", &"rune_gravity", Color("#b968ec"), { &"gravity": 1.0 }, "Tus habilidades atraen a los enemigos."),
+		RuneData.make(&"rescue", "Runa de Rescate", &"rune_rescue", Color("#6fdc7a"), { &"rescue": 0.5, &"armor": 0.03 }, "Reanimas un 50% más rápido y resistes algo más."),
+		RuneData.make(&"haste", "Runa de Celeridad", &"rune_haste", Color("#ff8fb8"), { &"haste": 0.05, &"speed": 0.03 }, "Habilidades y pasos más rápidos."),
+		RuneData.make(&"ember", "Runa de Brasa", &"rune_ember", Color("#ff9a3d"), { &"crit": 0.04, &"crit_damage": 0.10 }, "Críticos más frecuentes y dolorosos."),
+	]
+	var table: Dictionary[StringName, RuneData] = {}
+	for rune in list:
+		table[rune.id] = rune
+	return table
+
+
+static var _icons: Dictionary[String, Texture2D] = {}
+
+
+## Se guardan aquí: dibujar una textura que nadie retiene la pinta en blanco.
+static func icon(icon_id: StringName, small: bool = false) -> Texture2D:
+	var path := "res://assets/icons/%s%s.png" % ["small/" if small else "", icon_id]
+	if not _icons.has(path):
+		_icons[path] = load(path)
+	return _icons[path]

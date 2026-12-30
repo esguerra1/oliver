@@ -1,99 +1,155 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="1"]
-[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="2"]
-[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="3"]
-[ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="4"]
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
 [ext_resource type="Texture2D" path="res://assets/weapons/prismatic_staff.png" id="sheet"]
 
-[sub_resource type="Resource" id="t0"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r0"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(0.75, 0.6, 1, 1)
+color = Color(0.79, 0.65, 1, 1)
 shape = 0
 windup = 0.18
-radius = 20.0
-damage = 16.0
+radius = 22.0
+damage = 14.0
 damage_type = 1
 element = &"prismatic"
+knockback = 50.0
+fx = &"flash"
+show_area = false
 
-[sub_resource type="Resource" id="s0"]
-script = ExtResource("2")
-telegraph = SubResource("t0")
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.79, 0.65, 1, 1)
+shape = 0
+windup = 0.18
+radius = 22.0
+damage = 15.0
+damage_type = 1
+element = &"prismatic"
+knockback = 50.0
+fx = &"flash"
+show_area = false
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.79, 0.65, 1, 1)
+shape = 0
+windup = 0.24
+radius = 40.0
+damage = 28.0
+damage_type = 1
+element = &"prismatic"
+knockback = 190.0
+stun = 0.15
+fx = &"flash"
+show_area = false
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("s")
 id = &"staff_basic"
 display_name = "Destello"
-cooldown = 0.5
-lock_time = 0.1
+icon = &"basic_staff"
+cooldown = 0.38
+lock_time = 0.12
 cast_range = 200.0
+bolt = true
+sound = &"spell"
+combo = Array[ExtResource("t")]([SubResource("r0"), SubResource("r1"), SubResource("r2")])
 
-[sub_resource type="Resource" id="t1"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(0.75, 0.6, 1, 1)
+color = Color(0.79, 0.65, 1, 1)
 shape = 0
-windup = 1.0
-radius = 62.0
-damage = 52.0
+windup = 0.35
+radius = 26.0
+damage = 15.0
 damage_type = 1
 element = &"prismatic"
+fx = &"needles"
 
-[sub_resource type="Resource" id="s1"]
-script = ExtResource("2")
-telegraph = SubResource("t1")
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("s")
 id = &"needle_rain"
 display_name = "Lluvia de Agujas"
-cooldown = 7
-lock_time = 0.25
+icon = &"staff_1"
+description = "Ocho agujas de cristal caen sobre la zona."
+cooldown = 7.0
+lock_time = 0.3
 cast_range = 220.0
+action = &"shout"
+sound = &"spell_2"
+repeats = 8
+interval = 0.11
+scatter = 48.0
+telegraph = SubResource("r4")
 
-[sub_resource type="Resource" id="t2"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(0.75, 0.6, 1, 1)
+color = Color(0.79, 0.65, 1, 1)
 shape = 0
-windup = 0.2
-radius = 60.0
-damage = 10.0
+windup = 0.22
+radius = 62.0
+damage = 12.0
 damage_type = 1
-element = &"prismatic"
+element = &"light"
+knockback = 170.0
+show_area = false
 
-[sub_resource type="Resource" id="s2"]
-script = ExtResource("2")
-telegraph = SubResource("t2")
+[sub_resource type="Resource" id="r7"]
+script = ExtResource("s")
 id = &"vital_bond"
 display_name = "Vínculo Vital"
-cooldown = 10
-lock_time = 0.2
-cast_range = 0.0
+icon = &"staff_2"
+description = "Curas a los aliados cercanos y a ti, y golpeas alrededor."
+cooldown = 10.0
+lock_time = 0.3
+action = &"cast"
+sound = &"gem_2"
+heal = 26.0
+support_radius = 130.0
+telegraph = SubResource("r6")
 
-[sub_resource type="Resource" id="t3"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r8"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(0.75, 0.6, 1, 1)
+color = Color(0.79, 0.65, 1, 1)
 shape = 0
-windup = 0.8
-radius = 100.0
-damage = 120.0
+windup = 0.75
+radius = 104.0
+damage = 125.0
 damage_type = 1
 element = &"prismatic"
+stun = 0.6
+interrupts = true
+fx = &"prism"
 
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("2")
-telegraph = SubResource("t3")
-impact_fx = ExtResource("4")
+[sub_resource type="Resource" id="r9"]
+script = ExtResource("s")
 id = &"staff_ult"
 display_name = "Prisma Total"
-cooldown = 1
-lock_time = 0.5
+icon = &"staff_ult"
+description = "Un prisma estalla en todos los colores."
+cooldown = 1.0
+lock_time = 0.7
 cast_range = 240.0
+action = &"shout"
+sound = &"spell_2"
+telegraph = SubResource("r8")
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("w")
 id = &"prismatic_staff"
 display_name = "Báculo Prismático"
+color = Color(0.79, 0.65, 1, 1)
 sheet = ExtResource("sheet")
-basic_attack = SubResource("s0")
-skill_1 = SubResource("s1")
-skill_2 = SubResource("s2")
-ultimate = SubResource("s3")
+basic_attack = SubResource("r3")
+skill_1 = SubResource("r5")
+skill_2 = SubResource("r7")
+ultimate = SubResource("r9")
 ultimate_element = &"light"

@@ -1,100 +1,154 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="1"]
-[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="2"]
-[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="3"]
-[ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="4"]
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
 [ext_resource type="Texture2D" path="res://assets/weapons/seismic_axe.png" id="sheet"]
 
-[sub_resource type="Resource" id="t0"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r0"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(1, 0.62, 0.25, 1)
+color = Color(1, 0.66, 0.3, 1)
 shape = 2
-windup = 0.2
+windup = 0.15
 radius = 48.0
-angle_degrees = 100.0
-damage = 26.0
-stun = 0.2
+angle_degrees = 110.0
+damage = 23.0
+knockback = 150.0
+stun = 0.12
+show_area = false
 
-[sub_resource type="Resource" id="s0"]
-script = ExtResource("2")
-telegraph = SubResource("t0")
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.66, 0.3, 1)
+shape = 2
+windup = 0.15
+radius = 48.0
+angle_degrees = 110.0
+damage = 25.0
+knockback = 150.0
+stun = 0.12
+show_area = false
+
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.66, 0.3, 1)
+shape = 2
+windup = 0.24
+radius = 58.0
+angle_degrees = 95.0
+damage = 46.0
+knockback = 330.0
+stun = 0.35
+interrupts = true
+fx = &"slam"
+show_area = false
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("s")
 id = &"axe_basic"
 display_name = "Golpe pesado"
-cooldown = 0.8
-lock_time = 0.25
-cast_range = 0.0
+icon = &"basic_axe"
+cooldown = 0.56
+lock_time = 0.24
+slash = true
+step_force = 135.0
+action_speed = 0.8
+combo = Array[ExtResource("t")]([SubResource("r0"), SubResource("r1"), SubResource("r2")])
 
-[sub_resource type="Resource" id="t1"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(1, 0.62, 0.25, 1)
+color = Color(1, 0.66, 0.3, 1)
 shape = 0
 windup = 0.45
-radius = 58.0
-damage = 40.0
+radius = 60.0
+damage = 42.0
 stun = 0.6
-knockback = 160.0
+knockback = 260.0
 interrupts = true
+fx = &"slam"
 
-[sub_resource type="Resource" id="s1"]
-script = ExtResource("2")
-telegraph = SubResource("t1")
-impact_fx = ExtResource("4")
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("s")
 id = &"crater_leap"
 display_name = "Salto de Cráter"
-cooldown = 8
-lock_time = 0.4
-cast_range = 110.0
+icon = &"axe_1"
+description = "Saltas al punto elegido y lo revientas. Corta el ataque de un jefe."
+cooldown = 8.0
+lock_time = 0.55
+cast_range = 115.0
+motion = 1
+leap_height = 52.0
+sound = &"swing_3"
+telegraph = SubResource("r4")
 
-[sub_resource type="Resource" id="t2"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(1, 0.62, 0.25, 1)
+color = Color(1, 0.66, 0.3, 1)
 shape = 0
 windup = 0.25
-radius = 90.0
+radius = 95.0
 damage = 8.0
+knockback = -90.0
+show_area = false
 
-[sub_resource type="Resource" id="s2"]
-script = ExtResource("2")
-telegraph = SubResource("t2")
+[sub_resource type="Resource" id="r7"]
+script = ExtResource("s")
 id = &"iron_taunt"
 display_name = "Provocación Férrea"
-cooldown = 12
-lock_time = 0.3
-cast_range = 0.0
+icon = &"axe_2"
+description = "Los enemigos cercanos te atacan a ti y ganas un escudo."
+cooldown = 12.0
+lock_time = 0.35
+action = &"shout"
+sound = &"growl"
+taunt_time = 4.0
+support_radius = 130.0
+shield = 45.0
+shield_time = 6.0
+telegraph = SubResource("r6")
 
-[sub_resource type="Resource" id="t3"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r8"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(1, 0.62, 0.25, 1)
+color = Color(1, 0.66, 0.3, 1)
 shape = 1
-windup = 0.7
-length = 240.0
-width = 60.0
-damage = 130.0
+windup = 0.6
+length = 250.0
+width = 66.0
+damage = 135.0
 stun = 1.0
+knockback = 200.0
 interrupts = true
+element = &"earth"
+damage_type = 1
+fx = &"fissure"
 
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("2")
-telegraph = SubResource("t3")
-impact_fx = ExtResource("4")
+[sub_resource type="Resource" id="r9"]
+script = ExtResource("s")
 id = &"axe_ult"
 display_name = "Falla Tectónica"
-cooldown = 1
-lock_time = 0.6
-cast_range = 0.0
+icon = &"axe_ult"
+description = "Partes el suelo en una grieta de fuego."
+cooldown = 1.0
+lock_time = 0.8
+action = &"attack_c"
+action_speed = 0.55
+sound = &"growl"
+telegraph = SubResource("r8")
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("w")
 id = &"seismic_axe"
 display_name = "Hacha Sísmica"
+color = Color(1, 0.66, 0.3, 1)
 sheet = ExtResource("sheet")
-basic_attack = SubResource("s0")
-skill_1 = SubResource("s1")
-skill_2 = SubResource("s2")
-ultimate = SubResource("s3")
+basic_attack = SubResource("r3")
+skill_1 = SubResource("r5")
+skill_2 = SubResource("r7")
+ultimate = SubResource("r9")
 ultimate_element = &"earth"

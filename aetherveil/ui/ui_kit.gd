@@ -1,0 +1,138 @@
+class_name UiKit
+extends RefCounted
+## Tema y piezas de interfaz. Todo se construye por código sobre 480x270: una sola fuente de estilo.
+
+const FONT: FontFile = preload("res://assets/fonts/tiny5.ttf")
+const TITLE_FONT: FontFile = preload("res://assets/fonts/jersey10.ttf")
+const INK := Color("#17101f")
+const TEXT := Color("#efe6ff")
+const DIM := Color("#a99fc4")
+const GOLD := Color("#ffd98a")
+
+static var _theme: Theme
+
+
+static func box(path: String, margin: int, padding: int) -> StyleBoxTexture:
+	var style := StyleBoxTexture.new()
+	style.texture = load("res://assets/ui/%s.png" % path)
+	style.set_texture_margin_all(margin)
+	style.set_content_margin_all(padding)
+	return style
+
+
+static func theme() -> Theme:
+	if _theme != null:
+		return _theme
+	_theme = Theme.new()
+	_theme.default_font = FONT
+	_theme.default_font_size = 8
+	_theme.set_stylebox(&"panel", &"PanelContainer", box("panel", 5, 7))
+	for state: Array in [["normal", "button"], ["hover", "button_hover"], ["pressed", "button_pressed"], ["disabled", "button_disabled"]]:
+		var style := box(state[1], 4, 4)
+		style.content_margin_top = 2
+		style.content_margin_bottom = 2
+		_theme.set_stylebox(state[0], &"Button", style)
+		_theme.set_stylebox(state[0], &"OptionButton", style)
+	_theme.set_stylebox(&"focus", &"Button", StyleBoxEmpty.new())
+	_theme.set_stylebox(&"focus", &"LineEdit", box("button_hover", 4, 4))
+	_theme.set_stylebox(&"normal", &"LineEdit", box("slot", 4, 4))
+	_theme.set_color(&"font_color", &"Label", TEXT)
+	_theme.set_color(&"font_color", &"Button", TEXT)
+	_theme.set_color(&"font_hover_color", &"Button", GOLD)
+	_theme.set_color(&"font_pressed_color", &"Button", GOLD)
+	_theme.set_color(&"font_disabled_color", &"Button", Color("#6f668a"))
+	_theme.set_color(&"font_color", &"LineEdit", TEXT)
+	_theme.set_constant(&"separation", &"VBoxContainer", 3)
+	_theme.set_constant(&"separation", &"HBoxContainer", 4)
+	_theme.set_constant(&"h_separation", &"GridContainer", 2)
+	_theme.set_constant(&"v_separation", &"GridContainer", 2)
+	var track := StyleBoxFlat.new()
+	track.bg_color = INK
+	track.content_margin_top = 3
+	track.content_margin_bottom = 3
+	_theme.set_stylebox(&"slider", &"HSlider", track)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color("#8d7bd8")
+	_theme.set_stylebox(&"grabber_area", &"HSlider", fill)
+	_theme.set_stylebox(&"grabber_area_highlight", &"HSlider", fill)
+	var knob := load("res://assets/ui/fill.png")
+	for kind: StringName in [&"grabber", &"grabber_highlight", &"grabber_disabled"]:
+		_theme.set_icon(kind, &"HSlider", knob)
+	return _theme
+
+
+static func label(text: String, color: Color = TEXT, title: bool = false) -> Label:
+	var node := Label.new()
+	node.text = text
+	node.add_theme_color_override(&"font_color", color)
+	if title:
+		node.add_theme_font_override(&"font", TITLE_FONT)
+		node.add_theme_font_size_override(&"font_size", 20)
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
+
+
+static func paragraph(text: String, width: float, color: Color = DIM) -> Label:
+	var node := label(text, color)
+	node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	node.custom_minimum_size.x = width
+	return node
+
+
+static func button(text: String, action: Callable, icon: StringName = &"") -> Button:
+	var node := Button.new()
+	node.text = text
+	node.focus_mode = Control.FOCUS_NONE
+	if icon != &"":
+		node.icon = ItemDB.icon(icon, true)
+	node.pressed.connect(func() -> void:
+		Sfx.play(&"ui", -8.0)
+		action.call())
+	# Los botones responden al ratón con un pequeño rebote.
+	node.mouse_entered.connect(func() -> void:
+		node.pivot_offset = node.size * 0.5
+		var tween := node.create_tween()
+		tween.tween_property(node, ^"scale", Vector2(1.05, 1.1), 0.05)
+		tween.tween_property(node, ^"scale", Vector2.ONE, 0.09))
+	return node
+
+
+static func icon(id: StringName, small: bool = true) -> TextureRect:
+	var node := TextureRect.new()
+	node.texture = ItemDB.icon(id, small)
+	node.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
+
+
+## Precio con iconos: { moneda: cantidad }. En rojo lo que no alcanza.
+static func price(cost: Dictionary) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override(&"separation", 1)
+	for id: StringName in cost:
+		if int(cost[id]) <= 0:
+			continue
+		row.add_child(icon(EconomyManager.INFO[id].icon))
+		row.add_child(label(str(cost[id]), EconomyManager.INFO[id].color if EconomyManager.amount(id) >= int(cost[id]) else Color("#ff6b6b")))
+	return row
+
+
+static func row(children: Array) -> HBoxContainer:
+	var node := HBoxContainer.new()
+	for child: Control in children:
+		child.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		node.add_child(child)
+	return node
+
+
+static func space() -> Control:
+	var node := Control.new()
+	node.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
+
+
+static func clear(node: Node) -> void:
+	for child in node.get_children():
+		node.remove_child(child)
+		child.queue_free()

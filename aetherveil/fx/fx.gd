@@ -1,0 +1,332 @@
+class_name Fx
+extends RefCounted
+## Puerta única a los efectos. Quien juega dice QUÉ pasa (tajo, impacto, curación); aquí se decide cómo se ve y suena.
+## Todo es local y sin autoridad: cada peer pinta lo suyo a partir del mismo golpe.
+
+const OVER_GROUP: StringName = &"fx_over"
+const GLOW: Texture2D = preload("res://assets/world/glow.png")
+const GLOW_MATERIAL: CanvasItemMaterial = preload("res://world/shaders/glow.tres")
+const ELEMENT_COLORS: Dictionary[StringName, Color] = {
+	&"": Color("#fff2b8"), &"fire": Color("#ff9a3d"), &"water": Color("#7ff0ff"), &"ice": Color("#bff6ff"), &"spore": Color("#f29bc8"),
+	&"prismatic": Color("#c9a6ff"), &"shadow": Color("#8d63e8"), &"earth": Color("#ffb35c"), &"electric": Color("#fff27a"), &"light": Color("#fff6d8"),
+}
+const ELEMENT_DEBRIS: Dictionary[StringName, StringName] = {
+	&"": &"spark", &"fire": &"ember", &"water": &"water", &"ice": &"frost", &"spore": &"spore", &"prismatic": &"ether",
+	&"shadow": &"shadow", &"earth": &"stone", &"electric": &"spark", &"light": &"spark",
+}
+
+
+## Capa por debajo de los personajes (suelo) y por encima.
+static func under(context: Node) -> Node2D:
+	return context.get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP) as Node2D
+
+
+static func over(context: Node) -> Node2D:
+	return context.get_tree().get_first_node_in_group(OVER_GROUP) as Node2D
+
+
+static func debris(context: Node, at: Vector2, material: StringName, amount: int, direction: Vector2 = Vector2.ZERO, force: float = 1.0, height: float = 12.0) -> void:
+	var field := DebrisField.of(context)
+	if field != null:
+		field.burst(at, material, amount, direction, force, height)
+
+
+static func pulse(context: Node, kind: PulseFx.Kind, at: Vector2, radius: float, color: Color, duration: float = 0.4, follow: Node2D = null, on_ground: bool = false) -> PulseFx:
+	var layer := under(context) if on_ground else over(context)
+	if layer == null:
+		return null
+	var fx := PulseFx.new()
+	fx.kind = kind
+	fx.position = at
+	fx.radius = radius
+	fx.color = color
+	fx.duration = duration
+	fx.follow = follow
+	layer.add_child(fx)
+	return fx
+
+
+static func sheet(context: Node, id: StringName, at: Vector2, size: float = 1.0, tint: Color = Color.WHITE, speed: float = 70.0, on_ground: bool = false) -> SheetFx:
+	var layer := under(context) if on_ground else over(context)
+	if layer == null:
+		return null
+	var fx := SheetFx.create(id, speed, size, tint)
+	fx.position = at
+	layer.add_child(fx)
+	return fx
+
+
+## Fogonazo de luz aditivo: ilumina el suelo y a quien esté cerca.
+static func light(context: Node, at: Vector2, color: Color, size: float = 1.0, duration: float = 0.25) -> void:
+	var layer := over(context)
+	if layer == null:
+		return
+	var glow := Sprite2D.new()
+	glow.texture = GLOW
+	glow.material = GLOW_MATERIAL
+	glow.position = at
+	# Muchos impactos a la vez se reparten la luz: sumados quemarían la pantalla en blanco.
+	var crowd := context.get_tree().get_node_count_in_group(&"fx_lights")
+	glow.add_to_group(&"fx_lights")
+	glow.modulate = Color(color, (0.85 if CharacterVisual.flashes else 0.25) / (1.0 + crowd * 0.8))
+	glow.scale = Vector2.ONE * size
+	layer.add_child(glow)
+	var tween := glow.create_tween().set_parallel()
+	tween.tween_property(glow, ^"modulate:a", 0.0, duration)
+	tween.tween_property(glow, ^"scale", glow.scale * 1.35, duration)
+	tween.chain().tween_callback(glow.queue_free)
+
+
+# ====================================================================================================
+# Golpear
+# ====================================================================================================
+
+static func slash(context: Node, who: Node2D, angle: float, radius: float, degrees: float, color: Color, side: float = 1.0, heavy: bool = false) -> SlashArc:
+	var layer := over(context)
+	if layer == null:
+		return null
+	var arc := SlashArc.new()
+	arc.follow = who
+	arc.position = who.global_position - Vector2(0.0, 14.0)
+	arc.rotation = angle
+	arc.radius = radius
+	arc.arc = deg_to_rad(degrees)
+	arc.side = side
+	arc.color = color
+	arc.thickness = 22.0 if heavy else 14.0
+	arc.sweep_time = 0.12 if heavy else 0.09
+	arc.fade_time = 0.2 if heavy else 0.14
+	layer.add_child(arc)
+	return arc
+
+
+static func bolt(context: Node, from: Vector2, to: Vector2, duration: float, color: Color, size: float = 3.0, arch: float = 0.0, material: StringName = &"ether") -> void:
+	var layer := over(context)
+	if layer == null:
+		return
+	var fx := BoltFx.new()
+	fx.from = from
+	fx.to = to
+	fx.duration = duration
+	fx.color = color
+	fx.size = size
+	fx.arch = arch
+	fx.material_id = material
+	layer.add_child(fx)
+
+
+## Un golpe que acierta: estrella, chispas hacia donde empuja, trozos del material del objetivo y luz.
+static func hit(context: Node, at: Vector2, direction: Vector2, element: StringName, material: StringName, crit: bool, strength: float = 1.0) -> void:
+	var color := ELEMENT_COLORS.get(element, Color.WHITE) as Color
+	pulse(context, PulseFx.Kind.IMPACT_STAR, at, (24.0 if crit else 15.0) * strength, Color("#ffd93d") if crit else color, 0.2 if crit else 0.14)
+	debris(context, at + Vector2(0, 12), &"spark", 9 if crit else 5, direction, 1.2 if crit else 0.9)
+	debris(context, at + Vector2(0, 12), material, int((12 if crit else 6) * strength), direction, 1.3 if crit else 1.0)
+	if element != &"":
+		debris(context, at + Vector2(0, 12), ELEMENT_DEBRIS.get(element, &"spark"), 5, direction, 1.0)
+	light(context, at, color, 0.9 if crit else 0.5, 0.18)
+	if crit:
+		pulse(context, PulseFx.Kind.DOTTED_RING, at, 30.0 * strength, Color("#ffd93d"), 0.3)
+	Sfx.play(&"hit", -2.0 if crit else -7.0, at, 0.85 if crit else 1.1)
+
+
+## Impacto de una habilidad en el suelo, por estilo.
+static func impact(context: Node, style: StringName, at: Vector2, radius: float, angle: float = 0.0, length: float = 0.0) -> void:
+	match style:
+		&"slam":
+			pulse(context, PulseFx.Kind.CRACKS, at, radius, Color("#ffb35c"), 1.6, null, true)
+			pulse(context, PulseFx.Kind.RING, at, radius * 1.15, Color("#ffd9a0"), 0.35, null, true)
+			debris(context, at, &"stone", int(radius * 0.35), Vector2.ZERO, 1.25, 2.0)
+			debris(context, at, &"dust", 14, Vector2.ZERO, 2.4, 2.0)
+			light(context, at, Color("#ff9a3d"), radius / 38.0, 0.3)
+			CameraShake.shake(context, 0.5, at, 420.0)
+			Sfx.play(&"stone", 2.0, at, 0.8)
+		&"fissure":
+			var way := Vector2.from_angle(angle)
+			for i in 7:
+				var spot := at + way * length * (i + 0.5) / 7.0
+				var timer := context.get_tree().create_timer(i * 0.045)
+				timer.timeout.connect(func() -> void:
+					if is_instance_valid(context) and context.is_inside_tree():
+						pulse(context, PulseFx.Kind.CRACKS, spot, 34.0, Color("#ffd45e"), 2.0, null, true)
+						sheet(context, &"flame", spot - Vector2(0, 22), 1.0, Color("#ffcf8a"), 80.0)
+						debris(context, spot, &"stone", 9, Vector2.ZERO, 1.4, 2.0)
+						debris(context, spot, &"ember", 5, Vector2.ZERO, 1.3, 4.0)
+						CameraShake.shake(context, 0.18, spot, 420.0)
+						Sfx.play(&"stone", 3.0, spot, 0.65))
+		&"harvest":
+			pulse(context, PulseFx.Kind.SWIRL, at, radius, Color("#7ff0e0"), 0.45, null, true)
+			pulse(context, PulseFx.Kind.CONVERGE, at, radius, Color("#b9fff4"), 0.3, null, true)
+			debris(context, at, &"ether", 18, Vector2.ZERO, 1.6)
+			light(context, at, Color("#4ad8c8"), 1.6, 0.35)
+			Sfx.play(&"swing", 1.0, at, 0.7)
+		&"spectral":
+			var way := Vector2.from_angle(angle)
+			for i in 5:
+				debris(context, at + way * length * i / 5.0, &"shadow", 4, way, 0.8)
+			debris(context, at + way * length, &"ether", 10, way, 1.2)
+			Sfx.play(&"spell", -3.0, at, 1.3)
+		&"reaper":
+			sheet(context, &"midnight", at - Vector2(0, 20), radius / 34.0, Color("#b7a4ff"), 75.0)
+			pulse(context, PulseFx.Kind.RING, at, radius * 1.1, Color("#8d63e8"), 0.5, null, true)
+			pulse(context, PulseFx.Kind.GLYPH, at, radius * 0.9, Color("#8ff5e4"), 0.8, null, true)
+			debris(context, at, &"shadow", 40, Vector2.ZERO, 3.0)
+			debris(context, at, &"ether", 30, Vector2.ZERO, 2.4)
+			light(context, at, Color("#8d63e8"), 3.4, 0.6)
+			CameraShake.shake(context, 0.7, at, 500.0)
+			Sfx.play(&"roar", -4.0, at, 1.5)
+			Sfx.play(&"spell_2", 2.0, at, 0.7)
+		&"needles":
+			for i in 3:
+				var spot := at + Vector2.from_angle(randf() * TAU) * randf() * 9.0
+				bolt(context, spot + Vector2(-26, -130), spot, 0.09, Color("#d9ccff"), 2.0)
+			pulse(context, PulseFx.Kind.SPLASH, at, 18.0, Color("#c9a6ff"), 0.3)
+			debris(context, at, &"ether", 5, Vector2.ZERO, 0.9, 2.0)
+			light(context, at, Color("#a07bff"), 0.6, 0.2)
+			Sfx.play(&"gem", -9.0, at, 1.4)
+		&"flash":
+			sheet(context, &"magic", at - Vector2(0, 8), 0.62, Color.WHITE, 95.0)
+			debris(context, at, &"ether", 6, Vector2.ZERO, 0.9, 8.0)
+			light(context, at, Color("#a07bff"), 0.7, 0.2)
+			Sfx.play(&"spell", -9.0, at, 1.35)
+		&"prism":
+			sheet(context, &"nebula", at - Vector2(0, 16), radius / 32.0, Color.WHITE, 70.0)
+			for i in 6:
+				var fx := pulse(context, PulseFx.Kind.BEAM, at, radius, Color.from_hsv(i / 6.0, 0.45, 1.0), 0.55)
+				if fx != null:
+					fx.tip = Vector2.from_angle(TAU * i / 6.0) * radius
+			pulse(context, PulseFx.Kind.RING, at, radius * 1.15, Color("#fff6d8"), 0.5, null, true)
+			debris(context, at, &"ether", 40, Vector2.ZERO, 2.6)
+			debris(context, at, &"spark", 20, Vector2.ZERO, 1.6)
+			light(context, at, Color("#d9ccff"), 3.4, 0.6)
+			CameraShake.shake(context, 0.7, at, 500.0)
+			Sfx.play(&"spell_2", 3.0, at, 0.75)
+			Sfx.play(&"gem_2", 0.0, at, 0.7)
+		&"fire":
+			sheet(context, &"fire", at - Vector2(0, 14), radius / 30.0, Color.WHITE, 90.0)
+			pulse(context, PulseFx.Kind.RING, at, radius, Color("#ff9a3d"), 0.4, null, true)
+			debris(context, at, &"ember", 22, Vector2.ZERO, 2.0)
+			light(context, at, Color("#ff7a2e"), radius / 32.0, 0.4)
+			CameraShake.shake(context, 0.3, at, 340.0)
+			Sfx.play(&"fire", 0.0, at)
+		&"frost":
+			sheet(context, &"frost", at - Vector2(0, 14), radius / 38.0, Color.WHITE, 110.0)
+			pulse(context, PulseFx.Kind.SPLASH, at, radius, Color("#bff6ff"), 0.5)
+			debris(context, at, &"ice", 16, Vector2.ZERO, 1.2, 4.0)
+			debris(context, at, &"water", 10, Vector2.ZERO, 1.2, 4.0)
+			light(context, at, Color("#5ad8e8"), radius / 34.0, 0.4)
+			Sfx.play(&"gem", 0.0, at, 0.8)
+		&"spore":
+			sheet(context, &"spore", at - Vector2(0, 12), radius / 34.0, Color.WHITE, 110.0)
+			debris(context, at, &"spore", 22, Vector2.ZERO, 1.6)
+			light(context, at, Color("#c25fa8"), radius / 34.0, 0.4)
+			Sfx.play(&"slime", -2.0, at, 0.8)
+		&"claw":
+			for i in 3:
+				var fx := pulse(context, PulseFx.Kind.IMPACT_STAR, at + Vector2((i - 1) * 9, -12 + (i - 1) * 3), 12.0, Color("#ffd0d0"), 0.16)
+				if fx != null:
+					fx.rotation = 0.7
+			debris(context, at, &"dust", 6, Vector2.ZERO, 1.6, 2.0)
+			Sfx.play(&"swing", -4.0, at, 0.9)
+		&"roots":
+			for i in 5:
+				debris(context, at + Vector2.from_angle(angle + randf_range(-0.6, 0.6)) * radius * randf_range(0.3, 1.0), &"bark", 6, Vector2.ZERO, 1.2, 2.0)
+				debris(context, at + Vector2.from_angle(angle + randf_range(-0.6, 0.6)) * radius * randf_range(0.3, 1.0), &"moss", 5, Vector2.ZERO, 1.2, 2.0)
+			pulse(context, PulseFx.Kind.CRACKS, at + Vector2.from_angle(angle) * radius * 0.5, radius * 0.5, Color("#7be07a"), 1.4, null, true)
+			CameraShake.shake(context, 0.35, at, 420.0)
+			Sfx.play(&"wood", 3.0, at, 0.7)
+		&"quake":
+			impact(context, &"slam", at, radius)
+			for i in 8:
+				debris(context, at + Vector2.from_angle(TAU * i / 8.0) * radius * 0.7, &"bark", 4, Vector2.ZERO, 1.4, 2.0)
+				debris(context, at + Vector2.from_angle(TAU * i / 8.0 + 0.4) * radius * 0.8, &"dust", 3, Vector2.ZERO, 1.6, 2.0)
+			CameraShake.shake(context, 0.6, at, 520.0)
+			Sfx.play(&"stone_2", 5.0, at, 0.55)
+		&"steam":
+			debris(context, at, &"steam", 46, Vector2.ZERO, 2.2)
+			pulse(context, PulseFx.Kind.RING, at, radius, Color.WHITE, 0.5, null, true)
+			light(context, at, Color("#bfe6ff"), 2.0, 0.5)
+			Sfx.play(&"fire_2", 2.0, at, 1.4)
+		&"chain":
+			for i in 9:
+				var spot := at + Vector2.from_angle(TAU * i / 8.0) * radius * (0.0 if i == 8 else 0.62)
+				context.get_tree().create_timer(i * 0.05).timeout.connect(func() -> void:
+					if is_instance_valid(context) and context.is_inside_tree():
+						sheet(context, &"fire", spot - Vector2(0, 14), 1.2, Color.WHITE, 95.0)
+						debris(context, spot, &"ember", 8, Vector2.ZERO, 1.6)
+						debris(context, spot, &"spore", 5, Vector2.ZERO, 1.4)
+						Sfx.play(&"fire", 1.0, spot))
+			light(context, at, Color("#ff7a2e"), 3.0, 0.7)
+			CameraShake.shake(context, 0.7, at, 500.0)
+		&"rupture":
+			sheet(context, &"vortex", at - Vector2(0, 16), radius / 26.0, Color("#ffe9ff"), 60.0)
+			for i in 4:
+				context.get_tree().create_timer(i * 0.09).timeout.connect(func() -> void:
+					if is_instance_valid(context) and context.is_inside_tree():
+						pulse(context, PulseFx.Kind.RING, at, radius * (0.6 + i * 0.25), Color.from_hsv(0.5 + i * 0.12, 0.5, 1.0), 0.5, null, true)
+						CameraShake.shake(context, 0.4, at, 600.0))
+			debris(context, at, &"ether", 60, Vector2.ZERO, 3.4)
+			debris(context, at, &"gold", 24, Vector2.ZERO, 2.2)
+			light(context, at, Color("#ffffff"), 5.0, 0.8)
+			Sfx.play(&"roar", 2.0, at, 0.7)
+			Sfx.play(&"spell_2", 4.0, at, 0.5)
+
+
+# ====================================================================================================
+# Estados y mejoras del personaje
+# ====================================================================================================
+
+static func heal(who: Node2D, amount: float) -> void:
+	pulse(who, PulseFx.Kind.HEAL, who.global_position, 18.0, Color("#7bf08c"), 0.9, who)
+	debris(who, who.global_position, &"heal", clampi(int(amount / 3.0), 4, 14), Vector2.ZERO, 1.0, 8.0)
+	light(who, who.global_position - Vector2(0, 18), Color("#4fd884"), 0.9, 0.5)
+	Sfx.play(&"gem", -7.0, who.global_position, 1.25)
+
+
+static func ultimate_ready(who: Node2D) -> void:
+	pulse(who, PulseFx.Kind.CONVERGE, who.global_position, 40.0, Color("#ffe27a"), 0.45, who)
+	debris(who, who.global_position, &"gold", 8, Vector2.ZERO, 0.8)
+	light(who, who.global_position - Vector2(0, 18), Color("#ffc84a"), 1.1, 0.6)
+
+
+## Entrada de una Ultimate: círculo rúnico, luz que se recoge y una sacudida.
+static func ultimate_cast(who: Node2D, color: Color) -> void:
+	pulse(who, PulseFx.Kind.GLYPH, who.global_position, 44.0, color, 0.9, null, true)
+	pulse(who, PulseFx.Kind.CONVERGE, who.global_position, 70.0, color, 0.45, who)
+	sheet(who, &"casting", who.global_position - Vector2(0, 20), 1.4, color.lightened(0.3), 90.0)
+	light(who, who.global_position - Vector2(0, 18), color, 2.2, 0.6)
+	CameraShake.shake(who, 0.25, who.global_position, 400.0)
+	Sfx.play(&"spell_2", 0.0, who.global_position, 0.9)
+
+
+static func level_up(who: Node2D) -> void:
+	pulse(who, PulseFx.Kind.LEVEL_UP, who.global_position, 56.0, Color("#ffd45e"), 1.5, who)
+	debris(who, who.global_position, &"gold", 26, Vector2.ZERO, 1.2)
+	light(who, who.global_position - Vector2(0, 20), Color("#ffc84a"), 2.4, 1.0)
+	Sfx.play(&"gem_2", 2.0, who.global_position, 0.9)
+
+
+static func revive(who: Node2D) -> void:
+	pulse(who, PulseFx.Kind.REVIVE, who.global_position, 30.0, Color("#aef5c4"), 1.1, who)
+	pulse(who, PulseFx.Kind.RING, who.global_position, 48.0, Color("#7bf08c"), 0.5, null, true)
+	debris(who, who.global_position, &"heal", 24, Vector2.ZERO, 1.6)
+	light(who, who.global_position - Vector2(0, 18), Color("#7bf08c"), 2.0, 0.8)
+	Sfx.play(&"gem_2", 1.0, who.global_position, 1.2)
+
+
+static func downed(who: Node2D) -> void:
+	pulse(who, PulseFx.Kind.RING, who.global_position, 40.0, Color("#ff5a6e"), 0.5, null, true)
+	debris(who, who.global_position, &"blood", 14, Vector2.ZERO, 1.0)
+	CameraShake.shake(who, 0.4, who.global_position, 260.0)
+	Sfx.play(&"die", 0.0, who.global_position)
+
+
+static func buff(who: Node2D, color: Color) -> void:
+	pulse(who, PulseFx.Kind.BUFF, who.global_position, 16.0, color, 1.1, who)
+	light(who, who.global_position - Vector2(0, 18), color, 0.9, 0.5)
+
+
+## Aparición: columna de luz para un jugador, humo oscuro para un enemigo.
+static func arrive(who: Node2D, color: Color) -> void:
+	pulse(who, PulseFx.Kind.REVIVE, who.global_position, 24.0, color, 0.8, who)
+	debris(who, who.global_position, &"ether", 14, Vector2.ZERO, 1.2)
+	light(who, who.global_position - Vector2(0, 18), color, 1.4, 0.5)

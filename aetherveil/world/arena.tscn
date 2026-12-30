@@ -2,65 +2,68 @@
 
 [ext_resource type="Script" path="res://world/arena.gd" id="1"]
 [ext_resource type="Script" path="res://world/player_spawner.gd" id="2"]
-[ext_resource type="Script" path="res://world/telegraph_tester.gd" id="3"]
 [ext_resource type="PackedScene" path="res://entities/player/player.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://entities/training_dummy/training_dummy.tscn" id="5"]
-[ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="6"]
-[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="7"]
 [ext_resource type="PackedScene" path="res://weather/weather_controller.tscn" id="8"]
-[ext_resource type="PackedScene" path="res://world/maps/whispering_grove.tscn" id="9"]
-[ext_resource type="PackedScene" path="res://world/maps/whispering_grove_props.tscn" id="10"]
 
-[sub_resource type="Resource" id="circle"]
-script = ExtResource("7")
-radius = 52.0
-windup = 1.1
-damage = 22.0
-knockback = 200.0
-
-[sub_resource type="Resource" id="line"]
-script = ExtResource("7")
-shape = 1
-windup = 0.9
-length = 300.0
-width = 30.0
-damage = 18.0
-
-[sub_resource type="Resource" id="cone"]
-script = ExtResource("7")
-shape = 2
-windup = 1.2
-radius = 150.0
-angle_degrees = 80.0
-damage = 26.0
+[ext_resource type="Script" path="res://entities/enemies/enemy_spawner.gd" id="20"]
+[ext_resource type="Script" path="res://combat/attack_relay.gd" id="21"]
+[ext_resource type="Script" path="res://run/run_director.gd" id="22"]
+[ext_resource type="Script" path="res://world/nav_grid.gd" id="23"]
+[ext_resource type="Script" path="res://economy/trade_manager.gd" id="24"]
+[ext_resource type="Script" path="res://fx/debris_field.gd" id="25"]
 
 [node name="Arena" type="Node2D"]
 script = ExtResource("1")
-
-[node name="Map" parent="." instance=ExtResource("9")]
 
 [node name="FxLayer" type="Node2D" parent="." groups=["fx_layer"]]
 
 [node name="Entities" type="Node2D" parent="."]
 y_sort_enabled = true
 
-[node name="Props" parent="Entities" instance=ExtResource("10")]
-
 [node name="Players" type="Node2D" parent="Entities"]
+y_sort_enabled = true
+
+[node name="Enemies" type="Node2D" parent="Entities"]
+y_sort_enabled = true
+
+[node name="Loot" type="Node2D" parent="Entities" groups=["loot_layer"]]
 y_sort_enabled = true
 
 [node name="Dummy" parent="Entities" instance=ExtResource("5")]
 position = Vector2(120, 6)
+
+[node name="Dummy2" parent="Entities" instance=ExtResource("5")]
+position = Vector2(9000, 9000)
+
+[node name="Dummy3" parent="Entities" instance=ExtResource("5")]
+position = Vector2(9040, 9000)
 
 [node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
 spawn_path = NodePath("../Entities/Players")
 script = ExtResource("2")
 player_scene = ExtResource("4")
 
-[node name="TelegraphTester" type="Node2D" parent="."]
-position = Vector2(0, -670)
-script = ExtResource("3")
-attacks = [SubResource("circle"), SubResource("line"), SubResource("cone")]
-impact_fx = ExtResource("6")
+[node name="EnemySpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../Entities/Enemies")
+script = ExtResource("20")
+
+[node name="Relay" type="Node2D" parent="."]
+script = ExtResource("21")
+
+[node name="Run" type="Node2D" parent="."]
+script = ExtResource("22")
+
+[node name="NavGrid" type="Node2D" parent="."]
+script = ExtResource("23")
+
+[node name="Trades" type="Node" parent="."]
+script = ExtResource("24")
+
+[node name="FxOver" type="Node2D" parent="." groups=["fx_over"]]
+z_index = 5
+
+[node name="Debris" type="Node2D" parent="FxOver"]
+script = ExtResource("25")
 
 [node name="WeatherController" parent="." instance=ExtResource("8")]

@@ -1,0 +1,282 @@
+class_name GameUi
+extends Control
+## Une HUD, rueda de gestos, ventanas, avisos y chispas de interfaz. También mantiene al jugador al día con su perfil.
+
+static var SERVICES: Dictionary[StringName, Array] = {
+	&"forge": [ForgeWindow, "Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "Taberna del Nexo"],
+	&"contracts": [ContractsWindow, "Tablón de Contratos"], &"portal": [PortalWindow, "Portal del Velo"],
+	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
+	&"trade": [TradeWindow, "Intercambio"],
+}
+
+var arena: Arena
+var player: PlayerController
+var hud: Hud
+var wheel: EmoteWheel
+
+var _window: GameWindow
+var _window_id: StringName = &""
+var _window_origin: Node2D
+var _layer: Control
+var _toasts: VBoxContainer
+var _banner: Label
+var _curtain: ColorRect
+var _sparks: Array[Dictionary] = []
+var _spark_layer: Control
+var _stale: bool = false
+
+
+func _ready() -> void:
+	set_anchors_preset(PRESET_FULL_RECT)
+	mouse_filter = MOUSE_FILTER_IGNORE
+	theme = UiKit.theme()
+	add_to_group(&"service_listener")
+	hud = Hud.new()
+	hud.ui = self
+	add_child(hud)
+	wheel = EmoteWheel.new()
+	add_child(wheel)
+	_layer = _full()
+	_toasts = VBoxContainer.new()
+	_toasts.set_anchors_preset(PRESET_CENTER_BOTTOM)
+	_toasts.position = Vector2(140, 178)
+	_toasts.custom_minimum_size = Vector2(200, 0)
+	_toasts.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(_toasts)
+	_banner = UiKit.label("", UiKit.GOLD, true)
+	_banner.add_theme_color_override(&"font_outline_color", UiKit.INK)
+	_banner.add_theme_constant_override(&"outline_size", 6)
+	_banner.position = Vector2(0, 66)
+	_banner.size = Vector2(480, 24)
+	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.modulate.a = 0.0
+	add_child(_banner)
+	_spark_layer = _full()
+	_spark_layer.draw.connect(_draw_sparks)
+	_curtain = ColorRect.new()
+	_curtain.color = Color("#17101f")
+	_curtain.set_anchors_preset(PRESET_FULL_RECT)
+	_curtain.mouse_filter = MOUSE_FILTER_IGNORE
+	_curtain.modulate.a = 0.0
+	add_child(_curtain)
+	var profile := SaveManager.profile
+	profile.changed.connect(func() -> void: _stale = true)
+	profile.leveled_up.connect(_on_level_up)
+	profile.contract_done.connect(func(contract: Dictionary) -> void:
+		notice("Contrato cumplido: %s" % (contract.text % contract.count), Color("#8df0a0"))
+		Sfx.play(&"gem_2", 0.0))
+
+
+func _full() -> Control:
+	var node := Control.new()
+	node.set_anchors_preset(PRESET_FULL_RECT)
+	node.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(node)
+	return node
+
+
+func bind_arena(p_arena: Arena) -> void:
+	arena = p_arena
+	arena.travel_started.connect(func(_id: StringName) -> void:
+		close()
+		var tween := create_tween()
+		tween.tween_interval(Arena.TRAVEL_TIME - 0.45)
+		tween.tween_property(_curtain, ^"modulate:a", 1.0, 0.4))
+	arena.map_changed.connect(func(map: GameMap) -> void: _arrive(map))
+	arena.run.finished.connect(func(victory: bool) -> void:
+		if victory:
+			banner("¡Coloso derrotado!"))
+	arena.trades.requested.connect(_on_trade_requested)
+	arena.trades.opened.connect(func(_partner: int) -> void: open_service(&"trade", null))
+	arena.trades.closed.connect(func(message: String) -> void:
+		if _window_id == &"trade":
+			close()
+		notice(message))
+	_arrive(arena.map)
+
+
+func bind(p_player: PlayerController) -> void:
+	player = p_player
+	hud.bind(player)
+	player.notice.connect(func(text: String) -> void: notice(text))
+	player.perfect_dodged.connect(func() -> void: FloatingText.spawn(player, player.global_position - Vector2(0, 60), "¡Esquiva perfecta!", FloatingText.Style.INFO, Color("#fff2a8")))
+
+
+func _arrive(map: GameMap) -> void:
+	var tween := create_tween()
+	tween.tween_property(_curtain, ^"modulate:a", 0.0, 0.6)
+	banner(map.title())
+
+
+func _on_level_up(level: int) -> void:
+	banner("¡Nivel %d!" % level)
+	notice("Tienes un punto de talento: pulsa K", Color("#8df0a0"))
+	if is_instance_valid(player):
+		player.show_level_up.rpc()
+
+
+# --- Ventanas ---------------------------------------------------------------------------------------
+
+func busy() -> bool:
+	return _window != null
+
+
+func open_service(service: StringName, node: Node2D) -> void:
+	if service == &"return":
+		if multiplayer.is_server():
+			arena.travel(&"hub")
+		else:
+			notice("El líder decide cuándo volver")
+		return
+	if not SERVICES.has(service):
+		return
+	close()
+	_window = SERVICES[service][0].new(SERVICES[service][1])
+	_window.ui = self
+	_window.profile = SaveManager.profile
+	_window_id = service
+	_window_origin = node
+	_window.close_requested.connect(close)
+	_layer.add_child(_window)
+	Sfx.play(&"open", -6.0)
+
+
+func close() -> void:
+	if _window == null:
+		return
+	var old := _window
+	_window = null
+	_window_id = &""
+	_window_origin = null
+	old.on_close()
+	var tween := old.create_tween().set_parallel()
+	tween.tween_property(old, ^"scale", Vector2(0.92, 0.85), 0.08)
+	tween.tween_property(old, ^"modulate:a", 0.0, 0.08)
+	tween.chain().tween_callback(old.queue_free)
+	Sfx.play(&"close", -8.0)
+
+
+func toggle(service: StringName) -> void:
+	if _window_id == service:
+		close()
+	elif _window_id != &"trade":
+		open_service(service, null)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_instance_valid(player) or event.is_echo():
+		return
+	if event.is_action_pressed(&"pause"):
+		if busy():
+			close()
+		else:
+			toggle(&"pause")
+	elif event.is_action_pressed(&"inventory"):
+		toggle(&"inventory")
+	elif event.is_action_pressed(&"talents"):
+		toggle(&"talents")
+
+
+func _process(delta: float) -> void:
+	_tick_sparks(delta)
+	if not is_instance_valid(player):
+		return
+	var profile := SaveManager.profile
+	if _stale:
+		_stale = false
+		player.loadout = profile.loadout()
+		if _window != null:
+			_window.refresh()
+	if profile.food_left > 0.0:
+		profile.food_left -= delta
+		if profile.food_left <= 0.0:
+			profile.food = &""
+			profile.changed.emit()
+			notice("Se acabó el efecto de la comida")
+	wheel.tick(player, not busy() and player.life_state == PlayerController.LifeState.ALIVE, delta)
+	player.input_enabled = not busy() and not wheel.is_open()
+	# Alejarse del puesto lo cierra.
+	if _window_origin != null and (not is_instance_valid(_window_origin) or _window_origin.global_position.distance_to(player.global_position) > 80.0):
+		close()
+
+
+# --- Avisos -----------------------------------------------------------------------------------------
+
+func notice(text: String, color: Color = UiKit.TEXT) -> void:
+	var label := UiKit.label(text, color)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_color_override(&"font_outline_color", UiKit.INK)
+	label.add_theme_constant_override(&"outline_size", 4)
+	_toasts.add_child(label)
+	if _toasts.get_child_count() > 4:
+		_toasts.get_child(0).queue_free()
+	var tween := label.create_tween()
+	label.modulate.a = 0.0
+	tween.tween_property(label, ^"modulate:a", 1.0, 0.12)
+	tween.tween_interval(2.4)
+	tween.tween_property(label, ^"modulate:a", 0.0, 0.4)
+	tween.tween_callback(label.queue_free)
+
+
+func banner(text: String) -> void:
+	_banner.text = text
+	_banner.pivot_offset = Vector2(240, 12)
+	_banner.scale = Vector2(1.6, 0.3)
+	var tween := create_tween()
+	tween.tween_property(_banner, ^"modulate:a", 1.0, 0.1)
+	tween.parallel().tween_property(_banner, ^"scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_interval(1.7)
+	tween.tween_property(_banner, ^"modulate:a", 0.0, 0.5)
+
+
+func _on_trade_requested(from: int) -> void:
+	var other := PlayerController.find(self, from)
+	if other == null:
+		return
+	var card := PanelContainer.new()
+	card.position = Vector2(150, 120)
+	var column := VBoxContainer.new()
+	card.add_child(column)
+	column.add_child(UiKit.label("%s quiere comerciar contigo" % other.display_name))
+	column.add_child(UiKit.row([UiKit.button("Aceptar", func() -> void:
+		arena.trades.accept(from)
+		card.queue_free()), UiKit.button("Ahora no", card.queue_free)]))
+	_layer.add_child(card)
+	card.create_tween().tween_callback(card.queue_free).set_delay(15.0)
+	Sfx.play(&"pick", 0.0)
+
+
+# --- Chispas de interfaz ----------------------------------------------------------------------------
+
+func sparkle(at: Vector2, color: Color, amount: int = 14) -> void:
+	for i in amount:
+		_sparks.append({ "at": at, "speed": Vector2.from_angle(randf() * TAU) * randf_range(30.0, 130.0), "left": randf_range(0.25, 0.6), "color": color.lerp(Color.WHITE, randf() * 0.5) })
+
+
+func eat_effect() -> void:
+	sparkle(get_global_mouse_position(), Color("#8df0a0"))
+	if is_instance_valid(player):
+		player.show_buff.rpc(Color("#8df0a0"))
+
+
+func shake_window(window: GameWindow) -> void:
+	var home := window.position
+	var tween := window.create_tween()
+	for offset: float in [3.0, -3.0, 2.0, -1.0, 0.0]:
+		tween.tween_property(window, ^"position", home + Vector2(offset, 0) * CameraShake.strength, 0.03)
+
+
+func _tick_sparks(delta: float) -> void:
+	if _sparks.is_empty():
+		return
+	for spark in _sparks:
+		spark.left -= delta
+		spark.speed = spark.speed * exp(-3.0 * delta) + Vector2(0, 220.0 * delta)
+		spark.at += spark.speed * delta
+	_sparks = _sparks.filter(func(spark: Dictionary) -> bool: return spark.left > 0.0)
+	_spark_layer.queue_redraw()
+
+
+func _draw_sparks() -> void:
+	for spark in _sparks:
+		_spark_layer.draw_rect(Rect2((spark.at as Vector2).floor(), Vector2.ONE * (2.0 if spark.left > 0.2 else 1.0)), spark.color)

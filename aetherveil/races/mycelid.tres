@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://races/race_data.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/characters/mycelid.png" id="2"]
+[ext_resource type="Resource" path="res://races/mycelid_active.tres" id="active"]
 
 [resource]
 script = ExtResource("1")
@@ -13,3 +14,4 @@ speed_multiplier = 1
 physical_damage_taken = 1
 backstab_crit_bonus = 0
 sheet = ExtResource("2")
+active_skill = ExtResource("active")

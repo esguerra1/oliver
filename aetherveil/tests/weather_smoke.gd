@@ -20,8 +20,9 @@ func _ready() -> void:
 	WeatherManager.auto_rotation = false
 	main = preload("res://main.tscn").instantiate()
 	add_child(main)
+	if "--host" in OS.get_cmdline_user_args():
+		main.arena.run.spawning = false # sin enemigos de por medio
 	await until(func() -> bool: return me() != null, "entra a la partida")
-	main.arena.get_node(^"TelegraphTester").enabled = false
 	if late:
 		await wait(0.3)
 		check(WeatherManager.current == W.SNOW, "quien entra tarde recibe el clima vigente")

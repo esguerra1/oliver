@@ -16,6 +16,12 @@ signal weapon_swapped(index: int, weapon: WeaponData)
 signal skill_used(slot: WeaponData.Slot, cooldown: float)
 signal dash_used(cooldown: float)
 signal revive_progress_changed(ratio: float)
+signal shield_changed(amount: float)
+signal loadout_changed
+signal hurt(amount: float)
+signal perfect_dodged
+signal consumable_used(id: StringName)
+signal notice(text: String)
 
 enum LifeState { ALIVE, DOWNED, DEAD }
 
@@ -25,12 +31,25 @@ const ACTIONS: Dictionary[StringName, WeaponData.Slot] = {
 	&"attack": WeaponData.Slot.BASIC,
 	&"skill_1": WeaponData.Slot.SKILL_1,
 	&"skill_2": WeaponData.Slot.SKILL_2,
+	&"race_skill": WeaponData.Slot.RACE,
+}
+## Una pulsación hecha un poco antes de tiempo no se pierde: sale en cuanto se puede.
+const INPUT_BUFFER: float = 0.18
+const COMBO_WINDOW: float = 0.75
+const PERFECT_DODGE_WINDOW: float = 0.17
+const FOCUS_TIME: float = 2.5
+const EMOTES: Dictionary[StringName, StringName] = {
+	&"wave": &"wave", &"heart": &"cheer", &"skull": &"sit", &"help": &"shout", &"laugh": &"cheer", &"star": &"cheer",
 }
 
 @export_group("Movimiento")
 @export var base_speed: float = 120.0
 @export var acceleration: float = 1100.0
 @export var friction: float = 1400.0
+## Al cambiar de sentido se acelera más: el personaje obedece en el acto.
+@export var turn_boost: float = 1.8
+## Atacando se camina, pero más despacio.
+@export_range(0.1, 1.0, 0.05) var attack_move: float = 0.5
 
 @export_group("Dash")
 @export var dash_speed: float = 380.0
@@ -47,7 +66,7 @@ const ACTIONS: Dictionary[StringName, WeaponData.Slot] = {
 @export_range(0.05, 1.0, 0.05) var revive_health_ratio: float = 0.4
 
 @export_group("Equipo")
-## Exactamente dos armas.
+## Exactamente dos armas. Las decide el loadout.
 @export var weapons: Array[WeaponData] = []
 
 # --- Lo asigna setup() antes de entrar al árbol, igual en todos los peers.
@@ -56,6 +75,11 @@ var race: RaceData
 
 # --- Replicado por OwnerSync (autoridad: dueño).
 var net_position: Vector2 = Vector2.ZERO
+## Nombre, nivel, armas, bonificaciones y aspecto (ver PlayerProfile.loadout). Siempre se asigna un diccionario nuevo.
+var loadout: Dictionary = {}:
+	set(value):
+		loadout = value
+		_apply_loadout()
 var aim_direction: Vector2 = Vector2.RIGHT
 var is_dashing: bool = false
 var is_moving: bool = false
@@ -82,13 +106,47 @@ var ultimate_charge: float = 0.0:
 	set(value):
 		ultimate_charge = value
 		ultimate_changed.emit(ultimate_charge, MAX_ULTIMATE)
+var shield: float = 0.0:
+	set(value):
+		if value > shield and is_inside_tree():
+			_show_shield()
+		shield = value
+		shield_changed.emit(shield)
 var bleedout_left: float = 0.0
 var revive_progress: float = 0.0:
 	set(value):
 		revive_progress = value
 		revive_progress_changed.emit(revive_progress)
 
+# --- Derivado del loadout, igual en todos los peers.
+var display_name: String = ""
+var level: int = 1
+var stats: Dictionary = {}
+var trail_color: Color = Color("#73d9ff")
+var pet_id: StringName = &""
+
+## Último tajo dibujado: el hitstop también lo congela.
+var last_arc: SlashArc
+
 # --- Solo en el dueño.
+## La interfaz lo apaga mientras hay una ventana abierta.
+var input_enabled: bool = true
+## Objeto o NPC con el que [E] interactúa ahora mismo.
+var interactable: Interactable
+var interact_progress: float = 0.0
+var _dash_age: float = 10.0
+var _focus_left: float = 0.0
+var _buffered: StringName = &""
+var _buffer_left: float = 0.0
+var _combo_step: int = 0
+var _combo_left: float = 0.0
+var _slow_left: float = 0.0
+var _hitstop_left: float = 0.0
+## Movimiento forzado de una habilidad (salto, carga).
+var _forced_velocity: Vector2 = Vector2.ZERO
+var _forced_left: float = 0.0
+var _consume_left: float = 0.0
+var _interact_latch: bool = false
 var _dash_left: float = 0.0
 var _dash_cooldown_left: float = 0.0
 var _iframes_left: float = 0.0
@@ -101,6 +159,12 @@ var _reviving: PlayerController
 
 # --- Solo en el servidor: quién está reanimando a este jugador.
 var _revivers: Dictionary[int, bool] = {}
+var _shield_left: float = 0.0
+var _regen_left: float = 1.0
+var _leech_pool: float = 0.0
+var _shield_fx: PulseFx
+var _nexus_glow: Sprite2D
+var _pet: Pet
 var _ghost_left: float = 0.0
 
 @onready var visual: CharacterVisual = $Visual
@@ -113,13 +177,14 @@ var _ghost_left: float = 0.0
 
 ## La llama la spawn_function del MultiplayerSpawner en cada peer, ANTES de entrar al árbol:
 ## los sincronizadores leen su autoridad al entrar.
-func setup(id: int, race_id: StringName, spawn_position: Vector2) -> void:
+func setup(id: int, race_id: StringName, spawn_position: Vector2, p_loadout: Dictionary = {}) -> void:
 	peer_id = id
 	name = str(id)
 	race = RaceDB.get_race(race_id)
 	position = spawn_position
 	net_position = spawn_position
-	health = race.max_health
+	loadout = p_loadout
+	health = max_health()
 	set_multiplayer_authority(id) # recursivo: incluye OwnerSync
 	$ServerSync.set_multiplayer_authority(SERVER_ID)
 
@@ -129,11 +194,59 @@ func _ready() -> void:
 	if race == null:
 		race = RaceDB.get_race(RaceDB.DEFAULT)
 	visual.set_body_sheet(race.sheet)
+	visual.stepped.connect(_on_stepped)
+	wall_min_slide_angle = 0.0
 	weapon_swapped.connect(_show_weapon)
 	_show_weapon(weapon_index, current_weapon())
 	camera.enabled = is_local()
 	if is_local():
 		camera.make_current()
+	_apply_loadout()
+	Fx.arrive.call_deferred(self, trail_color)
+
+
+static func find(context: Node, id: int) -> PlayerController:
+	for node in context.get_tree().get_nodes_in_group(&"players"):
+		if (node as PlayerController).peer_id == id:
+			return node
+	return null
+
+
+static func local(context: Node) -> PlayerController:
+	for node in context.get_tree().get_nodes_in_group(&"players"):
+		if (node as PlayerController).is_local():
+			return node
+	return null
+
+
+func _apply_loadout() -> void:
+	var before := max_health()
+	display_name = PlayerProfile.clean_name(str(loadout.get("name", "")))
+	level = clampi(int(loadout.get("level", 1)), 1, PlayerProfile.MAX_LEVEL)
+	stats = Stats.sanitized(loadout.get("stats", {}) if loadout.get("stats") is Dictionary else {})
+	var ids: Array = loadout.get("weapons", []) if loadout.get("weapons") is Array else []
+	if ids.size() == 2 and ItemDB.WEAPONS.has(StringName(str(ids[0]))) and ItemDB.WEAPONS.has(StringName(str(ids[1]))):
+		weapons = [ItemDB.WEAPONS[StringName(str(ids[0]))], ItemDB.WEAPONS[StringName(str(ids[1]))]]
+	trail_color = (ItemDB.TRAILS.get(StringName(str(loadout.get("trail", ""))), ItemDB.TRAILS[&"aether"]) as Dictionary).color
+	pet_id = StringName(str(loadout.get("pet", "")))
+	if is_node_ready():
+		_show_weapon(weapon_index, current_weapon())
+		_show_nexus(int(loadout.get("nexus", -1)))
+		_show_pet()
+		# La vida sube o baja en proporción al cambiar el equipo.
+		if multiplayer.is_server() and before > 0.0 and not is_equal_approx(before, max_health()) and life_state == LifeState.ALIVE:
+			health = health * max_health() / before
+		health_changed.emit(health, max_health())
+	loadout_changed.emit()
+
+
+func stat(key: StringName) -> float:
+	return stats.get(key, 0.0)
+
+
+func rune(key: StringName) -> float:
+	var effects: Variant = loadout.get("runes")
+	return clampf(float(effects.get(String(key), 0.0)), 0.0, 1.0) if effects is Dictionary else 0.0
 
 
 func is_local() -> bool:
@@ -141,7 +254,7 @@ func is_local() -> bool:
 
 
 func max_health() -> float:
-	return race.max_health if race != null else 100.0
+	return roundf((race.max_health if race != null else 100.0) * (1.0 + stat(&"health")))
 
 
 func current_weapon() -> WeaponData:
@@ -174,6 +287,12 @@ func _tick_timers(delta: float) -> void:
 	_dash_cooldown_left = maxf(0.0, _dash_cooldown_left - delta)
 	_iframes_left = maxf(0.0, _iframes_left - delta)
 	_lock_left = maxf(0.0, _lock_left - delta)
+	_focus_left = maxf(0.0, _focus_left - delta)
+	_buffer_left = maxf(0.0, _buffer_left - delta)
+	_combo_left = maxf(0.0, _combo_left - delta)
+	_slow_left = maxf(0.0, _slow_left - delta)
+	_consume_left = maxf(0.0, _consume_left - delta)
+	_dash_age += delta
 	for key: Vector2i in _cooldowns:
 		_cooldowns[key] = maxf(0.0, _cooldowns[key] - delta)
 
@@ -186,9 +305,16 @@ func _owner_process(delta: float) -> void:
 		velocity = Vector2.ZERO
 		net_position = global_position
 		return
-	aim_direction = global_position.direction_to(get_global_mouse_position())
+	if _hitstop_left > 0.0:
+		_hitstop_left -= delta
+		_buffer_input()
+		return
+	if input_enabled:
+		# La puntería apunta al cuerpo (14 px sobre los pies), no a los pies.
+		aim_direction = global_position.direction_to(get_global_mouse_position() + Vector2(0, 8))
 	_handle_revive()
-	if _reviving == null:
+	_handle_interact(delta)
+	if _reviving == null and input_enabled:
 		_handle_combat_input()
 	_move(delta)
 
@@ -207,95 +333,227 @@ func _follow_network(delta: float) -> void:
 
 func _move(delta: float) -> void:
 	# get_vector normaliza las diagonales: las 8 direcciones van a la misma velocidad.
-	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	var input := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down") if input_enabled else Vector2.ZERO
 	if _reviving != null:
 		input = Vector2.ZERO
-	if Input.is_action_just_pressed(&"dash"):
+	if input_enabled and Input.is_action_just_pressed(&"dash"):
 		_try_dash(input)
 
-	if _dash_left > 0.0:
+	if _forced_left > 0.0:
+		_forced_left -= delta
+		velocity = _forced_velocity
+		if _forced_left <= 0.0:
+			velocity *= 0.25
+			is_dashing = false
+	elif _dash_left > 0.0:
 		_dash_left -= delta
-		velocity = _dash_direction * dash_speed
+		# Sale disparado y se frena al final: la esquiva pesa.
+		velocity = _dash_direction * dash_speed * lerpf(0.55, 1.25, clampf(_dash_left / dash_time, 0.0, 1.0))
+		if _dash_left <= 0.0:
+			velocity = _dash_direction * base_speed * 1.15
 	else:
 		is_dashing = false
-		var target := input * base_speed * race.speed_multiplier * WeatherManager.speed_multiplier(race.id)
-		velocity = velocity.move_toward(target, (friction if input.is_zero_approx() else acceleration) * delta)
+		var target := input * base_speed * race.speed_multiplier * (1.0 + stat(&"speed")) * WeatherManager.speed_multiplier(race.id)
+		if _slow_left > 0.0:
+			target *= attack_move
+		var rate := friction if input.is_zero_approx() else acceleration
+		if velocity.dot(input) < 0.0:
+			rate *= turn_boost
+		velocity = velocity.move_toward(target, rate * delta)
+	# Esquivando o saltando se atraviesa a los enemigos, nunca los muros.
+	collision_mask = PhysicsLayers.WORLD if _dash_left > 0.0 or _forced_left > 0.0 else PhysicsLayers.WORLD | PhysicsLayers.ENEMIES
 
 	var own_velocity := velocity
 	velocity += _knockback
 	move_and_slide()
 	# El empuje no se queda en la velocidad propia, salvo que una pared la haya frenado.
 	velocity = own_velocity if get_slide_collision_count() == 0 else velocity - _knockback
-	_knockback = _knockback.move_toward(Vector2.ZERO, 900.0 * delta)
+	if get_slide_collision_count() > 0 and _knockback.length() > 150.0:
+		var normal := get_slide_collision(0).get_normal()
+		Fx.debris(self, global_position, &"dust", 8, normal, 1.6, 6.0)
+		CameraShake.kick(self, -normal * 4.0)
+		_knockback = _knockback.bounce(normal) * 0.35
+	# Frenado exponencial: el empujón entra fuerte y se apaga suave.
+	_knockback *= exp(-7.5 * delta)
+	if _knockback.length_squared() < 64.0:
+		_knockback = Vector2.ZERO
 
 	is_moving = not input.is_zero_approx()
 	net_position = global_position
 
 
 func _try_dash(input: Vector2) -> void:
-	if _dash_cooldown_left > 0.0 or _dash_left > 0.0:
+	if _dash_cooldown_left > 0.0 or _dash_left > 0.0 or _forced_left > 0.0:
 		return
 	_dash_direction = aim_direction if input.is_zero_approx() else input.normalized()
 	_dash_left = dash_time
-	_dash_cooldown_left = dash_cooldown
-	_iframes_left = dash_iframes
+	_dash_cooldown_left = dash_cooldown * (1.0 - stat(&"dash"))
+	_iframes_left = maxf(_iframes_left, dash_iframes)
+	_dash_age = 0.0
+	# La esquiva corta la recuperación del ataque y el combo sigue vivo.
+	_lock_left = 0.0
+	_slow_left = 0.0
 	is_dashing = true
-	dash_used.emit(dash_cooldown)
+	dash_used.emit(_dash_cooldown_left)
+
+
+## Empujón propio: el paso adelante de un golpe.
+func push(impulse: Vector2) -> void:
+	if is_local() and _dash_left <= 0.0:
+		_knockback += impulse
+
+
+## Todos los peers. El dueño se desplaza; los demás solo ven la altura del salto.
+func begin_leap(target: Vector2, seconds: float, height: float) -> void:
+	visual.leap(seconds, height)
+	Fx.debris(self, global_position, &"dust", 8, Vector2.ZERO, 1.6, 2.0)
+	_force_to(target, seconds)
+
+
+func begin_charge(target: Vector2, seconds: float) -> void:
+	if is_local():
+		is_dashing = true
+	_force_to(target, seconds)
+
+
+func _force_to(target: Vector2, seconds: float) -> void:
+	if not is_local():
+		return
+	_forced_velocity = (target - global_position) / seconds
+	_forced_left = seconds
+	_iframes_left = maxf(_iframes_left, seconds)
+
+
+## Servidor: mueve a un jugador (portal, reaparición).
+func server_teleport(at: Vector2) -> void:
+	_teleport.rpc(at)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _teleport(at: Vector2) -> void:
+	if multiplayer.get_remote_sender_id() != SERVER_ID:
+		return
+	Fx.arrive(self, trail_color)
+	global_position = at
+	net_position = at
+	velocity = Vector2.ZERO
+	_knockback = Vector2.ZERO
+	_forced_left = 0.0
+	if is_local():
+		camera.reset_smoothing()
+	Fx.arrive(self, trail_color)
 
 
 # ====================================================================================================
 # Armas y habilidades
 # ====================================================================================================
 
+func _buffer_input() -> void:
+	if not input_enabled:
+		return
+	for action: StringName in ACTIONS:
+		if Input.is_action_just_pressed(action) and not (action == &"skill_1" and _interact_latch):
+			_buffered = action
+			_buffer_left = INPUT_BUFFER
+
+
 func _handle_combat_input() -> void:
 	if Input.is_action_just_pressed(&"swap_weapon"):
 		swap_weapon()
-	for action: StringName in ACTIONS:
+	_buffer_input()
+	if _buffer_left > 0.0 and try_use_skill(ACTIONS[_buffered]):
+		_buffer_left = 0.0
+	elif Input.is_action_pressed(&"attack"):
 		# El ataque básico se repite manteniendo; las habilidades, una por pulsación.
-		var wants := Input.is_action_pressed(action) if action == &"attack" else Input.is_action_just_pressed(action)
-		if wants:
-			try_use_skill(ACTIONS[action])
+		try_use_skill(WeaponData.Slot.BASIC)
 	if Input.is_action_just_pressed(&"ultimate") and ultimate_charge >= MAX_ULTIMATE:
 		_server_request_ultimate.rpc_id(SERVER_ID, weapon_index, get_global_mouse_position())
+	if Input.is_action_just_pressed(&"use_consumable_1"):
+		use_consumable(&"potion")
+	if Input.is_action_just_pressed(&"use_consumable_2"):
+		use_consumable(&"ether")
 
 
 func swap_weapon() -> void:
 	if weapons.size() > 1:
 		weapon_index = (weapon_index + 1) % weapons.size()
+		_combo_left = 0.0
+
+
+func get_skill(weapon: WeaponData, slot: WeaponData.Slot) -> SkillData:
+	if slot == WeaponData.Slot.RACE:
+		return race.active_skill
+	return weapon.get_skill(slot) if weapon != null else null
+
+
+## El enfriamiento de raza es uno solo; los demás son de cada arma.
+func _cooldown_key(slot: WeaponData.Slot) -> Vector2i:
+	return Vector2i(-1 if slot == WeaponData.Slot.RACE else weapon_index, slot)
+
+
+func cooldown_left(slot: WeaponData.Slot) -> float:
+	return _cooldowns.get(_cooldown_key(slot), 0.0)
+
+
+func dash_ratio() -> float:
+	return 1.0 - _dash_cooldown_left / maxf(dash_cooldown * (1.0 - stat(&"dash")), 0.01)
+
+
+func is_focused() -> bool:
+	return _focus_left > 0.0
 
 
 ## Devuelve true si la habilidad salió. Solo la llama el dueño.
 func try_use_skill(slot: WeaponData.Slot) -> bool:
 	var weapon := current_weapon()
-	var skill := weapon.get_skill(slot) if weapon != null else null
-	var key := Vector2i(weapon_index, slot)
-	if skill == null or _lock_left > 0.0 or _cooldowns.get(key, 0.0) > 0.0:
+	var skill := get_skill(weapon, slot)
+	var key := _cooldown_key(slot)
+	if skill == null or _lock_left > 0.0 or _dash_left > 0.0 or _forced_left > 0.0 or _cooldowns.get(key, 0.0) > 0.0:
 		return false
-	_cooldowns[key] = skill.cooldown
+	var step := 0
+	var cooldown := skill.cooldown
+	if slot == WeaponData.Slot.BASIC:
+		step = _combo_step if _combo_left > 0.0 else 0
+		# Atacar justo al salir de la esquiva da el remate directamente.
+		if _dash_age < dash_time + 0.14:
+			step = 2
+		_combo_step = (step + 1) % 3
+		_combo_left = COMBO_WINDOW + cooldown
+		cooldown *= (1.0 - stat(&"haste") * 0.5) * (1.45 if step == 2 else 1.0)
+	else:
+		cooldown *= 1.0 - stat(&"haste")
+	_cooldowns[key] = cooldown
 	_lock_left = skill.lock_time
+	_slow_left = maxf(_slow_left, skill.lock_time + 0.16)
 	var target := global_position + (get_global_mouse_position() - global_position).limit_length(maxf(skill.cast_range, 1.0))
-	_play_skill.rpc(weapon_index, slot, global_position, target)
-	skill_used.emit(slot, skill.cooldown)
+	var focused := is_focused()
+	_focus_left = 0.0
+	_play_skill.rpc(weapon_index, slot, global_position, target, step, focused)
+	skill_used.emit(slot, cooldown)
 	return true
 
 
 ## El arma viaja en el RPC: weapon_index se sincroniza aparte y podría llegar después.
 @rpc("authority", "call_local", "reliable")
-func _play_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target: Vector2) -> void:
-	_execute_skill(weapon, slot, origin, target)
+func _play_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target: Vector2, step: int = 0, focused: bool = false) -> void:
+	_execute_skill(weapon, slot, origin, target, step, focused)
 
 
-func _execute_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target: Vector2) -> void:
+func _execute_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target: Vector2, step: int = 0, focused: bool = false) -> void:
 	if weapon < 0 or weapon >= weapons.size():
 		return
-	var skill := weapons[weapon].get_skill(slot)
-	if skill != null:
-		visual.play_action(&"attack" if slot == WeaponData.Slot.BASIC else &"cast")
-		skill.execute(self, origin, target)
+	var skill := get_skill(weapons[weapon], slot)
+	if skill == null:
+		return
+	var cast := SkillCast.new()
+	cast.slot = slot
+	cast.weapon = weapons[weapon]
+	cast.step = step
+	cast.focused = focused
+	skill.execute(self, origin, target, cast)
 
 
-## La Ultimate pasa por el servidor: gasta la barra una sola vez y es donde la Fase 4 detectará
-## dos Ultimates en la misma zona en menos de 2 s.
+## La Ultimate pasa por el servidor: gasta la barra una sola vez y detecta dos Ultimates juntas (AttackRelay).
 @rpc("any_peer", "call_local", "reliable")
 func _server_request_ultimate(weapon: int, target: Vector2) -> void:
 	if not _is_server_call_from_owner() or life_state != LifeState.ALIVE or ultimate_charge < MAX_ULTIMATE:
@@ -304,19 +562,65 @@ func _server_request_ultimate(weapon: int, target: Vector2) -> void:
 		return
 	ultimate_charge = 0.0
 	var reach := maxf(weapons[weapon].ultimate.cast_range, 1.0)
-	_play_ultimate.rpc(weapon, global_position, global_position + (target - global_position).limit_length(reach))
+	var at := global_position + (target - global_position).limit_length(reach)
+	_play_ultimate.rpc(weapon, global_position, at)
+	var relay := AttackRelay.of(self)
+	if relay != null:
+		relay.register_ultimate(peer_id, at)
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _play_ultimate(weapon: int, origin: Vector2, target: Vector2) -> void:
 	if multiplayer.get_remote_sender_id() == SERVER_ID:
+		Fx.ultimate_cast(self, weapons[weapon].color)
+		visual.flash(0.12, weapons[weapon].color.lightened(0.5))
+		visual.squash(Vector2(0.75, 1.3))
+		if is_local():
+			_iframes_left = maxf(_iframes_left, 0.7)
 		_execute_skill(weapon, WeaponData.Slot.ULTIMATE, origin, target)
+
+
+## Todos los peers, en el instante del impacto: el golpe que acierta se congela, empuja la cámara y pesa.
+func on_attack_landed(targets: Array[Node2D], params: TelegraphParams, cast: SkillCast) -> void:
+	if targets.is_empty():
+		return
+	var stop := 0.035 if cast.slot == WeaponData.Slot.BASIC else 0.06
+	if cast.step == 2:
+		stop = 0.07
+	if cast.slot == WeaponData.Slot.ULTIMATE:
+		stop = 0.11
+	visual.freeze(stop)
+	if is_instance_valid(last_arc):
+		last_arc.freeze(stop)
+	if is_local():
+		if _hitstop_left <= 0.0:
+			_hitstop_left = stop
+		CameraShake.kick(self, Vector2.from_angle(params.rotation) * (5.0 if stop > 0.05 else 2.5))
+		CameraShake.shake(self, 0.10 + stop * 2.5)
 
 
 ## Servidor: la llaman los enemigos al recibir un golpe de este jugador.
 func add_ultimate_charge(amount: float) -> void:
 	if multiplayer.is_server():
-		ultimate_charge = minf(MAX_ULTIMATE, ultimate_charge + amount)
+		ultimate_charge = minf(MAX_ULTIMATE, ultimate_charge + amount * (1.0 + stat(&"ult")))
+
+
+## Servidor: vida robada. Se acumula para no llenar la pantalla de curaciones diminutas.
+func leech(amount: float, from: Node2D) -> void:
+	if life_state != LifeState.ALIVE:
+		return
+	_leech_pool += amount
+	if _leech_pool >= 2.0 and health < max_health():
+		health = minf(max_health(), health + _leech_pool)
+		_show_leech.rpc(from.global_position if from != null else global_position)
+		_leech_pool = 0.0
+
+
+@rpc("any_peer", "call_local", "unreliable")
+func _show_leech(from: Vector2) -> void:
+	var field := DebrisField.of(self)
+	if field != null:
+		field.gather(self, from, &"blood", 5, 10.0)
 
 
 # ====================================================================================================
@@ -325,17 +629,42 @@ func add_ultimate_charge(amount: float) -> void:
 
 ## La llama TelegraphedAttack, solo en el peer dueño: los i-frames se evalúan donde se ve el dash.
 func receive_hit(hit: HitInfo) -> void:
-	if life_state != LifeState.ALIVE or is_invulnerable():
+	if life_state != LifeState.ALIVE:
+		return
+	if is_invulnerable():
+		if _dash_age <= PERFECT_DODGE_WINDOW + dash_time * 0.5 and hit.source_peer == 0 and not is_focused():
+			_focus_left = FOCUS_TIME
+			_dash_cooldown_left = 0.0
+			_show_perfect_dodge.rpc()
+			perfect_dodged.emit()
+		return
+	# Fluidez (Gálido): corriendo a buen ritmo, los proyectiles pequeños le resbalan.
+	if hit.small and race.id == &"galid" and velocity.length() > base_speed * 0.85:
+		_show_slip.rpc()
 		return
 	_knockback = hit.knockback_vector(global_position)
-	_server_apply_damage.rpc_id(SERVER_ID, hit.damage, hit.type)
+	_iframes_left = 0.35
+	_server_apply_damage.rpc_id(SERVER_ID, hit.damage, hit.type, hit.source_enemy, hit.origin)
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _server_apply_damage(amount: float, type: HitInfo.DamageType) -> void:
+func _server_apply_damage(amount: float, type: HitInfo.DamageType, enemy: String = "", origin: Vector2 = Vector2.ZERO) -> void:
 	if not _is_server_call_from_owner() or life_state != LifeState.ALIVE:
 		return
-	health = maxf(0.0, health - maxf(0.0, amount) * race.damage_multiplier(type))
+	var final := maxf(0.0, amount) * race.damage_multiplier(type) * (1.0 - stat(&"armor"))
+	if enemy != "" and stat(&"thorns") > 0.0:
+		for node in get_tree().get_nodes_in_group(&"enemies"):
+			if node.name == enemy:
+				var spike := HitInfo.new()
+				spike.damage = final * stat(&"thorns")
+				spike.origin = global_position
+				spike.source_peer = peer_id
+				node.call(&"receive_hit", spike)
+	var absorbed := minf(shield, final)
+	shield -= absorbed
+	final -= absorbed
+	health = maxf(0.0, health - final)
+	_show_hurt.rpc(final, absorbed, origin)
 	if health <= 0.0:
 		bleedout_left = bleedout_time
 		revive_progress = 0.0
@@ -343,22 +672,210 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType) -> void:
 		life_state = LifeState.DOWNED
 
 
+# --- Reacciones visibles en todos los peers. Solo las puede ordenar el dueño o el servidor.
+
+@rpc("any_peer", "call_local", "reliable")
+func _show_hurt(amount: float, absorbed: float, origin: Vector2) -> void:
+	if multiplayer.get_remote_sender_id() != SERVER_ID:
+		return
+	var away := origin.direction_to(global_position)
+	var at := global_position - Vector2(0, 18)
+	if absorbed > 0.0:
+		Fx.debris(self, global_position, &"ice", 8, away, 1.0, 18.0)
+		FloatingText.spawn(self, at - Vector2(0, 20), "-%d" % ceili(absorbed), FloatingText.Style.INFO, Color("#9fd8ff"))
+		Sfx.play(&"gem", -4.0, global_position, 0.7)
+	if amount <= 0.0:
+		return
+	hurt.emit(amount)
+	visual.flash(0.1, Color("#ff5a6e"))
+	visual.shake(0.16)
+	visual.freeze(0.05)
+	visual.squash(Vector2(1.2, 0.8))
+	if not visual.is_acting():
+		visual.play_action(&"hurt")
+	Fx.debris(self, global_position, &"blood", clampi(int(amount / 3.0), 4, 14), away, 1.0, 16.0)
+	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, at, 18.0, Color("#ff8a8a"), 0.16)
+	Sfx.play(&"hit", -3.0, global_position, 0.7)
+	if is_local():
+		CameraShake.kick(self, away * 7.0)
+		CameraShake.shake(self, clampf(amount / 50.0, 0.25, 0.7))
+		FloatingText.spawn(self, at - Vector2(0, 16), "-%d" % ceili(amount), FloatingText.Style.HURT)
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_perfect_dodge() -> void:
+	Fx.pulse(self, PulseFx.Kind.RING, global_position, 46.0, Color("#8ff5e4"), 0.35, null, true)
+	Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 34.0, Color("#ffffff"), 0.3, self)
+	Fx.light(self, global_position - Vector2(0, 16), Color("#8ff5e4"), 1.6, 0.35)
+	FloatingText.spawn(self, global_position - Vector2(0, 52), "¡Esquiva perfecta!", FloatingText.Style.REACTION)
+	Sfx.play(&"gem_2", 0.0, global_position, 1.5)
+	if multiplayer.is_server():
+		add_ultimate_charge(8.0)
+
+
+@rpc("authority", "call_local", "unreliable")
+func _show_slip() -> void:
+	Fx.debris(self, global_position, &"water", 10, Vector2.ZERO, 1.0)
+	FloatingText.spawn(self, global_position - Vector2(0, 46), "Fluidez", FloatingText.Style.INFO, Color("#8ff5e4"))
+
+
 ## Servidor. Cura a un jugador en pie; a uno caído hay que reanimarlo.
-func heal(amount: float) -> void:
+func heal(amount: float, show: bool = true) -> void:
+	if not multiplayer.is_server() or life_state != LifeState.ALIVE:
+		return
+	var before := health
+	health = minf(max_health(), health + maxf(0.0, amount) * WeatherManager.healing_multiplier(race.id) * (1.0 + stat(&"healing")))
+	if show and health - before >= 1.0:
+		_show_heal.rpc(health - before)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _show_heal(amount: float) -> void:
+	if multiplayer.get_remote_sender_id() != SERVER_ID:
+		return
+	Fx.heal(self, amount)
+	visual.flash(0.08, Color("#b8ffc4"))
+	FloatingText.spawn(self, global_position - Vector2(0, 40), "+%d" % roundi(amount), FloatingText.Style.HEAL)
+
+
+## Servidor: absorbe daño antes que la vida. No se acumula, se queda el mayor.
+func add_shield(amount: float, seconds: float) -> void:
 	if multiplayer.is_server() and life_state == LifeState.ALIVE:
-		health = minf(max_health(), health + maxf(0.0, amount) * WeatherManager.healing_multiplier(race.id))
+		shield = maxf(shield, amount)
+		_shield_left = seconds
+
+
+func _show_shield() -> void:
+	if is_instance_valid(_shield_fx):
+		return
+	_shield_fx = Fx.pulse(self, PulseFx.Kind.SHIELD, global_position, 24.0, Color("#9fd8ff"), 30.0, self)
+	Sfx.play(&"gem", -3.0, global_position, 0.8)
+
+
+# --- Consumibles ------------------------------------------------------------------------------------
+
+func use_consumable(id: StringName) -> void:
+	var profile := SaveManager.profile
+	var info := ItemDB.CONSUMABLES[id]
+	if _consume_left > 0.0:
+		return
+	if profile.consumables.get(id, 0) <= 0:
+		notice.emit("No te queda: %s" % info.name)
+		return
+	if (id == &"potion" and health >= max_health()) or (id == &"ether" and ultimate_charge >= MAX_ULTIMATE):
+		notice.emit("Ahora no lo necesitas")
+		return
+	profile.consumables[id] -= 1
+	profile.changed.emit()
+	_consume_left = 1.2
+	_slow_left = 0.5
+	_consume.rpc(id)
+	consumable_used.emit(id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _consume(id: StringName) -> void:
+	if not ItemDB.CONSUMABLES.has(id):
+		return
+	visual.play_action(&"drink")
+	Sfx.play(&"slime", -4.0, global_position, 1.5)
+	get_tree().create_timer(0.32).timeout.connect(func() -> void:
+		if not is_inside_tree() or life_state != LifeState.ALIVE:
+			return
+		if id == &"ether":
+			Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 36.0, Color("#8d9bff"), 0.5, self)
+			Fx.buff(self, Color("#8d9bff"))
+			Fx.debris(self, global_position, &"ether", 16, Vector2.ZERO, 0.8)
+		else:
+			Fx.debris(self, global_position, &"heal", 10, Vector2.ZERO, 1.0, 20.0)
+		if multiplayer.is_server():
+			heal(float(ItemDB.CONSUMABLES[id].heal) * max_health())
+			ultimate_charge = minf(MAX_ULTIMATE, ultimate_charge + float(ItemDB.CONSUMABLES[id].ult)))
+
+
+# --- Interacción y gestos ---------------------------------------------------------------------------
+
+## Dueño: el objeto útil más cercano. [E] lo usa antes que la Skill 1; algunos piden mantener.
+func _handle_interact(delta: float) -> void:
+	interactable = Interactable.nearest(self) if _reviving == null and input_enabled else null
+	if not Input.is_action_pressed(&"interact"):
+		_interact_latch = false
+		interact_progress = 0.0
+	if interactable == null:
+		interact_progress = 0.0
+		return
+	if interactable.hold_time <= 0.0:
+		if Input.is_action_just_pressed(&"interact"):
+			_interact_latch = true
+			_play_gesture.rpc(&"use")
+			interactable.use(self)
+	elif Input.is_action_pressed(&"interact"):
+		if not _interact_latch:
+			_play_gesture.rpc(&"cast")
+		_interact_latch = true
+		interact_progress += delta / interactable.hold_time
+		if interact_progress >= 1.0:
+			interact_progress = 0.0
+			interactable.use(self)
+
+
+func play_emote(id: StringName) -> void:
+	if EMOTES.has(id) and life_state == LifeState.ALIVE:
+		_emote.rpc(id)
+
+
+@rpc("authority", "call_local", "reliable")
+func _emote(id: StringName) -> void:
+	if not EMOTES.has(id):
+		return
+	visual.play_action(EMOTES[id])
+	EmoteBubble.show_on(self, id)
+	Sfx.play(&"pick", -6.0, global_position, 1.2)
+
+
+@rpc("authority", "call_local", "reliable")
+func show_level_up() -> void:
+	Fx.level_up(self)
+
+
+@rpc("authority", "call_local", "reliable")
+func show_buff(color: Color) -> void:
+	visual.play_action(&"drink")
+	Fx.buff(self, color)
+
+
+@rpc("authority", "call_local", "unreliable")
+func _play_gesture(clip: StringName) -> void:
+	visual.play_action(clip)
 
 
 func _server_process(delta: float) -> void:
+	if shield > 0.0:
+		_shield_left -= delta
+		if _shield_left <= 0.0:
+			shield = 0.0
+	if life_state == LifeState.ALIVE:
+		_regen_left -= delta
+		if _regen_left <= 0.0:
+			_regen_left = 1.0
+			var regen := stat(&"regen")
+			# Simbiosis (Micélido): pisar hierba o barro cura; el doble con niebla de esporas.
+			if race.id == &"mycelid" and GameMap.is_living_ground(self, global_position):
+				regen += 1.5 * WeatherManager.symbiosis_multiplier()
+			if regen > 0.0 and health < max_health():
+				heal(regen, false)
+		return
 	if life_state != LifeState.DOWNED:
 		return
 	var helpers := 0
+	var speed := 0.0
 	for id: int in _revivers:
 		if _can_be_revived_by(id):
 			helpers += 1
+			speed += 1.0 + find(self, id).stat(&"rescue")
 	if helpers > 0:
 		# Mientras alguien ayuda, el temporizador se detiene.
-		revive_progress = minf(1.0, revive_progress + delta * helpers / revive_time)
+		revive_progress = minf(1.0, revive_progress + delta * speed / revive_time)
 		if revive_progress >= 1.0:
 			_revivers.clear()
 			health = max_health() * revive_health_ratio
@@ -371,6 +888,15 @@ func _server_process(delta: float) -> void:
 		life_state = LifeState.DEAD
 
 
+## Servidor: vuelve a la partida sin que nadie lo reanime.
+func server_respawn(at: Vector2, ratio: float = 0.6) -> void:
+	_revivers.clear()
+	revive_progress = 0.0
+	health = max_health() * ratio
+	life_state = LifeState.ALIVE
+	server_teleport(at)
+
+
 func _can_be_revived_by(id: int) -> bool:
 	var helper := get_parent().get_node_or_null(str(id)) as PlayerController
 	return helper != null and helper != self and helper.life_state == LifeState.ALIVE \
@@ -379,7 +905,7 @@ func _can_be_revived_by(id: int) -> bool:
 
 ## Dueño: con un caído al lado, [E] reanima en vez de lanzar la Skill 1.
 func _handle_revive() -> void:
-	var target := _find_downed_ally() if Input.is_action_pressed(&"revive") else null
+	var target := _find_downed_ally() if input_enabled and Input.is_action_pressed(&"revive") else null
 	if target == _reviving:
 		return
 	_stop_reviving()
@@ -419,7 +945,14 @@ func _on_life_state_changed() -> void:
 	# Un caído no recibe golpes ni estorba.
 	collision_layer = PhysicsLayers.PLAYERS if life_state == LifeState.ALIVE else 0
 	if life_state == LifeState.ALIVE:
-		_iframes_left = 1.0
+		_iframes_left = 1.5
+	if is_inside_tree():
+		if life_state == LifeState.ALIVE:
+			Fx.revive(self)
+		elif life_state == LifeState.DOWNED:
+			Fx.downed(self)
+		else:
+			Fx.debris(self, global_position, &"ether", 24, Vector2.ZERO, 1.0)
 	life_state_changed.emit(life_state)
 
 
@@ -436,12 +969,16 @@ func _update_visuals(delta: float) -> void:
 	visual.facing = aim_direction
 	visual.set_state(_visual_state())
 	visual.modulate = Color(0.55, 0.55, 0.65) if life_state == LifeState.DEAD else Color.WHITE
+	if shield <= 0.0 and is_instance_valid(_shield_fx):
+		_shield_fx.queue_free()
+		Fx.debris(self, global_position, &"ice", 12, Vector2.ZERO, 1.2, 22.0)
 	_ghost_left -= delta
 	if is_dashing and _ghost_left <= 0.0:
 		_ghost_left = ghost_interval
 		var layer := get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP)
 		if layer != null:
-			visual.spawn_ghost(layer, Color(0.45, 0.85, 1.0, 0.6), 0.28)
+			visual.spawn_ghost(layer, trail_color, 0.3)
+			Fx.debris(self, global_position, &"dust", 1, Vector2.ZERO, 0.6, 1.0)
 
 
 func _visual_state() -> StringName:
@@ -455,4 +992,39 @@ func _visual_state() -> StringName:
 
 
 func _show_weapon(_index: int, weapon: WeaponData) -> void:
+	var changed: bool = weapon != null and visual.weapon.texture != null and visual.weapon.texture != weapon.sheet
 	visual.set_weapon_sheet(weapon.sheet if weapon != null else null)
+	if changed:
+		visual.play_action(&"swap")
+		Fx.debris(self, global_position, &"ether", 8, Vector2.ZERO, 0.8, 20.0)
+		Fx.light(self, global_position - Vector2(0, 20), weapon.color, 0.7, 0.25)
+		Sfx.play(&"chain", -8.0, global_position, 1.3)
+
+
+func _on_stepped() -> void:
+	Fx.debris(self, global_position, &"dust", 2, -velocity.normalized() if is_local() else Vector2.ZERO, 0.6, 1.0)
+
+
+## El Nexo del pecho brilla con el color de su rareza.
+func _show_nexus(rarity: int) -> void:
+	if rarity < 0 or rarity >= ItemDB.RARITY_COLORS.size():
+		if is_instance_valid(_nexus_glow):
+			_nexus_glow.queue_free()
+		return
+	if not is_instance_valid(_nexus_glow):
+		_nexus_glow = Sprite2D.new()
+		_nexus_glow.texture = Fx.GLOW
+		_nexus_glow.material = Fx.GLOW_MATERIAL
+		_nexus_glow.position = Vector2(0, -20)
+		_nexus_glow.scale = Vector2.ONE * 0.3
+		add_child(_nexus_glow)
+	_nexus_glow.modulate = Color(ItemDB.RARITY_COLORS[rarity], 0.5)
+
+
+func _show_pet() -> void:
+	if is_instance_valid(_pet) and _pet.id == pet_id:
+		return
+	if is_instance_valid(_pet):
+		_pet.queue_free()
+	if pet_id != &"" and ItemDB.PETS.has(pet_id):
+		_pet = Pet.create(self, pet_id)

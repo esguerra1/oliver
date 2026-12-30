@@ -1,95 +1,151 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3]
 
-[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="1"]
-[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="2"]
-[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="3"]
-[ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="4"]
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
 [ext_resource type="Texture2D" path="res://assets/weapons/aether_scythe.png" id="sheet"]
 
-[sub_resource type="Resource" id="t0"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r0"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(0.35, 0.95, 0.85, 1)
+color = Color(0.45, 0.95, 0.88, 1)
 shape = 2
-windup = 0.08
+windup = 0.07
+radius = 52.0
+angle_degrees = 150.0
+damage = 13.0
+knockback = 70.0
+show_area = false
+
+[sub_resource type="Resource" id="r1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.95, 0.88, 1)
+shape = 2
+windup = 0.07
 radius = 52.0
 angle_degrees = 150.0
 damage = 14.0
+knockback = 70.0
+show_area = false
 
-[sub_resource type="Resource" id="s0"]
-script = ExtResource("2")
-telegraph = SubResource("t0")
+[sub_resource type="Resource" id="r2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.95, 0.88, 1)
+shape = 2
+windup = 0.13
+radius = 62.0
+angle_degrees = 210.0
+damage = 25.0
+knockback = 230.0
+stun = 0.15
+show_area = false
+
+[sub_resource type="Resource" id="r3"]
+script = ExtResource("s")
 id = &"scythe_basic"
 display_name = "Barrido"
-cooldown = 0.42
+icon = &"basic_scythe"
+cooldown = 0.34
 lock_time = 0.12
-cast_range = 0.0
+slash = true
+step_force = 120.0
+combo = Array[ExtResource("t")]([SubResource("r0"), SubResource("r1"), SubResource("r2")])
 
-[sub_resource type="Resource" id="t1"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r4"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(0.35, 0.95, 0.85, 1)
+color = Color(0.45, 0.95, 0.88, 1)
 shape = 0
-windup = 0.3
-radius = 80.0
-damage = 24.0
-knockback = -220.0
+windup = 0.12
+radius = 82.0
+damage = 15.0
+knockback = -230.0
+fx = &"harvest"
+show_area = false
 
-[sub_resource type="Resource" id="s1"]
-script = ExtResource("2")
-telegraph = SubResource("t1")
+[sub_resource type="Resource" id="r5"]
+script = ExtResource("s")
 id = &"harvest"
 display_name = "Cosecha"
-cooldown = 6
-lock_time = 0.25
-cast_range = 0.0
+icon = &"scythe_1"
+description = "Gira dos veces y atrae a los enemigos hacia ti."
+cooldown = 6.0
+lock_time = 0.42
+action = &"spin"
+slash = true
+repeats = 2
+interval = 0.2
+follows_caster = true
+telegraph = SubResource("r4")
 
-[sub_resource type="Resource" id="t2"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r6"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(0.35, 0.95, 0.85, 1)
+color = Color(0.45, 0.95, 0.88, 1)
 shape = 1
-windup = 0.2
-length = 120.0
-width = 34.0
-damage = 36.0
+windup = 0.16
+length = 135.0
+width = 38.0
+damage = 38.0
+fx = &"spectral"
+element = &"shadow"
+damage_type = 1
+show_area = false
 
-[sub_resource type="Resource" id="s2"]
-script = ExtResource("2")
-telegraph = SubResource("t2")
+[sub_resource type="Resource" id="r7"]
+script = ExtResource("s")
 id = &"spectral_dance"
 display_name = "Danza Espectral"
-cooldown = 9
+icon = &"scythe_2"
+description = "Atraviesas a los enemigos como un espectro. Eres intocable mientras dura."
+cooldown = 9.0
 lock_time = 0.3
-cast_range = 0.0
+cast_range = 125.0
+action = &"dash"
+motion = 2
+sound = &"spell"
+telegraph = SubResource("r6")
 
-[sub_resource type="Resource" id="t3"]
-script = ExtResource("3")
+[sub_resource type="Resource" id="r8"]
+script = ExtResource("t")
 target_mask = 4
-color = Color(0.35, 0.95, 0.85, 1)
+color = Color(0.45, 0.95, 0.88, 1)
 shape = 0
-windup = 0.6
-radius = 110.0
-damage = 110.0
+windup = 0.42
+radius = 112.0
+damage = 48.0
 damage_type = 1
+element = &"shadow"
+knockback = 60.0
+stun = 0.3
+interrupts = true
+fx = &"reaper"
 
-[sub_resource type="Resource" id="s3"]
-script = ExtResource("2")
-telegraph = SubResource("t3")
-impact_fx = ExtResource("4")
+[sub_resource type="Resource" id="r9"]
+script = ExtResource("s")
 id = &"scythe_ult"
 display_name = "Segador del Velo"
-cooldown = 1
-lock_time = 0.5
-cast_range = 0.0
+icon = &"scythe_ult"
+description = "Un tajo circular que siega todo a tu alrededor."
+cooldown = 1.0
+lock_time = 0.8
+action = &"spin"
+slash = true
+repeats = 3
+interval = 0.22
+follows_caster = true
+telegraph = SubResource("r8")
 
 [resource]
-script = ExtResource("1")
+script = ExtResource("w")
 id = &"aether_scythe"
 display_name = "Guadaña de Éter"
+color = Color(0.45, 0.95, 0.88, 1)
 sheet = ExtResource("sheet")
-basic_attack = SubResource("s0")
-skill_1 = SubResource("s1")
-skill_2 = SubResource("s2")
-ultimate = SubResource("s3")
+basic_attack = SubResource("r3")
+skill_1 = SubResource("r5")
+skill_2 = SubResource("r7")
+ultimate = SubResource("r9")
 ultimate_element = &"shadow"

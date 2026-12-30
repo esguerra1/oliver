@@ -11,13 +11,11 @@ extends Resource
 @export_range(0.5, 2.0, 0.01) var speed_multiplier: float = 1.0
 @export_range(0.0, 2.0, 0.01) var physical_damage_taken: float = 1.0
 @export_range(0.0, 2.0, 0.01) var elemental_damage_taken: float = 1.0
-## Probabilidad de crítico extra al golpear por la espalda (la usa la Fase 2).
+## Probabilidad de crítico extra al golpear por la espalda (ver Damage).
 @export_range(0.0, 1.0, 0.01) var backstab_crit_bonus: float = 0.0
 
 @export_group("Rasgos")
-## Escena con la lógica de la pasiva; se cuelga de Player/RacePassive. Vacía hasta la Fase 2.
-@export var passive_scene: PackedScene
-## Habilidad activa de raza (tecla C). Vacía hasta la Fase 2.
+## Habilidad activa de raza (tecla C).
 @export var active_skill: SkillData
 
 @export_group("Visual")

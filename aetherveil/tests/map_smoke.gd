@@ -10,6 +10,9 @@ func _ready() -> void:
 	add_child(arena)
 	for i in 4:
 		await get_tree().physics_frame
+	arena.run.open_gate()
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	var map := arena.map
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = CircleShape2D.new()

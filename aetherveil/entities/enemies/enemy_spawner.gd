@@ -1,0 +1,55 @@
+class_name EnemySpawner
+extends MultiplayerSpawner
+## Crea enemigos en todos los peers. Escala vida y daño con el número de jugadores, su nivel y el Eco de Éter.
+
+const GROUP: StringName = &"enemy_spawner"
+const ENEMY: PackedScene = preload("res://entities/enemies/enemy.tscn")
+const BOSS: PackedScene = preload("res://entities/enemies/boss_colossus.tscn")
+const HEALTH_PER_PLAYER: float = 0.45
+
+## Lo mantiene RunDirector.
+var echo_level: int = 0
+
+var _next: int = 0
+
+
+static func of(context: Node) -> EnemySpawner:
+	return context.get_tree().get_first_node_in_group(GROUP) as EnemySpawner
+
+
+func _enter_tree() -> void:
+	spawn_function = _build
+	add_to_group(GROUP)
+
+
+## Solo servidor.
+func spawn_enemy(kind: StringName, at: Vector2, elite: bool = false) -> Enemy:
+	var data := EnemyData.DB[kind]
+	var players := get_tree().get_nodes_in_group(&"players")
+	var level := 1.0
+	if not players.is_empty():
+		level = 0.0
+		for player: PlayerController in players:
+			level += float(player.level) / players.size()
+	var scale := (1.0 + HEALTH_PER_PLAYER * maxi(0, players.size() - 1)) * (1.0 + 0.11 * (level - 1.0)) * (1.0 + 0.12 * echo_level)
+	_next += 1
+	return spawn({
+		"id": _next, "kind": String(kind), "at": at, "elite": elite, "level": roundi(level), "echo": echo_level,
+		"health": roundf(data.health * scale * (2.4 if elite else 1.0)),
+		"damage": (1.0 + 0.05 * (level - 1.0)) * (1.0 + 0.10 * echo_level) * (1.25 if elite else 1.0),
+	}) as Enemy
+
+
+func clear() -> void:
+	for node in get_node(spawn_path).get_children():
+		node.queue_free()
+
+
+func alive_count() -> int:
+	return get_node(spawn_path).get_children().filter(func(node: Node) -> bool: return (node as Enemy).is_alive()).size()
+
+
+func _build(info: Dictionary) -> Node:
+	var enemy: Enemy = (BOSS if info.kind == "moss_colossus" else ENEMY).instantiate()
+	enemy.setup(info)
+	return enemy

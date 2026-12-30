@@ -22,6 +22,8 @@ const FLASH_TIME: float = 0.18
 const ARC_POINTS: int = 40
 
 var params: TelegraphParams
+## Si se indica, la zona acompaña a este nodo hasta el impacto (giros, cargas).
+var follow: Node2D
 
 var _elapsed: float = 0.0
 var _resolved: bool = false
@@ -60,6 +62,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_cancel_ambient_tint()
 	_elapsed += delta
+	if follow != null and is_instance_valid(follow) and not _resolved:
+		position = follow.global_position
+		params.position = position
 	if not _resolved and _elapsed >= params.windup:
 		_resolve()
 	elif _resolved and _elapsed >= params.windup + FLASH_TIME:
@@ -74,7 +79,24 @@ func _resolve() -> void:
 	for target in targets:
 		if target.is_multiplayer_authority() and target.has_method(&"receive_hit"):
 			target.call(&"receive_hit", hit)
+		# Reacción inmediata en todas las pantallas; la vida y los números llegan del servidor.
+		if target.has_method(&"preview_hit"):
+			target.call(&"preview_hit", hit)
+	if params.fx != &"":
+		Fx.impact(self, params.fx, global_position, params.radius, rotation, params.length)
+	if params.source_peer != 0 or params.damage >= 20.0:
+		get_tree().call_group(WorldProp.REACTIVE_GROUP, &"react_to", self)
 	impacted.emit(targets)
+
+
+## ¿Toca la zona un punto con cierto radio? Para lo que no tiene cuerpo físico: arbustos, cajas.
+func covers(at: Vector2, reach: float) -> bool:
+	var local := to_local(at)
+	if params.shape == TelegraphParams.Shape.LINE:
+		return local.x > -reach and local.x < params.length + reach and absf(local.y) < params.width * 0.5 + reach
+	if local.length() > params.radius + reach:
+		return false
+	return params.shape == TelegraphParams.Shape.CIRCLE or absf(local.angle()) <= deg_to_rad(params.angle_degrees) * 0.5 + 0.2
 
 
 func _find_targets() -> Array[Node2D]:
@@ -115,6 +137,8 @@ func _cancel_ambient_tint() -> void:
 # --- Dibujo -----------------------------------------------------------------------------------------
 
 func _draw() -> void:
+	if not params.show_area:
+		return
 	if _resolved:
 		var fade := 1.0 - clampf((_elapsed - params.windup) / FLASH_TIME, 0.0, 1.0)
 		_draw_shape(1.0, Color(1.0, 0.95, 0.85, 0.75 * fade))

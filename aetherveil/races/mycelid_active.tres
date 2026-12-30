@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="AreaSkill" format=3]
+
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="r0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.95, 0.6, 0.78, 1)
+radius = 56.0
+damage = 12.0
+element = &"spore"
+damage_type = 1
+windup = 0.3
+
+[resource]
+script = ExtResource("s")
+id = &"race_mycelid"
+icon = &"race_mycelid"
+lock_time = 0.3
+telegraph = SubResource("r0")
+display_name = "Brote Simbiótico"
+description = "Siembra esporas que curan. Con fuego, estallan en cadena."
+heal = 14.0
+support_radius = 70.0
+cast_range = 120.0
+zone_element = &"spore"
+zone_time = 6.0
+zone_radius = 56.0
+cooldown = 14.0
+action = &"cast"
+sound = &"slime"

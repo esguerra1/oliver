@@ -18,23 +18,25 @@ func _ready() -> void:
 
 
 ## La llama cada peer cuando su partida ya está cargada.
-func request_join(race_id: StringName) -> void:
-	_server_join.rpc_id(PlayerController.SERVER_ID, race_id)
+func request_join(race_id: StringName, loadout: Dictionary = {}) -> void:
+	_server_join.rpc_id(PlayerController.SERVER_ID, race_id, loadout)
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _server_join(race_id: StringName) -> void:
+func _server_join(race_id: StringName, loadout: Dictionary) -> void:
 	var id := multiplayer.get_remote_sender_id()
 	var players := get_node(spawn_path)
 	if not multiplayer.is_server() or players.has_node(str(id)):
 		return
-	var offset := Vector2.from_angle(TAU * players.get_child_count() / NetworkManager.MAX_PLAYERS) * spawn_radius
-	spawn({ "id": id, "race": race_id, "position": offset })
+	var count := players.get_children().filter(func(node: Node) -> bool: return node is PlayerController).size()
+	var offset := Vector2.from_angle(TAU * count / NetworkManager.MAX_PLAYERS) * spawn_radius
+	var arena := get_parent() as Arena
+	spawn({ "id": id, "race": race_id, "position": arena.map.landmarks[&"camp"] + offset, "loadout": loadout })
 
 
 func _build_player(data: Dictionary) -> Node:
 	var player: PlayerController = player_scene.instantiate()
-	player.setup(data.id, data.race, data.position)
+	player.setup(data.id, data.race, data.position, data.loadout)
 	if data.id == multiplayer.get_unique_id():
 		player.ready.connect(func() -> void: local_player_spawned.emit(player))
 	return player

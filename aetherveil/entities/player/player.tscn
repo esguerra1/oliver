@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://core/camera_shake.gd" id="5"]
 [ext_resource type="Script" path="res://entities/player/character_visual.gd" id="4"]
 
+[ext_resource type="Script" path="res://entities/player/nameplate.gd" id="6"]
+
 [sub_resource type="CircleShape2D" id="shape"]
 radius = 7.0
 
@@ -28,6 +30,9 @@ properties/4/replication_mode = 2
 properties/5/path = NodePath(".:is_reviving")
 properties/5/spawn = true
 properties/5/replication_mode = 2
+properties/6/path = NodePath(".:loadout")
+properties/6/spawn = true
+properties/6/replication_mode = 2
 
 [sub_resource type="SceneReplicationConfig" id="server"]
 properties/0/path = NodePath(".:health")
@@ -45,6 +50,9 @@ properties/3/replication_mode = 2
 properties/4/path = NodePath(".:revive_progress")
 properties/4/spawn = true
 properties/4/replication_mode = 2
+properties/5/path = NodePath(".:shield")
+properties/5/spawn = true
+properties/5/replication_mode = 2
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
@@ -61,12 +69,12 @@ script = ExtResource("4")
 
 [node name="Body" type="Sprite2D" parent="Visual"]
 offset = Vector2(0, -26)
-hframes = 21
+hframes = 68
 vframes = 5
 
 [node name="Weapon" type="Sprite2D" parent="Visual"]
 offset = Vector2(0, -26)
-hframes = 21
+hframes = 68
 vframes = 5
 
 [node name="Camera" type="Camera2D" parent="."]
@@ -75,7 +83,9 @@ enabled = false
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
-[node name="RacePassive" type="Node" parent="."]
+[node name="Nameplate" type="Node2D" parent="."]
+z_index = 10
+script = ExtResource("6")
 
 [node name="OwnerSync" type="MultiplayerSynchronizer" parent="."]
 replication_interval = 0.033

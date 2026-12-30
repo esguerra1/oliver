@@ -1,0 +1,75 @@
+extends Node
+## Autoload "Sfx": sonidos cortos con tono variable y música con fundido. Los nombres son archivos de assets/sfx.
+
+const VOICES: int = 16
+const MUSIC_DB: float = -12.0
+## Varias tomas del mismo sonido para que no canse.
+const GROUPS: Dictionary[StringName, Array] = {
+	&"swing": [&"swing_1", &"swing_2", &"swing_3"], &"hit": [&"hit_1", &"hit_2"], &"coin": [&"coin", &"coin_2"],
+	&"slime": [&"slime", &"slime_2"], &"stone": [&"stone", &"stone_2"], &"spell": [&"spell", &"spell_2"],
+	&"fire": [&"fire", &"fire_2"], &"forge": [&"forge", &"forge_2"], &"gem": [&"gem", &"gem_2"],
+}
+
+var _voices: Array[AudioStreamPlayer] = []
+var _next: int = 0
+var _streams: Dictionary[StringName, AudioStream] = {}
+var _music: AudioStreamPlayer
+var _track: StringName = &""
+var _last_played: Dictionary[StringName, int] = {}
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	for i in VOICES:
+		var voice := AudioStreamPlayer.new()
+		voice.bus = &"Effects"
+		add_child(voice)
+		_voices.append(voice)
+	_music = AudioStreamPlayer.new()
+	_music.bus = &"Music"
+	_music.volume_db = -60.0
+	add_child(_music)
+
+
+## `at` atenúa con la distancia a la cámara; sin él suena igual en todas partes.
+func play(sound: StringName, volume_db: float = 0.0, at: Vector2 = Vector2.INF, pitch: float = 1.0) -> void:
+	# El mismo sonido dos veces en el mismo instante solo sube el volumen: se descarta.
+	var now := Time.get_ticks_msec()
+	if now - _last_played.get(sound, -1000) < 45:
+		return
+	_last_played[sound] = now
+	if at != Vector2.INF:
+		var camera := get_viewport().get_camera_2d()
+		var distance := camera.get_screen_center_position().distance_to(at) if camera != null else 0.0
+		if distance > 420.0:
+			return
+		volume_db -= distance / 24.0
+	var file: StringName = GROUPS[sound].pick_random() if GROUPS.has(sound) else sound
+	if not _streams.has(file):
+		_streams[file] = load("res://assets/sfx/%s.ogg" % file)
+	var voice := _voices[_next]
+	_next = (_next + 1) % VOICES
+	voice.stream = _streams[file]
+	voice.volume_db = volume_db - 5.0
+	voice.pitch_scale = pitch * randf_range(0.93, 1.07)
+	voice.play()
+
+
+func music(track: StringName) -> void:
+	if track == _track:
+		return
+	_track = track
+	var tween := create_tween()
+	tween.tween_property(_music, ^"volume_db", -60.0, 0.6)
+	tween.tween_callback(_start_music)
+	tween.tween_property(_music, ^"volume_db", MUSIC_DB, 1.4)
+
+
+func _start_music() -> void:
+	_music.stop()
+	if _track == &"":
+		return
+	var stream := load("res://assets/music/%s.ogg" % _track) as AudioStreamOggVorbis
+	stream.loop = true
+	_music.stream = stream
+	_music.play()

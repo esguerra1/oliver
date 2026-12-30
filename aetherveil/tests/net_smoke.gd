@@ -10,18 +10,25 @@ var is_host: bool
 
 
 func _ready() -> void:
+	# Sin cajas que suelten monedas: las cuentas del comercio deben cuadrar al céntimo.
+	set_process(true)
 	is_host = "--host" in OS.get_cmdline_user_args()
-	get_tree().create_timer(40.0).timeout.connect(func() -> void: _finish("tiempo agotado"))
+	get_tree().create_timer(60.0).timeout.connect(func() -> void: _finish("tiempo agotado"))
 	main = preload("res://main.tscn").instantiate()
 	add_child(main)
+	if is_host:
+		main.arena.run.spawning = false # sin enemigos de por medio
 	await until(func() -> bool: return players().size() == 2, "se ven los 2 jugadores")
-	main.arena.get_node(^"TelegraphTester").enabled = false
 	await wait(0.5)
 	if is_host:
 		await _host()
 	else:
 		await _client()
 	_finish("")
+
+
+func _process(_delta: float) -> void:
+	WorldProp.breaking = false
 
 
 func _host() -> void:
@@ -51,7 +58,26 @@ func _host() -> void:
 	await until(func() -> bool: return ally.life_state == PlayerController.LifeState.ALIVE, "reanimar manteniendo E")
 	Input.action_release(&"revive")
 	check(is_equal_approx(ally.health, 85.0 * 0.4), "vuelve con el 40%% de vida (%s)" % ally.health)
-	await wait(1.5)
+	var trades := main.arena.trades
+	trades.requested.connect(func(from: int) -> void: trades.accept(from))
+	# Enemigos: los crea el servidor y el cliente los hiere.
+	var foe := main.arena.enemies.spawn_enemy(&"frost_golem", ally.global_position + Vector2(60, 0))
+	await until(func() -> bool: return foe.health < foe.max_health, "el cliente hiere a un enemigo del servidor")
+	foe.set_physics_process(false)
+	await wait(1.0)
+	foe.queue_free()
+	# Comercio: el cliente pide, el anfitrión acepta y cada uno pone algo.
+	var profile := SaveManager.profile
+	await until(func() -> bool: return trades.partner != 0, "se abre el intercambio")
+	trades.offer([], 25)
+	await wait(1.0)
+	trades.confirm()
+	await until(func() -> bool: return trades.partner == 0, "los dos confirman")
+	check(profile.bag.size() == 1 and profile.bag[0].base_id == &"nexus_prism", "recibe el objeto del cliente")
+	check(EconomyManager.amount(EconomyManager.AMBER) == 35, "y paga 25 de ámbar (queda %d)" % EconomyManager.amount(EconomyManager.AMBER))
+	main.arena.travel(&"hub")
+	await until(func() -> bool: return main.arena.in_hub(), "el grupo viaja al hub")
+	await wait(2.0)
 
 
 func _client() -> void:
@@ -89,6 +115,29 @@ func _client() -> void:
 	await until(func() -> bool: return me.life_state == PlayerController.LifeState.DOWNED, "el cliente se ve caído")
 	await until(func() -> bool: return remote().is_reviving, "ve al aliado agachado reanimando")
 	await until(func() -> bool: return me.life_state == PlayerController.LifeState.ALIVE, "el cliente se ve reanimado")
+	await until(func() -> bool: return get_tree().get_node_count_in_group(&"enemies") > 3, "ve aparecer al enemigo")
+	var foe: Enemy = get_tree().get_nodes_in_group(&"enemies").filter(func(n: Node) -> bool: return n is Enemy)[0]
+	await wait(0.8)
+	me._play_skill.rpc(0, WeaponData.Slot.SKILL_1, me.global_position, foe.global_position)
+	await until(func() -> bool: return foe.health < foe.max_health, "la vida del enemigo baja en el cliente")
+	await wait(0.4)
+	var trades := main.arena.trades
+	SaveManager.profile.bag.append(ItemInstance.create(&"nexus_prism", ItemDB.Rarity.RARE, 3))
+	trades.ask(1)
+	await until(func() -> bool: return trades.partner == 1, "el intercambio se abre también aquí")
+	var theirs := [0]
+	trades.updated.connect(func(_mine: Dictionary, other: Dictionary, _a: bool, _b: bool) -> void: theirs[0] = other.amber)
+	trades.offer([SaveManager.profile.bag[0]], 0)
+	# Confirmar antes de que el otro termine su oferta no vale: la oferta nueva lo anula.
+	trades.confirm()
+	await until(func() -> bool: return theirs[0] == 25, "ve la oferta del otro")
+	check(trades.partner == 1, "confirmar una oferta vieja no cierra el trato")
+	trades.confirm()
+	await until(func() -> bool: return trades.partner == 0, "trato cerrado")
+	check(SaveManager.profile.bag.is_empty() and EconomyManager.amount(EconomyManager.AMBER) == 85, "entrega el objeto y cobra 25 de ámbar (%d, bolsa %d)" % [EconomyManager.amount(EconomyManager.AMBER), SaveManager.profile.bag.size()])
+	await until(func() -> bool: return main.arena.in_hub(), "llega al hub con el grupo")
+	await wait(0.5)
+	check(me.global_position.distance_to(main.arena.map.landmarks[&"camp"]) < 60.0, "aparece en su sitio del hub")
 
 
 func _params(at: Vector2, damage: float) -> TelegraphParams:
@@ -101,7 +150,7 @@ func _params(at: Vector2, damage: float) -> TelegraphParams:
 
 
 func hit(at: Vector2, damage: float) -> void:
-	main.arena.get_node(^"TelegraphTester")._spawn_telegraph.rpc(_params(at, damage).to_dict())
+	main.arena.relay._spawn_telegraph.rpc(_params(at, damage).to_dict())
 
 
 func players() -> Array[Node]:

@@ -1,0 +1,395 @@
+class_name RunDirector
+extends Node2D
+## Dirige una incursión en la Arboleda: grupos de enemigos, dos monolitos, puerta del Santuario, Coloso y Eco de Éter.
+## El servidor decide; los clientes reciben el estado en _sync y solo lo pintan.
+
+signal changed
+signal echo_changed(value: float, level: int)
+signal finished(victory: bool)
+
+const GROUP: StringName = &"run_director"
+const GATE_AT := Vector2(0, -446)
+const RESPAWN_TIME: float = 10.0
+const WAKE_DISTANCE: float = 170.0
+const ECHO_PER_SECOND: float = 0.13
+const ECHO_NAMES: Array[String] = ["En calma", "Murmullo", "Resonancia", "Clamor", "Cataclismo"]
+const MONOLITHS: Dictionary[StringName, Dictionary] = {
+	&"spore": { "at": Vector2(-440, -302), "name": "Monolito de Esporas", "color": Color("#f29bc8"),
+		"waves": [[&"sporeling", &"sporeling", &"sporeling", &"sporeling"], [&"sporeling", &"sporeling", &"thorn_shaman", &"thorn_shaman"], [&"sapro_beast", &"sapro_beast", &"sporeling", &"thorn_shaman!"]] },
+	&"frost": { "at": Vector2(385, -318), "name": "Monolito Gálido", "color": Color("#8ff5e4"),
+		"waves": [[&"ether_moth", &"ether_moth", &"sporeling", &"sporeling"], [&"ether_moth", &"ether_moth", &"sapro_beast", &"sapro_beast"], [&"frost_golem", &"ether_moth", &"ether_moth"]] },
+}
+const CAMPS: Array[Array] = [
+	[Vector2(10, -210), [&"sporeling", &"sporeling", &"sporeling"]],
+	[Vector2(0, -290), [&"sporeling", &"sapro_beast", &"ether_moth"]],
+	[Vector2(-215, -275), [&"sporeling", &"sporeling", &"thorn_shaman"]],
+	[Vector2(205, -270), [&"sapro_beast", &"ether_moth", &"ether_moth"]],
+	[Vector2(0, -355), [&"thorn_shaman", &"sapro_beast!"]],
+]
+
+# --- Estado compartido.
+var active: bool = false
+var echo: float = 0.0
+var purified: Array[StringName] = []
+## Monolito en plena defensa; vacío si ninguno.
+var channeling: StringName = &""
+var wave: int = 0
+var gate_open: bool = false
+var boss: BossColossus
+var won: bool = false
+
+## Las pruebas lo apagan para que nada ataque.
+var spawning: bool = true
+
+var _woken: Dictionary[int, bool] = {}
+var _wave_enemies: Array[Enemy] = []
+var _wave_left: float = 0.0
+var _dead_time: Dictionary[int, float] = {}
+var _sync_left: float = 0.0
+var _wipe_left: float = -1.0
+var _gate: StaticBody2D
+var _monolith_nodes: Array[Interactable] = []
+var _exit: Interactable
+
+
+static func of(context: Node) -> RunDirector:
+	return context.get_tree().get_first_node_in_group(GROUP) as RunDirector
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+
+
+## Todos los peers, al cargar un mapa.
+func setup(map: GameMap) -> void:
+	active = not map.peaceful
+	echo = 0.0
+	purified = []
+	channeling = &""
+	wave = 0
+	gate_open = false
+	won = false
+	boss = null
+	_woken.clear()
+	_wave_enemies.clear()
+	_dead_time.clear()
+	_wipe_left = -1.0
+	for node in get_children():
+		node.queue_free()
+	_monolith_nodes.clear()
+	_gate = null
+	if active:
+		_build_gate()
+		for id: StringName in MONOLITHS:
+			var node := Interactable.new()
+			node.position = MONOLITHS[id].at + Vector2(0, 14)
+			node.prompt = "Purificar"
+			node.hold_time = 1.5
+			node.reach = 46.0
+			node.service = id
+			node.used.connect(func(_player: PlayerController) -> void: _request_purify.rpc_id(1, id))
+			add_child(node)
+			_monolith_nodes.append(node)
+	changed.emit()
+
+
+func echo_level() -> int:
+	return clampi(int(echo / 25.0), 0, 4)
+
+
+func objective() -> String:
+	if not active:
+		return "Cruza el Portal del Velo para empezar una incursión"
+	if won:
+		return "¡Coloso derrotado! Vuelve por el portal"
+	if is_instance_valid(boss) and boss.is_alive():
+		return "Derrota al Coloso de Musgo"
+	if channeling != &"":
+		return "Defiende el %s: oleada %d de 3" % [MONOLITHS[channeling].name, wave]
+	if gate_open:
+		return "Entra en el Santuario del Coloso"
+	return "Purifica los monolitos (%d/2)" % purified.size()
+
+
+# ====================================================================================================
+# Servidor
+# ====================================================================================================
+
+func _physics_process(delta: float) -> void:
+	if not active or not multiplayer.is_server():
+		return
+	var players := get_tree().get_nodes_in_group(&"players")
+	if players.is_empty():
+		return
+	_check_fallen(players, delta)
+	if won or not spawning:
+		return
+	var rate := WeatherManager.ether_echo_rate() * (2.0 if is_instance_valid(boss) and boss.phase == 3 else 1.0)
+	echo = minf(100.0, echo + ECHO_PER_SECOND * rate * delta)
+	EnemySpawner.of(self).echo_level = echo_level()
+	_wake_camps(players)
+	_run_waves(delta)
+	if gate_open and boss == null:
+		for player: PlayerController in players:
+			if player.life_state == PlayerController.LifeState.ALIVE and player.global_position.y < -560.0:
+				_start_boss()
+				break
+	_sync_left -= delta
+	if _sync_left <= 0.0:
+		_send()
+
+
+func _wake_camps(players: Array[Node]) -> void:
+	for i in CAMPS.size():
+		if _woken.has(i):
+			continue
+		for player: PlayerController in players:
+			if player.global_position.distance_to(CAMPS[i][0]) < WAKE_DISTANCE:
+				_woken[i] = true
+				spawn_group(CAMPS[i][1], CAMPS[i][0], 10.0, 60.0)
+				break
+
+
+## Un "!" al final del tipo lo hace élite. Con el Eco alto aparecen más élites.
+func spawn_group(kinds: Array, center: Vector2, near: float, far: float) -> Array[Enemy]:
+	var nav := NavGrid.of(self)
+	var group: Array[Enemy] = []
+	for entry: StringName in kinds:
+		var text := String(entry)
+		var elite := text.ends_with("!") or randf() < 0.04 * echo_level()
+		var at := nav.random_open(center, near, far) if nav != null and nav.is_ready() else center
+		var enemy := EnemySpawner.of(self).spawn_enemy(StringName(text.trim_suffix("!")), at, elite)
+		if enemy != null:
+			group.append(enemy)
+	return group
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_purify(id: StringName) -> void:
+	if not multiplayer.is_server() or channeling != &"" or id in purified or not MONOLITHS.has(id):
+		return
+	var player := PlayerController.find(self, multiplayer.get_remote_sender_id())
+	if player == null or player.global_position.distance_to(MONOLITHS[id].at) > 90.0:
+		return
+	channeling = id
+	wave = 0
+	_wave_left = 1.0
+	_wave_enemies.clear()
+	_send()
+	_channel_fx.rpc(id, 0)
+
+
+func _run_waves(delta: float) -> void:
+	if channeling == &"":
+		return
+	_wave_enemies = _wave_enemies.filter(func(enemy: Variant) -> bool: return is_instance_valid(enemy) and (enemy as Enemy).is_alive())
+	if not _wave_enemies.is_empty():
+		return
+	_wave_left -= delta
+	if _wave_left > 0.0:
+		return
+	var waves: Array = MONOLITHS[channeling].waves
+	if wave >= waves.size():
+		purify(channeling)
+		return
+	var kinds: Array = waves[wave].duplicate()
+	for extra in maxi(0, get_tree().get_nodes_in_group(&"players").size() - 1):
+		kinds.append(kinds[0])
+	wave += 1
+	_wave_left = 1.6
+	_channel_fx.rpc(channeling, wave)
+	_wave_enemies = spawn_group(kinds, MONOLITHS[channeling].at + Vector2(0, 60), 40.0, 120.0)
+	_send()
+
+
+func purify(id: StringName) -> void:
+	channeling = &""
+	wave = 0
+	if id not in purified:
+		purified.append(id)
+	echo = minf(100.0, echo + 8.0)
+	_purified_fx.rpc(id, echo_level())
+	if purified.size() >= MONOLITHS.size():
+		gate_open = true
+	_send()
+
+
+func _start_boss() -> void:
+	boss = EnemySpawner.of(self).spawn_enemy(&"moss_colossus", Vector2(0, -690)) as BossColossus
+	boss.died.connect(func(_enemy: Enemy) -> void: _victory())
+	_send()
+
+
+func _victory() -> void:
+	won = true
+	_send()
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy != null and enemy.is_alive() and enemy != boss:
+			enemy._die(Vector2.ZERO)
+	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
+		if player.life_state != PlayerController.LifeState.ALIVE:
+			player.server_respawn(player.global_position, 0.6)
+	_victory_fx.rpc()
+
+
+## Muerto con aliados en pie: vuelve en el Campamento. Todos fuera de combate: la incursión fracasa.
+func _check_fallen(players: Array[Node], delta: float) -> void:
+	var standing := players.any(func(player: PlayerController) -> bool: return player.life_state == PlayerController.LifeState.ALIVE)
+	if not standing:
+		if _wipe_left < 0.0:
+			_wipe_left = 4.5
+			_wipe_fx.rpc()
+		_wipe_left -= delta
+		if _wipe_left <= 0.0:
+			_wipe_left = -1.0
+			finished.emit(false)
+		return
+	_wipe_left = -1.0
+	for player: PlayerController in players:
+		if player.life_state == PlayerController.LifeState.DEAD:
+			_dead_time[player.peer_id] = _dead_time.get(player.peer_id, 0.0) + delta
+			if _dead_time[player.peer_id] >= RESPAWN_TIME:
+				_dead_time.erase(player.peer_id)
+				player.server_respawn(Vector2(0, 70))
+		else:
+			_dead_time.erase(player.peer_id)
+
+
+# ====================================================================================================
+# Todos los peers
+# ====================================================================================================
+
+func _state() -> Dictionary:
+	return { "echo": echo, "purified": purified, "channel": channeling, "wave": wave, "gate": gate_open, "won": won,
+			"boss": String(boss.name) if is_instance_valid(boss) else "" }
+
+
+func _send() -> void:
+	_sync_left = 1.0
+	_sync.rpc(_state())
+
+
+func send_to(peer: int) -> void:
+	_sync.rpc_id(peer, _state())
+
+
+@rpc("authority", "call_local", "reliable")
+func _sync(state: Dictionary) -> void:
+	var before := echo_level()
+	if not multiplayer.is_server():
+		echo = state.echo
+		purified.assign(state.purified)
+		channeling = state.channel
+		wave = state.wave
+		won = state.won
+		if state.boss != "" and not is_instance_valid(boss):
+			for node in get_tree().get_nodes_in_group(&"enemies"):
+				if node.name == state.boss:
+					boss = node as BossColossus
+	if state.gate:
+		open_gate()
+	for node in _monolith_nodes:
+		node.enabled = channeling == &"" and node.service not in purified and not won
+	if won and _exit == null:
+		_build_exit()
+	echo_changed.emit(echo, echo_level())
+	if echo_level() > before and PlayerController.local(self) != null:
+		Sfx.play(&"growl", 2.0, Vector2.INF, 0.6)
+	changed.emit()
+
+
+func _build_gate() -> void:
+	_gate = StaticBody2D.new()
+	_gate.position = GATE_AT
+	_gate.collision_layer = PhysicsLayers.WORLD
+	_gate.collision_mask = 0
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = Vector2(130, 12)
+	shape.shape = box
+	_gate.add_child(shape)
+	_gate.add_child(VeilGate.new())
+	add_child(_gate)
+
+
+func open_gate() -> void:
+	gate_open = true
+	if not is_instance_valid(_gate):
+		return
+	Fx.pulse(self, PulseFx.Kind.RING, GATE_AT, 90.0, Color("#8ff5e4"), 0.8, null, true)
+	for i in 6:
+		Fx.debris(self, GATE_AT + Vector2(-50 + i * 20, 0), &"ether", 12, Vector2.ZERO, 1.6, 30.0)
+	Fx.light(self, GATE_AT - Vector2(0, 30), Color("#8ff5e4"), 3.0, 0.8)
+	CameraShake.shake(self, 0.5, GATE_AT, 900.0)
+	Sfx.play(&"open", 4.0, Vector2.INF, 0.6)
+	_gate.queue_free()
+	_gate = null
+
+
+func _build_exit() -> void:
+	_exit = Interactable.new()
+	_exit.position = Vector2(0, -610)
+	_exit.prompt = "Volver a La Raíz Flotante"
+	_exit.service = &"return"
+	_exit.reach = 40.0
+	_exit.add_child(VeilGate.portal())
+	add_child(_exit)
+	Fx.arrive(_exit, Color("#b9a4ff"))
+
+
+@rpc("authority", "call_local", "reliable")
+func _channel_fx(id: StringName, step: int) -> void:
+	var at: Vector2 = MONOLITHS[id].at
+	var color: Color = MONOLITHS[id].color
+	Fx.pulse(self, PulseFx.Kind.GLYPH, at + Vector2(0, 20), 70.0, color, 1.2, null, true)
+	Fx.pulse(self, PulseFx.Kind.TAUNT, at + Vector2(0, 10), 130.0, color, 1.0)
+	Fx.light(self, at - Vector2(0, 40), color, 2.6, 0.8)
+	CameraShake.shake(self, 0.4, at, 420.0)
+	Sfx.play(&"growl", 2.0, at, 0.7)
+	if step > 0:
+		FloatingText.spawn(self, at - Vector2(0, 100), "Oleada %d" % step, FloatingText.Style.REACTION, color)
+
+
+@rpc("authority", "call_local", "reliable")
+func _purified_fx(id: StringName, level: int) -> void:
+	var at: Vector2 = MONOLITHS[id].at
+	var color: Color = MONOLITHS[id].color
+	Fx.pulse(self, PulseFx.Kind.LEVEL_UP, at + Vector2(0, 6), 90.0, color, 2.0)
+	Fx.pulse(self, PulseFx.Kind.RING, at, 160.0, color, 0.9, null, true)
+	Fx.debris(self, at, &"ether", 50, Vector2.ZERO, 2.4, 50.0)
+	Fx.light(self, at - Vector2(0, 40), color, 4.0, 1.2)
+	CameraShake.shake(self, 0.6, at, 600.0)
+	Sfx.play(&"gem_2", 4.0, Vector2.INF, 0.7)
+	FloatingText.spawn(self, at - Vector2(0, 100), "Monolito purificado", FloatingText.Style.REACTION, color)
+	var player := PlayerController.local(self)
+	if player != null:
+		SaveManager.profile.track(&"purify")
+		SaveManager.profile.add_xp(90)
+		RunRewards.drop_loot(self, at + Vector2(0, 34), 2, 45, player.level, level)
+		RunRewards.tears(self, at + Vector2(0, 34), 12, level)
+
+
+@rpc("authority", "call_local", "reliable")
+func _victory_fx() -> void:
+	# Lo que el jefe dejó a medias se desvanece con él.
+	for node in get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP).get_children():
+		var attack := node as TelegraphedAttack
+		if attack != null and attack.params.source_peer == 0:
+			attack.cancel()
+	SaveManager.profile.runs_won += 1
+	SaveManager.profile.track(&"boss")
+	finished.emit(true)
+	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
+		if player.life_state == PlayerController.LifeState.ALIVE:
+			player.visual.play_action(&"cheer")
+			Fx.debris(player, player.global_position, &"gold", 24, Vector2.ZERO, 1.6)
+
+
+@rpc("authority", "call_local", "reliable")
+func _wipe_fx() -> void:
+	CameraShake.shake(self, 0.8)
+	Sfx.play(&"die", 3.0, Vector2.INF, 0.5)
+	var player := PlayerController.local(self)
+	if player != null:
+		player.notice.emit("El Velo os reclama…")

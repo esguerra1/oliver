@@ -12,6 +12,12 @@ const GLOW: Texture2D = preload("res://assets/world/glow.png")
 const GLOW_MATERIAL: CanvasItemMaterial = preload("res://world/shaders/glow.tres")
 ## Los objetos altos se vuelven translúcidos cuando tapan al jugador (ver GameMap).
 const TALL_GROUP: StringName = &"tall_props"
+## Lo que responde a golpes y pisadas: follaje que se dobla y cajas que se rompen.
+const REACTIVE_GROUP: StringName = &"reactive_props"
+const BREAKABLE: Array[StringName] = [&"crate", &"barrel"]
+
+## En el hub no se rompe nada.
+static var breaking: bool = true
 
 ## radius: colisión (0 = se atraviesa). shadow: radio de la sombra. glow/at/size: luz.
 const KINDS: Dictionary[StringName, Dictionary] = {
@@ -66,6 +72,10 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 
 var _glow: Sprite2D
 var _flicker: float = 0.0
+var _broken: bool = false
+## Muelle horizontal del follaje: desplazamiento de la copa y su velocidad.
+var _bend: float = 0.0
+var _bend_speed: float = 0.0
 
 
 func _validate_property(property: Dictionary) -> void:
@@ -91,7 +101,54 @@ func _rebuild() -> void:
 	_setup_glow(data)
 	if data.get("tall", false):
 		add_to_group(TALL_GROUP)
+	if not Engine.is_editor_hint() and (data.get("sway", false) or kind in BREAKABLE):
+		add_to_group(REACTIVE_GROUP)
 	queue_redraw()
+
+
+# --- Física ligera: solo local, no afecta a la partida ----------------------------------------------
+
+func react_to(attack: TelegraphedAttack) -> void:
+	if _broken or not attack.covers(global_position - Vector2(0, 6), 9.0):
+		return
+	var away := attack.global_position.direction_to(global_position)
+	if kind in BREAKABLE:
+		if attack.params.source_peer != 0 and breaking:
+			_break(away)
+	else:
+		nudge(away.x * 7.0 if absf(away.x) > 0.2 else 5.0)
+		Fx.debris(self, global_position, &"leaf", 4, away, 1.0, 18.0)
+
+
+## Dobla el follaje hacia un lado; vuelve como un muelle.
+func nudge(force: float) -> void:
+	_bend_speed += force * 14.0
+	set_process(true)
+
+
+func _break(away: Vector2) -> void:
+	_broken = true
+	$Sprite.hide()
+	$Shape.set_deferred(&"disabled", true)
+	queue_redraw()
+	Fx.debris(self, global_position, &"bark", 18, away, 1.3, 14.0)
+	Fx.debris(self, global_position, &"dust", 6, Vector2.ZERO, 1.6, 2.0)
+	Sfx.play(&"wood", -2.0, global_position)
+	RunRewards.prop_broken(self)
+
+
+func _tick_bend(delta: float) -> void:
+	_bend_speed += -_bend * 190.0 * delta
+	_bend_speed *= exp(-5.0 * delta)
+	_bend += _bend_speed * delta
+	var sprite: Sprite2D = $Sprite
+	if absf(_bend) < 0.05 and absf(_bend_speed) < 0.5:
+		_bend = 0.0
+		_bend_speed = 0.0
+		if _glow == null:
+			set_process(false)
+	# Se inclina desde la base, no desde el centro.
+	sprite.skew = clampf(_bend * 0.03, -0.5, 0.5)
 
 
 func _setup_collision(radius: float, half_length: float) -> void:
@@ -130,7 +187,11 @@ func _setup_glow(data: Dictionary) -> void:
 	_flicker = 0.10 if kind in [&"campfire", &"lantern", &"furnace"] else 0.0
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	if _bend != 0.0 or _bend_speed != 0.0:
+		_tick_bend(delta)
+	if not is_instance_valid(_glow):
+		return
 	var time := Time.get_ticks_msec() / 1000.0 + position.x
 	var pulse := sin(time * 1.6) * 0.12
 	if _flicker > 0.0:
@@ -142,6 +203,6 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var shadow: float = KINDS[kind].get("shadow", 0.0) if KINDS.has(kind) else 0.0
-	if shadow > 0.0:
+	if shadow > 0.0 and not _broken:
 		draw_set_transform(Vector2(shadow * 0.18, 0.0), 0.0, Vector2(1.0, 0.42))
 		draw_circle(Vector2.ZERO, shadow, Color(0.04, 0.05, 0.14, 0.34))

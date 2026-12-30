@@ -1,0 +1,55 @@
+class_name RunRewards
+extends RefCounted
+## Recompensas de este cliente: experiencia, contratos y botín propio. Nadie reparte ni compite.
+
+## Tras tantas tiradas sin un Épico, el siguiente objeto lo es.
+const PITY: int = 22
+
+static var _dry: int = 0
+
+
+static func enemy_defeated(enemy: Enemy) -> void:
+	var player := PlayerController.local(enemy)
+	if player == null:
+		return
+	var profile := SaveManager.profile
+	var data := enemy.data
+	profile.track(&"kill")
+	profile.track(StringName("kill_" + data.id))
+	var xp := int(data.xp * (2.2 if enemy.elite else 1.0) * (1.0 + 0.05 * (enemy.enemy_level - 1)))
+	profile.add_xp(xp)
+	var field := DebrisField.of(enemy)
+	if field != null:
+		field.gather(player, enemy.global_position, &"ether", 6, 14.0)
+	var tier := mini(3, data.tier + (1 if enemy.elite and data.tier == 0 else 0))
+	drop_loot(enemy, enemy.global_position, tier, int(data.amber * (2.5 if enemy.elite else 1.0)), enemy.enemy_level, enemy.echo_level)
+	if tier >= 3:
+		tears(enemy, enemy.global_position, 24, enemy.echo_level)
+
+
+static func drop_loot(context: Node, at: Vector2, tier: int, amber: int, level: int, echo: int) -> void:
+	var player := PlayerController.local(context)
+	var luck := player.stat(&"luck") if player != null else 0.0
+	for drop in LootManager.roll_drops(tier, amber, level, echo, luck):
+		if drop.kind == &"item":
+			_dry += 1
+			if (drop.item as ItemInstance).rarity >= ItemDB.Rarity.EPIC:
+				_dry = 0
+			elif _dry >= PITY:
+				_dry = 0
+				drop.item = ItemInstance.create((drop.item as ItemInstance).base_id, ItemDB.Rarity.EPIC, level)
+		LootDrop.spawn(context, at, drop)
+
+
+## Las lágrimas crecen con el riesgo: ×1 sin Eco, ×3 con el Eco al máximo.
+static func tears(context: Node, at: Vector2, base: int, echo: int) -> void:
+	var total := int(base * (1.0 + 0.5 * echo))
+	for i in 6:
+		LootDrop.spawn(context, at, { "kind": &"tears", "amount": maxi(1, total / 6) })
+
+
+static func prop_broken(prop: Node2D) -> void:
+	for i in randi_range(0, 3):
+		LootDrop.spawn(prop, prop.global_position, { "kind": &"amber", "amount": randi_range(1, 3) })
+	if randf() < 0.08:
+		LootDrop.spawn(prop, prop.global_position, { "kind": &"potion", "amount": 1 })

@@ -1,7 +1,8 @@
 class_name CharacterVisual
 extends Node2D
 ## Dibuja un personaje a partir de dos hojas con la misma cuadrícula: el cuerpo de la raza y el arma.
-## Filas: S, SE, E, NE, N (el oeste es el espejo). Columnas: CLIPS. Las genera tools/characters/build_characters.py.
+## Filas: S, SE, E, NE, N (el oeste es el espejo). Columnas: CLIPS. Las genera tools/characters/build_characters.py:
+## 68 poses por 5 direcciones = 340 dibujos por raza.
 ## No conoce al jugador: recibe un estado y una dirección, y sirve igual para copias remotas o NPCs.
 
 class Clip:
@@ -16,48 +17,113 @@ class Clip:
 		fps = p_fps
 		loop = p_loop
 
-const COLUMNS: int = 21
+const COLUMNS: int = 68
 const ROWS: int = 5
 ## Octante de Vector2.angle() (0 = este, en sentido horario) -> fila de la hoja.
 const OCTANT_ROW: Array[int] = [2, 1, 0, 1, 2, 3, 4, 3]
 ## Grados que hay que pasarse del límite para girar: evita el parpadeo entre dos direcciones.
 const TURN_MARGIN: float = 0.09
+const FLASH_SHADER: Shader = preload("res://fx/flash.gdshader")
 
 static var CLIPS: Dictionary[StringName, Clip] = {
 	&"run": Clip.new(0, 8, 14.0),
-	&"idle": Clip.new(8, 2, 1.4),
-	&"attack": Clip.new(10, 4, 14.0, false),
-	&"cast": Clip.new(14, 3, 8.0, false),
-	&"dash": Clip.new(17, 1, 1.0),
+	&"idle": Clip.new(32, 4, 4.0),
+	&"attack": Clip.new(10, 4, 18.0, false),
+	&"attack_b": Clip.new(21, 4, 18.0, false),
+	&"attack_c": Clip.new(25, 5, 16.0, false),
+	&"cast": Clip.new(14, 3, 9.0, false),
+	&"dash": Clip.new(41, 3, 16.0, false),
 	&"downed": Clip.new(18, 1, 1.0),
 	&"revive": Clip.new(19, 1, 1.0),
 	&"dead": Clip.new(20, 1, 1.0),
+	&"hurt": Clip.new(30, 2, 12.0, false),
+	&"swap": Clip.new(36, 3, 15.0, false),
+	&"drink": Clip.new(39, 2, 4.0, false),
+	&"fall": Clip.new(44, 3, 10.0, false),
+	&"leap": Clip.new(47, 4, 9.0, false),
+	&"shout": Clip.new(51, 3, 8.0, false),
+	&"cheer": Clip.new(54, 4, 8.0),
+	&"wave": Clip.new(58, 2, 5.0),
+	&"spin": Clip.new(60, 1, 2.6, false),
+	&"use": Clip.new(61, 1, 5.0, false),
+	&"pickup": Clip.new(62, 1, 6.0, false),
+	&"get_up": Clip.new(63, 3, 7.0, false),
+	&"sit": Clip.new(66, 2, 1.6),
 }
 
+## Accesibilidad: apaga los destellos.
+static var flashes: bool = true
+
 var facing: Vector2 = Vector2.DOWN
+## Altura del salto en píxeles: el cuerpo sube y la sombra se queda.
+var lift: float = 0.0
+var shadow_radius: float = 11.0
 
 var _octant: int = 2
 var _state: StringName = &"idle"
 ## Acción de una sola pasada (attack, cast) por encima del estado; vacía si no hay.
 var _action: StringName = &""
+var _action_speed: float = 1.0
 var _time: float = 0.0
+var _hold: float = 0.0
+var _flash: float = 0.0
+var _shake: float = 0.0
+var _spin: float = 0.0
+## Aplastar y estirar: vuelve a 1 como un muelle.
+var _squash: Vector2 = Vector2.ONE
+var _squash_speed: Vector2 = Vector2.ZERO
+var _leap_time: float = 0.0
+var _leap_total: float = 0.0
+var _leap_height: float = 0.0
+var _last_step: int = -1
+
+signal stepped
 
 @onready var body: Sprite2D = $Body
 @onready var weapon: Sprite2D = $Weapon
 
 
-func _process(delta: float) -> void:
-	_time += delta
-	if _action != &"" and _time * CLIPS[_action].fps >= CLIPS[_action].count:
-		_action = &""
-		_time = 0.0
-	_update_octant()
-	var clip := CLIPS[_state if _action == &"" else _action]
-	var step := int(_time * clip.fps)
-	step = step % clip.count if clip.loop else mini(step, clip.count - 1)
+func _ready() -> void:
 	for sprite: Sprite2D in [body, weapon]:
-		sprite.frame_coords = Vector2i(clip.first + step, OCTANT_ROW[_octant])
-		sprite.flip_h = _octant in [3, 4, 5]
+		var shader := ShaderMaterial.new()
+		shader.shader = FLASH_SHADER
+		sprite.material = shader
+
+
+func _process(delta: float) -> void:
+	_flash = maxf(0.0, _flash - delta)
+	_shake = maxf(0.0, _shake - delta)
+	_tick_squash(delta)
+	# Hitstop: el fotograma se congela, pero el destello y la sacudida siguen.
+	if _hold > 0.0:
+		_hold -= delta
+	else:
+		_time += delta
+		_tick_leap(delta)
+	if _action != &"" and _time * CLIPS[_action].fps * _action_speed >= CLIPS[_action].count and not CLIPS[_action].loop:
+		_action = &""
+		_action_speed = 1.0
+		_time = 0.0
+	var row_octant := _octant
+	if _spin > 0.0 and _action != &"":
+		row_octant = posmod(_octant + int(_time * _spin), 8)
+	else:
+		_update_octant()
+		row_octant = _octant
+	var clip := CLIPS[_state if _action == &"" else _action]
+	var step := int(_time * clip.fps * (_action_speed if _action != &"" else 1.0))
+	step = step % clip.count if clip.loop else mini(step, clip.count - 1)
+	if _state == &"run" and _action == &"" and step != _last_step and step % 4 == 1:
+		stepped.emit()
+	_last_step = step
+	var jitter := Vector2(randf_range(-2.0, 2.0), randf_range(-1.0, 1.0)).round() if _shake > 0.0 else Vector2.ZERO
+	for sprite: Sprite2D in [body, weapon]:
+		sprite.frame_coords = Vector2i(clip.first + step, OCTANT_ROW[row_octant])
+		sprite.flip_h = row_octant in [3, 4, 5]
+		sprite.position = jitter - Vector2(0.0, lift)
+		sprite.scale = _squash
+		(sprite.material as ShaderMaterial).set_shader_parameter(&"amount", 1.0 if _flash > 0.0 else 0.0)
+	queue_redraw()
 
 
 func set_body_sheet(sheet: Texture2D) -> void:
@@ -71,30 +137,110 @@ func set_weapon_sheet(sheet: Texture2D) -> void:
 func set_state(state: StringName) -> void:
 	if state == _state:
 		return
+	var before := _state
 	_state = state
 	# Un ataque sigue mientras se camina; el dash y la caída lo cortan.
 	if state not in [&"idle", &"run"]:
 		_action = &""
-	if _action == &"":
+		_spin = 0.0
+	if state == &"downed":
+		_play(&"fall", 1.0)
+	elif before == &"downed" and state in [&"idle", &"run"]:
+		_play(&"get_up", 1.0)
+	elif _action == &"" or CLIPS[_action].loop:
+		_action = &""
 		_time = 0.0
+	if before == &"dash":
+		squash(Vector2(1.14, 0.88))
 
 
-func play_action(action: StringName) -> void:
-	if _state in [&"downed", &"dead"]:
+func play_action(action: StringName, speed: float = 1.0) -> void:
+	if _state in [&"downed", &"dead"] or not CLIPS.has(action):
 		return
+	_play(action, speed)
+
+
+func _play(action: StringName, speed: float) -> void:
 	_action = action
+	_action_speed = speed
 	_time = 0.0
+	_spin = 22.0 if action == &"spin" else 0.0
+
+
+func is_acting() -> bool:
+	return _action != &""
+
+
+func current_action() -> StringName:
+	return _action
+
+
+# --- Reacciones -------------------------------------------------------------------------------------
+
+## Un golpe durante otro congelado no lo alarga: encadenarlos dejaría el juego clavado.
+func freeze(seconds: float) -> void:
+	if _hold <= 0.0:
+		_hold = seconds
+
+
+func flash(seconds: float = 0.09, color: Color = Color.WHITE) -> void:
+	_flash = seconds if CharacterVisual.flashes else 0.0
+	for sprite: Sprite2D in [body, weapon]:
+		(sprite.material as ShaderMaterial).set_shader_parameter(&"tint", color)
+
+
+func shake(seconds: float = 0.12) -> void:
+	_shake = seconds
+
+
+func squash(amount: Vector2) -> void:
+	_squash = amount
+
+
+func leap(seconds: float, height: float) -> void:
+	_leap_time = 0.0
+	_leap_total = seconds
+	_leap_height = height
+	_play(&"leap", CLIPS[&"leap"].count / CLIPS[&"leap"].fps / (seconds + 0.14))
+
+
+func _tick_leap(delta: float) -> void:
+	if _leap_total <= 0.0:
+		return
+	_leap_time += delta
+	var t := _leap_time / _leap_total
+	lift = sin(clampf(t, 0.0, 1.0) * PI) * _leap_height
+	if t >= 1.0:
+		_leap_total = 0.0
+		lift = 0.0
+		squash(Vector2(1.3, 0.7))
+
+
+func _tick_squash(delta: float) -> void:
+	if _squash.is_equal_approx(Vector2.ONE) and _squash_speed.length_squared() < 0.001:
+		_squash = Vector2.ONE
+		return
+	_squash_speed += (Vector2.ONE - _squash) * 520.0 * delta
+	_squash_speed *= exp(-20.0 * delta)
+	_squash += _squash_speed * delta
 
 
 ## Copia inmóvil del fotograma actual que se desvanece: estela del dash.
 func spawn_ghost(layer: Node, color: Color, duration: float) -> void:
 	var ghost := body.duplicate() as Sprite2D
-	ghost.position = global_position
-	ghost.modulate = color
+	ghost.position = global_position + body.position
+	ghost.modulate = Color(color, 0.55)
+	var shader := ShaderMaterial.new()
+	shader.shader = FLASH_SHADER
+	shader.set_shader_parameter(&"amount", 1.0)
+	shader.set_shader_parameter(&"tint", Color(color, 1.0))
+	shader.set_shader_parameter(&"dither", 0.45)
+	ghost.material = shader
 	layer.add_child(ghost)
-	var tween := ghost.create_tween()
+	var tween := ghost.create_tween().set_parallel()
 	tween.tween_property(ghost, ^"modulate:a", 0.0, duration)
-	tween.tween_callback(ghost.queue_free)
+	tween.tween_method(func(v: float) -> void: shader.set_shader_parameter(&"dither", v), 0.35, 1.0, duration)
+	tween.chain().tween_callback(ghost.queue_free)
 
 
 func _update_octant() -> void:
@@ -105,4 +251,4 @@ func _update_octant() -> void:
 
 func _draw() -> void:
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, 11.0, Color(0.0, 0.0, 0.0, 0.3))
+	draw_circle(Vector2.ZERO, shadow_radius * (1.0 - clampf(lift / 90.0, 0.0, 0.5)), Color(0.0, 0.0, 0.0, 0.3))

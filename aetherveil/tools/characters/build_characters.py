@@ -140,9 +140,39 @@ def columns(yaw):
         J = carry(F.joints(lean=lean, nod=1.2, feet=STANCE, hands=(h, (-9, 24, 4)), elbow=(1., -.3, .1)), yaw)
         J['flask'] = J['arm'][0][2]
         yield J
+    base = F.A['hip_y']
+    for hip, z, lean, sway in ((16.6, -2, 16, 1.2), (17.4, 3, 34, -2.6), (15.4, 1, 20, -.8)):              # 41-43 esquiva: impulso, vuelo, frenada
+        feet = ((4.4, 3.1, -8), (-4.4, 3.1, 7)) if sway > 0 else ((4.4, 6.4, -11), (-4.4, 5.6, 9)) if sway < -2 else ((4.8, 3.1, 9), (-4.8, 3.1, -5))
+        J = F.joints(hip=(0, hip, z), lean=lean, nod=.3, feet=feet, pitch=(-20, 0), swing=((-55, 20), (-40, 10)))
+        J['sway'] = sway
+        yield with_weapon(J, (-9.5, 24 - (hip < 16) * 3, -2), (-.25, .3, -.9), blade=(0, -1, -.2))
+    yield F.joints(hip=(0, base - 1, -2), lean=-14, nod=1.2, feet=((5.4, 3.1, -3), (-5, 3.1, 4)), swing=((-40, 50), (40, 50)))      # 44-46 caer
+    yield F.joints(hip=(0, 14.5, -2), lean=8, nod=1.0, feet=((4.8, 3.1, -4), (-4.8, 3.1, 4)), wide=2, swing=((-20, 30), (30, 40)))
+    yield F.joints(lean=30, nod=1., hands=((7, 12, 10), (-7, 12, 10)), **kneel)
+    yield strike(18, STANCE, (-6, 20, -4), (-.2, .5, -.8), hip=14.6, blade=(0, -.8, -.5))                   # 47-50 salto: agacharse, subir, cumbre, clavar
+    yield strike(-6, ((4.6, 5.5, -6), (-4.6, 8.5, 5)), (-4, 45, -2), (-.1, .8, -.6), hip=21.5, blade=(0, -.6, -.8))
+    yield strike(6, ((4.6, 9.5, -7), (-4.6, 10.5, 4)), (-2, 49, 3), (0, .95, -.2), hip=21.5, blade=(0, -.2, -.95))
+    yield strike(30, LUNGE, (-1, 19, 12), (0, -.32, .95), hip=14.4, blade=(0, -.95, -.32))
+    for h, lean, dip in ((36, 6, -1), (51, -12, .4), (49, -8, -.6)):                                       # 51-53 grito: alzar el arma
+        J = F.joints(hip=(0, base + dip, 0), lean=lean, nod=1.1, feet=((7, 3.1, 2), (-7, 3.1, -2)), swing=((38, 75) if h > 40 else (10, 30), (0, 10)))
+        yield with_weapon(J, (-8.5, h, 1), up, blade=v)
+    for q, hop in enumerate((-1.6, 1.4, 1.8, 0)):                                                          # 54-57 celebrar
+        lift = max(0, hop) * 1.6
+        J = F.joints(hip=(0, base + hop, 0), nod=1., feet=((5.4, 3.1 + lift, 1), (-5.4, 3.1 + lift, 1)), hands=((10.5, 35 + 9 * (q > 0), 4), (-9, 24, 4)), elbow=(1.2, -.4, -.2))
+        yield with_weapon(J, (-8.5, 30 + 16 * (q in (1, 2)) + 9 * (q == 3), 2), up, blade=v)
+    for x in (13.8, 9.5):                                                                                 # 58-59 saludar
+        yield carry(F.joints(lean=0, nod=.9, hands=((x, 50, 3), (-9, 24, 4)), elbow=(1.2, -.4, -.2)), yaw)
+    yield strike(8, ((8, 3.1, 3), (-8, 3.1, -3)), (-9, 24, 9), (-.8, -.05, .6), hip=17.0)                     # 60    torbellino (gira cambiando de fila)
+    yield carry(F.joints(lean=10, hands=((6, 28, 13), (-9, 24, 4))), yaw)                                    # 61-62 usar, recoger
+    yield carry(F.joints(hip=(0, base - 3, 0), lean=22, hands=((6, 17, 14), (-9, 24, 4)), feet=STANCE), yaw)
+    yield F.joints(lean=16, hands=((5, 13.5, 11), (-5, 13, 12)), **kneel)                                   # 63-65 levantarse
+    yield carry(F.joints(hip=(0, 14.5, -1), lean=14, feet=STANCE, wide=2, swing=((10, 40), (0, 10))), yaw)
+    yield carry(F.joints(hip=(0, base + .6, 0), lean=-5, nod=1.1, feet=STANCE, swing=((30, 60), (0, 10))), yaw)
+    yield F.joints(hip=(0, 7.2, -2), lean=6, nod=.3, feet=((6.5, 3.1, 11), (-6.5, 3.1, 11)), wide=3, hands=((5, 14, 11), (-5, 14, 11)))   # 66-67 sentarse junto al fuego
+    yield F.joints(hip=(0, 7.2, -2), lean=8, nod=.1, feet=((6.5, 3.1, 11), (-6.5, 3.1, 11)), wide=3, hands=((5, 13.4, 11), (-5, 13.4, 11)))
 
 
-COLUMNS = 41
+COLUMNS = 68
 
 
 # ---------------------------------------------------------------- prendas compartidas
