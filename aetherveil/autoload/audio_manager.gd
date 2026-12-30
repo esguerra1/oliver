@@ -59,6 +59,9 @@ func music(track: StringName) -> void:
 	if track == _track:
 		return
 	_track = track
+	if WebShell.music(track):
+		WebShell.music_volume(Settings.music * Settings.music)
+		return
 	var tween := create_tween()
 	tween.tween_property(_music, ^"volume_db", -60.0, 0.6)
 	tween.tween_callback(_start_music)

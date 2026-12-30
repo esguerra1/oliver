@@ -33,6 +33,7 @@ func _enter_tree() -> void:
 func set_music(value: float, store: bool = true) -> void:
 	music = value
 	_volume(&"Music", value)
+	WebShell.music_volume(value * value)
 	_store(store)
 
 

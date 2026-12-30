@@ -38,7 +38,8 @@ funciona. `?servidor=wss://…` usa otro servidor PeerJS. En escritorio se sigue
 
 `tools/web/velo.js` (y `WebShell` dentro del juego) evita los cierres del navegador: el gesto «atrás» abre la pausa, la pantalla no
 se apaga, y si el celular libera la memoria de vídeo la página se recarga y vuelve a la misma sala. Quien pierde al anfitrión
-reconecta solo durante un rato. El **modo ligero** (Pausa) reduce partículas; se activa solo si va lento.
+reconecta solo durante un rato. En la web la música sale de `tools/web/music/*.mp3` por un `<audio>`, y `build_web.py` parchea el motor para
+que no copie el audio en cada sonido (hacía crecer la memoria hasta que el celular mataba la pestaña). El **modo ligero** (Pausa) reduce partículas; se activa solo si va lento.
 
 ## Cómo se juega
 

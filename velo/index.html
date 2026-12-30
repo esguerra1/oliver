@@ -179,6 +179,40 @@ body {
 	if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (event) => {
 		if (event.data === 'velo.version' && event.ports[0]) { event.ports[0].postMessage('ok'); if (!Velo.playing) location.reload(); }
 	});
+	// La música suena en un <audio> que lee a trozos: descomprimida dentro del motor ocupaba 25 MB por pista.
+	let audio = null, element = null, gain = null, volume = 1, track = '', swap = 0;
+	const sound = () => {
+		if (!track || document.visibilityState === 'hidden') return;
+		if (audio.state !== 'running') audio.resume().catch(() => {});
+		if (element.paused) element.play().catch(() => { /* falta el primer toque: se reintenta ahí */ });
+	};
+	const fade = (value, seconds) => { const now = audio.currentTime; gain.gain.cancelScheduledValues(now); gain.gain.setValueAtTime(gain.gain.value, now); gain.gain.linearRampToValueAtTime(value, now + seconds); };
+	Velo.music = (name) => {
+		if (name === track) return;
+		const first = track === '';
+		track = name;
+		if (!audio) {
+			audio = new AudioContext({ latencyHint: 'playback' });
+			element = new Audio();
+			element.loop = true;
+			gain = audio.createGain();
+			gain.gain.value = 0;
+			audio.createMediaElementSource(element).connect(gain).connect(audio.destination);
+		}
+		fade(0, 0.6);
+		clearTimeout(swap);
+		swap = setTimeout(() => {
+			element.pause();
+			if (!track) return;
+			element.src = 'index.' + track + '.mp3';
+			sound();
+			fade(volume, 1.4);
+		}, first ? 0 : 650);
+	};
+	Velo.musicVolume = (value) => { volume = value * 0.25; if (audio) fade(volume, 0.1); };
+	for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, () => { if (audio && element.src) sound(); }, true);
+	document.addEventListener('visibilitychange', () => { if (!audio || !element.src) return; if (document.visibilityState === 'hidden') element.pause(); else sound(); });
+
 	const style = document.createElement('style');
 	style.textContent = 'html,body{overscroll-behavior:none;touch-action:none;position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
 	document.head.appendChild(style);
@@ -202,7 +236,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":8739456,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":4611264,"index.wasm":43699190},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

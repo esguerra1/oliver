@@ -29,6 +29,16 @@ if result.returncode or "ERROR" in result.stderr:
 page = OUT / "index.html"
 page.write_text(swap(page.read_text(), "</head>", "<script>\n" + (ROOT / "tools/web/velo.js").read_text() + "</script>\n</head>"))
 
+# El motor duplica el audio entero cada vez que suena y crea un procesador por sonido: en un celular, la pestaña acababa
+# muriendo por memoria. Los búferes se pueden compartir y nadie pregunta por la posición de reproducción.
+engine = OUT / "index.js"
+code = engine.read_text()
+code = swap(code, "getAudioBuffer(){return this._duplicateAudioBuffer()}", "getAudioBuffer(){return this._audioBuffer}")
+code = swap(code, "if(this.isCanceled){return}this._source.connect(this.getPositionWorklet());if(start)", "if(this.isCanceled){return}if(start)")
+engine.write_text(code)
+for song in (ROOT / "tools/web/music").glob("*.mp3"):
+    shutil.copy2(song, OUT / f"index.{song.name}")
+
 worker = OUT / "index.service.worker.js"
 text = worker.read_text()
 text = swap(text, "cache.addAll(CACHED_FILES)))", "cache.addAll(CACHED_FILES.map((name) => new Request(name, { cache: 'reload' }))))).then(() => self.skipWaiting())")

@@ -41,6 +41,19 @@ func set_playing(playing: bool, code: String = "", host: bool = false) -> void:
 		_shell.setPlaying(playing, code, host)
 
 
+## Devuelve false fuera del navegador: allí la música la toca Godot.
+func music(track: StringName) -> bool:
+	if _shell == null:
+		return false
+	_shell.music(String(track))
+	return true
+
+
+func music_volume(value: float) -> void:
+	if _shell != null:
+		_shell.musicVolume(value)
+
+
 func keep_room() -> void:
 	if _shell != null:
 		_shell.touchRoom()
