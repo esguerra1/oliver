@@ -316,6 +316,11 @@ func purify(id: StringName) -> void:
 
 
 func _start_boss() -> void:
+	# El duelo es con el jefe: lo que venía persiguiendo al grupo se deshace en la puerta.
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy != null and enemy.is_alive():
+			enemy.dissolve()
 	boss = EnemySpawner.of(self).spawn_enemy(biome.boss, BOSS_AT) as Boss
 	boss.died.connect(func(_enemy: Enemy) -> void: _victory())
 	_send()

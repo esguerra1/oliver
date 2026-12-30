@@ -94,6 +94,7 @@ static func slash(context: Node, who: Node2D, angle: float, radius: float, degre
 	arc.side = side
 	arc.color = color
 	arc.thickness = 22.0 if heavy else 14.0
+	arc.tier = (who as PlayerController).blade_tier() if who is PlayerController else 0
 	arc.sweep_time = 0.12 if heavy else 0.09
 	arc.fade_time = 0.2 if heavy else 0.14
 	layer.add_child(arc)

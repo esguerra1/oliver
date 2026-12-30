@@ -9,6 +9,7 @@ const ARENA: PackedScene = preload("res://world/arena.tscn")
 
 var arena: Arena
 var menu: MainMenu
+var menu_world: MenuWorld
 var ui: GameUi
 
 
@@ -33,6 +34,8 @@ func _ready() -> void:
 	_read_arguments()
 	if WebShell.should_resume():
 		_resume.call_deferred()
+	elif OS.get_cmdline_user_args().is_empty() or "--splash" in OS.get_cmdline_user_args():
+		$UI.add_child(StudioSplash.new())
 
 
 ## Con el celular en vertical no caben los controles: se pide girarlo.
@@ -57,6 +60,8 @@ func _watch_orientation() -> void:
 
 func _show_menu(message: String) -> void:
 	if menu == null:
+		menu_world = MenuWorld.new()
+		add_child(menu_world)
 		menu = MainMenu.new()
 		menu.host_pressed.connect(_host.bind(&"hub"))
 		menu.resume_pressed.connect(_resume)
@@ -104,6 +109,9 @@ func _on_session_started() -> void:
 	if menu != null:
 		menu.queue_free()
 		menu = null
+		menu_world.queue_free()
+		remove_child(menu_world)
+		menu_world = null
 	WebShell.set_playing(true, NetworkManager.room_code(), multiplayer.is_server())
 	arena = ARENA.instantiate()
 	add_child(arena)

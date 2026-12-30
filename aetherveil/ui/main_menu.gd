@@ -27,14 +27,29 @@ func _ready() -> void:
 	size = Vector2(480, 270)
 	_center()
 	get_viewport().size_changed.connect(_center)
-	var ground := TextureRect.new()
-	var view := AtlasTexture.new()
-	view.atlas = load("res://assets/world/hub_ground.png")
-	view.region = Rect2(30, 190, 800, 270)
-	ground.texture = view
-	ground.modulate = Color(0.42, 0.4, 0.62)
-	ground.position.x = -160
-	add_child(ground)
+	# Velo oscuro sobre la plaza viva (MenuWorld): el título y el personaje se leen con cualquier clima.
+	var shade := TextureRect.new()
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = PackedColorArray([Color("#120b1fd8"), Color("#120b1f30")])
+	fade.fill_to = Vector2(0, 1)
+	fade.width = 4
+	fade.height = 64
+	shade.texture = fade
+	shade.stretch_mode = TextureRect.STRETCH_SCALE
+	shade.position = Vector2(-300, 0)
+	shade.size = Vector2(1080, 150)
+	shade.mouse_filter = MOUSE_FILTER_IGNORE
+	add_child(shade)
+	var pedestal := Control.new()
+	pedestal.position = Vector2(126, 200)
+	pedestal.draw.connect(func() -> void:
+		pedestal.draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.36))
+		pedestal.draw_circle(Vector2(0, 4), 60.0, Color("#120b1f", 0.55))
+		pedestal.draw_arc(Vector2.ZERO, 56.0, 0.0, TAU, 40, Color("#b9a4ff"), 2.0)
+		pedestal.draw_arc(Vector2.ZERO, 46.0, _time * 0.6, _time * 0.6 + 4.6, 32, Color("#ffd98a"), 2.0))
+	pedestal.name = "Pedestal"
+	add_child(pedestal)
 	for i in 60:
 		_motes.append(Vector3(randf() * 480.0, randf() * 270.0, randf_range(4.0, 16.0)))
 	var motes := Control.new()
@@ -86,7 +101,7 @@ func _ready() -> void:
 		column.add_child(UiKit.button("Volver a la sala %s" % recent.code, func() -> void:
 			_store()
 			resume_pressed.emit()))
-	column.add_child(UiKit.button("Crear partida", func() -> void:
+	column.add_child(UiKit.big_button("Jugar", func() -> void:
 		_store()
 		host_pressed.emit()))
 	_address = UiKit.field("", 200, "Código de sala")
@@ -120,13 +135,13 @@ func _ready() -> void:
 	if NetworkManager.uses_rooms() and _address.text != "":
 		show_status("Te invitaron a la sala %s: toca «Unirse»." % _address.text)
 	var version := UiKit.label("Versión %s" % ProjectSettings.get_setting("application/config/version", "1"), UiKit.DIM)
-	version.position = Vector2(8, 256)
+	version.position = Vector2(78, 256)
 	add_child(version)
 	_social = UiKit.big_button("Amigos", func() -> void:
 		_store()
 		Social.set_state(&"menu")
 		open_window(&"social"))
-	_social.position = Vector2(8, 228)
+	_social.position = Vector2(8, 236)
 	_social.size = Vector2(64, 22)
 	add_child(_social)
 
@@ -191,6 +206,7 @@ func _process(delta: float) -> void:
 		if _motes[i].y < 0.0:
 			_motes[i].y = 270.0
 	($Motes as Control).queue_redraw()
+	($Pedestal as Control).queue_redraw()
 	# El personaje mira al cursor y de vez en cuando enseña un golpe.
 	_visual.facing = (_visual.position - Vector2(0, 40)).direction_to(get_global_mouse_position())
 	_clip_left -= delta

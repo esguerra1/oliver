@@ -241,6 +241,7 @@ func loadout() -> Dictionary:
 	return {
 		"name": player_name, "tag": str(social.tag), "level": level, "stats": Stats.sanitized(stats), "runes": rune_effects,
 		"weapons": [String(gear[&"weapon_1"].data().weapon_id), String(gear[&"weapon_2"].data().weapon_id)],
+		"temper": [gear[&"weapon_1"].upgrade, gear[&"weapon_2"].upgrade],
 		"look": plain(look), "pet": String(pet), "pet_level": pet_level(pet),
 		"nexus": gear[&"nexus"].rarity if gear[&"nexus"] != null else -1,
 	}

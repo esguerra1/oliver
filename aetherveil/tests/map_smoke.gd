@@ -55,4 +55,42 @@ func _ready() -> void:
 		print("  %s  el cofre de %s está a mano" % ["OK   " if free else "FALLA", at])
 		fails += 0 if free else 1
 	print("  %s  nadie sale del mapa (%d casillas alcanzables)" % ["FALLA" if escaped else "OK   ", reached.size()])
+	fails += await _push(arena, reached)
 	get_tree().quit(1 if fails > 0 or escaped else 0)
+
+
+## Un golpe brutal contra cada muro no saca a nadie del mapa (pasó en las Dunas).
+func _push(_arena: Arena, reached: Dictionary[Vector2i, bool]) -> int:
+	var bodies: Array[Array] = []
+	for cell in reached:
+		for side: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			if reached.has(cell + side) or reached.has(cell + side * 3) or (cell.x + cell.y * 3) % 17 != 0 or bodies.size() >= 160:
+				continue
+			var body := CharacterBody2D.new()
+			body.collision_layer = 0
+			body.collision_mask = PhysicsLayers.WORLD
+			body.motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
+			var shape := CollisionShape2D.new()
+			shape.shape = CircleShape2D.new()
+			shape.shape.radius = 7.0
+			body.add_child(shape)
+			body.position = Vector2(cell * STEP)
+			add_child(body)
+			bodies.append([body, Vector2(side)])
+	for step in 20:
+		await get_tree().physics_frame
+		for entry in bodies:
+			var body: CharacterBody2D = entry[0]
+			var before := body.global_position
+			body.velocity = entry[1] * 900.0
+			body.move_and_slide()
+			Fence.hold(body, before)
+	var out := bodies.filter(func(entry: Array) -> bool:
+		var cell := Vector2i((entry[0].position / STEP).round())
+		for x in range(-2, 3):
+			for y in range(-2, 3):
+				if reached.has(cell + Vector2i(x, y)):
+					return false
+		return true)
+	print("  %s  %d empujones contra los muros, %d fuera" % ["OK   " if out.is_empty() else "FALLA", bodies.size(), out.size()])
+	return out.size()

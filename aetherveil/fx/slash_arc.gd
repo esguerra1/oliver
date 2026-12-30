@@ -17,6 +17,8 @@ var overhead: bool = false
 var sweep_time: float = 0.10
 var fade_time: float = 0.15
 var follow: Node2D
+## Temple del arma: 1 (+3) añade una segunda hoja por fuera; 2 (+5), otra y chispas en la punta.
+var tier: int = 0
 var height: float = 14.0
 
 var _time: float = 0.0
@@ -50,6 +52,14 @@ func _draw() -> void:
 	_crescent(tail, head, radius + 2.0, wide + 4.0, Color(color.darkened(0.45), 0.55 * (1.0 - fade)))
 	_crescent(tail, head, radius, wide, Color(color, 1.0 - fade * 0.4))
 	_crescent(lerpf(tail, head, 0.25), head, radius - 1.0, wide * 0.42, Color(core, 1.0 - fade * 0.8))
+	for i in tier:
+		# Hojas gemelas, finas y algo retrasadas: se ve que el arma ha crecido sin tapar el golpe.
+		var late := maxf(tail, head - 0.10 * (i + 1))
+		_crescent(lerpf(tail, late, 0.35), late, radius + 7.0 + i * 6.0, wide * 0.28, Color(color.lerp(core, 0.5), (0.75 - i * 0.2) * (1.0 - fade)))
+	if tier >= 2 and head < 0.98:
+		var tip := Vector2.from_angle((head - 0.5) * arc * side) * radius
+		for i in 3:
+			draw_rect(Rect2((tip + Vector2(randf_range(-7, 7), randf_range(-7, 7))).round(), Vector2(2, 2)), core)
 
 
 func _crescent(from: float, to: float, outer: float, wide: float, tint: Color) -> void:

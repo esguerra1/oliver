@@ -183,6 +183,9 @@ func recollect() -> void:
 
 
 func _collect() -> void:
+	# Un cambio de mapa pudo llegar mientras se esperaba.
+	if not is_inside_tree():
+		return
 	var table: Dictionary[Vector2i, Block] = {}
 	for prop: WorldProp in get_tree().get_nodes_in_group(WorldProp.GROUP):
 		if prop.is_queued_for_deletion():

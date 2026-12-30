@@ -201,6 +201,8 @@ var _worn_look: Dictionary = {}
 var _leech_pool: float = 0.0
 var _shield_fx: PulseFx
 var _nexus_glow: Sprite2D
+## Mejora de cada arma: solo cambia cómo se ven sus tajos.
+var _temper: Array[int] = [0, 0]
 var _eyes: Sprite2D
 var _pet: Pet
 var _motion := NetMotion.new(0.033)
@@ -267,6 +269,9 @@ func _apply_loadout() -> void:
 	if ids.size() == 2 and ItemDB.WEAPONS.has(StringName(str(ids[0]))) and ItemDB.WEAPONS.has(StringName(str(ids[1]))):
 		weapons = [ItemDB.WEAPONS[StringName(str(ids[0]))], ItemDB.WEAPONS[StringName(str(ids[1]))]]
 	_sheets.assign(weapons.map(func(weapon: WeaponData) -> Texture2D: return weapon.sheet))
+	var tempered: Array = loadout.get("temper", []) if loadout.get("temper") is Array else []
+	for i in 2:
+		_temper[i] = clampi(int(tempered[i]), 0, ItemDB.MAX_UPGRADE) if i < tempered.size() and (tempered[i] is int or tempered[i] is float) else 0
 	var sent_tag := str(loadout.get("tag", ""))
 	tag = sent_tag if SocialBook.is_tag(sent_tag) else ""
 	look.clear()
@@ -291,6 +296,11 @@ func _apply_loadout() -> void:
 	if is_inside_tree():
 		Social.meet(self)
 	loadout_changed.emit()
+
+
+## Hojas de más que dibuja el arma en mano: una desde +3, dos a +5.
+func blade_tier() -> int:
+	return 2 if _temper[weapon_index] >= 5 else 1 if _temper[weapon_index] >= 3 else 0
 
 
 func stat(key: StringName) -> float:

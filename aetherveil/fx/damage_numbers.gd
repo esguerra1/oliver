@@ -27,6 +27,7 @@ static func show_on(target: Node2D, height: float, amount: float, crit: bool, el
 			if player != null:
 				player.crit_stop()
 			SaveManager.profile.track(&"crit")
+			Sfx.play(&"crit", -5.0, target.global_position, randf_range(0.95, 1.08))
 	else:
 		var tint := Color.WHITE if element in [&"", &"earth"] else (Fx.ELEMENT_COLORS[element] as Color).lightened(0.35)
 		# Los golpes de los demás se ven, pero no compiten con los tuyos.

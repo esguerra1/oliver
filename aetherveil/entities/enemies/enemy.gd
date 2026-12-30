@@ -611,6 +611,20 @@ func _die(push: Vector2) -> void:
 	get_tree().create_timer(1.6).timeout.connect(queue_free)
 
 
+## Servidor: se va sin premio ni explosión.
+func dissolve() -> void:
+	_cancel_attack()
+	state = State.DEAD
+	_fade.rpc()
+	get_tree().create_timer(0.8).timeout.connect(queue_free)
+
+
+@rpc("authority", "call_local", "reliable")
+func _fade() -> void:
+	Fx.debris(self, global_position, &"shadow", 14, Vector2.ZERO, 0.8, 10.0)
+	create_tween().tween_property(self, ^"modulate:a", 0.0, 0.5)
+
+
 ## Élite volátil o gólem de magma: deja una carga que estalla. Hay que apartarse.
 func _explode() -> void:
 	var relay := AttackRelay.of(self)

@@ -22,7 +22,7 @@ func _run() -> void:
 		var damage := 0.0
 		for step in basic.combo:
 			damage += step.damage * maxi(1, basic.repeats)
-		dps[id] = damage / (basic.cooldown * 3.45)
+		dps[id] = damage / (basic.cooldown * (basic.combo.size() + 0.45))
 		print("%s | %.1f | %.0f%s | %.1f | %.0f%s" % [weapon.display_name, dps[id], hit(weapon.skill_1), note(weapon.skill_1), weapon.skill_1.cooldown, hit(weapon.focus_skill), note(weapon.focus_skill)])
 	var middle: float = dps.values().reduce(func(a: float, b: float) -> float: return a + b, 0.0) / dps.size()
 	print("\n# Enemigos (nivel 1)\nenemigo | vida | s en caer (media %.1f daño/s) | golpe mayor | xp | ámbar" % middle)
