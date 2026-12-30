@@ -1,11 +1,14 @@
 extends Node
 ## Comprueba con la física real que del Campamento se llega a cada punto de interés y que nadie sale del mapa.
-##   godot --headless --path . res://tests/map_smoke.tscn
+##   godot --headless --path . res://tests/map_smoke.tscn -- --map=dunes
 
 const STEP: int = 8
 
 
 func _ready() -> void:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--map="):
+			Arena.start_map = StringName(arg.trim_prefix("--map="))
 	var arena: Arena = preload("res://world/arena.tscn").instantiate()
 	add_child(arena)
 	for i in 4:
@@ -47,7 +50,7 @@ func _ready() -> void:
 		for cell in reached:
 			if cell.x % 5 == 0 and cell.y % 5 == 0:
 				print("spot ", cell * STEP)
-	for at in RunDirector.CHESTS:
+	for at in arena.run.biome.chests:
 		var free := reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 9.0)
 		print("  %s  el cofre de %s está a mano" % ["OK   " if free else "FALLA", at])
 		fails += 0 if free else 1

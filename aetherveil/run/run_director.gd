@@ -1,6 +1,7 @@
 class_name RunDirector
 extends Node2D
-## Dirige una incursión en la Arboleda: grupos de enemigos, dos monolitos, puerta del Santuario, Coloso y Eco de Éter.
+## Dirige una incursión: grupos de enemigos, dos monolitos, puerta del Santuario, jefe y Eco de Éter. Qué hay en cada una lo
+## dice Biomes; la dificultad la elige el líder en el Portal.
 ## El servidor decide; los clientes reciben el estado en _sync y solo lo pintan.
 
 signal changed
@@ -17,32 +18,24 @@ const WAKE_DISTANCE: float = 330.0
 ## Enemigos a la vez en una oleada: 4 a solas y 1 más por aliado. El resto espera su turno en el portal.
 const CROWD: int = 4
 const WAVE_REST: float = 3.0
-const CHESTS: Array[Vector2] = [Vector2(-440, -400), Vector2(440, -400), Vector2(-600, -240)]
 const ECHO_PER_SECOND: float = 0.13
 const ECHO_NAMES: Array[String] = ["En calma", "Murmullo", "Resonancia", "Clamor", "Cataclismo"]
-const MONOLITHS: Dictionary[StringName, Dictionary] = {
-	&"spore": { "at": Vector2(-440, -302), "name": "Monolito de Esporas", "color": Color("#f29bc8"),
-		"waves": [[&"sporeling", &"sporeling", &"sporeling"], [&"sporeling", &"sporeling", &"thorn_shaman"], [&"sapro_beast", &"thorn_shaman!"]] },
-	&"frost": { "at": Vector2(385, -318), "name": "Monolito Gálido", "color": Color("#8ff5e4"),
-		"waves": [[&"ether_moth", &"sporeling", &"sporeling"], [&"sapro_beast", &"ether_moth"], [&"frost_golem", &"ether_moth"]] },
-}
-const CAMPS: Array[Array] = [
-	[Vector2(10, -210), [&"sporeling", &"sporeling"]],
-	[Vector2(0, -290), [&"sapro_beast"]],
-	[Vector2(-215, -275), [&"sporeling", &"thorn_shaman"]],
-	[Vector2(205, -270), [&"ether_moth", &"ether_moth"]],
-	[Vector2(0, -355), [&"sapro_beast!"]],
-]
+## El Santuario está en el mismo sitio en todos los mapas.
+const BOSS_AT := Vector2(0, -690)
 
 # --- Estado compartido.
 var active: bool = false
+## La incursión en curso (Biomes.ALL) y su dificultad (Biomes.DIFFICULTIES).
+var biome: Dictionary = Biomes.ALL[&"grove"]
+var biome_id: StringName = &"grove"
+var difficulty: int = 0
 var echo: float = 0.0
 var purified: Array[StringName] = []
 ## Monolito en plena defensa; vacío si ninguno.
 var channeling: StringName = &""
 var wave: int = 0
 var gate_open: bool = false
-var boss: BossColossus
+var boss: Boss
 var won: bool = false
 
 ## Las pruebas lo apagan para que nada ataque.
@@ -71,8 +64,13 @@ func _ready() -> void:
 
 
 ## Todos los peers, al cargar un mapa.
-func setup(map: GameMap) -> void:
+func setup(map: GameMap, p_difficulty: int = 0) -> void:
 	active = not map.peaceful
+	difficulty = clampi(p_difficulty, 0, Biomes.DIFFICULTIES.size() - 1) if active else 0
+	if active:
+		biome_id = map.map_id
+		biome = Biomes.ALL[biome_id]
+	WeatherManager.set_pool(biome.weather if active else {})
 	echo = 0.0
 	purified = []
 	channeling = &""
@@ -95,9 +93,9 @@ func setup(map: GameMap) -> void:
 	_gate = null
 	if active:
 		_build_gate()
-		for id: StringName in MONOLITHS:
+		for id: StringName in biome.monoliths:
 			var node := Interactable.new()
-			node.position = MONOLITHS[id].at + Vector2(0, 14)
+			node.position = biome.monoliths[id].at + Vector2(0, 14)
 			node.prompt = "Purificar"
 			node.hold_time = 1.5
 			node.reach = 46.0
@@ -105,9 +103,14 @@ func setup(map: GameMap) -> void:
 			node.used.connect(func(_player: PlayerController) -> void: _request_purify.rpc_id(1, id))
 			add_child(node)
 			_monolith_nodes.append(node)
-		for at in CHESTS:
+		for at: Vector2 in biome.chests:
 			_add_chest(at)
 	changed.emit()
+
+
+## Cuánto botín da esta dificultad.
+func loot_scale() -> float:
+	return Biomes.DIFFICULTIES[difficulty].loot if active else 1.0
 
 
 func echo_level() -> int:
@@ -118,13 +121,13 @@ func objective() -> String:
 	if not active:
 		return "Cruza el Portal del Velo para empezar una incursión"
 	if won:
-		return "¡Coloso derrotado! Vuelve por el portal"
+		return "¡%s ha caído! Vuelve por el portal" % biome.boss_name.get_slice(",", 0)
 	if is_instance_valid(boss) and boss.is_alive():
-		return "Derrota al Coloso de Musgo"
+		return ("Derrota a %s" % biome.boss_name.get_slice(",", 0)).replace("a Coloso", "al Coloso")
 	if channeling != &"":
-		return "Defiende el %s: oleada %d de 3" % [MONOLITHS[channeling].name, wave]
+		return "Defiende el %s: oleada %d de 3" % [biome.monoliths[channeling].name, wave]
 	if gate_open:
-		return "Entra en el Santuario del Coloso"
+		return "Sube la escalinata: %s" % biome.lair
 	return "Purifica los monolitos (%d/2)" % purified.size()
 
 
@@ -144,6 +147,7 @@ func _physics_process(delta: float) -> void:
 	var rate := WeatherManager.ether_echo_rate() * (2.0 if is_instance_valid(boss) and boss.phase == 3 else 1.0)
 	echo = minf(100.0, echo + ECHO_PER_SECOND * rate * delta)
 	EnemySpawner.of(self).echo_level = echo_level()
+	EnemySpawner.of(self).difficulty = difficulty
 	_wake_camps(players)
 	_run_waves(delta)
 	if gate_open and boss == null:
@@ -160,13 +164,13 @@ func _wake_camps(players: Array[Node]) -> void:
 	# En plena defensa no se suma nadie de fuera.
 	if channeling != &"" or not NavGrid.of(self).is_ready():
 		return
-	for i in CAMPS.size():
+	for i: int in biome.camps.size():
 		if _woken.has(i):
 			continue
 		for player: PlayerController in players:
-			if player.global_position.distance_to(CAMPS[i][0]) < WAKE_DISTANCE:
+			if player.global_position.distance_to(biome.camps[i][0]) < WAKE_DISTANCE:
 				_woken[i] = true
-				var group := spawn_group(CAMPS[i][1], CAMPS[i][0], 10.0, 45.0)
+				var group := spawn_group(biome.camps[i][1], biome.camps[i][0], 10.0, 45.0)
 				for enemy in group:
 					enemy.camped = true
 					enemy.pack = group
@@ -210,10 +214,10 @@ func _clear_spot(nav: NavGrid, center: Vector2, near: float, far: float) -> Vect
 
 @rpc("any_peer", "call_local", "reliable")
 func _request_purify(id: StringName) -> void:
-	if not multiplayer.is_server() or channeling != &"" or id in purified or not MONOLITHS.has(id):
+	if not multiplayer.is_server() or channeling != &"" or id in purified or not biome.monoliths.has(id):
 		return
 	var player := PlayerController.find(self, multiplayer.get_remote_sender_id())
-	if player == null or player.global_position.distance_to(MONOLITHS[id].at) > 90.0:
+	if player == null or player.global_position.distance_to(biome.monoliths[id].at) > 90.0:
 		return
 	channeling = id
 	wave = 0
@@ -231,14 +235,14 @@ func _run_waves(delta: float) -> void:
 		_spawn_left -= delta
 		if _spawn_left <= 0.0 and _wave_enemies.size() < CROWD + get_tree().get_node_count_in_group(&"players") - 1:
 			_spawn_left = 0.55
-			_wave_enemies.append_array(spawn_group([_wave_queue.pop_front()], MONOLITHS[channeling].at + Vector2(0, 60), 55.0, 135.0, 1.1))
+			_wave_enemies.append_array(spawn_group([_wave_queue.pop_front()], biome.monoliths[channeling].at + Vector2(0, 60), 55.0, 135.0, 1.1))
 		return
 	if not _wave_enemies.is_empty():
 		return
 	_wave_left -= delta
 	if _wave_left > 0.0:
 		return
-	var waves: Array = MONOLITHS[channeling].waves
+	var waves: Array = biome.monoliths[channeling].waves
 	if wave >= waves.size():
 		purify(channeling)
 		return
@@ -260,13 +264,13 @@ func purify(id: StringName) -> void:
 		purified.append(id)
 	echo = minf(100.0, echo + 8.0)
 	_purified_fx.rpc(id, echo_level())
-	if purified.size() >= MONOLITHS.size():
+	if purified.size() >= biome.monoliths.size():
 		gate_open = true
 	_send()
 
 
 func _start_boss() -> void:
-	boss = EnemySpawner.of(self).spawn_enemy(&"moss_colossus", Vector2(0, -690)) as BossColossus
+	boss = EnemySpawner.of(self).spawn_enemy(biome.boss, BOSS_AT) as Boss
 	boss.died.connect(func(_enemy: Enemy) -> void: _victory())
 	_send()
 
@@ -337,7 +341,7 @@ func _sync(state: Dictionary) -> void:
 		if state.boss != "" and not is_instance_valid(boss):
 			for node in get_tree().get_nodes_in_group(&"enemies"):
 				if node.name == state.boss:
-					boss = node as BossColossus
+					boss = node as Boss
 	if state.gate:
 		open_gate()
 	for node in _monolith_nodes:
@@ -422,8 +426,8 @@ func _build_exit() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _channel_fx(id: StringName, step: int) -> void:
-	var at: Vector2 = MONOLITHS[id].at
-	var color: Color = MONOLITHS[id].color
+	var at: Vector2 = biome.monoliths[id].at
+	var color: Color = biome.monoliths[id].color
 	Fx.pulse(self, PulseFx.Kind.GLYPH, at + Vector2(0, 20), 70.0, color, 1.2, null, true)
 	Fx.pulse(self, PulseFx.Kind.TAUNT, at + Vector2(0, 10), 130.0, color, 1.0)
 	Fx.light(self, at - Vector2(0, 40), color, 2.6, 0.8)
@@ -435,8 +439,8 @@ func _channel_fx(id: StringName, step: int) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _purified_fx(id: StringName, level: int) -> void:
-	var at: Vector2 = MONOLITHS[id].at
-	var color: Color = MONOLITHS[id].color
+	var at: Vector2 = biome.monoliths[id].at
+	var color: Color = biome.monoliths[id].color
 	Fx.pulse(self, PulseFx.Kind.LEVEL_UP, at + Vector2(0, 6), 90.0, color, 2.0)
 	Fx.pulse(self, PulseFx.Kind.RING, at, 160.0, color, 0.9, null, true)
 	Fx.debris(self, at, &"ether", 50, Vector2.ZERO, 2.4, 50.0)
@@ -461,6 +465,7 @@ func _victory_fx() -> void:
 		if attack != null and attack.params.source_peer == 0:
 			attack.cancel()
 	SaveManager.profile.runs_won += 1
+	SaveManager.profile.cleared[biome_id] = maxi(SaveManager.profile.cleared.get(biome_id, 0), difficulty + 1)
 	SaveManager.profile.track(&"boss")
 	RunTally.finish(true)
 	finished.emit(true)

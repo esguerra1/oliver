@@ -14,7 +14,7 @@ func build() -> void:
 	grade.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var lines := VBoxContainer.new()
 	lines.custom_minimum_size.x = 150
-	lines.add_child(UiKit.label("¡Coloso derrotado!" if win else "El Velo os reclamó", UiKit.GOLD if win else Color("#ff9a8a")))
+	lines.add_child(UiKit.label("¡%s derrotado!" % ui.arena.run.biome.boss_name.get_slice(",", 0) if win else "El Velo os reclamó", UiKit.GOLD if win else Color("#ff9a8a")))
 	for entry: Array in [["Tiempo", RunTally.clock(RunTally.seconds)], ["Enemigos", str(RunTally.kills)], ["Daño causado", str(roundi(RunTally.damage))],
 			["Daño recibido", str(roundi(RunTally.hurt))], ["Caídas", str(RunTally.falls)], ["Esquivas perfectas", str(RunTally.dodges)]]:
 		lines.add_child(UiKit.row([UiKit.label(entry[0], UiKit.DIM), UiKit.space(), UiKit.label(entry[1])]))

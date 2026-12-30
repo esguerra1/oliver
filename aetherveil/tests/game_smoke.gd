@@ -152,7 +152,7 @@ func _combat() -> void:
 
 func _enemies() -> void:
 	for kind: StringName in EnemyData.DB:
-		if kind == &"moss_colossus":
+		if EnemyData.DB[kind].tier >= 3:
 			continue
 		me.server_teleport(Vector2.ZERO)
 		me.health = me.max_health()
@@ -202,8 +202,8 @@ func _run() -> void:
 	var run := main.arena.run
 	run.spawning = true
 	var tears := EconomyManager.amount(EconomyManager.TEARS)
-	for id: StringName in RunDirector.MONOLITHS:
-		me.server_teleport(RunDirector.MONOLITHS[id].at + Vector2(0, 50))
+	for id: StringName in run.biome.monoliths:
+		me.server_teleport(run.biome.monoliths[id].at + Vector2(0, 50))
 		await wait(0.2)
 		run._request_purify.rpc_id(1, id)
 		var ends := Time.get_ticks_msec() + 40000
@@ -219,6 +219,7 @@ func _run() -> void:
 	check(run.gate_open, "la puerta del Santuario se abre")
 	me.server_teleport(Vector2(0, -600))
 	await until(func() -> bool: return run.boss != null, "aparece el Coloso")
+	await until(func() -> bool: return run.boss.state != Enemy.State.APPEAR, "acaba su presentación", 9.0)
 	for step: Array in [[0.9, 1], [0.6, 2], [0.3, 3]]:
 		run.boss.health = run.boss.max_health * step[0]
 		for i in 25:

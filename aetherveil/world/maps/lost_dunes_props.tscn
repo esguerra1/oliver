@@ -1,0 +1,3011 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
+
+[node name="Props" type="Node2D"]
+y_sort_enabled = true
+
+[node name="tent_sand_0" parent="." instance=ExtResource("1")]
+position = Vector2(-96, -52)
+kind = &"tent_sand"
+
+[node name="tent_sand_1" parent="." instance=ExtResource("1")]
+position = Vector2(100, -62)
+kind = &"tent_sand"
+flip = true
+
+[node name="campfire_2" parent="." instance=ExtResource("1")]
+position = Vector2(0, 38)
+kind = &"campfire"
+
+[node name="rock_sand_b_3" parent="." instance=ExtResource("1")]
+position = Vector2(-46, 62)
+kind = &"rock_sand_b"
+
+[node name="rock_sand_b_4" parent="." instance=ExtResource("1")]
+position = Vector2(52, 60)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="urn_5" parent="." instance=ExtResource("1")]
+position = Vector2(-136, -22)
+kind = &"urn"
+
+[node name="urn_6" parent="." instance=ExtResource("1")]
+position = Vector2(-122, -10)
+kind = &"urn"
+
+[node name="urn_7" parent="." instance=ExtResource("1")]
+position = Vector2(142, -30)
+kind = &"urn"
+
+[node name="lantern_8" parent="." instance=ExtResource("1")]
+position = Vector2(-40, -92)
+kind = &"lantern"
+
+[node name="lantern_9" parent="." instance=ExtResource("1")]
+position = Vector2(58, -98)
+kind = &"lantern"
+flip = true
+
+[node name="lantern_10" parent="." instance=ExtResource("1")]
+position = Vector2(-94, -235)
+kind = &"lantern"
+
+[node name="lantern_11" parent="." instance=ExtResource("1")]
+position = Vector2(58, -281)
+kind = &"lantern"
+flip = true
+
+[node name="pillar_sand_12" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -392)
+kind = &"pillar_sand"
+
+[node name="pillar_sand_13" parent="." instance=ExtResource("1")]
+position = Vector2(64, -392)
+kind = &"pillar_sand"
+
+[node name="rock_sand_14" parent="." instance=ExtResource("1")]
+position = Vector2(98, -221)
+kind = &"rock_sand"
+
+[node name="monolith_sun_15" parent="." instance=ExtResource("1")]
+position = Vector2(-450, -242)
+kind = &"monolith_sun"
+
+[node name="pillar_sand_16" parent="." instance=ExtResource("1")]
+position = Vector2(-558, -256)
+kind = &"pillar_sand"
+
+[node name="pillar_sand_broken_17" parent="." instance=ExtResource("1")]
+position = Vector2(-342, -252)
+kind = &"pillar_sand_broken"
+
+[node name="pillar_sand_broken_18" parent="." instance=ExtResource("1")]
+position = Vector2(-554, -132)
+kind = &"pillar_sand_broken"
+
+[node name="pillar_sand_19" parent="." instance=ExtResource("1")]
+position = Vector2(-346, -128)
+kind = &"pillar_sand"
+
+[node name="wall_sand_20" parent="." instance=ExtResource("1")]
+position = Vector2(-502, -282)
+kind = &"wall_sand"
+
+[node name="wall_sand_21" parent="." instance=ExtResource("1")]
+position = Vector2(-390, -284)
+kind = &"wall_sand"
+flip = true
+
+[node name="bones_22" parent="." instance=ExtResource("1")]
+position = Vector2(-596, -196)
+kind = &"bones"
+
+[node name="bones_23" parent="." instance=ExtResource("1")]
+position = Vector2(-310, -182)
+kind = &"bones"
+flip = true
+
+[node name="lantern_24" parent="." instance=ExtResource("1")]
+position = Vector2(-494, -102)
+kind = &"lantern"
+
+[node name="lantern_25" parent="." instance=ExtResource("1")]
+position = Vector2(-404, -100)
+kind = &"lantern"
+flip = true
+
+[node name="urn_26" parent="." instance=ExtResource("1")]
+position = Vector2(-376, -234)
+kind = &"urn"
+
+[node name="urn_27" parent="." instance=ExtResource("1")]
+position = Vector2(-528, -230)
+kind = &"urn"
+
+[node name="monolith_moon_28" parent="." instance=ExtResource("1")]
+position = Vector2(440, -352)
+kind = &"monolith_moon"
+
+[node name="pillar_sand_29" parent="." instance=ExtResource("1")]
+position = Vector2(332, -366)
+kind = &"pillar_sand"
+
+[node name="pillar_sand_broken_30" parent="." instance=ExtResource("1")]
+position = Vector2(548, -362)
+kind = &"pillar_sand_broken"
+
+[node name="pillar_sand_broken_31" parent="." instance=ExtResource("1")]
+position = Vector2(336, -242)
+kind = &"pillar_sand_broken"
+
+[node name="pillar_sand_32" parent="." instance=ExtResource("1")]
+position = Vector2(544, -238)
+kind = &"pillar_sand"
+
+[node name="wall_sand_33" parent="." instance=ExtResource("1")]
+position = Vector2(388, -392)
+kind = &"wall_sand"
+
+[node name="wall_sand_34" parent="." instance=ExtResource("1")]
+position = Vector2(500, -394)
+kind = &"wall_sand"
+flip = true
+
+[node name="crystal_35" parent="." instance=ExtResource("1")]
+position = Vector2(294, -306)
+kind = &"crystal"
+
+[node name="crystal_36" parent="." instance=ExtResource("1")]
+position = Vector2(580, -292)
+kind = &"crystal"
+flip = true
+
+[node name="lantern_37" parent="." instance=ExtResource("1")]
+position = Vector2(396, -212)
+kind = &"lantern"
+
+[node name="lantern_38" parent="." instance=ExtResource("1")]
+position = Vector2(486, -210)
+kind = &"lantern"
+flip = true
+
+[node name="urn_39" parent="." instance=ExtResource("1")]
+position = Vector2(514, -344)
+kind = &"urn"
+
+[node name="urn_40" parent="." instance=ExtResource("1")]
+position = Vector2(362, -340)
+kind = &"urn"
+
+[node name="great_idol_41" parent="." instance=ExtResource("1")]
+position = Vector2(0, -834)
+kind = &"great_idol"
+
+[node name="pillar_sand_broken_42" parent="." instance=ExtResource("1")]
+position = Vector2(155, -609)
+kind = &"pillar_sand_broken"
+
+[node name="pillar_sand_43" parent="." instance=ExtResource("1")]
+position = Vector2(64, -524)
+kind = &"pillar_sand"
+
+[node name="pillar_sand_44" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -524)
+kind = &"pillar_sand"
+
+[node name="pillar_sand_broken_45" parent="." instance=ExtResource("1")]
+position = Vector2(-155, -609)
+kind = &"pillar_sand_broken"
+
+[node name="pillar_sand_46" parent="." instance=ExtResource("1")]
+position = Vector2(-155, -730)
+kind = &"pillar_sand"
+
+[node name="pillar_sand_47" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -815)
+kind = &"pillar_sand"
+
+[node name="pillar_sand_broken_48" parent="." instance=ExtResource("1")]
+position = Vector2(64, -815)
+kind = &"pillar_sand_broken"
+
+[node name="pillar_sand_49" parent="." instance=ExtResource("1")]
+position = Vector2(155, -730)
+kind = &"pillar_sand"
+
+[node name="cactus_50" parent="." instance=ExtResource("1")]
+position = Vector2(-365, -916)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_51" parent="." instance=ExtResource("1")]
+position = Vector2(-315, 24)
+kind = &"cactus"
+
+[node name="cactus_52" parent="." instance=ExtResource("1")]
+position = Vector2(-385, -51)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_53" parent="." instance=ExtResource("1")]
+position = Vector2(-209, -454)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_54" parent="." instance=ExtResource("1")]
+position = Vector2(290, -953)
+kind = &"rock_sand"
+flip = true
+
+[node name="palm_55" parent="." instance=ExtResource("1")]
+position = Vector2(-348, -805)
+kind = &"palm"
+
+[node name="palm_56" parent="." instance=ExtResource("1")]
+position = Vector2(606, -923)
+kind = &"palm"
+flip = true
+
+[node name="palm_b_57" parent="." instance=ExtResource("1")]
+position = Vector2(-218, 171)
+kind = &"palm_b"
+
+[node name="rock_sand_b_58" parent="." instance=ExtResource("1")]
+position = Vector2(-327, -63)
+kind = &"rock_sand_b"
+
+[node name="palm_b_59" parent="." instance=ExtResource("1")]
+position = Vector2(225, -896)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_60" parent="." instance=ExtResource("1")]
+position = Vector2(698, -14)
+kind = &"cactus"
+
+[node name="dry_bush_61" parent="." instance=ExtResource("1")]
+position = Vector2(515, -147)
+kind = &"dry_bush"
+
+[node name="rock_sand_big_62" parent="." instance=ExtResource("1")]
+position = Vector2(-585, -657)
+kind = &"rock_sand_big"
+
+[node name="cactus_63" parent="." instance=ExtResource("1")]
+position = Vector2(-331, 228)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_64" parent="." instance=ExtResource("1")]
+position = Vector2(-414, -986)
+kind = &"rock_sand"
+flip = true
+
+[node name="palm_65" parent="." instance=ExtResource("1")]
+position = Vector2(558, 2)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_b_66" parent="." instance=ExtResource("1")]
+position = Vector2(137, -544)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_67" parent="." instance=ExtResource("1")]
+position = Vector2(383, 25)
+kind = &"dry_bush"
+flip = true
+
+[node name="palm_b_68" parent="." instance=ExtResource("1")]
+position = Vector2(-613, -380)
+kind = &"palm_b"
+flip = true
+
+[node name="palm_b_69" parent="." instance=ExtResource("1")]
+position = Vector2(-679, 176)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_70" parent="." instance=ExtResource("1")]
+position = Vector2(356, -968)
+kind = &"cactus"
+
+[node name="cactus_71" parent="." instance=ExtResource("1")]
+position = Vector2(660, -797)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_b_72" parent="." instance=ExtResource("1")]
+position = Vector2(193, -576)
+kind = &"rock_sand_b"
+
+[node name="palm_b_73" parent="." instance=ExtResource("1")]
+position = Vector2(387, -827)
+kind = &"palm_b"
+
+[node name="cactus_74" parent="." instance=ExtResource("1")]
+position = Vector2(-676, -810)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_75" parent="." instance=ExtResource("1")]
+position = Vector2(-694, -277)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_76" parent="." instance=ExtResource("1")]
+position = Vector2(-436, -558)
+kind = &"rock_sand"
+
+[node name="rock_sand_big_77" parent="." instance=ExtResource("1")]
+position = Vector2(-239, 216)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_78" parent="." instance=ExtResource("1")]
+position = Vector2(-547, -538)
+kind = &"rock_sand"
+
+[node name="palm_b_79" parent="." instance=ExtResource("1")]
+position = Vector2(619, 242)
+kind = &"palm_b"
+flip = true
+
+[node name="palm_80" parent="." instance=ExtResource("1")]
+position = Vector2(-404, 148)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_big_81" parent="." instance=ExtResource("1")]
+position = Vector2(586, -695)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_b_82" parent="." instance=ExtResource("1")]
+position = Vector2(161, -229)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_83" parent="." instance=ExtResource("1")]
+position = Vector2(-522, -762)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_84" parent="." instance=ExtResource("1")]
+position = Vector2(-388, 0)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_85" parent="." instance=ExtResource("1")]
+position = Vector2(394, -673)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_86" parent="." instance=ExtResource("1")]
+position = Vector2(574, -204)
+kind = &"cactus"
+
+[node name="rock_sand_big_87" parent="." instance=ExtResource("1")]
+position = Vector2(384, -547)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="rock_sand_88" parent="." instance=ExtResource("1")]
+position = Vector2(327, 204)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_b_89" parent="." instance=ExtResource("1")]
+position = Vector2(180, -528)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_90" parent="." instance=ExtResource("1")]
+position = Vector2(354, -708)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_91" parent="." instance=ExtResource("1")]
+position = Vector2(-391, -426)
+kind = &"cactus"
+
+[node name="cactus_92" parent="." instance=ExtResource("1")]
+position = Vector2(359, 113)
+kind = &"cactus"
+
+[node name="rock_sand_big_93" parent="." instance=ExtResource("1")]
+position = Vector2(-458, 127)
+kind = &"rock_sand_big"
+
+[node name="palm_94" parent="." instance=ExtResource("1")]
+position = Vector2(-574, -806)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_big_95" parent="." instance=ExtResource("1")]
+position = Vector2(-386, -547)
+kind = &"rock_sand_big"
+
+[node name="cactus_96" parent="." instance=ExtResource("1")]
+position = Vector2(444, -823)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_97" parent="." instance=ExtResource("1")]
+position = Vector2(-207, -384)
+kind = &"cactus"
+
+[node name="cactus_98" parent="." instance=ExtResource("1")]
+position = Vector2(-423, -881)
+kind = &"cactus"
+
+[node name="palm_99" parent="." instance=ExtResource("1")]
+position = Vector2(-185, -849)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_100" parent="." instance=ExtResource("1")]
+position = Vector2(303, -650)
+kind = &"rock_sand"
+flip = true
+
+[node name="palm_b_101" parent="." instance=ExtResource("1")]
+position = Vector2(469, -706)
+kind = &"palm_b"
+
+[node name="rock_sand_big_102" parent="." instance=ExtResource("1")]
+position = Vector2(-645, -775)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_103" parent="." instance=ExtResource("1")]
+position = Vector2(-546, -73)
+kind = &"cactus"
+
+[node name="rock_sand_big_104" parent="." instance=ExtResource("1")]
+position = Vector2(-590, 33)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_105" parent="." instance=ExtResource("1")]
+position = Vector2(-109, -448)
+kind = &"cactus"
+
+[node name="cactus_106" parent="." instance=ExtResource("1")]
+position = Vector2(391, -891)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_107" parent="." instance=ExtResource("1")]
+position = Vector2(-363, -732)
+kind = &"palm_b"
+
+[node name="palm_108" parent="." instance=ExtResource("1")]
+position = Vector2(243, -723)
+kind = &"palm"
+flip = true
+
+[node name="dry_bush_109" parent="." instance=ExtResource("1")]
+position = Vector2(421, -58)
+kind = &"dry_bush"
+
+[node name="palm_110" parent="." instance=ExtResource("1")]
+position = Vector2(-562, -920)
+kind = &"palm"
+flip = true
+
+[node name="palm_111" parent="." instance=ExtResource("1")]
+position = Vector2(-377, -681)
+kind = &"palm"
+flip = true
+
+[node name="palm_b_112" parent="." instance=ExtResource("1")]
+position = Vector2(-273, -661)
+kind = &"palm_b"
+
+[node name="palm_113" parent="." instance=ExtResource("1")]
+position = Vector2(349, -508)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_big_114" parent="." instance=ExtResource("1")]
+position = Vector2(-456, -429)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="rock_sand_big_115" parent="." instance=ExtResource("1")]
+position = Vector2(494, 35)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="rock_sand_116" parent="." instance=ExtResource("1")]
+position = Vector2(649, -677)
+kind = &"rock_sand"
+
+[node name="cactus_117" parent="." instance=ExtResource("1")]
+position = Vector2(-614, -854)
+kind = &"cactus"
+
+[node name="palm_118" parent="." instance=ExtResource("1")]
+position = Vector2(316, 87)
+kind = &"palm"
+flip = true
+
+[node name="dry_bush_119" parent="." instance=ExtResource("1")]
+position = Vector2(-88, 146)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_big_120" parent="." instance=ExtResource("1")]
+position = Vector2(-610, 91)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_121" parent="." instance=ExtResource("1")]
+position = Vector2(171, 100)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_122" parent="." instance=ExtResource("1")]
+position = Vector2(159, 204)
+kind = &"palm_b"
+
+[node name="cactus_123" parent="." instance=ExtResource("1")]
+position = Vector2(444, -614)
+kind = &"cactus"
+flip = true
+
+[node name="palm_124" parent="." instance=ExtResource("1")]
+position = Vector2(-273, 133)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_big_125" parent="." instance=ExtResource("1")]
+position = Vector2(292, -907)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_126" parent="." instance=ExtResource("1")]
+position = Vector2(-662, -75)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_big_127" parent="." instance=ExtResource("1")]
+position = Vector2(472, 96)
+kind = &"rock_sand_big"
+
+[node name="palm_128" parent="." instance=ExtResource("1")]
+position = Vector2(280, -749)
+kind = &"palm"
+
+[node name="rock_sand_129" parent="." instance=ExtResource("1")]
+position = Vector2(-695, -376)
+kind = &"rock_sand"
+
+[node name="rock_sand_big_130" parent="." instance=ExtResource("1")]
+position = Vector2(-414, 81)
+kind = &"rock_sand_big"
+
+[node name="cactus_131" parent="." instance=ExtResource("1")]
+position = Vector2(592, -644)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_big_132" parent="." instance=ExtResource("1")]
+position = Vector2(-539, 205)
+kind = &"rock_sand_big"
+
+[node name="dry_bush_133" parent="." instance=ExtResource("1")]
+position = Vector2(-275, -116)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_big_134" parent="." instance=ExtResource("1")]
+position = Vector2(-697, 56)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_135" parent="." instance=ExtResource("1")]
+position = Vector2(414, 87)
+kind = &"rock_sand"
+
+[node name="rock_sand_big_136" parent="." instance=ExtResource("1")]
+position = Vector2(596, 120)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_big_137" parent="." instance=ExtResource("1")]
+position = Vector2(474, -70)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_big_138" parent="." instance=ExtResource("1")]
+position = Vector2(617, -831)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="palm_b_139" parent="." instance=ExtResource("1")]
+position = Vector2(-526, -402)
+kind = &"palm_b"
+
+[node name="rock_sand_big_140" parent="." instance=ExtResource("1")]
+position = Vector2(478, -570)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="palm_141" parent="." instance=ExtResource("1")]
+position = Vector2(-530, -857)
+kind = &"palm"
+
+[node name="cactus_142" parent="." instance=ExtResource("1")]
+position = Vector2(-449, 176)
+kind = &"cactus"
+
+[node name="cactus_143" parent="." instance=ExtResource("1")]
+position = Vector2(-301, -827)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_144" parent="." instance=ExtResource("1")]
+position = Vector2(-702, -851)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_145" parent="." instance=ExtResource("1")]
+position = Vector2(-185, -526)
+kind = &"rock_sand"
+
+[node name="rock_sand_146" parent="." instance=ExtResource("1")]
+position = Vector2(680, -511)
+kind = &"rock_sand"
+
+[node name="cactus_147" parent="." instance=ExtResource("1")]
+position = Vector2(674, -595)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_148" parent="." instance=ExtResource("1")]
+position = Vector2(-258, -65)
+kind = &"dry_bush"
+
+[node name="cactus_149" parent="." instance=ExtResource("1")]
+position = Vector2(673, -439)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_150" parent="." instance=ExtResource("1")]
+position = Vector2(-379, -500)
+kind = &"palm_b"
+flip = true
+
+[node name="palm_b_151" parent="." instance=ExtResource("1")]
+position = Vector2(-329, -959)
+kind = &"palm_b"
+
+[node name="cactus_152" parent="." instance=ExtResource("1")]
+position = Vector2(398, 224)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_153" parent="." instance=ExtResource("1")]
+position = Vector2(335, -558)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_154" parent="." instance=ExtResource("1")]
+position = Vector2(-467, -727)
+kind = &"cactus"
+
+[node name="cactus_155" parent="." instance=ExtResource("1")]
+position = Vector2(-324, -702)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_156" parent="." instance=ExtResource("1")]
+position = Vector2(-663, -123)
+kind = &"dry_bush"
+flip = true
+
+[node name="palm_b_157" parent="." instance=ExtResource("1")]
+position = Vector2(618, -974)
+kind = &"palm_b"
+
+[node name="rock_sand_158" parent="." instance=ExtResource("1")]
+position = Vector2(649, -68)
+kind = &"rock_sand"
+
+[node name="cactus_159" parent="." instance=ExtResource("1")]
+position = Vector2(442, -778)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_160" parent="." instance=ExtResource("1")]
+position = Vector2(530, 62)
+kind = &"cactus"
+
+[node name="palm_b_161" parent="." instance=ExtResource("1")]
+position = Vector2(551, -903)
+kind = &"palm_b"
+
+[node name="cactus_162" parent="." instance=ExtResource("1")]
+position = Vector2(210, -939)
+kind = &"cactus"
+
+[node name="cactus_163" parent="." instance=ExtResource("1")]
+position = Vector2(584, -114)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_big_164" parent="." instance=ExtResource("1")]
+position = Vector2(-591, 190)
+kind = &"rock_sand_big"
+
+[node name="palm_b_165" parent="." instance=ExtResource("1")]
+position = Vector2(-262, -348)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_166" parent="." instance=ExtResource("1")]
+position = Vector2(247, -512)
+kind = &"cactus"
+
+[node name="cactus_167" parent="." instance=ExtResource("1")]
+position = Vector2(-694, 2)
+kind = &"cactus"
+
+[node name="cactus_168" parent="." instance=ExtResource("1")]
+position = Vector2(-218, -775)
+kind = &"cactus"
+
+[node name="cactus_169" parent="." instance=ExtResource("1")]
+position = Vector2(166, -846)
+kind = &"cactus"
+
+[node name="cactus_170" parent="." instance=ExtResource("1")]
+position = Vector2(435, -898)
+kind = &"cactus"
+
+[node name="palm_b_171" parent="." instance=ExtResource("1")]
+position = Vector2(-486, -661)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_172" parent="." instance=ExtResource("1")]
+position = Vector2(289, 177)
+kind = &"rock_sand"
+flip = true
+
+[node name="dry_bush_173" parent="." instance=ExtResource("1")]
+position = Vector2(459, -158)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_174" parent="." instance=ExtResource("1")]
+position = Vector2(550, -508)
+kind = &"rock_sand"
+flip = true
+
+[node name="cactus_175" parent="." instance=ExtResource("1")]
+position = Vector2(-698, -515)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_big_176" parent="." instance=ExtResource("1")]
+position = Vector2(475, -979)
+kind = &"rock_sand_big"
+
+[node name="cactus_177" parent="." instance=ExtResource("1")]
+position = Vector2(561, -749)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_178" parent="." instance=ExtResource("1")]
+position = Vector2(-334, -866)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_179" parent="." instance=ExtResource("1")]
+position = Vector2(-266, -573)
+kind = &"rock_sand"
+flip = true
+
+[node name="cactus_180" parent="." instance=ExtResource("1")]
+position = Vector2(238, 248)
+kind = &"cactus"
+
+[node name="cactus_181" parent="." instance=ExtResource("1")]
+position = Vector2(-523, -584)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_182" parent="." instance=ExtResource("1")]
+position = Vector2(-622, -523)
+kind = &"palm_b"
+
+[node name="palm_b_183" parent="." instance=ExtResource("1")]
+position = Vector2(-450, -618)
+kind = &"palm_b"
+
+[node name="cactus_184" parent="." instance=ExtResource("1")]
+position = Vector2(526, -960)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_big_185" parent="." instance=ExtResource("1")]
+position = Vector2(364, -600)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="palm_b_186" parent="." instance=ExtResource("1")]
+position = Vector2(698, -66)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_big_187" parent="." instance=ExtResource("1")]
+position = Vector2(618, 6)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="dry_bush_188" parent="." instance=ExtResource("1")]
+position = Vector2(238, 38)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_189" parent="." instance=ExtResource("1")]
+position = Vector2(453, -28)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_190" parent="." instance=ExtResource("1")]
+position = Vector2(685, -255)
+kind = &"dry_bush"
+
+[node name="cactus_191" parent="." instance=ExtResource("1")]
+position = Vector2(580, -577)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_192" parent="." instance=ExtResource("1")]
+position = Vector2(369, -768)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_big_193" parent="." instance=ExtResource("1")]
+position = Vector2(-704, -192)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_big_194" parent="." instance=ExtResource("1")]
+position = Vector2(571, -804)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_195" parent="." instance=ExtResource("1")]
+position = Vector2(657, -139)
+kind = &"rock_sand"
+
+[node name="dry_bush_196" parent="." instance=ExtResource("1")]
+position = Vector2(326, -21)
+kind = &"dry_bush"
+
+[node name="palm_b_197" parent="." instance=ExtResource("1")]
+position = Vector2(-279, 88)
+kind = &"palm_b"
+
+[node name="palm_198" parent="." instance=ExtResource("1")]
+position = Vector2(-523, -811)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_big_199" parent="." instance=ExtResource("1")]
+position = Vector2(669, -964)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="dry_bush_200" parent="." instance=ExtResource("1")]
+position = Vector2(-543, -4)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_201" parent="." instance=ExtResource("1")]
+position = Vector2(644, 167)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_202" parent="." instance=ExtResource("1")]
+position = Vector2(-570, -608)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_203" parent="." instance=ExtResource("1")]
+position = Vector2(199, -199)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_204" parent="." instance=ExtResource("1")]
+position = Vector2(-125, 195)
+kind = &"cactus"
+
+[node name="dry_bush_205" parent="." instance=ExtResource("1")]
+position = Vector2(-203, -651)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_206" parent="." instance=ExtResource("1")]
+position = Vector2(-699, -962)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_big_207" parent="." instance=ExtResource("1")]
+position = Vector2(673, 97)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="dry_bush_208" parent="." instance=ExtResource("1")]
+position = Vector2(-595, -26)
+kind = &"dry_bush"
+
+[node name="rock_sand_209" parent="." instance=ExtResource("1")]
+position = Vector2(233, -417)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_210" parent="." instance=ExtResource("1")]
+position = Vector2(-273, -774)
+kind = &"rock_sand"
+flip = true
+
+[node name="palm_b_211" parent="." instance=ExtResource("1")]
+position = Vector2(-618, -957)
+kind = &"palm_b"
+
+[node name="rock_sand_big_212" parent="." instance=ExtResource("1")]
+position = Vector2(-566, -420)
+kind = &"rock_sand_big"
+
+[node name="cactus_213" parent="." instance=ExtResource("1")]
+position = Vector2(-477, -942)
+kind = &"cactus"
+
+[node name="palm_214" parent="." instance=ExtResource("1")]
+position = Vector2(546, 168)
+kind = &"palm"
+flip = true
+
+[node name="cactus_215" parent="." instance=ExtResource("1")]
+position = Vector2(444, 133)
+kind = &"cactus"
+
+[node name="cactus_216" parent="." instance=ExtResource("1")]
+position = Vector2(-641, 25)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_217" parent="." instance=ExtResource("1")]
+position = Vector2(-327, 150)
+kind = &"palm_b"
+flip = true
+
+[node name="palm_b_218" parent="." instance=ExtResource("1")]
+position = Vector2(665, -380)
+kind = &"palm_b"
+flip = true
+
+[node name="dry_bush_219" parent="." instance=ExtResource("1")]
+position = Vector2(-243, 25)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_big_220" parent="." instance=ExtResource("1")]
+position = Vector2(-439, -779)
+kind = &"rock_sand_big"
+
+[node name="palm_b_221" parent="." instance=ExtResource("1")]
+position = Vector2(101, 198)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_222" parent="." instance=ExtResource("1")]
+position = Vector2(-656, -568)
+kind = &"rock_sand"
+flip = true
+
+[node name="dry_bush_223" parent="." instance=ExtResource("1")]
+position = Vector2(627, -178)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_224" parent="." instance=ExtResource("1")]
+position = Vector2(-638, -667)
+kind = &"rock_sand"
+flip = true
+
+[node name="cactus_225" parent="." instance=ExtResource("1")]
+position = Vector2(-234, -604)
+kind = &"cactus"
+
+[node name="palm_226" parent="." instance=ExtResource("1")]
+position = Vector2(-198, 250)
+kind = &"palm"
+flip = true
+
+[node name="palm_227" parent="." instance=ExtResource("1")]
+position = Vector2(-265, -947)
+kind = &"palm"
+flip = true
+
+[node name="palm_b_228" parent="." instance=ExtResource("1")]
+position = Vector2(437, -665)
+kind = &"palm_b"
+flip = true
+
+[node name="palm_229" parent="." instance=ExtResource("1")]
+position = Vector2(-673, -922)
+kind = &"palm"
+flip = true
+
+[node name="cactus_230" parent="." instance=ExtResource("1")]
+position = Vector2(688, -342)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_231" parent="." instance=ExtResource("1")]
+position = Vector2(675, 228)
+kind = &"rock_sand"
+
+[node name="rock_sand_big_232" parent="." instance=ExtResource("1")]
+position = Vector2(219, -642)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="dry_bush_233" parent="." instance=ExtResource("1")]
+position = Vector2(131, 132)
+kind = &"dry_bush"
+
+[node name="cactus_234" parent="." instance=ExtResource("1")]
+position = Vector2(515, -749)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_235" parent="." instance=ExtResource("1")]
+position = Vector2(632, -762)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_236" parent="." instance=ExtResource("1")]
+position = Vector2(481, 220)
+kind = &"palm_b"
+
+[node name="palm_b_237" parent="." instance=ExtResource("1")]
+position = Vector2(-322, -409)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_big_238" parent="." instance=ExtResource("1")]
+position = Vector2(542, 239)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_239" parent="." instance=ExtResource("1")]
+position = Vector2(538, -67)
+kind = &"cactus"
+
+[node name="palm_240" parent="." instance=ExtResource("1")]
+position = Vector2(327, -871)
+kind = &"palm"
+flip = true
+
+[node name="cactus_241" parent="." instance=ExtResource("1")]
+position = Vector2(408, 173)
+kind = &"cactus"
+
+[node name="dry_bush_242" parent="." instance=ExtResource("1")]
+position = Vector2(372, -24)
+kind = &"dry_bush"
+
+[node name="cactus_243" parent="." instance=ExtResource("1")]
+position = Vector2(-512, -702)
+kind = &"cactus"
+
+[node name="cactus_244" parent="." instance=ExtResource("1")]
+position = Vector2(-175, 154)
+kind = &"cactus"
+
+[node name="cactus_245" parent="." instance=ExtResource("1")]
+position = Vector2(-295, -532)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_246" parent="." instance=ExtResource("1")]
+position = Vector2(-384, -592)
+kind = &"rock_sand"
+
+[node name="palm_b_247" parent="." instance=ExtResource("1")]
+position = Vector2(506, -514)
+kind = &"palm_b"
+
+[node name="cactus_248" parent="." instance=ExtResource("1")]
+position = Vector2(575, 48)
+kind = &"cactus"
+
+[node name="rock_sand_big_249" parent="." instance=ExtResource("1")]
+position = Vector2(521, -857)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_big_250" parent="." instance=ExtResource("1")]
+position = Vector2(278, -584)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_251" parent="." instance=ExtResource("1")]
+position = Vector2(-682, -741)
+kind = &"cactus"
+flip = true
+
+[node name="palm_252" parent="." instance=ExtResource("1")]
+position = Vector2(-171, -335)
+kind = &"palm"
+
+[node name="palm_253" parent="." instance=ExtResource("1")]
+position = Vector2(-598, -731)
+kind = &"palm"
+
+[node name="palm_b_254" parent="." instance=ExtResource("1")]
+position = Vector2(519, -669)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_255" parent="." instance=ExtResource("1")]
+position = Vector2(-162, -956)
+kind = &"cactus"
+
+[node name="palm_b_256" parent="." instance=ExtResource("1")]
+position = Vector2(-530, -642)
+kind = &"palm_b"
+
+[node name="palm_257" parent="." instance=ExtResource("1")]
+position = Vector2(-495, 238)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_258" parent="." instance=ExtResource("1")]
+position = Vector2(-628, 236)
+kind = &"rock_sand"
+flip = true
+
+[node name="palm_259" parent="." instance=ExtResource("1")]
+position = Vector2(-477, -541)
+kind = &"palm"
+
+[node name="cactus_260" parent="." instance=ExtResource("1")]
+position = Vector2(-106, -510)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_big_261" parent="." instance=ExtResource("1")]
+position = Vector2(-426, 223)
+kind = &"rock_sand_big"
+
+[node name="palm_b_262" parent="." instance=ExtResource("1")]
+position = Vector2(-565, 74)
+kind = &"palm_b"
+
+[node name="palm_263" parent="." instance=ExtResource("1")]
+position = Vector2(485, 165)
+kind = &"palm"
+flip = true
+
+[node name="palm_b_264" parent="." instance=ExtResource("1")]
+position = Vector2(266, -675)
+kind = &"palm_b"
+
+[node name="palm_b_265" parent="." instance=ExtResource("1")]
+position = Vector2(-513, 143)
+kind = &"palm_b"
+
+[node name="cactus_266" parent="." instance=ExtResource("1")]
+position = Vector2(224, -774)
+kind = &"cactus"
+
+[node name="cactus_267" parent="." instance=ExtResource("1")]
+position = Vector2(426, -981)
+kind = &"cactus"
+
+[node name="rock_sand_268" parent="." instance=ExtResource("1")]
+position = Vector2(-248, -861)
+kind = &"rock_sand"
+flip = true
+
+[node name="cactus_269" parent="." instance=ExtResource("1")]
+position = Vector2(-632, 169)
+kind = &"cactus"
+
+[node name="rock_sand_b_270" parent="." instance=ExtResource("1")]
+position = Vector2(682, -208)
+kind = &"rock_sand_b"
+
+[node name="palm_271" parent="." instance=ExtResource("1")]
+position = Vector2(521, -623)
+kind = &"palm"
+
+[node name="rock_sand_272" parent="." instance=ExtResource("1")]
+position = Vector2(701, -143)
+kind = &"rock_sand"
+
+[node name="palm_273" parent="." instance=ExtResource("1")]
+position = Vector2(-667, -317)
+kind = &"palm"
+flip = true
+
+[node name="palm_274" parent="." instance=ExtResource("1")]
+position = Vector2(158, -920)
+kind = &"palm"
+
+[node name="dry_bush_275" parent="." instance=ExtResource("1")]
+position = Vector2(-172, 96)
+kind = &"dry_bush"
+
+[node name="rock_sand_big_276" parent="." instance=ExtResource("1")]
+position = Vector2(-277, -403)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_277" parent="." instance=ExtResource("1")]
+position = Vector2(695, -640)
+kind = &"rock_sand"
+flip = true
+
+[node name="cactus_278" parent="." instance=ExtResource("1")]
+position = Vector2(682, -877)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_279" parent="." instance=ExtResource("1")]
+position = Vector2(-629, -422)
+kind = &"cactus"
+
+[node name="rock_sand_big_280" parent="." instance=ExtResource("1")]
+position = Vector2(-589, -552)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_281" parent="." instance=ExtResource("1")]
+position = Vector2(-647, -21)
+kind = &"cactus"
+
+[node name="palm_b_282" parent="." instance=ExtResource("1")]
+position = Vector2(-254, -724)
+kind = &"palm_b"
+
+[node name="cactus_283" parent="." instance=ExtResource("1")]
+position = Vector2(403, -724)
+kind = &"cactus"
+
+[node name="cactus_284" parent="." instance=ExtResource("1")]
+position = Vector2(80, -388)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_285" parent="." instance=ExtResource("1")]
+position = Vector2(224, 167)
+kind = &"rock_sand"
+
+[node name="cactus_286" parent="." instance=ExtResource("1")]
+position = Vector2(208, -998)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_287" parent="." instance=ExtResource("1")]
+position = Vector2(487, -906)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_b_288" parent="." instance=ExtResource("1")]
+position = Vector2(226, 101)
+kind = &"rock_sand_b"
+
+[node name="cactus_289" parent="." instance=ExtResource("1")]
+position = Vector2(-220, -928)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_290" parent="." instance=ExtResource("1")]
+position = Vector2(-522, 96)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_291" parent="." instance=ExtResource("1")]
+position = Vector2(140, 247)
+kind = &"cactus"
+
+[node name="palm_292" parent="." instance=ExtResource("1")]
+position = Vector2(-339, -647)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_big_293" parent="." instance=ExtResource("1")]
+position = Vector2(-561, -986)
+kind = &"rock_sand_big"
+
+[node name="cactus_294" parent="." instance=ExtResource("1")]
+position = Vector2(115, -452)
+kind = &"cactus"
+
+[node name="palm_295" parent="." instance=ExtResource("1")]
+position = Vector2(92, 252)
+kind = &"palm"
+
+[node name="rock_sand_big_296" parent="." instance=ExtResource("1")]
+position = Vector2(-502, -904)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_297" parent="." instance=ExtResource("1")]
+position = Vector2(-433, -52)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_298" parent="." instance=ExtResource("1")]
+position = Vector2(-647, 125)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_299" parent="." instance=ExtResource("1")]
+position = Vector2(532, -575)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_300" parent="." instance=ExtResource("1")]
+position = Vector2(296, -823)
+kind = &"palm_b"
+
+[node name="palm_b_301" parent="." instance=ExtResource("1")]
+position = Vector2(-362, 100)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_302" parent="." instance=ExtResource("1")]
+position = Vector2(-297, 200)
+kind = &"cactus"
+
+[node name="rock_sand_303" parent="." instance=ExtResource("1")]
+position = Vector2(-164, 222)
+kind = &"rock_sand"
+flip = true
+
+[node name="palm_304" parent="." instance=ExtResource("1")]
+position = Vector2(575, -959)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_305" parent="." instance=ExtResource("1")]
+position = Vector2(271, 104)
+kind = &"rock_sand"
+
+[node name="rock_sand_306" parent="." instance=ExtResource("1")]
+position = Vector2(613, -512)
+kind = &"rock_sand"
+flip = true
+
+[node name="cactus_307" parent="." instance=ExtResource("1")]
+position = Vector2(-479, 38)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_308" parent="." instance=ExtResource("1")]
+position = Vector2(-331, -587)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_big_309" parent="." instance=ExtResource("1")]
+position = Vector2(628, -457)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="palm_310" parent="." instance=ExtResource("1")]
+position = Vector2(600, 184)
+kind = &"palm"
+
+[node name="cactus_311" parent="." instance=ExtResource("1")]
+position = Vector2(526, -806)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_big_312" parent="." instance=ExtResource("1")]
+position = Vector2(634, -569)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_313" parent="." instance=ExtResource("1")]
+position = Vector2(-382, -837)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_314" parent="." instance=ExtResource("1")]
+position = Vector2(-312, -754)
+kind = &"palm_b"
+flip = true
+
+[node name="palm_315" parent="." instance=ExtResource("1")]
+position = Vector2(-259, -20)
+kind = &"palm"
+flip = true
+
+[node name="cactus_316" parent="." instance=ExtResource("1")]
+position = Vector2(-229, 121)
+kind = &"cactus"
+
+[node name="rock_sand_big_317" parent="." instance=ExtResource("1")]
+position = Vector2(426, 17)
+kind = &"rock_sand_big"
+
+[node name="cactus_318" parent="." instance=ExtResource("1")]
+position = Vector2(678, -752)
+kind = &"cactus"
+
+[node name="palm_b_319" parent="." instance=ExtResource("1")]
+position = Vector2(496, -19)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_320" parent="." instance=ExtResource("1")]
+position = Vector2(-461, -832)
+kind = &"rock_sand"
+
+[node name="palm_321" parent="." instance=ExtResource("1")]
+position = Vector2(-699, -621)
+kind = &"palm"
+flip = true
+
+[node name="palm_b_322" parent="." instance=ExtResource("1")]
+position = Vector2(680, 43)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_323" parent="." instance=ExtResource("1")]
+position = Vector2(351, 253)
+kind = &"rock_sand"
+
+[node name="cactus_324" parent="." instance=ExtResource("1")]
+position = Vector2(-629, -905)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_325" parent="." instance=ExtResource("1")]
+position = Vector2(208, 212)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_326" parent="." instance=ExtResource("1")]
+position = Vector2(-417, -927)
+kind = &"rock_sand"
+
+[node name="dry_bush_327" parent="." instance=ExtResource("1")]
+position = Vector2(333, 36)
+kind = &"dry_bush"
+
+[node name="rock_sand_big_328" parent="." instance=ExtResource("1")]
+position = Vector2(176, -408)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_329" parent="." instance=ExtResource("1")]
+position = Vector2(-88, -390)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_330" parent="." instance=ExtResource("1")]
+position = Vector2(420, -576)
+kind = &"cactus"
+
+[node name="dry_bush_331" parent="." instance=ExtResource("1")]
+position = Vector2(-217, 73)
+kind = &"dry_bush"
+
+[node name="cactus_332" parent="." instance=ExtResource("1")]
+position = Vector2(-250, -815)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_333" parent="." instance=ExtResource("1")]
+position = Vector2(-615, -621)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_334" parent="." instance=ExtResource("1")]
+position = Vector2(-237, -534)
+kind = &"cactus"
+
+[node name="rock_sand_b_335" parent="." instance=ExtResource("1")]
+position = Vector2(-431, 24)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_336" parent="." instance=ExtResource("1")]
+position = Vector2(-701, 232)
+kind = &"cactus"
+
+[node name="palm_b_337" parent="." instance=ExtResource("1")]
+position = Vector2(-341, -462)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_big_338" parent="." instance=ExtResource("1")]
+position = Vector2(695, -920)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_big_339" parent="." instance=ExtResource("1")]
+position = Vector2(630, 74)
+kind = &"rock_sand_big"
+
+[node name="cactus_340" parent="." instance=ExtResource("1")]
+position = Vector2(-431, -660)
+kind = &"cactus"
+flip = true
+
+[node name="palm_b_341" parent="." instance=ExtResource("1")]
+position = Vector2(-565, 138)
+kind = &"palm_b"
+
+[node name="cactus_342" parent="." instance=ExtResource("1")]
+position = Vector2(632, -620)
+kind = &"cactus"
+
+[node name="rock_sand_343" parent="." instance=ExtResource("1")]
+position = Vector2(-388, -772)
+kind = &"rock_sand"
+
+[node name="palm_344" parent="." instance=ExtResource("1")]
+position = Vector2(-318, -911)
+kind = &"palm"
+flip = true
+
+[node name="palm_b_345" parent="." instance=ExtResource("1")]
+position = Vector2(-289, 251)
+kind = &"palm_b"
+
+[node name="cactus_346" parent="." instance=ExtResource("1")]
+position = Vector2(298, 246)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_347" parent="." instance=ExtResource("1")]
+position = Vector2(351, 158)
+kind = &"rock_sand"
+
+[node name="rock_sand_348" parent="." instance=ExtResource("1")]
+position = Vector2(-274, -897)
+kind = &"rock_sand"
+
+[node name="palm_349" parent="." instance=ExtResource("1")]
+position = Vector2(305, -525)
+kind = &"palm"
+flip = true
+
+[node name="cactus_350" parent="." instance=ExtResource("1")]
+position = Vector2(605, -64)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_351" parent="." instance=ExtResource("1")]
+position = Vector2(-371, 46)
+kind = &"cactus"
+
+[node name="rock_sand_352" parent="." instance=ExtResource("1")]
+position = Vector2(435, -519)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_big_353" parent="." instance=ExtResource("1")]
+position = Vector2(228, -822)
+kind = &"rock_sand_big"
+
+[node name="cactus_354" parent="." instance=ExtResource("1")]
+position = Vector2(524, 122)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_355" parent="." instance=ExtResource("1")]
+position = Vector2(-162, -420)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_big_356" parent="." instance=ExtResource("1")]
+position = Vector2(318, -775)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_357" parent="." instance=ExtResource("1")]
+position = Vector2(-566, 249)
+kind = &"rock_sand"
+
+[node name="dry_bush_358" parent="." instance=ExtResource("1")]
+position = Vector2(502, -105)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_359" parent="." instance=ExtResource("1")]
+position = Vector2(-106, 239)
+kind = &"cactus"
+flip = true
+
+[node name="palm_360" parent="." instance=ExtResource("1")]
+position = Vector2(-696, 102)
+kind = &"palm"
+
+[node name="dry_bush_361" parent="." instance=ExtResource("1")]
+position = Vector2(234, -244)
+kind = &"dry_bush"
+
+[node name="cactus_362" parent="." instance=ExtResource("1")]
+position = Vector2(-414, -707)
+kind = &"cactus"
+
+[node name="cactus_363" parent="." instance=ExtResource("1")]
+position = Vector2(-366, 185)
+kind = &"cactus"
+
+[node name="dry_bush_364" parent="." instance=ExtResource("1")]
+position = Vector2(-616, -81)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_365" parent="." instance=ExtResource("1")]
+position = Vector2(-676, -424)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_366" parent="." instance=ExtResource("1")]
+position = Vector2(310, -697)
+kind = &"cactus"
+
+[node name="palm_b_367" parent="." instance=ExtResource("1")]
+position = Vector2(-290, -620)
+kind = &"palm_b"
+flip = true
+
+[node name="dry_bush_368" parent="." instance=ExtResource("1")]
+position = Vector2(288, 40)
+kind = &"dry_bush"
+flip = true
+
+[node name="palm_369" parent="." instance=ExtResource("1")]
+position = Vector2(575, -864)
+kind = &"palm"
+flip = true
+
+[node name="dry_bush_370" parent="." instance=ExtResource("1")]
+position = Vector2(-155, -187)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_371" parent="." instance=ExtResource("1")]
+position = Vector2(644, -231)
+kind = &"dry_bush"
+
+[node name="palm_372" parent="." instance=ExtResource("1")]
+position = Vector2(-685, -665)
+kind = &"palm"
+
+[node name="palm_b_373" parent="." instance=ExtResource("1")]
+position = Vector2(269, -861)
+kind = &"palm_b"
+flip = true
+
+[node name="rock_sand_374" parent="." instance=ExtResource("1")]
+position = Vector2(-504, -446)
+kind = &"rock_sand"
+
+[node name="dry_bush_375" parent="." instance=ExtResource("1")]
+position = Vector2(-240, -153)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_376" parent="." instance=ExtResource("1")]
+position = Vector2(702, -299)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_big_377" parent="." instance=ExtResource("1")]
+position = Vector2(485, -788)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_378" parent="." instance=ExtResource("1")]
+position = Vector2(120, -408)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_b_379" parent="." instance=ExtResource("1")]
+position = Vector2(-129, 129)
+kind = &"rock_sand_b"
+
+[node name="rock_sand_big_380" parent="." instance=ExtResource("1")]
+position = Vector2(-485, -786)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_381" parent="." instance=ExtResource("1")]
+position = Vector2(-649, -711)
+kind = &"cactus"
+
+[node name="palm_b_382" parent="." instance=ExtResource("1")]
+position = Vector2(-179, -903)
+kind = &"palm_b"
+
+[node name="cactus_383" parent="." instance=ExtResource("1")]
+position = Vector2(-255, -447)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_384" parent="." instance=ExtResource("1")]
+position = Vector2(338, -924)
+kind = &"rock_sand"
+
+[node name="cactus_385" parent="." instance=ExtResource("1")]
+position = Vector2(-706, -139)
+kind = &"cactus"
+
+[node name="cactus_386" parent="." instance=ExtResource("1")]
+position = Vector2(174, 159)
+kind = &"cactus"
+
+[node name="palm_387" parent="." instance=ExtResource("1")]
+position = Vector2(-467, 81)
+kind = &"palm"
+
+[node name="cactus_388" parent="." instance=ExtResource("1")]
+position = Vector2(-204, -572)
+kind = &"cactus"
+
+[node name="palm_389" parent="." instance=ExtResource("1")]
+position = Vector2(625, -877)
+kind = &"palm"
+flip = true
+
+[node name="rock_sand_big_390" parent="." instance=ExtResource("1")]
+position = Vector2(351, -654)
+kind = &"rock_sand_big"
+
+[node name="cactus_391" parent="." instance=ExtResource("1")]
+position = Vector2(232, -554)
+kind = &"cactus"
+
+[node name="rock_sand_big_392" parent="." instance=ExtResource("1")]
+position = Vector2(440, 241)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="rock_sand_b_393" parent="." instance=ExtResource("1")]
+position = Vector2(-305, -23)
+kind = &"rock_sand_b"
+
+[node name="palm_b_394" parent="." instance=ExtResource("1")]
+position = Vector2(-373, 247)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_395" parent="." instance=ExtResource("1")]
+position = Vector2(705, -548)
+kind = &"cactus"
+
+[node name="cactus_396" parent="." instance=ExtResource("1")]
+position = Vector2(-552, -725)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_397" parent="." instance=ExtResource("1")]
+position = Vector2(-340, -534)
+kind = &"cactus"
+
+[node name="cactus_398" parent="." instance=ExtResource("1")]
+position = Vector2(-517, -962)
+kind = &"cactus"
+
+[node name="rock_sand_big_399" parent="." instance=ExtResource("1")]
+position = Vector2(-393, -636)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_400" parent="." instance=ExtResource("1")]
+position = Vector2(342, -813)
+kind = &"cactus"
+
+[node name="cactus_401" parent="." instance=ExtResource("1")]
+position = Vector2(372, 68)
+kind = &"cactus"
+
+[node name="palm_b_402" parent="." instance=ExtResource("1")]
+position = Vector2(312, 133)
+kind = &"palm_b"
+
+[node name="rock_sand_403" parent="." instance=ExtResource("1")]
+position = Vector2(-522, 51)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_big_404" parent="." instance=ExtResource("1")]
+position = Vector2(-234, -980)
+kind = &"rock_sand_big"
+
+[node name="dry_bush_405" parent="." instance=ExtResource("1")]
+position = Vector2(561, -162)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_406" parent="." instance=ExtResource("1")]
+position = Vector2(-323, 68)
+kind = &"rock_sand"
+flip = true
+
+[node name="rock_sand_big_407" parent="." instance=ExtResource("1")]
+position = Vector2(387, -936)
+kind = &"rock_sand_big"
+
+[node name="cactus_408" parent="." instance=ExtResource("1")]
+position = Vector2(450, 55)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_b_409" parent="." instance=ExtResource("1")]
+position = Vector2(451, -112)
+kind = &"rock_sand_b"
+
+[node name="rock_sand_410" parent="." instance=ExtResource("1")]
+position = Vector2(-657, -862)
+kind = &"rock_sand"
+
+[node name="cactus_411" parent="." instance=ExtResource("1")]
+position = Vector2(-375, -963)
+kind = &"cactus"
+
+[node name="cactus_412" parent="." instance=ExtResource("1")]
+position = Vector2(-494, 193)
+kind = &"cactus"
+
+[node name="palm_b_413" parent="." instance=ExtResource("1")]
+position = Vector2(655, -20)
+kind = &"palm_b"
+flip = true
+
+[node name="cactus_414" parent="." instance=ExtResource("1")]
+position = Vector2(253, 204)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_415" parent="." instance=ExtResource("1")]
+position = Vector2(136, -500)
+kind = &"dry_bush"
+
+[node name="rock_sand_big_416" parent="." instance=ExtResource("1")]
+position = Vector2(-658, -981)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="rock_sand_big_417" parent="." instance=ExtResource("1")]
+position = Vector2(465, -865)
+kind = &"rock_sand_big"
+
+[node name="rock_sand_big_418" parent="." instance=ExtResource("1")]
+position = Vector2(-232, -686)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="rock_sand_big_419" parent="." instance=ExtResource("1")]
+position = Vector2(173, -965)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_420" parent="." instance=ExtResource("1")]
+position = Vector2(153, -184)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_big_421" parent="." instance=ExtResource("1")]
+position = Vector2(-215, -341)
+kind = &"rock_sand_big"
+flip = true
+
+[node name="cactus_422" parent="." instance=ExtResource("1")]
+position = Vector2(-278, -999)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_b_423" parent="." instance=ExtResource("1")]
+position = Vector2(-359, -603)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_424" parent="." instance=ExtResource("1")]
+position = Vector2(571, 127)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_425" parent="." instance=ExtResource("1")]
+position = Vector2(-590, -621)
+kind = &"dry_bush"
+
+[node name="dry_bush_426" parent="." instance=ExtResource("1")]
+position = Vector2(-687, -997)
+kind = &"dry_bush"
+
+[node name="dry_bush_427" parent="." instance=ExtResource("1")]
+position = Vector2(354, -515)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_428" parent="." instance=ExtResource("1")]
+position = Vector2(203, -997)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_429" parent="." instance=ExtResource("1")]
+position = Vector2(-394, -727)
+kind = &"cactus"
+
+[node name="dry_bush_430" parent="." instance=ExtResource("1")]
+position = Vector2(-447, -806)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_431" parent="." instance=ExtResource("1")]
+position = Vector2(101, -960)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_432" parent="." instance=ExtResource("1")]
+position = Vector2(-601, -905)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_433" parent="." instance=ExtResource("1")]
+position = Vector2(-109, -143)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_434" parent="." instance=ExtResource("1")]
+position = Vector2(74, 153)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_435" parent="." instance=ExtResource("1")]
+position = Vector2(179, 69)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_436" parent="." instance=ExtResource("1")]
+position = Vector2(-404, -605)
+kind = &"dry_bush"
+
+[node name="dry_bush_437" parent="." instance=ExtResource("1")]
+position = Vector2(636, -243)
+kind = &"dry_bush"
+
+[node name="cactus_438" parent="." instance=ExtResource("1")]
+position = Vector2(-252, 162)
+kind = &"cactus"
+
+[node name="cactus_439" parent="." instance=ExtResource("1")]
+position = Vector2(-264, -152)
+kind = &"cactus"
+
+[node name="cactus_440" parent="." instance=ExtResource("1")]
+position = Vector2(422, 8)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_441" parent="." instance=ExtResource("1")]
+position = Vector2(494, 223)
+kind = &"dry_bush"
+
+[node name="dry_bush_442" parent="." instance=ExtResource("1")]
+position = Vector2(610, -35)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_443" parent="." instance=ExtResource("1")]
+position = Vector2(477, 97)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_444" parent="." instance=ExtResource("1")]
+position = Vector2(277, 30)
+kind = &"cactus"
+
+[node name="dry_bush_445" parent="." instance=ExtResource("1")]
+position = Vector2(228, -575)
+kind = &"dry_bush"
+
+[node name="cactus_446" parent="." instance=ExtResource("1")]
+position = Vector2(-583, -877)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_447" parent="." instance=ExtResource("1")]
+position = Vector2(610, -772)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_448" parent="." instance=ExtResource("1")]
+position = Vector2(-638, -803)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_449" parent="." instance=ExtResource("1")]
+position = Vector2(34, -415)
+kind = &"dry_bush"
+
+[node name="cactus_450" parent="." instance=ExtResource("1")]
+position = Vector2(-625, -509)
+kind = &"cactus"
+
+[node name="dry_bush_451" parent="." instance=ExtResource("1")]
+position = Vector2(619, -815)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_452" parent="." instance=ExtResource("1")]
+position = Vector2(-83, 181)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_453" parent="." instance=ExtResource("1")]
+position = Vector2(-246, -446)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_454" parent="." instance=ExtResource("1")]
+position = Vector2(-306, 97)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_455" parent="." instance=ExtResource("1")]
+position = Vector2(-247, -1008)
+kind = &"cactus"
+
+[node name="rock_sand_b_456" parent="." instance=ExtResource("1")]
+position = Vector2(-414, -878)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_457" parent="." instance=ExtResource("1")]
+position = Vector2(161, 94)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_458" parent="." instance=ExtResource("1")]
+position = Vector2(144, 221)
+kind = &"cactus"
+
+[node name="dry_bush_459" parent="." instance=ExtResource("1")]
+position = Vector2(-571, -50)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_460" parent="." instance=ExtResource("1")]
+position = Vector2(115, -131)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_461" parent="." instance=ExtResource("1")]
+position = Vector2(-684, -622)
+kind = &"dry_bush"
+
+[node name="dry_bush_462" parent="." instance=ExtResource("1")]
+position = Vector2(210, -205)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_463" parent="." instance=ExtResource("1")]
+position = Vector2(-220, -391)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_464" parent="." instance=ExtResource("1")]
+position = Vector2(-701, -345)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_465" parent="." instance=ExtResource("1")]
+position = Vector2(-272, -745)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_466" parent="." instance=ExtResource("1")]
+position = Vector2(-122, 50)
+kind = &"dry_bush"
+
+[node name="dry_bush_467" parent="." instance=ExtResource("1")]
+position = Vector2(-231, -906)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_468" parent="." instance=ExtResource("1")]
+position = Vector2(-683, -75)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_469" parent="." instance=ExtResource("1")]
+position = Vector2(452, -740)
+kind = &"dry_bush"
+
+[node name="dry_bush_470" parent="." instance=ExtResource("1")]
+position = Vector2(594, -1008)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_471" parent="." instance=ExtResource("1")]
+position = Vector2(-112, -189)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_472" parent="." instance=ExtResource("1")]
+position = Vector2(384, -671)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_473" parent="." instance=ExtResource("1")]
+position = Vector2(-420, 115)
+kind = &"cactus"
+
+[node name="dry_bush_474" parent="." instance=ExtResource("1")]
+position = Vector2(-543, 84)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_475" parent="." instance=ExtResource("1")]
+position = Vector2(524, -905)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_476" parent="." instance=ExtResource("1")]
+position = Vector2(-447, 113)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_477" parent="." instance=ExtResource("1")]
+position = Vector2(-239, -270)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_478" parent="." instance=ExtResource("1")]
+position = Vector2(233, -517)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_b_479" parent="." instance=ExtResource("1")]
+position = Vector2(-530, -707)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_480" parent="." instance=ExtResource("1")]
+position = Vector2(639, -194)
+kind = &"dry_bush"
+
+[node name="dry_bush_481" parent="." instance=ExtResource("1")]
+position = Vector2(414, -613)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_482" parent="." instance=ExtResource("1")]
+position = Vector2(-328, -753)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_483" parent="." instance=ExtResource("1")]
+position = Vector2(381, -701)
+kind = &"dry_bush"
+
+[node name="dry_bush_484" parent="." instance=ExtResource("1")]
+position = Vector2(315, 195)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_485" parent="." instance=ExtResource("1")]
+position = Vector2(496, -588)
+kind = &"dry_bush"
+
+[node name="dry_bush_486" parent="." instance=ExtResource("1")]
+position = Vector2(234, -857)
+kind = &"dry_bush"
+
+[node name="dry_bush_487" parent="." instance=ExtResource("1")]
+position = Vector2(-318, 58)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_488" parent="." instance=ExtResource("1")]
+position = Vector2(-338, 39)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_489" parent="." instance=ExtResource("1")]
+position = Vector2(-171, -422)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_490" parent="." instance=ExtResource("1")]
+position = Vector2(-450, -628)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_491" parent="." instance=ExtResource("1")]
+position = Vector2(-25, -1023)
+kind = &"dry_bush"
+
+[node name="dry_bush_492" parent="." instance=ExtResource("1")]
+position = Vector2(-629, -938)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_493" parent="." instance=ExtResource("1")]
+position = Vector2(-153, -399)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_494" parent="." instance=ExtResource("1")]
+position = Vector2(576, -709)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_495" parent="." instance=ExtResource("1")]
+position = Vector2(-296, -111)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_496" parent="." instance=ExtResource("1")]
+position = Vector2(660, 64)
+kind = &"dry_bush"
+
+[node name="dry_bush_497" parent="." instance=ExtResource("1")]
+position = Vector2(-637, 59)
+kind = &"dry_bush"
+
+[node name="dry_bush_498" parent="." instance=ExtResource("1")]
+position = Vector2(410, -345)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_499" parent="." instance=ExtResource("1")]
+position = Vector2(427, -873)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_500" parent="." instance=ExtResource("1")]
+position = Vector2(634, -77)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_501" parent="." instance=ExtResource("1")]
+position = Vector2(-457, -534)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_502" parent="." instance=ExtResource("1")]
+position = Vector2(250, -1024)
+kind = &"cactus"
+
+[node name="dry_bush_503" parent="." instance=ExtResource("1")]
+position = Vector2(-120, -922)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_504" parent="." instance=ExtResource("1")]
+position = Vector2(-713, -761)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_505" parent="." instance=ExtResource("1")]
+position = Vector2(486, -827)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_506" parent="." instance=ExtResource("1")]
+position = Vector2(666, -181)
+kind = &"dry_bush"
+
+[node name="dry_bush_507" parent="." instance=ExtResource("1")]
+position = Vector2(402, -951)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_508" parent="." instance=ExtResource("1")]
+position = Vector2(633, -535)
+kind = &"dry_bush"
+
+[node name="cactus_509" parent="." instance=ExtResource("1")]
+position = Vector2(263, 212)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_510" parent="." instance=ExtResource("1")]
+position = Vector2(-241, -128)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_511" parent="." instance=ExtResource("1")]
+position = Vector2(560, 227)
+kind = &"dry_bush"
+
+[node name="cactus_512" parent="." instance=ExtResource("1")]
+position = Vector2(143, 190)
+kind = &"cactus"
+
+[node name="rock_sand_b_513" parent="." instance=ExtResource("1")]
+position = Vector2(118, -376)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_514" parent="." instance=ExtResource("1")]
+position = Vector2(-329, -5)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_515" parent="." instance=ExtResource("1")]
+position = Vector2(337, 66)
+kind = &"cactus"
+
+[node name="dry_bush_516" parent="." instance=ExtResource("1")]
+position = Vector2(-429, -905)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_517" parent="." instance=ExtResource("1")]
+position = Vector2(322, -639)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_518" parent="." instance=ExtResource("1")]
+position = Vector2(386, -112)
+kind = &"rock_sand_b"
+
+[node name="cactus_519" parent="." instance=ExtResource("1")]
+position = Vector2(-550, 9)
+kind = &"cactus"
+
+[node name="dry_bush_520" parent="." instance=ExtResource("1")]
+position = Vector2(658, 6)
+kind = &"dry_bush"
+
+[node name="dry_bush_521" parent="." instance=ExtResource("1")]
+position = Vector2(709, 16)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_522" parent="." instance=ExtResource("1")]
+position = Vector2(434, -145)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_523" parent="." instance=ExtResource("1")]
+position = Vector2(-400, -147)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_524" parent="." instance=ExtResource("1")]
+position = Vector2(643, -1026)
+kind = &"dry_bush"
+
+[node name="dry_bush_525" parent="." instance=ExtResource("1")]
+position = Vector2(-367, -928)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_526" parent="." instance=ExtResource("1")]
+position = Vector2(710, -436)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_527" parent="." instance=ExtResource("1")]
+position = Vector2(108, -881)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_528" parent="." instance=ExtResource("1")]
+position = Vector2(-266, -625)
+kind = &"cactus"
+
+[node name="dry_bush_529" parent="." instance=ExtResource("1")]
+position = Vector2(349, -597)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_530" parent="." instance=ExtResource("1")]
+position = Vector2(92, -499)
+kind = &"cactus"
+
+[node name="rock_sand_b_531" parent="." instance=ExtResource("1")]
+position = Vector2(283, -129)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_532" parent="." instance=ExtResource("1")]
+position = Vector2(330, -949)
+kind = &"dry_bush"
+
+[node name="dry_bush_533" parent="." instance=ExtResource("1")]
+position = Vector2(-598, -493)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_534" parent="." instance=ExtResource("1")]
+position = Vector2(-547, -630)
+kind = &"cactus"
+
+[node name="dry_bush_535" parent="." instance=ExtResource("1")]
+position = Vector2(-638, -32)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_536" parent="." instance=ExtResource("1")]
+position = Vector2(-230, -719)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_537" parent="." instance=ExtResource("1")]
+position = Vector2(528, 73)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_538" parent="." instance=ExtResource("1")]
+position = Vector2(-79, -892)
+kind = &"cactus"
+
+[node name="dry_bush_539" parent="." instance=ExtResource("1")]
+position = Vector2(151, 8)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_540" parent="." instance=ExtResource("1")]
+position = Vector2(-676, 254)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_541" parent="." instance=ExtResource("1")]
+position = Vector2(222, -742)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_542" parent="." instance=ExtResource("1")]
+position = Vector2(386, -891)
+kind = &"dry_bush"
+
+[node name="dry_bush_543" parent="." instance=ExtResource("1")]
+position = Vector2(154, -393)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_544" parent="." instance=ExtResource("1")]
+position = Vector2(-709, -402)
+kind = &"cactus"
+
+[node name="dry_bush_545" parent="." instance=ExtResource("1")]
+position = Vector2(-434, -356)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_546" parent="." instance=ExtResource("1")]
+position = Vector2(-323, -787)
+kind = &"rock_sand_b"
+
+[node name="cactus_547" parent="." instance=ExtResource("1")]
+position = Vector2(-265, -427)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_b_548" parent="." instance=ExtResource("1")]
+position = Vector2(-363, 27)
+kind = &"rock_sand_b"
+
+[node name="rock_sand_b_549" parent="." instance=ExtResource("1")]
+position = Vector2(-180, 85)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_550" parent="." instance=ExtResource("1")]
+position = Vector2(582, -973)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_551" parent="." instance=ExtResource("1")]
+position = Vector2(-576, 94)
+kind = &"dry_bush"
+
+[node name="dry_bush_552" parent="." instance=ExtResource("1")]
+position = Vector2(-621, 241)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_553" parent="." instance=ExtResource("1")]
+position = Vector2(-373, -957)
+kind = &"rock_sand_b"
+
+[node name="cactus_554" parent="." instance=ExtResource("1")]
+position = Vector2(-325, -493)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_555" parent="." instance=ExtResource("1")]
+position = Vector2(-208, -705)
+kind = &"cactus"
+
+[node name="rock_sand_b_556" parent="." instance=ExtResource("1")]
+position = Vector2(-710, 137)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_557" parent="." instance=ExtResource("1")]
+position = Vector2(203, -255)
+kind = &"dry_bush"
+
+[node name="dry_bush_558" parent="." instance=ExtResource("1")]
+position = Vector2(436, -772)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_559" parent="." instance=ExtResource("1")]
+position = Vector2(564, -88)
+kind = &"rock_sand_b"
+
+[node name="rock_sand_b_560" parent="." instance=ExtResource("1")]
+position = Vector2(358, -884)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_561" parent="." instance=ExtResource("1")]
+position = Vector2(383, -541)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_562" parent="." instance=ExtResource("1")]
+position = Vector2(-158, -864)
+kind = &"cactus"
+
+[node name="cactus_563" parent="." instance=ExtResource("1")]
+position = Vector2(-182, -142)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_b_564" parent="." instance=ExtResource("1")]
+position = Vector2(-301, -416)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_565" parent="." instance=ExtResource("1")]
+position = Vector2(101, 129)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_566" parent="." instance=ExtResource("1")]
+position = Vector2(573, 166)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_567" parent="." instance=ExtResource("1")]
+position = Vector2(-244, -777)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_568" parent="." instance=ExtResource("1")]
+position = Vector2(417, -816)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_569" parent="." instance=ExtResource("1")]
+position = Vector2(-133, 24)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_570" parent="." instance=ExtResource("1")]
+position = Vector2(-304, -672)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_571" parent="." instance=ExtResource("1")]
+position = Vector2(-537, -31)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_572" parent="." instance=ExtResource("1")]
+position = Vector2(699, -881)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_573" parent="." instance=ExtResource("1")]
+position = Vector2(99, -165)
+kind = &"cactus"
+
+[node name="dry_bush_574" parent="." instance=ExtResource("1")]
+position = Vector2(-590, 196)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_575" parent="." instance=ExtResource("1")]
+position = Vector2(360, -997)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_576" parent="." instance=ExtResource("1")]
+position = Vector2(235, -705)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_577" parent="." instance=ExtResource("1")]
+position = Vector2(-338, -814)
+kind = &"dry_bush"
+
+[node name="dry_bush_578" parent="." instance=ExtResource("1")]
+position = Vector2(-221, -1015)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_579" parent="." instance=ExtResource("1")]
+position = Vector2(176, -430)
+kind = &"dry_bush"
+
+[node name="dry_bush_580" parent="." instance=ExtResource("1")]
+position = Vector2(270, -884)
+kind = &"dry_bush"
+
+[node name="dry_bush_581" parent="." instance=ExtResource("1")]
+position = Vector2(509, -935)
+kind = &"dry_bush"
+
+[node name="dry_bush_582" parent="." instance=ExtResource("1")]
+position = Vector2(453, -80)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_583" parent="." instance=ExtResource("1")]
+position = Vector2(-531, -769)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_584" parent="." instance=ExtResource("1")]
+position = Vector2(-147, 250)
+kind = &"cactus"
+
+[node name="dry_bush_585" parent="." instance=ExtResource("1")]
+position = Vector2(347, 242)
+kind = &"dry_bush"
+
+[node name="dry_bush_586" parent="." instance=ExtResource("1")]
+position = Vector2(-186, -844)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_587" parent="." instance=ExtResource("1")]
+position = Vector2(127, 243)
+kind = &"cactus"
+
+[node name="rock_sand_b_588" parent="." instance=ExtResource("1")]
+position = Vector2(305, -661)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_589" parent="." instance=ExtResource("1")]
+position = Vector2(-643, -703)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_590" parent="." instance=ExtResource("1")]
+position = Vector2(234, -1001)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_591" parent="." instance=ExtResource("1")]
+position = Vector2(-293, -822)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_592" parent="." instance=ExtResource("1")]
+position = Vector2(-487, -544)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_593" parent="." instance=ExtResource("1")]
+position = Vector2(-435, 12)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_594" parent="." instance=ExtResource("1")]
+position = Vector2(-133, -535)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_595" parent="." instance=ExtResource("1")]
+position = Vector2(-499, -33)
+kind = &"rock_sand_b"
+
+[node name="rock_sand_b_596" parent="." instance=ExtResource("1")]
+position = Vector2(458, 31)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_597" parent="." instance=ExtResource("1")]
+position = Vector2(-328, -933)
+kind = &"dry_bush"
+
+[node name="dry_bush_598" parent="." instance=ExtResource("1")]
+position = Vector2(488, 70)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_599" parent="." instance=ExtResource("1")]
+position = Vector2(-140, -507)
+kind = &"cactus"
+
+[node name="rock_sand_b_600" parent="." instance=ExtResource("1")]
+position = Vector2(664, -897)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_601" parent="." instance=ExtResource("1")]
+position = Vector2(509, -26)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_602" parent="." instance=ExtResource("1")]
+position = Vector2(-303, -13)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_603" parent="." instance=ExtResource("1")]
+position = Vector2(-63, -314)
+kind = &"rock_sand_b"
+
+[node name="cactus_604" parent="." instance=ExtResource("1")]
+position = Vector2(657, 35)
+kind = &"cactus"
+
+[node name="dry_bush_605" parent="." instance=ExtResource("1")]
+position = Vector2(571, -619)
+kind = &"dry_bush"
+
+[node name="dry_bush_606" parent="." instance=ExtResource("1")]
+position = Vector2(422, -74)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_607" parent="." instance=ExtResource("1")]
+position = Vector2(464, -933)
+kind = &"rock_sand_b"
+
+[node name="cactus_608" parent="." instance=ExtResource("1")]
+position = Vector2(706, 209)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_609" parent="." instance=ExtResource("1")]
+position = Vector2(-568, -553)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_610" parent="." instance=ExtResource("1")]
+position = Vector2(-560, -416)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_611" parent="." instance=ExtResource("1")]
+position = Vector2(417, -1019)
+kind = &"cactus"
+
+[node name="dry_bush_612" parent="." instance=ExtResource("1")]
+position = Vector2(-197, -415)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_613" parent="." instance=ExtResource("1")]
+position = Vector2(164, -938)
+kind = &"dry_bush"
+
+[node name="dry_bush_614" parent="." instance=ExtResource("1")]
+position = Vector2(232, 219)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_615" parent="." instance=ExtResource("1")]
+position = Vector2(608, -978)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_616" parent="." instance=ExtResource("1")]
+position = Vector2(-270, -912)
+kind = &"cactus"
+flip = true
+
+[node name="rock_sand_b_617" parent="." instance=ExtResource("1")]
+position = Vector2(-280, 159)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_618" parent="." instance=ExtResource("1")]
+position = Vector2(373, -1035)
+kind = &"dry_bush"
+
+[node name="dry_bush_619" parent="." instance=ExtResource("1")]
+position = Vector2(-712, 16)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_620" parent="." instance=ExtResource("1")]
+position = Vector2(-82, 243)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_621" parent="." instance=ExtResource("1")]
+position = Vector2(709, -1036)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_sand_b_622" parent="." instance=ExtResource("1")]
+position = Vector2(-415, -989)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_623" parent="." instance=ExtResource("1")]
+position = Vector2(-258, -521)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_624" parent="." instance=ExtResource("1")]
+position = Vector2(206, -1031)
+kind = &"dry_bush"
+
+[node name="dry_bush_625" parent="." instance=ExtResource("1")]
+position = Vector2(-160, -535)
+kind = &"dry_bush"
+
+[node name="dry_bush_626" parent="." instance=ExtResource("1")]
+position = Vector2(199, -95)
+kind = &"dry_bush"
+
+[node name="cactus_627" parent="." instance=ExtResource("1")]
+position = Vector2(194, 95)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_628" parent="." instance=ExtResource("1")]
+position = Vector2(-397, -44)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_629" parent="." instance=ExtResource("1")]
+position = Vector2(-56, -64)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_630" parent="." instance=ExtResource("1")]
+position = Vector2(-478, -795)
+kind = &"cactus"
+flip = true
+
+[node name="dry_bush_631" parent="." instance=ExtResource("1")]
+position = Vector2(-530, 122)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_632" parent="." instance=ExtResource("1")]
+position = Vector2(-354, -845)
+kind = &"dry_bush"
+
+[node name="dry_bush_633" parent="." instance=ExtResource("1")]
+position = Vector2(-594, 233)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_634" parent="." instance=ExtResource("1")]
+position = Vector2(64, -968)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_635" parent="." instance=ExtResource("1")]
+position = Vector2(-127, -405)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_636" parent="." instance=ExtResource("1")]
+position = Vector2(596, -835)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_637" parent="." instance=ExtResource("1")]
+position = Vector2(540, -769)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_638" parent="." instance=ExtResource("1")]
+position = Vector2(335, -726)
+kind = &"dry_bush"
+flip = true
+
+[node name="cactus_639" parent="." instance=ExtResource("1")]
+position = Vector2(79, -1018)
+kind = &"cactus"
+
+[node name="cactus_640" parent="." instance=ExtResource("1")]
+position = Vector2(381, -755)
+kind = &"cactus"
+
+[node name="rock_sand_b_641" parent="." instance=ExtResource("1")]
+position = Vector2(-479, -984)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_642" parent="." instance=ExtResource("1")]
+position = Vector2(646, -708)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_643" parent="." instance=ExtResource("1")]
+position = Vector2(714, -279)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_644" parent="." instance=ExtResource("1")]
+position = Vector2(-367, -454)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="cactus_645" parent="." instance=ExtResource("1")]
+position = Vector2(-534, -986)
+kind = &"cactus"
+
+[node name="cactus_646" parent="." instance=ExtResource("1")]
+position = Vector2(-267, -1029)
+kind = &"cactus"
+
+[node name="dry_bush_647" parent="." instance=ExtResource("1")]
+position = Vector2(604, -918)
+kind = &"dry_bush"
+
+[node name="dry_bush_648" parent="." instance=ExtResource("1")]
+position = Vector2(276, -656)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_649" parent="." instance=ExtResource("1")]
+position = Vector2(-673, -804)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_650" parent="." instance=ExtResource("1")]
+position = Vector2(707, -705)
+kind = &"dry_bush"
+
+[node name="cactus_651" parent="." instance=ExtResource("1")]
+position = Vector2(434, -678)
+kind = &"cactus"
+
+[node name="dry_bush_652" parent="." instance=ExtResource("1")]
+position = Vector2(628, -439)
+kind = &"dry_bush"
+
+[node name="dry_bush_653" parent="." instance=ExtResource("1")]
+position = Vector2(-411, 179)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_654" parent="." instance=ExtResource("1")]
+position = Vector2(-52, 187)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_655" parent="." instance=ExtResource("1")]
+position = Vector2(-616, -273)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="rock_sand_b_656" parent="." instance=ExtResource("1")]
+position = Vector2(-491, -64)
+kind = &"rock_sand_b"
+
+[node name="dry_bush_657" parent="." instance=ExtResource("1")]
+position = Vector2(-261, 252)
+kind = &"dry_bush"
+
+[node name="rock_sand_b_658" parent="." instance=ExtResource("1")]
+position = Vector2(-150, 149)
+kind = &"rock_sand_b"
+flip = true
+
+[node name="dry_bush_659" parent="." instance=ExtResource("1")]
+position = Vector2(-515, 207)
+kind = &"dry_bush"
+
+[node name="dry_bush_660" parent="." instance=ExtResource("1")]
+position = Vector2(165, -562)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_661" parent="." instance=ExtResource("1")]
+position = Vector2(-549, -391)
+kind = &"dry_bush"
+
+[node name="dry_bush_662" parent="." instance=ExtResource("1")]
+position = Vector2(-507, -938)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_663" parent="." instance=ExtResource("1")]
+position = Vector2(438, -1001)
+kind = &"dry_bush"
+
+[node name="dry_bush_664" parent="." instance=ExtResource("1")]
+position = Vector2(636, 229)
+kind = &"dry_bush"
+flip = true
+
+[node name="dry_bush_665" parent="." instance=ExtResource("1")]
+position = Vector2(-716, -503)
+kind = &"dry_bush"
+
+[node name="dry_bush_666" parent="." instance=ExtResource("1")]
+position = Vector2(-317, -1009)
+kind = &"dry_bush"

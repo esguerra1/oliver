@@ -10,12 +10,13 @@ const BELOW: float = 26.0
 const SWAY: ShaderMaterial = preload("res://world/shaders/wind_sway.tres")
 const GLOW: Texture2D = preload("res://assets/world/glow.png")
 const GLOW_MATERIAL: CanvasItemMaterial = preload("res://world/shaders/glow.tres")
-## Los objetos altos se vuelven translúcidos cuando tapan al jugador (ver GameMap).
-const TALL_GROUP: StringName = &"tall_props"
 ## Lo que responde a golpes y pisadas: follaje que se dobla y cajas que se rompen.
+## Todos los objetos del mapa, para que GameMap oculte los que no se ven.
+const GROUP: StringName = &"world_props"
+## Sombra blanda en una textura: un cuadrado en vez de dos polígonos de 64 lados.
+const SHADOW: Texture2D = preload("res://assets/world/shadow.png")
 const REACTIVE_GROUP: StringName = &"reactive_props"
-const SHADED_GROUP: StringName = &"shaded_props"
-const BREAKABLE: Array[StringName] = [&"crate", &"barrel"]
+const BREAKABLE: Array[StringName] = [&"crate", &"barrel", &"urn"]
 
 ## En el hub no se rompe nada.
 static var breaking: bool = true
@@ -59,6 +60,36 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"stall": { "radius": 12.0, "length": 24.0, "shadow": 0.0, "tall": true },
 	&"portal": { "radius": 9.0, "length": 30.0, "shadow": 0.0, "glow": Color("#8d63e8"), "at": Vector2(0, -44), "size": 2.0 },
 	&"root_arch": { "shadow": 0.0, "tall": true },
+	&"tree_burnt": { "radius": 7.0, "shadow": 24.0, "tall": true },
+	&"tree_burnt_b": { "radius": 7.0, "shadow": 24.0, "tall": true },
+	&"palm": { "radius": 6.0, "shadow": 22.0, "sway": true, "tall": true },
+	&"palm_b": { "radius": 6.0, "shadow": 22.0, "sway": true, "tall": true },
+	&"cactus": { "radius": 7.0, "shadow": 11.0, "tall": true },
+	&"dry_bush": { "shadow": 9.0, "sway": true },
+	&"bones": { "radius": 9.0, "length": 26.0, "shadow": 0.0 },
+	&"urn": { "radius": 8.0, "shadow": 10.0 },
+	&"brazier": { "radius": 7.0, "shadow": 10.0, "glow": Color("#ff8a2e"), "at": Vector2(0, -28), "size": 1.5 },
+	&"great_forge": { "radius": 40.0, "length": 66.0, "shadow": 0.0, "glow": Color("#ff7a2e"), "at": Vector2(0, -34), "size": 2.6 },
+	&"great_idol": { "radius": 34.0, "length": 84.0, "shadow": 0.0, "glow": Color("#3fd0c9"), "at": Vector2(0, -137), "size": 1.3 },
+	&"crystal_ember": { "radius": 8.0, "shadow": 12.0, "glow": Color("#ff7a2e"), "at": Vector2(0, -14), "size": 0.95 },
+	&"crystal_obsidian": { "radius": 8.0, "shadow": 12.0, "glow": Color("#8d63e8"), "at": Vector2(0, -16), "size": 0.95 },
+	&"rock_ash": { "radius": 13.0, "shadow": 18.0 },
+	&"rock_ash_b": { "radius": 7.0, "shadow": 10.0 },
+	&"rock_ash_big": { "radius": 22.0, "shadow": 30.0 },
+	&"pillar_ash": { "radius": 12.0, "shadow": 17.0, "tall": true },
+	&"pillar_ash_broken": { "radius": 12.0, "shadow": 17.0 },
+	&"wall_ash": { "radius": 11.0, "length": 24.0, "shadow": 0.0 },
+	&"monolith_ember": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#ff7a2e"), "at": Vector2(0, -52), "size": 1.3 },
+	&"monolith_obsidian": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#8d63e8"), "at": Vector2(0, -52), "size": 1.3 },
+	&"rock_sand": { "radius": 13.0, "shadow": 18.0 },
+	&"rock_sand_b": { "radius": 7.0, "shadow": 10.0 },
+	&"rock_sand_big": { "radius": 22.0, "shadow": 30.0 },
+	&"pillar_sand": { "radius": 12.0, "shadow": 17.0, "tall": true },
+	&"pillar_sand_broken": { "radius": 12.0, "shadow": 17.0 },
+	&"wall_sand": { "radius": 11.0, "length": 24.0, "shadow": 0.0 },
+	&"monolith_sun": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#ffb84a"), "at": Vector2(0, -52), "size": 1.3 },
+	&"monolith_moon": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#3fd0c9"), "at": Vector2(0, -52), "size": 1.3 },
+	&"tent_sand": { "radius": 19.0, "shadow": 28.0 },
 	&"log": { "radius": 6.0, "length": 16.0, "shadow": 0.0 },
 }
 
@@ -100,13 +131,38 @@ func _rebuild() -> void:
 	sprite.material = SWAY if data.get("sway", false) else null
 	_setup_collision(data.get("radius", 0.0), data.get("length", 0.0))
 	_setup_glow(data)
-	if data.get("shadow", 0.0) > 0.0:
-		add_to_group(SHADED_GROUP)
-	if data.get("tall", false):
-		add_to_group(TALL_GROUP)
-	if not Engine.is_editor_hint() and (data.get("sway", false) or kind in BREAKABLE):
+	if not Engine.is_editor_hint():
+		add_to_group(GROUP)
+	if not Engine.is_editor_hint() and kind in BREAKABLE:
 		add_to_group(REACTIVE_GROUP)
 	queue_redraw()
+
+
+## Lo que ocupa en pantalla, con su sombra y su halo.
+func extent() -> Rect2:
+	var sprite: Sprite2D = $Sprite
+	var area := sprite.get_rect()
+	area.position += global_position
+	if _glow != null:
+		var half := GLOW.get_size() * _glow.scale * 0.5
+		area = area.merge(Rect2(_glow.global_position - half, half * 2.0))
+	return area.grow(12.0)
+
+
+## GameMap lo oculta cuando queda fuera de la vista.
+func reveal(on: bool) -> void:
+	visible = on
+	set_process(on and (_glow != null or _bend != 0.0))
+	if on:
+		queue_redraw()
+
+
+func is_tall() -> bool:
+	return KINDS[kind].get("tall", false)
+
+
+func is_soft() -> bool:
+	return KINDS[kind].get("sway", false)
 
 
 # --- Física ligera: solo local, no afecta a la partida ----------------------------------------------
@@ -187,7 +243,7 @@ func _setup_glow(data: Dictionary) -> void:
 	_glow.modulate = data["glow"]
 	_glow.z_index = 1
 	add_child(_glow)
-	_flicker = 0.10 if kind in [&"campfire", &"lantern", &"furnace"] else 0.0
+	_flicker = 0.10 if kind in [&"campfire", &"lantern", &"furnace", &"brazier", &"great_forge"] else 0.0
 
 
 func _process(delta: float) -> void:
@@ -210,6 +266,5 @@ func _draw() -> void:
 		var lean := DayCycle.shadow_lean() if not Engine.is_editor_hint() else 0.2
 		var dark := 0.34 * (DayCycle.shadow_strength() if not Engine.is_editor_hint() else 1.0)
 		# Borde suave: una penumbra ancha y el núcleo.
-		draw_set_transform(Vector2(shadow * 0.42 * lean, 0.0), 0.0, Vector2(1.0 + absf(lean) * 0.35, 0.44))
-		draw_circle(Vector2.ZERO, shadow * 1.08, Color(0.04, 0.05, 0.14, dark * 0.4))
-		draw_circle(Vector2.ZERO, shadow * 0.9, Color(0.04, 0.05, 0.14, dark * 0.75))
+		var half := Vector2((1.0 + absf(lean) * 0.35), 0.44) * shadow * 1.08
+		draw_texture_rect(SHADOW, Rect2(Vector2(shadow * 0.42 * lean, 0.0) - half, half * 2.0), false, Color(0.04, 0.05, 0.14, dark))

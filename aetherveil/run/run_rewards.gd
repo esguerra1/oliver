@@ -34,7 +34,10 @@ static func enemy_defeated(enemy: Enemy) -> void:
 static func drop_loot(context: Node, at: Vector2, tier: int, amber: int, level: int, echo: int) -> void:
 	var player := PlayerController.local(context)
 	var luck := player.stat(&"luck") if player != null else 0.0
-	for drop in LootManager.roll_drops(tier, amber, level, echo, luck):
+	var run := RunDirector.of(context)
+	var scale := run.loot_scale() if run != null else 1.0
+	var favoured: StringName = run.biome.set if run != null and run.active else &""
+	for drop in LootManager.roll_drops(tier, amber, level, echo, luck, scale, favoured):
 		if drop.kind == &"item":
 			_dry += 1
 			if (drop.item as ItemInstance).rarity >= ItemDB.Rarity.EPIC:
@@ -47,7 +50,8 @@ static func drop_loot(context: Node, at: Vector2, tier: int, amber: int, level: 
 
 ## Las lágrimas crecen con el riesgo: ×1 sin Eco, ×3 con el Eco al máximo.
 static func tears(context: Node, at: Vector2, base: int, echo: int) -> void:
-	var total := int(base * (1.0 + 0.5 * echo))
+	var run := RunDirector.of(context)
+	var total := int(base * (1.0 + 0.5 * echo) * (run.loot_scale() if run != null else 1.0))
 	for i in 6:
 		LootDrop.spawn(context, at, { "kind": &"tears", "amount": maxi(1, total / 6) })
 

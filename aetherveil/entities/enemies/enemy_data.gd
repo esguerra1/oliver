@@ -29,6 +29,14 @@ var ultimate: float = 5.0
 var attacks: Array[EnemyAttack] = []
 var bar_height: float = 34.0
 var cry: StringName = &"slime"
+## Escudo: por delante casi no recibe daño, salvo al atacar, aturdido o recién gastado.
+var shield: bool = false
+## Al morir deja una carga que estalla: radio de la explosión.
+var explodes: float = 0.0
+## Se mueve bajo tierra: ahí ni recibe golpes ni choca. Sale para atacar y queda expuesto un rato.
+var burrows: bool = false
+## Cuánto queda expuesto tras golpear.
+var recover: float = 0.5
 
 static var DB: Dictionary[StringName, EnemyData] = _build()
 
@@ -46,6 +54,8 @@ static func _make(p_id: StringName, p_title: String, values: Dictionary, p_attac
 static func _build() -> Dictionary[StringName, EnemyData]:
 	var pink := Color("#ff6fae")
 	var ice := Color("#58c8f0")
+	var fire := Color("#ff2f55")
+	var sand := Color("#ff3a52")
 	var list: Array[EnemyData] = [
 		_make(&"sporeling", "Esporín", { "cell": 64, "foot": 52, "health": 46.0, "speed": 66.0, "radius": 7.0, "poise": 26.0, "amber": 5, "xp": 9, "ultimate": 4.0, "material": &"spore", "bar_height": 32.0 }, [
 			EnemyAttack.make(CIRCLE, 0.55, 9.0, { "radius": 26.0, "far": 62.0, "cooldown": 1.9, "lunge": 34.0, "leap": 22.0, "knockback": 130.0, "fx": &"spore", "element": &"spore" }),
@@ -67,6 +77,33 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 			EnemyAttack.make(LINE, 0.5, 13.0, { "length": 150.0, "width": 20.0, "near": 50.0, "far": 140.0, "cooldown": 5.0, "lunge": 145.0, "fx": &"claw", "color": Color("#a98bff") }),
 		]),
 		_make(&"moss_colossus", "Coloso de Musgo", { "cell": 192, "foot": 152, "health": 1700.0, "speed": 30.0, "radius": 30.0, "mass": 60.0, "poise": 420.0, "armor": 0.10, "tier": 3, "amber": 160, "xp": 420, "ultimate": 3.0, "material": &"moss", "bar_height": 112.0, "cry": &"roar" }, []),
+		# --- Páramo de Ceniza
+		_make(&"ember_salamander", "Salamandra de Brasa", { "cell": 80, "foot": 60, "health": 82.0, "speed": 84.0, "radius": 9.0, "mass": 1.3, "poise": 36.0, "keep_away": 96.0, "amber": 11, "xp": 21, "ultimate": 6.0, "material": &"lava", "bar_height": 32.0, "cry": &"growl" }, [
+			EnemyAttack.make(CONE, 0.45, 12.0, { "radius": 44.0, "angle_degrees": 90.0, "far": 40.0, "cooldown": 2.0, "knockback": 150.0, "fx": &"claw", "element": &"fire", "color": fire }),
+			EnemyAttack.make(LINE, 0.75, 15.0, { "length": 200.0, "width": 18.0, "far": 185.0, "cooldown": 2.7, "ranged": true, "arch": 0.0, "small": true, "fx": &"lava_line", "element": &"fire", "damage_type": ELEMENTAL, "color": fire }),
+		]),
+		_make(&"bronze_guard", "Guardia de Bronce", { "cell": 80, "foot": 69, "health": 135.0, "speed": 58.0, "radius": 11.0, "mass": 2.6, "poise": 80.0, "armor": 0.08, "shield": true, "recover": 1.0, "amber": 14, "xp": 28, "ultimate": 7.0, "material": &"bronze", "bar_height": 50.0, "cry": &"stone" }, [
+			EnemyAttack.make(CONE, 0.6, 18.0, { "radius": 52.0, "angle_degrees": 110.0, "far": 46.0, "cooldown": 2.2, "knockback": 240.0, "fx": &"claw", "lunge": 12.0 }),
+			EnemyAttack.make(LINE, 0.75, 20.0, { "length": 112.0, "width": 24.0, "near": 50.0, "far": 108.0, "cooldown": 5.0, "knockback": 300.0, "fx": &"claw", "lunge": 96.0 }),
+		]),
+		_make(&"magma_golem", "Gólem de Magma", { "cell": 112, "foot": 88, "health": 290.0, "speed": 38.0, "radius": 15.0, "mass": 4.8, "poise": 135.0, "armor": 0.12, "tier": 1, "explodes": 74.0, "amber": 28, "xp": 54, "ultimate": 8.0, "material": &"lava", "bar_height": 62.0, "cry": &"stone" }, [
+			EnemyAttack.make(CIRCLE, 0.95, 28.0, { "radius": 60.0, "far": 58.0, "cooldown": 2.8, "knockback": 300.0, "fx": &"magma", "element": &"fire", "color": fire }),
+			EnemyAttack.make(CIRCLE, 1.1, 17.0, { "radius": 28.0, "near": 40.0, "far": 190.0, "cooldown": 5.5, "at_target": true, "ranged": true, "count": 3, "spread": 48.0, "arch": 70.0, "fx": &"geyser", "element": &"fire", "damage_type": ELEMENTAL, "color": fire, "clip": &"roar" }),
+		]),
+		_make(&"vulcanor", "Vulcanor", { "cell": 176, "foot": 142, "health": 2300.0, "speed": 34.0, "radius": 28.0, "mass": 60.0, "poise": 460.0, "armor": 0.12, "tier": 3, "amber": 210, "xp": 560, "ultimate": 3.0, "material": &"lava", "bar_height": 108.0, "cry": &"roar" }, []),
+		# --- Dunas del Olvido
+		_make(&"dune_scorpion", "Escorpión de Dunas", { "cell": 96, "foot": 66, "health": 88.0, "speed": 92.0, "radius": 10.0, "mass": 1.6, "poise": 48.0, "armor": 0.06, "amber": 11, "xp": 21, "ultimate": 6.0, "material": &"stone", "bar_height": 42.0, "cry": &"growl" }, [
+			EnemyAttack.make(CONE, 0.42, 13.0, { "radius": 44.0, "angle_degrees": 110.0, "far": 40.0, "cooldown": 1.7, "knockback": 150.0, "fx": &"claw", "lunge": 12.0, "color": sand }),
+			EnemyAttack.make(LINE, 0.62, 20.0, { "length": 88.0, "width": 16.0, "near": 34.0, "far": 82.0, "cooldown": 3.8, "knockback": 200.0, "fx": &"sand", "lunge": 40.0, "color": sand, "clip": &"roar" }),
+		]),
+		_make(&"sand_djinn", "Djinn de Arena", { "cell": 80, "foot": 66, "health": 80.0, "speed": 66.0, "radius": 9.0, "mass": 1.0, "poise": 34.0, "keep_away": 112.0, "flies": true, "amber": 13, "xp": 24, "ultimate": 6.0, "material": &"sand", "bar_height": 52.0, "cry": &"spell" }, [
+			EnemyAttack.make(CIRCLE, 0.9, 15.0, { "radius": 28.0, "far": 205.0, "cooldown": 2.7, "ranged": true, "at_target": true, "arch": 40.0, "small": true, "fx": &"sand", "damage_type": ELEMENTAL, "color": sand }),
+			EnemyAttack.make(LINE, 1.0, 17.0, { "length": 190.0, "width": 24.0, "far": 175.0, "cooldown": 6.5, "ranged": true, "count": 3, "spread": 26.0, "arch": 0.0, "fx": &"sand", "damage_type": ELEMENTAL, "color": sand, "clip": &"roar" }),
+		]),
+		_make(&"sand_worm", "Gusano de Arena", { "cell": 96, "foot": 74, "health": 150.0, "speed": 112.0, "radius": 11.0, "mass": 5.0, "poise": 90.0, "burrows": true, "recover": 2.1, "amber": 17, "xp": 32, "ultimate": 7.0, "material": &"sand", "bar_height": 52.0, "cry": &"growl" }, [
+			EnemyAttack.make(CIRCLE, 0.85, 21.0, { "radius": 42.0, "far": 34.0, "cooldown": 1.2, "knockback": 270.0, "fx": &"sand_burst", "color": sand }),
+		]),
+		_make(&"dune_devourer", "Shar-Khet", { "cell": 176, "foot": 136, "health": 2200.0, "speed": 0.0, "radius": 28.0, "mass": 90.0, "poise": 440.0, "armor": 0.08, "tier": 3, "burrows": true, "amber": 210, "xp": 560, "ultimate": 3.0, "material": &"sand", "bar_height": 112.0, "cry": &"roar" }, []),
 	]
 	var table: Dictionary[StringName, EnemyData] = {}
 	for data in list:

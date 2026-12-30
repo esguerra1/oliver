@@ -23,7 +23,7 @@ func _ready() -> void:
 		return
 	last_closure = str(_shell.last)
 	if last_closure in ["sistema", "video"]:
-		Settings.set_light(true)
+		Settings.learn_low()
 	# Hay que retener los callbacks: si se liberan, el navegador llama al vacío.
 	_callbacks = [JavaScriptBridge.create_callback(func(_args: Array) -> void: back_pressed.emit()), JavaScriptBridge.create_callback(_on_hidden)]
 	_shell.back = _callbacks[0]

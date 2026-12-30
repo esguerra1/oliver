@@ -49,13 +49,8 @@ func build() -> void:
 		Settings.set_flashes(not CharacterVisual.flashes)
 		flashes_text())
 	flashes.name = "Flashes"
-	var light := UiKit.button("", func() -> void: pass)
-	var show_light := func() -> void: light.text = "Ligero: %s" % ("sí" if Settings.light else "no")
-	light.pressed.connect(func() -> void:
-		Settings.set_light(not Settings.light)
-		show_light.call())
-	show_light.call()
-	right.add_child(UiKit.row([flashes, light]))
+	right.add_child(_graphics())
+	right.add_child(flashes)
 	if TouchControls.active:
 		var buzz := UiKit.button("", func() -> void: pass)
 		var show_buzz := func() -> void: buzz.text = "Vibración: %s" % ("sí" if Settings.haptics else "no")
@@ -89,3 +84,27 @@ func _slider(text: String, value: float, action: Callable) -> Control:
 	var caption := UiKit.label(text)
 	caption.custom_minimum_size.x = 40
 	return UiKit.row([caption, slider])
+
+
+## Calidad gráfica: cuatro botones, con el elegido marcado.
+func _graphics() -> VBoxContainer:
+	var box := VBoxContainer.new()
+	var caption := UiKit.label("", UiKit.DIM)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 2)
+	box.add_child(caption)
+	box.add_child(line)
+	var paint := func() -> void:
+		caption.text = "Gráficos: %s" % Settings.QUALITIES[Settings.quality] + (" (ahora %s)" % ["Bajo", "Medio", "Alto"][Settings.tier] if Settings.quality == &"auto" else "")
+		for button: Button in line.get_children():
+			var on := button.name == String(Settings.quality)
+			button.add_theme_color_override(&"font_color", UiKit.GOLD if on else UiKit.TEXT)
+			button.add_theme_stylebox_override(&"normal", UiKit.box("button_hover" if on else "button", 4, 4))
+	for id: StringName in Settings.QUALITIES:
+		var button := UiKit.button("Predet." if id == &"auto" else Settings.QUALITIES[id], func() -> void:
+			Settings.set_quality(id)
+			paint.call())
+		button.name = String(id)
+		line.add_child(button)
+	paint.call()
+	return box

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bnrbilld81fdh"
+path="res://.godot/imported/dune_scorpion.png-215d9fbeb640eb4febee8e9a03a8a655.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/dune_scorpion.png"
+dest_files=["res://.godot/imported/dune_scorpion.png-215d9fbeb640eb4febee8e9a03a8a655.image"]
+
+[params]
+

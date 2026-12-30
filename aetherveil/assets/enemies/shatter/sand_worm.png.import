@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bv6ut4pgo5j36"
+path="res://.godot/imported/sand_worm.png-bbb1c112183d4c41243f18bfd512d730.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/sand_worm.png"
+dest_files=["res://.godot/imported/sand_worm.png-bbb1c112183d4c41243f18bfd512d730.image"]
+
+[params]
+

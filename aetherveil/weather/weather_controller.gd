@@ -15,6 +15,9 @@ extends Node2D
 @onready var rain: GPUParticles2D = $Emitters/Rain
 @onready var splashes: GPUParticles2D = $Emitters/Splashes
 @onready var snow: GPUParticles2D = $Emitters/Snow
+@onready var sand: GPUParticles2D = $Emitters/Sand
+@onready var ash: GPUParticles2D = $Emitters/Ash
+@onready var embers: GPUParticles2D = $Emitters/Embers
 @onready var spores: GPUParticles2D = $Emitters/Spores
 @onready var fog: ColorRect = $FogLayer/Fog
 @onready var flash: ColorRect = $LightningLayer/Flash
@@ -24,9 +27,14 @@ extends Node2D
 @onready var thunder_audio: AudioStreamPlayer = $Ambience/Thunder
 
 var _flash_tween: Tween
+var _amounts: Dictionary[GPUParticles2D, int] = {}
 
 
 func _ready() -> void:
+	for emitter: GPUParticles2D in emitters.get_children():
+		_amounts[emitter] = emitter.amount
+	_fit_quality()
+	Settings.quality_changed.connect(func(_tier: int, _by_itself: bool) -> void: _fit_quality())
 	flash.color.a = 0.0
 	for player: AudioStreamPlayer in [forest_audio, rain_audio, wind_audio]:
 		_make_loop(player.stream as AudioStreamWAV)
@@ -41,6 +49,9 @@ func _process(_delta: float) -> void:
 	_set_density(rain, WeatherManager.rain)
 	_set_density(splashes, WeatherManager.rain)
 	_set_density(snow, WeatherManager.snow)
+	_set_density(sand, WeatherManager.sand)
+	_set_density(ash, WeatherManager.ash)
+	_set_density(embers, WeatherManager.ash)
 	_set_density(spores, WeatherManager.spores)
 
 	fog.visible = WeatherManager.fog_density > 0.005
@@ -69,6 +80,12 @@ func flash_lightning(shake: float = 0.35, at: Vector2 = Vector2.ZERO, reach: flo
 	CameraShake.shake(self, shake, at, reach)
 
 
+## Menos partículas de verdad, no solo ocultas: la tarjeta gráfica calcula todas las de `amount`.
+func _fit_quality() -> void:
+	for emitter in _amounts:
+		emitter.amount = maxi(8, int(_amounts[emitter] * Settings.density))
+
+
 func _view_center() -> Vector2:
 	var camera := get_viewport().get_camera_2d()
 	return camera.get_screen_center_position() if camera != null else Vector2.ZERO
@@ -76,7 +93,8 @@ func _view_center() -> Vector2:
 
 func _set_density(emitter: GPUParticles2D, amount: float) -> void:
 	emitter.emitting = amount > 0.01
-	emitter.amount_ratio = clampf(amount * (0.4 if Settings.light else 1.0), 0.01, 1.0)
+	emitter.visible = amount > 0.005
+	emitter.amount_ratio = clampf(amount, 0.01, 1.0)
 
 
 ## Crossfade: los volúmenes ya vienen interpolados; un sonido inaudible se detiene.

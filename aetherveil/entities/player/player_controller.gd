@@ -162,6 +162,8 @@ var _ping_left: float = 0.0
 var _dash_left: float = 0.0
 var _dash_cooldown_left: float = 0.0
 var _iframes_left: float = 0.0
+var _ground: StringName = &""
+var _burn_left: float = 0.0
 var _dash_direction: Vector2 = Vector2.RIGHT
 var _knockback: Vector2 = Vector2.ZERO
 var _lock_left: float = 0.0
@@ -381,6 +383,10 @@ func _move(delta: float) -> void:
 	else:
 		is_dashing = false
 		var target := input * base_speed * race.speed_multiplier * (1.25 if is_veiled() else 1.0) * (1.0 + stat(&"speed")) * WeatherManager.speed_multiplier(race.id)
+		if _ground == &"quicksand":
+			target *= 0.55
+		if not target.is_zero_approx():
+			target += WeatherManager.push()
 		if _slow_left > 0.0:
 			target *= attack_move
 		var rate := friction if input.is_zero_approx() else acceleration
@@ -392,9 +398,12 @@ func _move(delta: float) -> void:
 
 	var own_velocity := velocity
 	velocity += _knockback
+	if _dash_left <= 0.0 and _forced_left <= 0.0:
+		velocity += GameMap.undertow(self, global_position)
 	move_and_slide()
+	_feel_ground(delta)
 	# El empuje no se queda en la velocidad propia, salvo que una pared la haya frenado.
-	velocity = own_velocity if get_slide_collision_count() == 0 else velocity - _knockback
+	velocity = own_velocity if get_slide_collision_count() == 0 or _knockback.is_zero_approx() else velocity - _knockback
 	if get_slide_collision_count() > 0 and _knockback.length() > 150.0:
 		var normal := get_slide_collision(0).get_normal()
 		Fx.debris(self, global_position, &"dust", 8, normal, 1.6, 6.0)
@@ -441,6 +450,30 @@ func begin_charge(target: Vector2, seconds: float) -> void:
 	if is_local():
 		is_dashing = true
 	_force_to(target, seconds)
+
+
+## Suelo peligroso bajo los pies. La lava quema cada poco; saltando o esquivando no se toca.
+func _feel_ground(delta: float) -> void:
+	_ground = GameMap.hazard_at(self, global_position)
+	_burn_left -= delta
+	if _ground == &"":
+		return
+	if _ground == &"lava" and _burn_left <= 0.0 and not is_invulnerable() and life_state == LifeState.ALIVE:
+		_burn_left = 0.6
+		# El Cinderforged nació en la fragua: apenas le molesta.
+		var burn := max_health() * (0.025 if race.id == &"cinderforged" else 0.06)
+		_server_apply_damage.rpc_id(SERVER_ID, burn, HitInfo.DamageType.ELEMENTAL, "", global_position)
+		Fx.debris(self, global_position, &"ember", 10, Vector2.ZERO, 1.0, 4.0)
+		Sfx.play(&"fire", -8.0, global_position, 1.3)
+	elif _ground == &"quicksand" and _burn_left <= 0.0 and is_moving:
+		_burn_left = 0.16
+		Fx.debris(self, global_position, &"sand", 3, Vector2.ZERO, 0.6, 2.0)
+
+
+## Presentación de un jefe: nadie puede hacerle daño mientras mira.
+func shelter(seconds: float) -> void:
+	_iframes_left = maxf(_iframes_left, seconds)
+	velocity = Vector2.ZERO
 
 
 func _force_to(target: Vector2, seconds: float) -> void:

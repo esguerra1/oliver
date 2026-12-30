@@ -26,6 +26,11 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     rot='#33303a #4c4a4b #6d6a5a #97916f #211d29', fungus='#5a2470 #8a3a94 #c25bb0 #f39ad0 #35134a',
     toxic='#5f7a1c #93b52a #cbe04a #f6ff9c #39480f', glow='#ffb23d #ffd05a #ffe88a #fffbe0 #c0561c',
     aqua='#39d6e0 #7ff2ea #c9fff6 #ffffff #1b7f98', maw='#2a0f1c #45162a #7a2338 #b8434a #17070f',
+    basalt='#241c28 #362a35 #4f3d44 #7a5f5e #17111b', lava='#d8361c #ff6a24 #ffb13d #fff0a0 #7d1a1c', crust='#5a2320 #8c3a26 #c65a2c #ff9a4a #351519',
+    bronze='#6a3b22 #a4642d #d99a45 #ffdf8c #42231c', flame='#ff5a24 #ff9433 #ffd257 #fff8c8 #a82c1e', char='#2b2026 #43303a #604553 #8b6a72 #1a131b',
+    sand='#a8743f #cf9d57 #ecc57e #fbe6b0 #7d5133', dune='#8f5f38 #b98549 #dcb06a #f3d79a #6a4430', hide='#6b3a3c #96584a #c4845c #e8b888 #47262e', gum='#8a2f45 #c04d5c #e98580 #ffc9b4 #561c34',
+    chitin='#1f2a3c #2f4358 #4a6a7c #86b0b4 #141b2a', gold='#8a5a1c #c98f2c #f3c64e #fff1a8 #573716', linen='#8b7a66 #b5a487 #dbcdac #f7eed3 #62533f', spirit='#1c8f96 #35c4c0 #8ff0dc #eafff6 #125f6c',
+    shade='#2a2140 #40315f #5f4a86 #8f78b8 #171226', night='#1d1a33 #2d2850 #453d74 #6f64a8 #100e20', red='#e0283c #ff4d4d #ff8a78 #ffe0d0 #7a1230', drop='#2f7fd0 #4fb0f0 #9be4ff #ffffff #1f4f96',
     stone='#3b4150 #59616f #818a92 #b1b8b5 #232734', wing='#56408c #8566c4 #b99bea #e8d6ff #35265c').items()})
 F.NAMES[:] = list(F.MAT)
 
@@ -34,8 +39,11 @@ class Raster(F.Raster):
     def __init__(s, cell, scale):
         super().__init__(cell)
         s.k = scale
+        s.swap = {}                 # cambia materiales: la misma criatura con otro aspecto
 
     def ell(s, c, r, yaw, part, mat, bias=0., **k):
+        w = lambda m: s.swap.get(m, m) if isinstance(m, str) else m
+        mat = tuple(w(m) for m in mat) if isinstance(mat, tuple) else w(mat)
         super().ell([q * s.k for q in c], [q * s.k for q in r], yaw, part, mat, bias, **k)
 
 
@@ -314,10 +322,354 @@ def moss_colossus(R, y, clip, u):
         R.ell(hand, (11, 10, 11), y, 125 + i, ('stone', vein, 'toxic'), .6)
 
 
+def dressed(draw, **swap):
+    def f(R, y, clip, u):
+        R.swap = swap
+        draw(R, y, clip, u)
+    return f
+
+
+def ember_salamander(R, y, clip, u):
+    """Salamandra de brasa: cuerpo bajo y largo, cresta encendida; escupe fuego en línea."""
+    d = drive(clip, u)
+    a = u * TAU
+    st, cr, hit, fall = d['step'], max(d['crouch'], d['roar']), d['hit'], d['fall']
+    h = 10.5 + .6 * d['breath'] + 3 * cr - 2 * hit - 5 * fall
+    spine = []
+    for i in range(9):                                                             # ondula al andar, de la cabeza a la cola
+        t = i / 8
+        wave = (5.5 * st + 1.2) * sin(a - t * 4.4) * (.25 + t)
+        spine.append((wave, h - (0 if t < .5 else 6.5 * (t - .5) * 2) + (3 * cr if t < .2 else 0), 13 - 46 * t - 5 * cr * (1 - t) + 7 * hit * (1 - t) - 4 * d['hurt']))
+    rad = (7.4, 8.4, 8.6, 8.0, 6.6, 5.0, 3.8, 2.8, 1.8)
+    spots = lambda p, q, r: (np.sin(p * 5 + 1) * np.sin(r * 5) > .35) & (q > -.2)
+    for i in range(8):
+        R.cap(spine[i], spine[i + 1], rad[i], rad[i + 1], y, 3, ('char', spots, 'lava'), .1)
+    for i in range(1, 7):                                                          # cresta de llamas
+        lick = 4.5 + 2.2 * sin(a * 2 + i) + 4 * cr - 3 * fall
+        p = B.add(spine[i], (0, rad[i] * .7, 0))
+        R.cap(p, B.add(p, (0, max(1, lick), -3)), 2.9 - i * .2, .7, y, 110 + i, 'flame', 1.6)
+    for i, (s, j) in enumerate(((1, 1), (-1, 1), (1, 4), (-1, 4))):
+        ph = a + (0, math.pi, math.pi, 0)[i]
+        top = B.add(spine[j], (s * 5, -1, 0))
+        foot = (top[0] + s * (8 + 3 * fall), 2 + 3.5 * max(0, sin(ph)) * st, top[2] + 6 * cos(ph) * st + 2)
+        R.cap(top, foot, 3.4, 2.4, y, 7 + i, 'char', .3)
+        R.ell(foot, (3.4, 1.7, 3.8), y, 107 + i, 'crust', .6)
+    head = B.add(spine[0], (0, 2.5 + 3 * cr, 9))
+    R.ell(head, (8.2, 5.6, 9), y, 1, 'char', .6)
+    jaw = 1 + 5 * hit + 3 * d['roar']
+    R.ell(B.add(head, (0, -2.2 - .4 * jaw, 4.5)), (5.6, .9 + jaw * .7, 5.4), y, 104, 'lava' if hit or cr else 'maw', 1.)
+    for s in (-1, 1):
+        R.ell(B.add(head, (s * 5.2, 3.2, 2.5)), (2.2, 2.2, 2.2), y, 105, 'flame', 2.2)
+        R.ell(B.add(head, (s * 5.7, 3.4, 4.2)), (.9, 1.6, .9), y, 105, 'ink', 3.4)
+
+
+def bronze_guard(R, y, clip, u):
+    """Guardia de bronce: armadura hueca con fuego dentro y un escudo que tapa todo el frente."""
+    d = drive(clip, u)
+    a = u * TAU
+    st, cr, hit, fall = d['step'], max(d['crouch'], d['roar']), d['hit'], d['fall']
+    bob = 1.2 * abs(sin(a)) * st + .5 * d['breath'] - 1.5 * cr - 15 * fall
+    lean = 5 * st - 7 * cr + 15 * hit - 14 * d['hurt'] + 40 * fall
+    feet = [(s * 5.2, 3.1 + 3.4 * max(0, sin(a + (0 if s > 0 else math.pi))) * st, 6 * cos(a + (0 if s > 0 else math.pi)) * st + (5 if s > 0 else -4) * hit) for s in (1, -1)]
+    shield_hand = (7 + 8 * max(cr, hit) + 4 * fall, 25 + bob - 6 * fall, 11 - 9 * max(cr, hit))
+    spear_hand = (-9, 27 + bob + 11 * cr - 2 * hit - 6 * fall, 3 - 9 * cr + 15 * hit)
+    J = F.joints(hip=(0, 20.8 + bob, 0), lean=lean, nod=.6, feet=feet, hands=(shield_hand, spear_hand), elbow=(1.1, -.4, -.4))
+    for i, (h, k, f, t) in enumerate(J['leg']):
+        R.cap(h, k, 4.6, 4.0, y, 7 + i, 'char', .1)
+        R.cap(k, f, 4.4, 4.2, y, 107 + i, 'bronze', .3)
+        R.ell(B.add(f, (0, -.4, 1.5)), (4.6, 2.9, 5.6), y, 107 + i, 'bronze', .4)
+    plates = lambda p, q, r: np.abs(np.sin(q * 5.5)) < .22
+    R.cap(J['hip'], J['chest'], 7.6, 10.2, y, 3, ('bronze', plates, 'crust'), .1)
+    R.ell(B.add(J['chest'], (0, 0, 6.5)), (4, 5, 4), y, 103, 'lava', .5)
+    for s in (-1, 1):
+        R.cap(B.add(J['chest'], (s * 2.8, -5, 9)), B.add(J['chest'], (s * 2.8, 6, 9)), 1.3, 1.3, y, 104, 'bronze', 1.6, n=8)
+    for i, (sh, e, w) in enumerate(J['arm']):
+        R.ell(B.add(sh, (0, 1.6, 0)), (6.2, 5.0, 6.0), y, 113 + i, 'bronze', .8)
+        R.cap(sh, e, 3.6, 3.2, y, 5 + i, 'char', .4)
+        R.cap(e, w, 3.6, 3.4, y, 5 + i, 'bronze', .5)
+    h = J['head']
+    R.ell(h, (7.8, 8.6, 8.0), y, 1, 'bronze', .5)
+    R.ell(B.add(h, (0, .2, 5.4)), (5.6, 1.8, 3.6), y, 105, 'maw', 1.4)
+    for s in (-1, 1):
+        R.ell(B.add(h, (s * 2.6, .2, 7.8)), (1.5, 1.2, 1.2), y, 106, 'flame', 2.4)
+    for i in range(6):                                                              # penacho de fuego
+        t = i / 5
+        R.ell(B.add(h, (0, 9.5 + 3 * sin(t * 3) - 5 * t + sin(a * 2 + i) * .8, 5 - 14 * t)), (2.0, 3.6, 2.8), y, 108, 'flame', .9)
+    ax = np.array((0, .5 - .5 * hit, .5 + .5 * hit)); ax /= np.linalg.norm(ax)
+    w = J['arm'][1][2]
+    R.cap(B.add(w, ax, -14), B.add(w, ax, 20), 1.4, 1.4, y, 109, 'char', .6, n=30)
+    R.cap(B.add(w, ax, 20), B.add(w, ax, 30), 3.0, .6, y, 110, 'flame', 1.)
+    c = B.add(J['arm'][0][2], (0, 1, 3))                                            # escudo torre
+    turned = .9 * max(cr, hit)
+    for i in range(-5, 6):
+        for j in range(-8, 9):
+            if abs(i) == 5 and abs(j) > 6:
+                continue
+            q = (c[0] + i * 1.9 * cos(turned) - 2 * (1 - turned), c[1] + j * 1.9, c[2] + 3.4 - i * i * .12 - i * 1.9 * sin(turned))
+            edge = abs(i) == 5 or abs(j) == 8
+            core = abs(i) + abs(j) * .6 < 2.4
+            R.ell(q, (1.7, 1.7, 1.3), y, 120 + edge + 2 * core, 'lava' if core else 'bronze' if edge else 'crust', 1.2 + edge + core)
+
+
+def vulcanor(R, y, clip, u):
+    """Vulcanor, Señor de la Fragua: un horno con brazos, cornamenta de hierro y un martillo de yunque."""
+    d = drive(clip, u)
+    a = u * TAU
+    st, cr, hit, fall, ro = d['step'], d['crouch'], d['hit'], d['fall'], d['roar']
+    body = 35 + 1.6 * abs(sin(a)) * st + 1.0 * d['breath'] + 2 * cr - 7 * hit - 25 * fall + 2 * ro
+    lean = 3 * st - 9 * cr + 16 * hit - 5 * d['hurt'] + 12 * fall - 6 * ro
+    sway = 2.6 * sin(a) * st
+    vein = lambda p, q, r: np.abs(np.sin(p * 3.6 + q * 4.4 + .6)) < .15
+    plates = lambda p, q, r: np.abs(np.sin(q * 6)) < .2
+    for i, s in enumerate((1, -1)):
+        ph = a + (0 if s > 0 else math.pi)
+        foot = (s * (11 + 6 * fall), 5 + 5 * max(0, sin(ph)) * st, 8 * cos(ph) * st - 2 * hit)
+        top = (s * 8 + sway, max(8, body - 10), 0)
+        R.cap(top, foot, 7.6, 7.0, y, 7 + i, ('basalt', vein, 'lava'), .1)
+        R.ell(B.add(foot, (0, 0, 2)), (9.2, 5.4, 10), y, 107 + i, 'bronze', .3)
+    c = (sway, body + 9, lean * .7)
+    for i in range(10):                                                             # delantal de forja
+        t = i / 9
+        R.ell((sway, max(6, body - 2 - 22 * t), 9 + 2 * t + 2 * sin(a) * st), (11 - 1.5 * t, 3.2, 3.2), y, 122, 'crust', .5)
+    R.ell(B.add(c, (0, -13, -lean * .4)), (13, 11, 11), y, 4, 'basalt')
+    R.ell(c, (21, 17.5, 15.5), y, 3, ('basalt', vein, 'lava'), .1)
+    R.ell(B.add(c, (0, 5, -1)), (22.4, 13.5, 16.6), y, 103, ('bronze', plates, 'crust'), .5, keep=lambda p, q, r: (q > -.1) & (r < .55))
+    heat = 1 + .28 * max(cr, ro) + .08 * d['breath']
+    R.ell(B.add(c, (0, -3, 12)), (10, 9.6, 5), y, 118, 'maw', .7)                    # boca del horno
+    R.ell(B.add(c, (0, -4.5, 14.6)), (7.4 * heat, 6.6 * heat, 3.6), y, 119, 'lava', 1.2)
+    for t in (-1, 0, 1):
+        R.cap(B.add(c, (t * 5.2, -12, 16)), B.add(c, (t * 5.2, 6, 16)), 1.4, 1.4, y, 120, 'char', 2.4, n=12)
+    for s in (-1, 1):                                                               # chimeneas del lomo
+        p = B.add(c, (s * 10, 13, -9))
+        R.cap(p, B.add(p, (s * 2, 15 * (1 - .4 * fall), -2)), 4.4, 3.8, y, 130, 'char', .4)
+        for i in range(4):
+            R.ell(B.add(p, (s * 2 + 1.5 * sin(a + i * 1.4), 17 * (1 - .4 * fall) + 4 * i, -3 - i)), (4 - .8 * i, 3.6, 4 - .8 * i), y, 131, 'flame', .8 - .1 * i)
+    head = B.add(c, (0, 13 - 3 * hit + 3 * ro - 4 * fall, 11 + lean * .3))
+    R.ell(head, (9.4, 9.4, 8.8), y, 1, 'bronze', .8)
+    R.ell(B.add(head, (0, .8, 6)), (7, 2.4, 3.6), y, 104, 'maw', 1.4)
+    jaw = 1 + 4.5 * ro + 2.6 * hit
+    R.ell(B.add(head, (0, -5 - .3 * jaw, 6.4)), (4.6, 1 + jaw * .7, 3), y, 106, 'lava', 1.6)
+    for s in (-1, 1):
+        R.ell(B.add(head, (s * 3.8, .8, 8.4)), (2.3, 1.7, 1.8), y, 105, 'flame', 2.4)
+        R.cap(B.add(head, (s * 7, 5, 0)), B.add(head, (s * 18, 9, 1)), 3.8, 2.8, y, 107, 'char', .7)
+        R.cap(B.add(head, (s * 18, 9, 1)), B.add(head, (s * 22, 23, 4)), 2.8, .9, y, 107, 'crust', .8)
+    for i in range(7):                                                               # barba de brasas
+        t = (i - 3) / 3
+        R.cap(B.add(head, (t * 6, -6, 5 - abs(t) * 2)), B.add(head, (t * 7.5, -15 + 4 * abs(t) + 1.5 * sin(a + i), 7)), 2.6, .9, y, 108, 'flame', 1.1)
+    hands = []
+    for i, s in enumerate((1, -1)):
+        swing = -sin(a + (0 if s > 0 else math.pi)) * 10 * st
+        up = max(cr, .5 * ro)
+        sh = B.add(c, (s * 20, 5, 0))
+        hand = (s * (30 - 15 * max(cr, hit) + 9 * ro + 4 * fall) + sway, max(9, 17 + d['breath'] + 54 * up - 7 * hit - 8 * fall), 9 + swing + 19 * hit + lean * .4)
+        e, hand = F.bend(sh, hand, 19, 20, (s * 1., -.1, -.4 + .4 * cr))
+        R.ell(sh, (11, 10, 10.6), y, 5 + i, 'bronze', .7)
+        R.cap(sh, e, 6.6, 5.8, y, 5 + i, ('basalt', vein, 'lava'), .3)
+        R.cap(e, hand, 7.0, 8.2, y, 5 + i, 'bronze', .4)
+        R.ell(hand, (8.4, 7.8, 8.4), y, 125 + i, ('basalt', vein, 'lava'), .6)
+        hands.append(hand)
+    ax = np.array((.05, .75 - 1.1 * hit + .3 * cr, .5 + .6 * hit - .9 * cr)); ax /= np.linalg.norm(ax)
+    w = hands[1]
+    R.cap(B.add(w, ax, -12), B.add(w, ax, 17), 2.4, 2.4, y, 140, 'char', .8, n=30)
+    top = B.add(w, ax, 21)
+    for t in np.linspace(-1, 1, 9):
+        R.ell(B.add(top, (t * 11, 0, 0)), (4, 7.4, 7.4), y, 141, 'bronze' if abs(t) > .8 else 'char', 1.)
+    R.ell(B.add(top, (0, 0, 0)), (3.2, 8, 8), y, 142, 'lava', 1.4)
+
+
+def worm(big):
+    """Gusano de arena. Andando va enterrado: solo se ve el montículo. Al golpear sale disparado con la boca abierta."""
+    def f(R, y, clip, u):
+        d = drive(clip, u)
+        a = u * TAU
+        cr, hit, fall, ro = d['crouch'], d['hit'], d['fall'], d['roar']
+        out = 0. if clip == 'walk' else .16 + .22 * cr if clip == 'windup' else 1.
+        # montículo de arena, con surco
+        for i in range(12):
+            t = i / 12 * TAU + a * .3
+            r = (17 if out else 13) * (1 + .1 * sin(i * 3.1))
+            R.ell((cos(t) * r, 1.6, sin(t) * r * .9), (6, 3.4 + 1.6 * sin(t * 2 + a) ** 2, 5.4), y, 90, 'sand', -2.)
+        if clip == 'walk':
+            for i in range(5):
+                R.ell((2.2 * sin(a + i * 1.3), 4.4 + 2.2 * abs(sin(a + i)), 9 - i * 6.5), (8 - abs(i - 1.5) * .8, 5.4 - .4 * i, 6), y, 91 + i % 2, 'dune' if i % 2 else 'sand', .4)
+            R.ell((0, 9 + 1.6 * sin(a), 7), (2.4, 5.5, 4.6), y, 94, 'hide', .8)
+            return
+        length = (46 if big else 38) * out * (1 + .16 * hit - .10 * d['hurt'])
+        bow = 5 * sin(a) * (clip == 'idle') + 0
+        head_z = 24 * hit - 9 * (cr if out == 1 else 0) - 7 * d['hurt'] - 6 * ro + 26 * fall
+        drop = 1 - .82 * fall
+        pts = []
+        n = 11
+        for i in range(n):
+            t = i / (n - 1)
+            s = t * t * (3 - 2 * t)
+            pts.append((bow * s + (3 if fall else 0) * s, 1 + length * drop * (t - .22 * max(0, hit) * s), head_z * s + 2.6 * sin(t * 5 + a) * (1 - hit)))
+        w = 11.5 if big else 10.5
+        rings = lambda p, q, r: np.abs(np.sin(q * 3.1)) < .32
+        for i in range(n):
+            t = i / (n - 1)
+            r = w * (1 - .16 * t) * (1 + .07 * (i % 2)) * (1 + .1 * sin(a * 2 - i) * (clip == 'roar'))
+            R.ell(pts[i], (r, 4.6 if big else 4.2, r * .96), y, 3 + i % 2, ('hide', rings, 'dune'), .1 * i)
+            R.ell(B.add(pts[i], (0, -.4, r * .42)), (r * .66, 3.6, r * .62), y, 20 + i % 2, 'linen', .6)       # vientre claro
+            if i % 2 and i > 1:
+                for s in (-1, 1):
+                    q = B.add(pts[i], (s * r * .8, 1, -r * .4))
+                    R.cap(q, B.add(q, (s * 5, 4, -3)), 2.2, .7, y, 40 + i, 'dune', .8, n=6)
+        top = pts[-1]
+        face = np.array((0, 1 - .75 * hit - .2 * ro + .1 * cr, .35 + .75 * hit + .3 * ro)); face /= np.linalg.norm(face)
+        up = np.array((0, face[2], -face[1]))
+        gape = 1 + 5.5 * hit + 4.5 * ro + 2.2 * cr + .5 * (1 + d['breath']) * (clip == 'idle')
+        m = B.add(top, face, 4)
+        R.ell(m, (w * .98, w * .72, w * .98), y, 50, 'hide', .8)
+        c = B.add(top, face, 9.5)
+        R.ell(c, (4 + gape * .8, 4 + gape * .6, 4 + gape * .8), y, 52, 'maw', 2.)
+        if hit or ro:
+            R.ell(B.add(c, face, -1), (2.5 + gape * .4,) * 3, y, 53, 'gum', 2.4)
+        for i in range(6):                                                              # mandíbulas en flor
+            t = i / 6 * TAU + .3
+            side = np.array((cos(t), 0, 0)) + up * sin(t)
+            base = B.add(c, side, w * .62 - 1)
+            tip = B.add(B.add(base, side, gape * .9), face, 8.5 - .5 * gape)
+            R.cap(base, tip, 3.6, 1.0, y, 60 + i, 'hide', 1.6, n=8)
+            R.cap(B.add(base, face, 2), B.add(tip, side, -1.6), 1.5, .6, y, 70 + i, 'cream', 3., n=6)
+        if big:                                                                         # corona dorada del rey enterrado
+            for i in range(7):
+                t = i / 7 * TAU
+                p = B.add(pts[-2], (cos(t) * w * .95, 2.5, sin(t) * w * .95))
+                R.cap(p, B.add(p, (cos(t) * 5, 9, sin(t) * 5)), 2.4, .8, y, 80 + i, 'gold', 1.4, n=8)
+            for s in (-1, 1):
+                for j in (4, 6, 8):
+                    R.ell(B.add(pts[j], (s * w * .62, 1.5, w * .72)), (1.8, 1.8, 1.6), y, 87, 'spirit', 2.4)
+        else:
+            for s in (-1, 1):
+                R.ell(B.add(pts[-2], (s * w * .62, 2, w * .68)), (1.7, 1.9, 1.6), y, 87, 'glow', 2.4)
+    return f
+
+
+def dune_scorpion(R, y, clip, u):
+    """Escorpión de las dunas: pinzas por delante y aguijón que pica por encima."""
+    d = drive(clip, u)
+    a = u * TAU
+    st, cr, hit, fall = d['step'], max(d['crouch'], d['roar']), d['hit'], d['fall']
+    h = 9 + .5 * d['breath'] + 1.4 * cr - 5 * fall
+    z = -3 * cr + 6 * hit - 4 * d['hurt']
+    gilt = lambda p, q, r: (np.abs(np.sin(r * 5)) < .28) & (q > .1)
+    for i in range(4):
+        R.ell((0, h - i * .3, z + 6 - i * 5.6), (9.6 - abs(i - 1) * 1.1, 5.6, 5.4), y, 3 + i % 2, ('chitin', gilt, 'gold'), .1 * (4 - i))
+    for i in range(8):                                                             # patas en trípode
+        s, j = (1 if i % 2 else -1), i // 2
+        ph = a + (0 if (i % 2) == (j % 2) else math.pi)
+        base = (s * 7, h - 1, z + 6 - j * 4.6)
+        foot = (s * (18 + 3 * fall), 1.4 + 4 * max(0, sin(ph)) * st, base[2] + (4 - j * 3.2) + 5 * cos(ph) * st)
+        knee = B.add(B.mix(base, foot, .45), (0, 7.5 - 4 * fall, 0))
+        R.cap(base, knee, 1.9, 1.7, y, 10 + i, 'chitin', .2, n=8)
+        R.cap(knee, foot, 1.6, .9, y, 10 + i, 'gold', .3, n=8)
+    head = (0, h + .5, z + 11)
+    R.ell(head, (6, 4.4, 4.8), y, 1, 'chitin', .6)
+    for s in (-1, 1):
+        R.ell(B.add(head, (s * 2.4, 2, 3.8)), (1.3, 1.3, 1.2), y, 105, 'glow', 2.2)
+        sh = B.add(head, (s * 6, 0, -1))
+        spread = 13 + 5 * cr - 8 * hit
+        claw = (s * spread, h + 1 + 7 * cr, z + 19 - 5 * cr + 8 * hit)
+        R.cap(sh, B.add(B.mix(sh, claw, .5), (s * 5, 1, 0)), 2.4, 2.4, y, 30 + s, 'chitin', .4, n=8)
+        R.cap(B.add(B.mix(sh, claw, .5), (s * 5, 1, 0)), claw, 2.4, 3.4, y, 30 + s, 'chitin', .4, n=8)
+        R.ell(claw, (4.8, 3.8, 5.4), y, 33 + s, 'chitin', .8)
+        op = 3.4 * (1 - .7 * hit) + 1.5 * cr
+        for q in (-1, 1):
+            R.cap(B.add(claw, (q * 2, 0, 3)), B.add(claw, (q * op, .5, 10.5)), 2.3, .8, y, 36 + q, 'gold', .9, n=8)
+    curl = 1 - .85 * hit
+    pts = [(0, h + 1, z - 13)]                                                     # cola arqueada
+    for i in range(1, 8):
+        t = i / 7
+        ang = (.5 + 2.35 * t * curl + 1.0 * t * (1 - curl)) + .12 * sin(a + t * 3)
+        p = pts[-1]
+        pts.append((1.2 * sin(a + t * 4), max(2, p[1] + 6.6 * sin(ang) * (1 - .8 * fall)), p[2] - 6.6 * cos(ang) + 5.5 * hit * t * 1.5))
+    for i in range(7):
+        R.cap(pts[i], pts[i + 1], 4 - i * .28, 3.7 - i * .28, y, 40 + i % 2, 'chitin' if i % 2 else 'gold', .5, n=6)
+    tip = pts[-1]
+    R.ell(tip, (3.6, 3.6, 3.6), y, 50, 'spirit', 1.2)
+    R.cap(tip, B.add(tip, (0, -4 + 2 * cr, 7)), 2, .5, y, 51, 'cream', 1.6, n=8)
+
+
+def sand_djinn(R, y, clip, u):
+    """Djinn de arena: torso vendado sobre un remolino; levanta los brazos y lanza trombas."""
+    d = drive(clip, u)
+    a = u * TAU
+    cr, hit, fall = max(d['crouch'], d['roar']), d['hit'], d['fall']
+    h = 27 + 1.8 * sin(a) + 4 * cr - 2 * hit - 17 * fall
+    lean = 4 * d['step'] - 6 * cr + 9 * hit - 8 * d['hurt']
+    for i in range(15):                                                             # remolino
+        t = i / 14
+        ang = a * 2 + t * 9
+        r = 2.4 + 8.5 * t * (1 - .6 * fall)
+        for k in range(3):
+            q = ang + k * TAU / 3
+            R.ell((r * .55 * cos(q) + 2 * sin(a + t * 4) * (1 - t), 1.5 + (h - 9) * t, r * .55 * sin(q)), (r * .62, 2.6, r * .62), y, 60 + (i + k) % 2, 'sand' if (i + k) % 3 else 'dune', -.4)
+    wraps = lambda p, q, r: np.abs(np.sin(q * 7 + p * 2)) < .3
+    chest = (0, h + 6, lean * .6)
+    R.cap((0, h - 6, 0), chest, 6.4, 9.6, y, 3, ('linen', wraps, 'dune'), .2)
+    R.ell(B.add(chest, (0, 3.4, 0)), (12.4, 4.4, 8), y, 103, 'gold', .5, keep=lambda p, q, r: q > -.3)
+    R.ell(B.add(chest, (0, 1, 8.4)), (2.8, 3.2, 2), y, 104, 'spirit', 1.8)
+    head = B.add(chest, (0, 14, 2 + lean * .3))
+    R.ell(head, (7.2, 8.2, 7.4), y, 1, 'maw', .5)
+    R.ell(B.add(head, (0, 2.6, -1)), (8.8, 7.6, 8.4), y, 101, ('linen', wraps, 'dune'), .6, keep=lambda p, q, r: (q > .05) | (r < .1))
+    R.ell(B.add(head, (0, 6.2, 5.6)), (3, 2.6, 2.4), y, 102, 'gold', 1.6)
+    for s in (-1, 1):
+        R.ell(B.add(head, (s * 2.8, .2, 6.4)), (1.9, 1.4, 1.4), y, 105, 'spirit', 2.6)
+        R.cap(B.add(head, (s * 7, 0, -2)), B.add(head, (s * 9, -15 + 2 * sin(a + s), -4)), 3.4, 1.6, y, 106, 'linen', .4)
+        sh = B.add(chest, (s * 11, 2, 0))
+        hand = (s * (16 + 3 * cr - 6 * hit), h + 4 + 24 * cr - 4 * hit - 6 * fall + 1.5 * sin(a + s), 7 + 13 * hit + lean * .4)
+        e, hand = F.bend(sh, hand, 10, 11, (s * 1., -.4, -.4))
+        R.cap(sh, e, 3.8, 3.0, y, 5 + s, 'linen', .5)
+        R.cap(e, hand, 3.2, 3.4, y, 5 + s, 'gold', .6)
+        R.ell(hand, (3.6, 3.6, 3.6), y, 15 + s, 'spirit' if cr or hit else 'linen', 1.)
+
+
+def flame_pet(R, y, clip, u):
+    """Brasita: una llama con cara que da brincos."""
+    d = drive(clip, u)
+    a = u * TAU
+    hop = max(0., sin(a)) * 7 if clip == 'walk' else 1.5 + d['breath']
+    sq = 1 + (.16 * sin(a) if clip == 'walk' else .04 * d['breath'])
+    c = (0, hop + 10 * sq, 0)
+    R.ell(c, (11 / sq, 10.5 * sq, 10.4 / sq), y, 3, 'flame', .2)
+    for i, (x, z, h) in enumerate(((0, 0, 19), (-6, -2, 12), (6, -1, 13), (1, -7, 11))):
+        lick = 1.6 * sin(a * 2 + i * 1.7)
+        R.cap(B.add(c, (x, 3, z)), B.add(c, (x * 1.1 + lick, h, z - 2)), 6.4 - i * .7, .8, y, 3, 'flame' if i else 'lava', .4)
+    R.ell(B.add(c, (0, -2.4, 6.6)), (6.4, 5.6, 4.2), y, 104, 'cream', .6)
+    for s in (-1, 1):
+        R.ell(B.add(c, (s * 4, 1.6, 9.2)), (2, 3, 1.6), y, 105, 'ink', 2.4)
+        R.ell(B.add(c, (s * 3.4, 3, 10.4)), (.9, .9, .9), y, 106, 'cream', 4)
+        R.ell((s * 6, hop + .8, 2), (3.6, 1.8, 4.2), y, 107, 'char', .4)
+
+
+def drop_pet(R, y, clip, u):
+    """Gotita rúnica: agua viva con una runa dentro; flota."""
+    d = drive(clip, u)
+    a = u * TAU
+    wob = .10 * sin(a * (1 if clip == 'walk' else 1))
+    h = 15 + 2 * sin(a)
+    c = (0, h, 0)
+    R.ell(c, (11.5 * (1 + wob), 11 * (1 - wob), 11 * (1 + wob)), y, 3, 'drop', .2)
+    R.cap(B.add(c, (0, 5, 0)), B.add(c, (1.5 * sin(a), 21 - 40 * wob * .1, -1)), 7.6, .8, y, 3, 'drop', .2)
+    R.ell(B.add(c, (-4.4, 5.4, 6.2)), (2.2, 3, 1.8), y, 104, 'cream', 1.6)
+    for s in (-1, 1):
+        R.ell(B.add(c, (s * 4, .6, 9.6)), (1.9, 2.7, 1.5), y, 105, 'ink', 2.4)
+        R.ell(B.add(c, (s * 3.5, 1.8, 10.8)), (.9, .9, .9), y, 106, 'cream', 4)
+    R.ell(B.add(c, (0, -4.6, 9.4)), (2.2, 1.1, 1.2), y, 106, 'glow', 2)
+    for i in range(3):                                                                # runas que orbitan
+        t = a + i * TAU / 3
+        R.ell(B.add(c, (15 * cos(t), 2 * sin(t * 2), 15 * sin(t))), (2.1, 2.1, 2.1), y, 107 + i, 'aqua', 1)
+
+
 # nombre: (función, celda, fila del suelo, escala)
 ENEMIES = dict(
     sporeling=(sporeling, 64, 52, .74), sapro_beast=(sapro_beast, 80, 62, .72), thorn_shaman=(thorn_shaman, 80, 68, .76),
     frost_golem=(frost_golem, 112, 88, .88), ether_moth=(ether_moth, 80, 62, .84), moss_colossus=(moss_colossus, 192, 152, 1.28),
+    magma_golem=(dressed(frost_golem, stone='basalt', ice='crust', aqua='lava'), 112, 88, .88), ember_salamander=(ember_salamander, 80, 60, .82),
+    bronze_guard=(bronze_guard, 80, 69, .75), vulcanor=(vulcanor, 176, 142, 1.12),
+    sand_worm=(worm(False), 96, 74, .92), dune_scorpion=(dune_scorpion, 96, 66, .82), sand_djinn=(sand_djinn, 80, 66, .80), dune_devourer=(worm(True), 176, 136, 1.95),
+    pet_ember=(flame_pet, 48, 38, .62), pet_drop=(drop_pet, 48, 36, .56), pet_shade=(dressed(ether_moth, wing='night', fungus='shade', cream='shade', plum='night', mustard='night', glow='red', aqua='red'), 48, 38, .42),
     pet_moth=(ether_moth, 48, 38, .40), pet_spore=(sporeling, 48, 36, .42), pet_beast=(sapro_beast, 56, 42, .42))
 
 

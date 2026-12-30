@@ -28,9 +28,16 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     mossy='#1f4a44 #2f6d56 #4d9468 #86bd7b #173640', cap='#5a2461 #8c3a86 #c25fa8 #f29bc8 #3c1a47',
     stem='#6f6486 #998eae #c9bfd2 #f1eaf0 #4c4463', glow='#1f97a3 #3fd0c9 #8ff5e4 #eafff7 #17687c',
     warm='#c4602c #f0953e #ffc863 #fff3b8 #7f3a2a', aether='#5a3bb5 #8d63e8 #c29cff #f3e6ff #3b2780',
-    cloth='#5a2c3f #8d4250 #bd6a63 #e4a183 #3e2033', grass='#1d5150 #2b6f62 #429078 #7fc096 #173e44').items()})
+    cloth='#5a2c3f #8d4250 #bd6a63 #e4a183 #3e2033', basalt='#2a2130 #3e303d #584550 #83686a #191320', darkbasalt='#1f1826 #2f2430 #433540 #655058 #130e1a', ash='#4a3f4a #6a5c63 #8f7f80 #b9a9a2 #322a36',
+    lava='#c22a18 #f25a1e #ffa536 #ffeb94 #74161a', charred='#1d1620 #30242b #4a3636 #70524a #120d16', obsid='#2a1b4a #45307a #7a5cc0 #d6c2ff #180f30', brass='#6a3b22 #a4642d #d99a45 #ffdf8c #42231c',
+    sandst='#8f5f3a #bb8a50 #dfb673 #f7dfa4 #5f3d2a', darksand='#6d4430 #935f3c #bb8550 #dcae72 #472c24', dune='#a8743f #cf9d57 #ecc57e #fbe6b0 #7d5133', cactus='#2a5a3e #3f8050 #62a860 #a5d57c #1b3d34',
+    palm='#2f6a3a #4c9444 #7fc058 #c3e682 #1f4632', bone='#a08a72 #cbb798 #ebdcc0 #fffaec #6f5c50', gold='#8a5a1c #c98f2c #f3c64e #fff1a8 #573716', rug='#7a2440 #b23a50 #e0685c #f7ab84 #4c1833',
+    grass='#1d5150 #2b6f62 #429078 #7fc096 #173e44').items()})
 F.NAMES[:] = list(F.MAT)
 Y0 = math.radians(0)
+
+
+SWAP = {}                          # cambia materiales: el mismo objeto con la paleta de otro lugar
 
 
 class Scene:
@@ -42,6 +49,7 @@ class Scene:
 
     def ball(self, x, y, z, r, mat, part=1, bias=0., dark=0., keep=None):
         r = r if isinstance(r, (tuple, list)) else (r, r, r)
+        mat = SWAP.get(mat, mat) if isinstance(mat, str) else tuple(SWAP.get(m, m) if isinstance(m, str) else m for m in mat)
         self.R.ell((x, y / F.COS, z), r, Y0, part, mat, bias, keep=keep, dark=dark)
 
     def rod(self, a, b, ra, rb, mat, part=1, bias=0., n=16, dark=0.):
@@ -74,7 +82,7 @@ def block(s, x0, x1, y0, y1, depth, mat, part, seed=0):
     cx = n // 2
     top, bottom = int(s.foot - y1), int(s.foot - y0)
     lid = max(2, int(depth * .45))
-    m = F.NAMES.index(mat)
+    m = F.NAMES.index(SWAP.get(mat, mat))
     for Y in range(top - lid, bottom):
         for X in range(cx + x0, cx + x1):
             on_lid = Y < top
@@ -268,7 +276,7 @@ def monolith(mat):
                 if q == '#':
                     X, Y = 75 + (i - 2) * 3 - 1, int(s.foot - 82 + j * 5)
                     s.R.z[Y:Y + 3, X:X + 2], s.R.part[Y:Y + 3, X:X + 2] = 90, 3
-                    s.R.mat[Y:Y + 3, X:X + 2], s.R.tone[Y:Y + 3, X:X + 2] = F.NAMES.index(mat), 1. if i == 2 else .5
+                    s.R.mat[Y:Y + 3, X:X + 2], s.R.tone[Y:Y + 3, X:X + 2] = F.NAMES.index(SWAP.get(mat, mat)), 1. if i == 2 else .5
         moss_on(s, ((-14, 12, 6), (14, 6, 6)))
         return s.image()
     return f
@@ -423,7 +431,171 @@ def root_arch():
     return s.image()
 
 
+# ---------------------------------------------------------------- Páramo de Ceniza y Dunas
+def dressed(make, **swap):
+    def f():
+        SWAP.update(swap)
+        try:
+            return make()
+        finally:
+            SWAP.clear()
+    return f
+
+
+def bare_tree(mat, seed, ember=False):
+    """Tronco quemado: ramas que se parten en dos."""
+    def f():
+        s = Scene(150, seed=seed)
+        r = s.rng
+
+        def limb(p, ang, length, w, depth):
+            q = (p[0] + math.cos(ang) * length, p[1] + math.sin(ang) * length, p[2] + r.uniform(-6, 6))
+            s.rod(p, q, w, w * .62, mat, 2 + depth, n=int(length))
+            if ember and depth == 3:
+                s.ball(*q, 1.7, 'lava', 20, 4)
+            if depth < 4:
+                for turn in (r.uniform(.25, .6), -r.uniform(.25, .6)):
+                    limb(q, ang + turn, length * r.uniform(.62, .82), w * .62, depth + 1)
+        for a in range(5):
+            t = a / 5 * 6.28 + .4
+            s.rod((0, 4, 0), (math.cos(t) * 11, .5, math.sin(t) * 9), 3.4, 1.0, mat, 1, n=8)
+        limb((0, 1, 0), 1.57 + r.uniform(-.12, .12), 27, 6.4, 0)
+        return s.image()
+    return f
+
+
+def brazier():
+    s = Scene(72, seed=1)
+    for t in (.6, 2.5, 4.4):
+        s.rod((math.cos(t) * 9, 0, math.sin(t) * 7), (0, 17, 0), 1.9, 1.7, 'charred', 1, n=18)
+    s.ball(0, 20, 0, (10.5, 5.5, 10.5), 'brass', 2, .4, 0, lambda a, b, c: b < .3)
+    s.ball(0, 22, 0, (9, 1.8, 9), 'charred', 3, 1)
+    for x, h, r in ((0, 38, 5.6), (-5, 30, 4), (5, 31, 4)):
+        s.rod((x, 22, 2), (x * .5, h, 2), r, .8, 'lava', 30, 4, n=18, dark=-.1)
+    return s.image()
+
+
+def great_forge():
+    """La Gran Fragua, detrás de Vulcanor."""
+    s = Scene(360, foot=310, seed=8)
+    block(s, -104, 104, 0, 46, 30, 'darkbasalt', 1, 1)
+    block(s, -78, 78, 46, 104, 24, 'basalt', 2, 2)
+    block(s, -52, 52, 104, 150, 18, 'darkbasalt', 3, 3)
+    for x in (-88, 88):
+        block(s, x - 13, x + 13, 46, 176, 10, 'basalt', 4, x + 99)
+        block(s, x - 17, x + 17, 176, 186, 14, 'brass', 5, 5)
+        for i in range(6):
+            s.ball(x + 3 * math.sin(i), 196 + i * 8, 0, 10 - i * 1.4, 'lava', 40, 30 - i)
+    for i in range(40):                                                              # arco de bronce
+        t = i / 39 * math.pi
+        s.ball(math.cos(t) * 46, 6 + math.sin(t) * 74, 60, 6, 'brass', 6, 60)
+    for y in range(4, 74, 5):
+        w = 40 * math.sqrt(max(0, 1 - (y / 78) ** 2))
+        s.ball(0, y, 58, (w, 6, 3), 'lava' if y < 46 else 'charred', 7, 55, -.35 + y / 120)
+    for i in range(5):
+        block(s, -40 + i * 18, -34 + i * 18, 4, 60 - abs(i - 2) * 6, 0, 'charred', 8, i)
+        s.R.z[int(s.foot - 60):int(s.foot - 4), 180 - 40 + i * 18:180 - 34 + i * 18] += 90
+    block(s, -10, 10, 112, 140, 4, 'brass', 9, 3)
+    return s.image()
+
+
+def great_idol():
+    """Fachada del templo hundido en la arena."""
+    s = Scene(360, foot=310, seed=8)
+    for i, (w, a, b) in enumerate(((118, 0, 26), (104, 26, 92), (86, 92, 122), (62, 122, 150), (36, 150, 172))):
+        block(s, -w, w, a, b, 24 - i * 3, 'sandst' if i % 2 else 'darksand', 1 + i, i)
+    for x in (-82, -52, 52, 82):
+        block(s, x - 9, x + 9, 24, 92, 8, 'sandst', 10, abs(x))
+        block(s, x - 12, x + 12, 88, 97, 10, 'gold', 11, 4)
+    block(s, -25, 25, 26, 84, 0, 'ink', 12, 1)
+    for i in range(26):
+        t = i / 25 * math.pi
+        s.ball(math.cos(t) * 28, 60 + math.sin(t) * 28, 40, 4.4, 'gold', 13, 50)
+    s.ball(0, 137, 40, (15, 15, 5), 'gold', 14, 60)
+    s.ball(0, 137, 46, (8, 8, 4), 'glow', 15, 80, -.3)
+    for i in range(12):
+        t = i / 12 * 6.283
+        s.rod((math.cos(t) * 16, 137 + math.sin(t) * 16, 40), (math.cos(t) * 25, 137 + math.sin(t) * 25, 40), 2.4, .8, 'gold', 16, 58, n=8)
+    for x, r in ((-112, 26), (-60, 18), (64, 20), (114, 28), (0, 14)):               # arena amontonada
+        s.ball(x, 2, 30, (r * 1.5, r * .5, 12), 'dune', 30, 70)
+    return s.image()
+
+
+def cactus():
+    s = Scene(96, seed=1)
+    ribs = lambda a, b, c: np.sin(a * 9) > .3
+    s.rod((0, 0, 0), (0, 44, 0), 6.6, 5.8, ('cactus', ribs, 'palm'), 1, n=44)
+    for x, y, h in ((-15, 17, 16), (14, 24, 13)):
+        s.rod((0, y, 0), (x, y + 1, 0), 3.8, 4.0, ('cactus', ribs, 'palm'), 2, .5, n=14)
+        s.rod((x, y + 1, 0), (x, y + h, 0), 4.2, 3.6, ('cactus', ribs, 'palm'), 2, .5, n=16)
+        s.ball(x, y + h + 3, 2, 2.4, 'rug', 3, 3)
+    s.ball(0, 50, 2, 3, 'rug', 3, 3)
+    return s.image()
+
+
+def palm_tree(seed):
+    def f():
+        s = Scene(150, seed=seed)
+        lean = s.rng.uniform(-14, 14)
+        for i in range(40):
+            u = i / 39
+            s.ball(lean * u * u, 66 * u, 0, (5.4 - 2 * u) * (1.12 if i % 4 == 0 else 1), 'trunk' if i % 4 else 'darksand', 1)
+        for i in range(9):
+            a = i / 9 * 6.28 + .3
+            for j in range(18):
+                u = j / 17
+                x, y, z = math.cos(a) * 38 * u, 68 + 15 * math.sin(u * 2.6) - 17 * u * u, math.sin(a) * 26 * u
+                s.ball(lean + x, y, z, (3.6 - 1.4 * u, 2.2, 3.6 - 1.4 * u), 'palm', 3 + i, 0, .25 - .5 * math.sin(a) * u + .2 * u)
+        for x in (-4, 3):
+            s.ball(lean + x, 63, 5, 3.4, 'darksand', 30, 6)
+        return s.image()
+    return f
+
+
+def bones():
+    """Costillas de un gusano antiguo."""
+    s = Scene(120, seed=2)
+    for i in range(4):
+        x = -27 + i * 18
+        h = 32 - abs(i - 1.4) * 5
+        for z in (-9, 9):
+            for j in range(26):
+                t = j / 25
+                s.ball(x + 5 * math.sin(t * 2.4), h * math.sin(t * 1.9), z * (1.5 - t * 1.25), 3.0 - 1.7 * t, 'bone', 1 + i + (z > 0) * 5)
+    for i in range(9):
+        s.ball(-32 + i * 8, 2.2, 0, (3.6, 3, 4.4), 'bone', 20 + i % 2)
+    return s.image()
+
+
+def urn():
+    s = Scene(48, seed=1)
+    for i in range(20):
+        u = i / 19
+        s.ball(0, 1 + 18 * u, 0, 4.4 + 5.2 * math.sin(u * 2.5 + .25), 'sandst' if i not in (9, 10, 11) else 'rug', 1 + (i in (9, 10, 11)))
+    s.ball(0, 20, 0, (5, 1.6, 5), 'gold', 3, 1)
+    return s.image()
+
+
+def dry_bush():
+    s = Scene(48, seed=6)
+    for i in range(15):
+        a, b = s.rng.uniform(0, 6.28), s.rng.uniform(.5, 1.3)
+        s.rod((0, 1, 0), (math.cos(a) * 16 * math.cos(b), 17 * math.sin(b), math.sin(a) * 12 * math.cos(b)), 1.4, .7, 'darksand' if i % 3 else 'dune', 1 + i % 3, n=14)
+    return s.image()
+
+
+ASH = dict(stone='basalt', darkstone='darkbasalt', mossy='ash')
+SAND = dict(stone='sandst', darkstone='darksand', mossy='dune')
+ROCK_A, ROCK_B = ((0, 0, 16, 20), (15, 6, 8, 9)), ((0, 0, 9, 10),)
 PROPS = dict(
+    tree_burnt=bare_tree('charred', 4, True), tree_burnt_b=bare_tree('charred', 11), brazier=brazier, great_forge=great_forge, great_idol=great_idol,
+    rock_ash=dressed(rock(ROCK_A, 72, 2), **ASH), rock_ash_b=dressed(rock(ROCK_B, 44, 5), **ASH), rock_ash_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **ASH),
+    crystal_ember=crystal('lava', 64, ((-1, 0, 2, 32, 5.5), (-10, 4, -7, 17, 4), (9, 5, 8, 21, 4))), crystal_obsidian=crystal('obsid', 64, ((0, 0, -3, 38, 6), (9, 4, 7, 22, 4.4), (-9, 5, -8, 18, 4.4))),
+    pillar_ash=dressed(pillar(56, False), **ASH), pillar_ash_broken=dressed(pillar(30, True), **ASH), wall_ash=dressed(wall_piece, **ASH), monolith_ember=dressed(monolith('lava'), **ASH), monolith_obsidian=dressed(monolith('obsid'), **ASH),
+    cactus=cactus, palm=palm_tree(3), palm_b=palm_tree(8), bones=bones, urn=urn, dry_bush=dry_bush,
+    rock_sand=dressed(rock(ROCK_A, 72, 2), **SAND), rock_sand_b=dressed(rock(ROCK_B, 44, 5), **SAND), rock_sand_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **SAND),
+    pillar_sand=dressed(pillar(56, False), **SAND), pillar_sand_broken=dressed(pillar(30, True), **SAND), wall_sand=dressed(wall_piece, **SAND), monolith_sun=dressed(monolith('gold'), **SAND), monolith_moon=dressed(monolith('glow'), **SAND),
+    tent_sand=dressed(tent, cloth='rug', warm='gold'),
     furnace=furnace, anvil=anvil, board=board, barrel=barrel, table=table, stall=stall, portal=portal, root_arch=root_arch,
     tree_a=tree('leaf', 1), tree_b=tree('leaf2', 5, 82, 27), tree_coral=tree('coral', 3, 70, 29), tree_violet=tree('violetleaf', 7, 76, 30),
     pine=pine('leaf2', 1), pine_frost=pine('frostleaf', 2), great_tree=great_tree,

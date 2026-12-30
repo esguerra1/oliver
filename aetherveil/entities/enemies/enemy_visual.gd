@@ -162,5 +162,5 @@ func _fall(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, _shadow * (1.0 - clampf(z / 80.0, 0.0, 0.5)) * _appear, Color(0.0, 0.0, 0.0, 0.3))
+	var half := Vector2(1.0, 0.45) * _shadow * 1.1 * (1.0 - clampf(z / 80.0, 0.0, 0.5)) * _appear
+	draw_texture_rect(WorldProp.SHADOW, Rect2(-half, half * 2.0), false, Color(0.0, 0.0, 0.0, 0.3))

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://41la3fcyuth3"
+path="res://.godot/imported/sand_djinn.png-151724f2122c57492d206ccc22b3b323.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/sand_djinn.png"
+dest_files=["res://.godot/imported/sand_djinn.png-151724f2122c57492d206ccc22b3b323.image"]
+
+[params]
+

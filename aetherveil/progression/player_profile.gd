@@ -38,6 +38,8 @@ var trail: StringName = &"aether"
 var pet: StringName = &""
 var cosmetics: Array[StringName] = [&"aether"]
 var runs_won: int = 0
+## Incursión -> mayor dificultad ganada (1 Normal, 2 Corrupto, 3 Cataclismo).
+var cleared: Dictionary[StringName, int] = {}
 var best_time: float = 0.0
 ## Bendiciones de la incursión en curso; no se guardan.
 var boons: Array[StringName] = []
@@ -242,7 +244,7 @@ func to_dict() -> Dictionary:
 		"version": 1, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food), "food_left": food_left,
-		"trail": String(trail), "pet": String(pet), "cosmetics": cosmetics, "runs_won": runs_won, "best_time": best_time,
+		"trail": String(trail), "pet": String(pet), "cosmetics": cosmetics, "runs_won": runs_won, "cleared": cleared, "best_time": best_time,
 	}
 
 
@@ -294,6 +296,10 @@ func load_dict(raw: Dictionary) -> void:
 	pet = StringName(str(raw.get("pet", "")))
 	pet = pet if ItemDB.PETS.has(pet) else &""
 	runs_won = int(raw.get("runs_won", 0))
+	cleared.clear()
+	_load_counts(_dictionary(raw, "cleared"), cleared, Biomes.ALL.keys())
+	if runs_won > 0 and cleared.is_empty():
+		cleared[&"grove"] = 1 # partidas de cuando solo existía la Arboleda
 	best_time = maxf(0.0, float(raw.get("best_time", 0.0)))
 	changed.emit()
 

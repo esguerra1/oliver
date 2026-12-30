@@ -15,6 +15,10 @@ const MATERIALS: Dictionary[StringName, Dictionary] = {
 	&"bark": { "colors": ["#4b3843", "#63504f", "#806459", "#38293b"], "size": [2, 3], "bounce": 0.45, "stay": 3.5, "speed": 100.0, "up": 150.0 },
 	&"ice": { "colors": ["#8ff5e4", "#d8fbff", "#5ab4d6", "#ffffff"], "size": [1, 3], "bounce": 0.6, "stay": 2.0, "speed": 120.0, "up": 150.0, "glow": true },
 	&"stone": { "colors": ["#424a63", "#68748a", "#8a96a5"], "size": [2, 4], "bounce": 0.4, "stay": 3.0, "speed": 105.0, "up": 170.0 },
+	&"sand": { "colors": ["#e5b979", "#f5d79a", "#c18a4e", "#fff0c4"], "size": [1, 3], "bounce": 0.1, "stay": 1.2, "speed": 95.0, "up": 150.0 },
+	&"lava": { "colors": ["#ffb23c", "#f2701f", "#ffeb94", "#c9391a"], "size": [2, 3], "bounce": 0.15, "stay": 1.6, "speed": 95.0, "up": 180.0, "glow": true },
+	&"ash": { "colors": ["#6a5c63", "#8f7f80", "#3a3039"], "size": [2, 4], "gravity": -0.03, "speed": 50.0, "up": 20.0, "life": 0.9, "drag": 3.0, "shrink": true },
+	&"bronze": { "colors": ["#a4642d", "#d99a45", "#ffdf8c", "#6a3b22"], "size": [2, 3], "bounce": 0.55, "stay": 3.0, "speed": 110.0, "up": 160.0 },
 	&"straw": { "colors": ["#e6c878", "#c79a4b", "#f4e2a4"], "size": [1, 2], "bounce": 0.2, "stay": 3.0, "speed": 80.0, "up": 120.0 },
 	&"spore": { "colors": ["#f29bc8", "#ffd0e6", "#c25fa8"], "size": [1, 2], "gravity": -0.05, "speed": 60.0, "up": 26.0, "life": 1.1, "glow": true, "drag": 3.0 },
 	&"spark": { "colors": ["#ffffff", "#fff2b8", "#ffd45e"], "size": [1, 2], "gravity": 0.35, "speed": 230.0, "up": 60.0, "life": 0.28, "glow": true, "drag": 5.0, "streak": true },
@@ -69,7 +73,7 @@ func count() -> int:
 func burst(at: Vector2, material: StringName, amount: int, direction: Vector2 = Vector2.ZERO, force: float = 1.0, height: float = 12.0) -> void:
 	var data := MATERIALS[material]
 	var colors: Array = data.colors
-	for i in maxi(1, amount / 2) if Settings.light else amount:
+	for i in maxi(1, ceili(amount * lerpf(0.3, 1.0, Settings.density))):
 		var angle := randf() * TAU
 		if direction != Vector2.ZERO:
 			angle = direction.angle() + randfn(0.0, 0.5)
@@ -144,7 +148,7 @@ func shatter(sprite: Sprite2D, small: Image, direction: Vector2, force: float = 
 
 
 func _limit() -> int:
-	return 320 if Settings.light else 600 if TouchControls.active else MAX_PARTICLES
+	return [280, 560, MAX_PARTICLES][Settings.tier]
 
 
 func _push(bit: Bit) -> void:

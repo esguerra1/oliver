@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c3rfwnvnpgf53"
+path="res://.godot/imported/bronze_guard.png-706cfd6b93744b44f07759cfee9e0ec8.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/bronze_guard.png"
+dest_files=["res://.godot/imported/bronze_guard.png-706cfd6b93744b44f07759cfee9e0ec8.image"]
+
+[params]
+

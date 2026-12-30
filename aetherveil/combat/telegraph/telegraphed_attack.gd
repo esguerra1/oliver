@@ -85,7 +85,10 @@ func _resolve() -> void:
 	if params.fx != &"":
 		Fx.impact(self, params.fx, global_position, params.radius, rotation, params.length)
 	if params.source_peer != 0 or params.damage >= 20.0:
-		get_tree().call_group(WorldProp.REACTIVE_GROUP, &"react_to", self)
+		get_tree().call_group(WorldProp.REACTIVE_GROUP, &"react_to", self) # cajas y vasijas
+		var map := GameMap.of(self)
+		if map != null:
+			map.ruffle(self)
 	impacted.emit(targets)
 
 
@@ -95,6 +98,8 @@ func covers(at: Vector2, reach: float) -> bool:
 	if params.shape == TelegraphParams.Shape.LINE:
 		return local.x > -reach and local.x < params.length + reach and absf(local.y) < params.width * 0.5 + reach
 	if local.length() > params.radius + reach:
+		return false
+	if params.inner > 0.0 and local.length() < params.inner - reach:
 		return false
 	return params.shape == TelegraphParams.Shape.CIRCLE or absf(local.angle()) <= deg_to_rad(params.angle_degrees) * 0.5 + 0.2
 
@@ -122,6 +127,10 @@ func _find_targets() -> Array[Node2D]:
 
 
 func _inside_cone(body: Node2D) -> bool:
+	if params.inner > 0.0:
+		# En un anillo cuentan los pies: pisar el hueco es estar a salvo.
+		var gap := to_local(body.global_position).length()
+		return gap >= params.inner and gap <= params.radius
 	if params.shape != TelegraphParams.Shape.CONE:
 		return true
 	var local := to_local(body.global_position)
@@ -156,7 +165,11 @@ func _draw_shape(amount: float, color: Color) -> void:
 		return
 	match params.shape:
 		TelegraphParams.Shape.CIRCLE:
-			draw_circle(Vector2.ZERO, params.radius * amount, color)
+			if params.inner > 0.0:
+				var band := (params.radius - params.inner) * amount
+				draw_arc(Vector2.ZERO, params.inner + band * 0.5, 0.0, TAU, ARC_POINTS, color, band)
+			else:
+				draw_circle(Vector2.ZERO, params.radius * amount, color)
 		TelegraphParams.Shape.LINE:
 			draw_rect(Rect2(0.0, -params.width * 0.5, params.length * amount, params.width), color)
 		TelegraphParams.Shape.CONE:
@@ -167,6 +180,8 @@ func _draw_outline(color: Color) -> void:
 	match params.shape:
 		TelegraphParams.Shape.CIRCLE:
 			draw_arc(Vector2.ZERO, params.radius, 0.0, TAU, ARC_POINTS, color, 1.0)
+			if params.inner > 0.0:
+				draw_arc(Vector2.ZERO, params.inner, 0.0, TAU, ARC_POINTS, color, 1.0)
 		TelegraphParams.Shape.LINE:
 			draw_rect(Rect2(0.0, -params.width * 0.5, params.length, params.width), color, false, 1.0)
 		TelegraphParams.Shape.CONE:

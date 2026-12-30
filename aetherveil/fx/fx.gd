@@ -290,6 +290,49 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 				debris(context, at + Vector2.from_angle(TAU * i / 8.0 + 0.4) * radius * 0.8, &"dust", 3, Vector2.ZERO, 1.6, 2.0)
 			CameraShake.shake(context, 0.6, at, 520.0)
 			Sfx.play(&"stone_2", 5.0, at, 0.55)
+		&"magma":
+			impact(context, &"slam", at, radius)
+			sheet(context, &"fire", at - Vector2(0, 14), radius / 34.0, Color.WHITE, 80.0)
+			debris(context, at, &"lava", 26, Vector2.ZERO, 1.7, 4.0)
+			debris(context, at, &"ash", 14, Vector2.ZERO, 2.2, 4.0)
+			light(context, at, Color("#ff7a2e"), radius / 28.0, 0.5)
+			Sfx.play(&"fire_2", 2.0, at, 0.7)
+		&"fire_ring":
+			for i in 12:
+				var spot := at + Vector2.from_angle(TAU * i / 12.0) * maxf(6.0, radius - 17.0)
+				if i % 2 == 0:
+					sheet(context, &"flame", spot - Vector2(0, 16), 0.75, Color("#ffcf8a"), 90.0)
+				debris(context, spot, &"ember", 3, Vector2.ZERO, 1.2, 4.0)
+			light(context, at, Color("#ff7a2e"), radius / 36.0, 0.35)
+			Sfx.play(&"fire", 0.0, at, 0.8)
+		&"lava_wave", &"lava_line":
+			var way := Vector2.from_angle(angle)
+			for i in 6:
+				var spot := at + way * length * (i + 0.5) / 6.0
+				if i % 2 == 0:
+					sheet(context, &"flame", spot - Vector2(0, 16), 0.8, Color("#ffcf8a"), 95.0)
+				debris(context, spot, &"lava", 4, Vector2.ZERO, 1.0, 2.0)
+			light(context, at + way * length * 0.5, Color("#ff7a2e"), 1.8, 0.25)
+			Sfx.play(&"fire", -5.0, at, 0.7)
+		&"geyser":
+			sheet(context, &"flame", at - Vector2(0, 26), 1.3, Color("#ffcf8a"), 80.0)
+			debris(context, at, &"lava", 14, Vector2.ZERO, 0.8, 30.0)
+			debris(context, at, &"ash", 5, Vector2.ZERO, 1.4, 20.0)
+			light(context, at, Color("#ff7a2e"), 1.3, 0.35)
+			Sfx.play(&"fire_2", -5.0, at, 0.9)
+		&"sand":
+			debris(context, at, &"sand", 20, Vector2.ZERO, 1.2, 3.0)
+			debris(context, at, &"dust", 7, Vector2.ZERO, 1.8, 2.0)
+			pulse(context, PulseFx.Kind.RING, at, radius, Color("#ffe1a0"), 0.3, null, true)
+			Sfx.play(&"stone", -5.0, at, 1.2)
+		&"sand_burst":
+			pulse(context, PulseFx.Kind.CRACKS, at, radius, Color("#e5b979"), 1.4, null, true)
+			pulse(context, PulseFx.Kind.RING, at, radius * 1.15, Color("#fff0c4"), 0.4, null, true)
+			for i in 8:
+				debris(context, at + Vector2.from_angle(TAU * i / 8.0) * radius * 0.35, &"sand", 8, Vector2.from_angle(TAU * i / 8.0), 1.7, 6.0)
+			debris(context, at, &"dust", 18, Vector2.ZERO, 2.8, 4.0)
+			CameraShake.shake(context, 0.45, at, 440.0)
+			Sfx.play(&"stone_2", 3.0, at, 0.7)
 		&"steam":
 			debris(context, at, &"steam", 46, Vector2.ZERO, 2.2)
 			pulse(context, PulseFx.Kind.RING, at, radius, Color.WHITE, 0.5, null, true)

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bwc5nfl180s5w"
+path="res://.godot/imported/magma_golem.png-a5479a80485c1029fd4244317fee21f5.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/magma_golem.png"
+dest_files=["res://.godot/imported/magma_golem.png-a5479a80485c1029fd4244317fee21f5.image"]
+
+[params]
+

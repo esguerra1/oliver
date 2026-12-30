@@ -14,6 +14,7 @@ var player: PlayerController
 var hud: Hud
 var wheel: EmoteWheel
 var touch: TouchControls
+var cinema: BossCinema
 
 var _window: GameWindow
 var _window_id: StringName = &""
@@ -40,6 +41,9 @@ func _ready() -> void:
 	touch = TouchControls.new()
 	touch.ui = self
 	add_child(touch)
+	cinema = BossCinema.new()
+	cinema.ui = self
+	add_child(cinema)
 	_layer = _full()
 	_toasts = VBoxContainer.new()
 	_toasts.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
@@ -70,9 +74,9 @@ func _ready() -> void:
 			close()
 		else:
 			toggle(&"pause"))
-	Settings.light_changed.connect(func(on: bool) -> void:
-		if on:
-			notice("Modo ligero activado para ir más fluido"))
+	Settings.quality_changed.connect(func(tier: int, by_itself: bool) -> void:
+		if by_itself:
+			notice("Gráficos en %s para ir más fluido" % ["Bajo", "Medio", "Alto"][tier]))
 	profile.leveled_up.connect(_on_level_up)
 	profile.contract_done.connect(func(contract: Dictionary) -> void:
 		notice("Contrato cumplido: %s" % (contract.text % contract.count), Color("#8df0a0"))
@@ -97,7 +101,7 @@ func bind_arena(p_arena: Arena) -> void:
 	arena.map_changed.connect(func(map: GameMap) -> void: _arrive(map))
 	arena.run.finished.connect(func(victory: bool) -> void:
 		if victory:
-			banner("¡Coloso derrotado!"))
+			cinema.fallen())
 	arena.run.boon_offered.connect(func() -> void: _open_later(&"boon", 1.4))
 	arena.trades.requested.connect(_on_trade_requested)
 	arena.trades.opened.connect(func(_partner: int) -> void: open_service(&"trade", null))
@@ -221,7 +225,7 @@ func _process(delta: float) -> void:
 			profile.changed.emit()
 			notice("Se acabó el efecto de la comida")
 	wheel.tick(player, not busy() and player.life_state == PlayerController.LifeState.ALIVE, delta)
-	player.input_enabled = not busy() and not wheel.is_open()
+	player.input_enabled = not busy() and not wheel.is_open() and not cinema.playing
 	# Alejarse del puesto lo cierra.
 	if _window_origin != null and (not is_instance_valid(_window_origin) or _window_origin.global_position.distance_to(player.global_position) > 80.0):
 		close()

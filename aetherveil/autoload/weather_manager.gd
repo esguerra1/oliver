@@ -9,7 +9,7 @@ extends Node
 
 signal weather_changed(new_weather: WeatherType)
 
-enum WeatherType { CLEAR, RAIN, SNOW, SPORE_FOG, STORM }
+enum WeatherType { CLEAR, RAIN, SNOW, SPORE_FOG, STORM, SANDSTORM, ASHFALL }
 
 const PROFILES: Dictionary[WeatherType, WeatherProfile] = {
 	WeatherType.CLEAR: preload("res://weather/profiles/clear.tres"),
@@ -17,11 +17,13 @@ const PROFILES: Dictionary[WeatherType, WeatherProfile] = {
 	WeatherType.SNOW: preload("res://weather/profiles/snow.tres"),
 	WeatherType.SPORE_FOG: preload("res://weather/profiles/spore_fog.tres"),
 	WeatherType.STORM: preload("res://weather/profiles/storm.tres"),
+	WeatherType.SANDSTORM: preload("res://weather/profiles/sandstorm.tres"),
+	WeatherType.ASHFALL: preload("res://weather/profiles/ashfall.tres"),
 }
 const TRANSITION_TIME: float = 4.0
 ## Propiedades que se interpolan; se llaman igual aquí y en WeatherProfile.
 const _BLENDED: Array[StringName] = [
-	&"tint", &"fog_color", &"fog_density", &"rain", &"snow", &"spores", &"wind",
+	&"tint", &"fog_color", &"fog_density", &"rain", &"snow", &"spores", &"sand", &"ash", &"wind",
 	&"forest_volume", &"rain_volume", &"wind_volume",
 ]
 
@@ -39,6 +41,8 @@ var fog_density: float = 0.0
 var rain: float = 0.0
 var snow: float = 0.0
 var spores: float = 0.0
+var sand: float = 0.0
+var ash: float = 0.0
 var wind: float = 0.0
 var forest_volume: float = 0.0
 var rain_volume: float = 0.0
@@ -47,6 +51,8 @@ var wind_volume: float = 0.0
 ## Color ajeno al clima (p. ej. la hora del día). Se multiplica con `tint` para que no se pisen.
 var ambient_tint: Color = Color.WHITE
 
+## Pesos propios del mapa actual { tipo: peso }; vacío = los de cada perfil.
+var _pool: Dictionary = {}
 var _running: bool = false
 var _time_left: float = 0.0
 var _tween: Tween
@@ -87,17 +93,35 @@ func time_left() -> float:
 	return _time_left
 
 
+## Al cambiar de mapa: qué climas puede tener. Si el vigente no es de aquí, el servidor lo cambia.
+func set_pool(pool: Dictionary) -> void:
+	_pool = pool
+	if _running and auto_rotation and _weight(current) <= 0.0:
+		change_weather(_pick_next())
+
+
+func _weight(type: WeatherType) -> float:
+	return PROFILES[type].weight if _pool.is_empty() else float(_pool.get(int(type), 0.0))
+
+
+## Empujón del viento al caminar: a favor se avanza más, en contra cuesta.
+func push() -> Vector2:
+	return Vector2(22.0 * wind, 0.0) if sand > 0.5 else Vector2.ZERO
+
+
 ## Sorteo con pesos, sin repetir el clima actual.
 func _pick_next() -> WeatherType:
 	var total := 0.0
 	for type: WeatherType in PROFILES:
 		if type != current:
-			total += PROFILES[type].weight
+			total += _weight(type)
+	if total <= 0.0:
+		return current # un mapa con un solo clima propio
 	var roll := randf() * total
 	for type: WeatherType in PROFILES:
-		if type == current or PROFILES[type].weight <= 0.0:
+		if type == current or _weight(type) <= 0.0:
 			continue
-		roll -= PROFILES[type].weight
+		roll -= _weight(type)
 		if roll <= 0.0:
 			return type
 	return WeatherType.CLEAR

@@ -13,7 +13,7 @@ const DAILY: Array[Dictionary] = [
 	{ "goal": &"upgrade", "text": "Mejora equipo %d veces en la Forja", "count": 2, "amber": 90, "fragments": 5 },
 ]
 const WEEKLY: Array[Dictionary] = [
-	{ "goal": &"boss", "text": "Derriba al Coloso de Musgo %d veces", "count": 3, "amber": 500, "fragments": 40 },
+	{ "goal": &"boss", "text": "Derriba a %d jefes de incursión", "count": 3, "amber": 500, "fragments": 40 },
 	{ "goal": &"kill", "text": "Derrota a %d enemigos esta semana", "count": 180, "amber": 450, "fragments": 35 },
 ]
 

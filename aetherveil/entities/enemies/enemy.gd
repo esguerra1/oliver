@@ -8,7 +8,7 @@ extends CharacterBody2D
 
 signal died(enemy: Enemy)
 
-enum State { APPEAR, CHASE, WINDUP, RECOVER, STUN, DEAD }
+enum State { APPEAR, CHASE, WINDUP, RECOVER, STUN, DEAD, BURROW }
 
 const MELEE_TOKENS: int = 2
 const RANGED_TOKENS: int = 1
@@ -83,6 +83,7 @@ var _home: Vector2 = Vector2.ZERO
 var _motion := NetMotion.new(0.05)
 var _bar_time: float = 0.0
 var _bar_lag: float = 1.0
+var _trail_left: float = 0.0
 
 @onready var visual: EnemyVisual = $Visual
 
@@ -123,6 +124,12 @@ func _ready() -> void:
 	_home = position
 	visual.landed.connect(_on_landed)
 	_bar_time = 0.0
+	_on_state_changed()
+	_arrive()
+
+
+## Portal por el que sale. Los jefes tienen su propia entrada.
+func _arrive() -> void:
 	Fx.debris.call_deferred(self, global_position, &"shadow", 14, Vector2.ZERO, 1.3)
 	Fx.pulse.call_deferred(self, PulseFx.Kind.SWIRL, global_position, data.radius * 3.0, Color("#8d63e8"), maxf(0.5, appear_time), null, true)
 	if appear_time > 0.7:
@@ -136,6 +143,11 @@ func _ready() -> void:
 
 func is_alive() -> bool:
 	return state != State.DEAD
+
+
+## Bajo tierra: ni recibe golpes ni estorba.
+func buried() -> bool:
+	return data.burrows and state == State.CHASE
 
 
 func body_center() -> Vector2:
@@ -165,6 +177,14 @@ func _process(delta: float) -> void:
 	visual.facing = facing
 	if state == State.STUN:
 		visual.set_base(&"stun")
+	elif data.burrows:
+		# Su clip de andar es el montículo.
+		visual.set_base(&"walk" if buried() else &"idle")
+		if buried() and walking:
+			_trail_left -= delta
+			if _trail_left <= 0.0:
+				_trail_left = 0.11
+				Fx.debris(self, global_position, &"sand", 4, -facing, 0.6, 3.0)
 	else:
 		visual.set_base(&"walk" if walking else &"idle")
 	_bar_time -= delta
@@ -184,7 +204,7 @@ func _tick(delta: float) -> void:
 		poise = minf(1.0, poise + POISE_RECOVERY * delta / data.poise)
 
 
-## Decide qué hacer. BossColossus la sustituye.
+## Decide qué hacer. Boss la sustituye.
 func _think(delta: float) -> void:
 	walking = false
 	match state:
@@ -362,7 +382,10 @@ func begin_attack(attack: EnemyAttack, at: Vector2) -> void:
 		params.rotation = angle
 		_tag = relay.fire(params)
 		if attack.arch >= 0.0:
-			relay.bolt(body_center() - Vector2(0, 8), params.position, params.windup, params.color, attack.arch, data.material)
+			var landing := params.position
+			if params.shape == TelegraphParams.Shape.LINE:
+				landing += Vector2.from_angle(params.rotation) * params.length
+			relay.bolt(body_center() - Vector2(0, 8), landing, params.windup, params.color, attack.arch, data.material)
 	# La embestida sale un poco antes del impacto para llegar justo a tiempo.
 	if attack.lunge > 0.0:
 		_lunge_left = 0.16
@@ -373,7 +396,7 @@ func begin_attack(attack: EnemyAttack, at: Vector2) -> void:
 
 func _release() -> void:
 	state = State.RECOVER
-	_state_left = 0.5
+	_state_left = data.recover
 	_attack = null
 	_strike.rpc()
 
@@ -396,6 +419,9 @@ func _move(delta: float) -> void:
 		_lunge_left -= delta
 		own = _lunge_velocity
 	velocity = own + _impulse
+	if not data.flies and not data.burrows and data.tier < 3:
+		# Las arenas movedizas también tiran de ellos: se les puede llevar a una.
+		velocity += GameMap.undertow(self, global_position) * 0.8
 	var before := velocity
 	move_and_slide()
 	if _impulse.length() > 120.0:
@@ -458,7 +484,12 @@ func taunt(player: PlayerController, seconds: float) -> void:
 
 ## Todos los peers, en el instante del impacto: destello, chispas, sacudida, congelado y vuelo.
 func preview_hit(hit: HitInfo) -> void:
-	if state == State.DEAD or not visual.visible:
+	if state == State.DEAD or not visual.visible or buried():
+		return
+	if blocks(hit):
+		visual.shake(0.08)
+		Fx.debris(self, body_center() + facing * data.radius, &"spark", 7, facing, 1.0)
+		Sfx.play(&"stone", -4.0, global_position, 1.7)
 		return
 	var away := hit.push_direction(global_position)
 	var heavy := absf(hit.knockback) >= 180.0 or hit.stun >= 0.3
@@ -473,8 +504,25 @@ func preview_hit(hit: HitInfo) -> void:
 	Fx.hit(self, body_center() - away * data.radius * 0.5, away, hit.element, data.material, false, 1.25 if heavy else 1.0)
 
 
+## ¿Para el escudo este golpe? Solo de frente, y no mientras ataca ni aturdido.
+func blocks(hit: HitInfo) -> bool:
+	if not data.shield or state != State.CHASE:
+		return false
+	return facing.dot(-hit.push_direction(global_position)) > 0.3
+
+
 ## Solo en el servidor.
 func receive_hit(hit: HitInfo) -> void:
+	if buried():
+		return
+	if blocks(hit):
+		_take(hit.damage * 0.12, false, &"", hit.source_peer)
+		if state != State.DEAD:
+			# Machacar el escudo también acaba por romper la guardia.
+			_add_poise_damage(hit.damage * 0.55 + hit.stun * 40.0)
+			if randf() < 0.35:
+				_status.rpc("Bloqueado", Color("#ffd45e"))
+		return
 	if state == State.DEAD or (state == State.APPEAR and appear_time > 0.7):
 		return
 	var result := Damage.resolve(hit, global_position, health / max_health, facing)
@@ -542,18 +590,18 @@ func _die(push: Vector2) -> void:
 	_cancel_attack()
 	state = State.DEAD
 	died.emit(self)
-	if affix == &"volatile":
+	if affix == &"volatile" or data.explodes > 0.0:
 		_explode()
 	_death.rpc(push)
 	get_tree().create_timer(1.6).timeout.connect(queue_free)
 
 
-## Élite volátil: deja una carga que estalla. Hay que apartarse.
+## Élite volátil o gólem de magma: deja una carga que estalla. Hay que apartarse.
 func _explode() -> void:
 	var relay := AttackRelay.of(self)
 	if relay == null:
 		return
-	var params: TelegraphParams = EnemyAttack.make(TelegraphParams.Shape.CIRCLE, 0.95, 20.0 * damage_scale, { "radius": 50.0, "knockback": 240.0, "fx": &"quake", "color": Color("#ff7a4a") }).params
+	var params: TelegraphParams = EnemyAttack.make(TelegraphParams.Shape.CIRCLE, 0.95, 20.0 * damage_scale, { "radius": maxf(50.0, data.explodes), "knockback": 240.0, "fx": &"magma" if data.explodes > 0.0 else &"quake", "color": Color("#ff7a4a") }).params
 	params.position = global_position
 	relay.fire(params)
 
@@ -566,6 +614,11 @@ func _on_state_changed() -> void:
 	if state == State.DEAD:
 		collision_layer = 0
 		collision_mask = PhysicsLayers.WORLD
+		return
+	collision_layer = 0 if buried() else PhysicsLayers.ENEMIES
+	if data.burrows and is_inside_tree() and visual != null and visual.visible:
+		Fx.debris(self, global_position, &"sand", 18, Vector2.ZERO, 1.4, 3.0)
+		visual.squash(Vector2(1.35, 0.6) if buried() else Vector2(0.7, 1.4))
 
 
 @rpc("authority", "call_local", "reliable")
@@ -665,7 +718,7 @@ func _death(push: Vector2) -> void:
 
 
 func _draw() -> void:
-	if state == State.DEAD or not visual.visible:
+	if state == State.DEAD or not visual.visible or buried():
 		return
 	if elite:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.5))

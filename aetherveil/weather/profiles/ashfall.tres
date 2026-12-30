@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="WeatherProfile" format=3]
+
+[ext_resource type="Script" path="res://weather/weather_profile.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+display_name = "Lluvia de Ceniza"
+weight = 0.0
+tint = Color(1, 0.86, 0.8, 1)
+fog_color = Color(0.36, 0.2, 0.18, 1)
+fog_density = 0.26
+ash = 1.0
+wind = -0.35
+wind_volume = 0.35
+enemy_damage_by_element = Dictionary[StringName, float]({&"fire": 0.9, &"ice": 1.15, &"water": 1.15})
+duration_by_element = Dictionary[StringName, float]({&"fire": 1.2})

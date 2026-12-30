@@ -8,6 +8,8 @@ enum Shape { CIRCLE, LINE, CONE }
 @export_range(0.0, 10.0, 0.05, "suffix:s") var windup: float = 1.0
 ## CIRCLE: radio. CONE: alcance.
 @export var radius: float = 48.0
+## CIRCLE: radio del hueco central, que no hiere. Con él, la zona es un anillo.
+@export var inner: float = 0.0
 ## LINE: largo y ancho.
 @export var length: float = 160.0
 @export var width: float = 24.0
@@ -48,7 +50,7 @@ var lifesteal: float = 0.0
 var echo: float = 0.0
 
 const _NET_FIELDS: Array[StringName] = [
-	&"shape", &"windup", &"radius", &"length", &"width", &"angle_degrees", &"target_mask", &"damage",
+	&"shape", &"windup", &"radius", &"inner", &"length", &"width", &"angle_degrees", &"target_mask", &"damage",
 	&"damage_type", &"element", &"knockback", &"stun", &"interrupts", &"color", &"position", &"rotation", &"source_peer",
 	&"small", &"fx", &"show_area", &"source_enemy", &"tag", &"crit_chance", &"crit_bonus", &"backstab", &"execute", &"lifesteal", &"echo",
 ]

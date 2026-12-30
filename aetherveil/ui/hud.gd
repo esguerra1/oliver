@@ -14,6 +14,10 @@ var _time: float = 0.0
 ## Rastros blancos de las barras: lo que se acaba de perder tarda en irse.
 var _health_lag: float = 1.0
 var _health_shown: float = 1.0
+var _boss_health: float = 0.0
+var _boss_hits: float = 0.0
+var _boss_hits_left: float = 0.0
+var _boss_flash: float = 0.0
 var _boss_lag: float = 1.0
 var _boss_shown: float = 0.0
 var _hurt: float = 0.0
@@ -84,12 +88,29 @@ func _process(delta: float) -> void:
 		_echo_level = run.echo_level()
 		if is_instance_valid(run.boss):
 			var boss_ratio := run.boss.health / run.boss.max_health
+			if ui.cinema.playing:
+				boss_ratio = 0.0 # se llena al terminar la presentación
+			# Daño acumulado de la racha, como contador junto al nombre.
+			var lost := _boss_health - run.boss.health
+			if lost > 0.5 and _boss_health > 0.0:
+				_boss_hits += lost
+				_boss_hits_left = 1.6
+				_boss_flash = minf(0.7, _boss_flash + 0.25)
+			_boss_health = run.boss.health
+			_boss_hits_left -= delta
+			if _boss_hits_left <= 0.0:
+				_boss_hits = 0.0
+			_boss_flash = maxf(0.0, _boss_flash - delta * 4.0)
 			_boss_shown = move_toward(_boss_shown, boss_ratio, delta * (0.9 if boss_ratio > _boss_shown else 5.0))
 			_boss_lag = maxf(_boss_shown, move_toward(_boss_lag, _boss_shown, delta * 0.18))
 		else:
 			_boss_shown = 0.0
 			_boss_lag = 0.0
-	queue_redraw()
+			_boss_health = 0.0
+			_boss_hits = 0.0
+	# Repintar texto cuesta: fuera de Alto, 30 veces por segundo bastan.
+	if Settings.tier == Settings.HIGH or Engine.get_process_frames() % 2 == 0:
+		queue_redraw()
 
 
 # --- Piezas -----------------------------------------------------------------------------------------
@@ -306,14 +327,37 @@ func _draw_run() -> void:
 		draw_rect(area.grow(3), Color(color, 0.12 + 0.2 * pulse))
 	_bar(area, run.echo / 100.0, 0.0, color.lerp(Color.WHITE, _echo_pop), 4)
 	_text(Vector2(size.x * 0.5, 24), "Eco: %s" % RunDirector.ECHO_NAMES[run.echo_level()], color, 0.5)
-	if is_instance_valid(run.boss) and _boss_lag > 0.0:
-		var boss := Rect2(size.x * 0.5 - 110, 34, 220, 10)
-		var shade: Color = [Color("#7dc05a"), Color("#e0a83c"), Color("#ff4a5e")][clampi(run.boss.phase - 1, 0, 2)]
-		_bar(boss, _boss_shown, _boss_lag, shade)
-		for mark: float in [0.7, 0.35]:
-			draw_rect(Rect2(boss.position + Vector2(roundf(220.0 * mark), -2), Vector2(2, 13)), UiKit.INK)
-			draw_rect(Rect2(boss.position + Vector2(roundf(220.0 * mark), -1), Vector2(1, 11)), Color("#fff2dc"))
-		_text(Vector2(size.x * 0.5, 43), "Coloso de Musgo", Color("#ffe0b0"), 0.5)
+	if is_instance_valid(run.boss) and run.boss.is_alive() and not ui.cinema.playing:
+		_draw_boss(run.boss, run.biome.boss_name)
+
+
+## Barra grande de jefe: abajo en PC, arriba en el móvil para no quedar bajo los pulgares.
+func _draw_boss(boss: Boss, title: String) -> void:
+	var wide := 300.0 if not TouchControls.active else 240.0
+	var top := 219.0 if not TouchControls.active else 46.0
+	var area := Rect2(roundf((size.x - wide) * 0.5), top, wide, 9)
+	var tone: Color = [Color("#b3202f"), Color("#d2442a"), Color("#ff3a4e")][clampi(boss.phase - 1, 0, 2)]
+	if boss.phase == 3:
+		tone = tone.lerp(Color("#ff9a6a"), 0.25 + 0.25 * sin(_time * 7.0))
+	tone = tone.lerp(Color.WHITE, clampf(_boss_flash, 0.0, 0.7))
+	# Marco dorado con remates.
+	draw_rect(area.grow(3), Color(UiKit.INK, 0.85))
+	draw_rect(area.grow(2), Color("#8a5a1c"))
+	draw_rect(area.grow(1), Color("#e0b45c"), false, 1.0)
+	_bar(area, _boss_shown, _boss_lag, tone)
+	for side: float in [-1.0, 1.0]:
+		var tip := Vector2(area.get_center().x + side * (wide * 0.5 + 5.0), area.get_center().y)
+		draw_colored_polygon([tip + Vector2(-6, 0), tip + Vector2(0, -6), tip + Vector2(6, 0), tip + Vector2(0, 6)], UiKit.INK)
+		draw_colored_polygon([tip + Vector2(-4, 0), tip + Vector2(0, -4), tip + Vector2(4, 0), tip + Vector2(0, 4)], Color("#e0b45c"))
+	for mark: float in Boss.PHASES:
+		draw_rect(Rect2(area.position + Vector2(roundf(wide * mark) - 1, 0), Vector2(1, 9)), UiKit.INK)
+		draw_rect(Rect2(area.position + Vector2(roundf(wide * mark), 0), Vector2(1, 9)), Color("#ffe9b8"))
+	# Guardia: al vaciarla queda aturdido.
+	draw_rect(Rect2(area.position + Vector2(0, 13), Vector2(wide, 2)), UiKit.INK)
+	draw_rect(Rect2(area.position + Vector2(0, 13), Vector2(roundf(wide * boss.poise), 2)), Color("#ffd45e") if boss.state != Enemy.State.STUN else Color("#8ff5e4"))
+	_text(area.position + Vector2(0, -5), title, Color("#fff0d0"), 0.0, true)
+	if _boss_hits > 0.0:
+		_text(Vector2(area.end.x, area.position.y - 5), str(roundi(_boss_hits)), Color(Color("#ffe27a"), clampf(_boss_hits_left * 2.0, 0.0, 1.0)), 1.0, true)
 
 
 ## Estado de la sala: barras de señal y cuántos hay dentro.

@@ -6,9 +6,9 @@ extends Node2D
 signal map_changed(map: GameMap)
 signal travel_started(map_id: StringName)
 
-const MAPS: Dictionary[StringName, Array] = {
-	&"hub": [preload("res://world/maps/hub.tscn"), preload("res://world/maps/hub_props.tscn")],
-	&"grove": [preload("res://world/maps/whispering_grove.tscn"), preload("res://world/maps/whispering_grove_props.tscn")],
+## Escena del mapa; la de sus objetos se llama igual con «_props». Se cargan al viajar: en un celular no caben todos a la vez.
+const MAPS: Dictionary[StringName, String] = {
+	&"hub": "res://world/maps/hub", &"grove": "res://world/maps/whispering_grove", &"cinder": "res://world/maps/cinder_moor", &"dunes": "res://world/maps/lost_dunes",
 }
 const TRAVEL_TIME: float = 2.2
 
@@ -16,6 +16,9 @@ const TRAVEL_TIME: float = 2.2
 static var start_map: StringName = &"grove"
 
 var map: GameMap
+## Lo que el líder tiene marcado en el Portal: { map, difficulty }. Lo ve todo el escuadrón.
+var choice: Dictionary = { "map": &"grove", "difficulty": 0 }
+signal choice_changed
 var props: Node2D
 var _traveling: bool = false
 
@@ -44,16 +47,16 @@ func in_hub() -> bool:
 
 
 ## Servidor: cuenta atrás visible, y todo el grupo cruza a la vez.
-func travel(id: StringName) -> void:
+func travel(id: StringName, difficulty: int = 0) -> void:
 	if _traveling or not multiplayer.is_server() or not MAPS.has(id):
 		return
 	_traveling = true
-	_announce.rpc(id)
+	_announce.rpc(id, difficulty)
 	await get_tree().create_timer(TRAVEL_TIME).timeout
 	if not is_inside_tree():
 		return
 	enemies.clear()
-	_load_map.rpc(id)
+	_load_map.rpc(id, difficulty)
 	var index := 0
 	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
 		var at := spawn_point(index)
@@ -68,13 +71,27 @@ func spawn_point(index: int) -> Vector2:
 
 ## Solo el líder (el anfitrión) abre el Portal del Velo.
 @rpc("any_peer", "call_local", "reliable")
-func request_travel(id: StringName) -> void:
+func request_travel(id: StringName, difficulty: int) -> void:
 	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == 1:
-		travel(id)
+		travel(id, difficulty)
+
+
+## El líder cambia de incursión o dificultad: todos lo ven en su Portal antes de cruzar.
+func choose(id: StringName, difficulty: int) -> void:
+	if multiplayer.is_server():
+		_show_choice.rpc(id, difficulty)
 
 
 @rpc("authority", "call_local", "reliable")
-func _announce(id: StringName) -> void:
+func _show_choice(id: StringName, difficulty: int) -> void:
+	if Biomes.ALL.has(id):
+		choice = { "map": id, "difficulty": clampi(difficulty, 0, Biomes.DIFFICULTIES.size() - 1) }
+		choice_changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
+func _announce(id: StringName, difficulty: int) -> void:
+	_show_choice(id, difficulty)
 	travel_started.emit(id)
 	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
 		Fx.pulse(player, PulseFx.Kind.GLYPH, player.global_position, 34.0, Color("#b9a4ff"), TRAVEL_TIME, player, true)
@@ -86,17 +103,18 @@ func _announce(id: StringName) -> void:
 func _request_map() -> void:
 	if multiplayer.is_server():
 		var peer := multiplayer.get_remote_sender_id()
-		_load_map.rpc_id(peer, map.map_id)
+		_load_map.rpc_id(peer, map.map_id, run.difficulty)
+		_show_choice.rpc_id(peer, choice.map, choice.difficulty)
 		run.send_to(peer)
 
 
 @rpc("authority", "call_local", "reliable")
-func _load_map(id: StringName) -> void:
+func _load_map(id: StringName, difficulty: int) -> void:
 	if MAPS.has(id) and (map == null or map.map_id != id or multiplayer.is_server()):
-		_apply_map(id)
+		_apply_map(id, difficulty)
 
 
-func _apply_map(id: StringName) -> void:
+func _apply_map(id: StringName, difficulty: int = 0) -> void:
 	if map != null:
 		map.queue_free()
 		props.queue_free()
@@ -106,9 +124,9 @@ func _apply_map(id: StringName) -> void:
 		# Lo viejo sale del árbol ya: dos mapas a la vez mezclarían sus muros.
 		remove_child(map)
 		$Entities.remove_child(props)
-	map = MAPS[id][0].instantiate()
+	map = (load(MAPS[id] + ".tscn") as PackedScene).instantiate()
 	map.name = "Map"
-	props = MAPS[id][1].instantiate()
+	props = (load(MAPS[id] + "_props.tscn") as PackedScene).instantiate()
 	props.name = "Props"
 	add_child(map)
 	move_child(map, 0)
@@ -117,7 +135,7 @@ func _apply_map(id: StringName) -> void:
 	$Entities/Dummy2.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(-34, 40)
 	$Entities/Dummy3.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(34, 40)
 	nav.clear()
-	run.setup(map)
+	run.setup(map, difficulty)
 	var player := PlayerController.local(self)
 	if player != null:
 		map.limit_camera(player.camera)

@@ -10,21 +10,32 @@ const FADED: float = 0.38
 @export var map_id: StringName = &"grove"
 @export var music: StringName = &"grove"
 @export var peaceful: bool = false
+## Suelo peligroso: &"lava" quema a quien la pisa; &"quicksand" frena y arrastra hacia el centro de `pits` (x, y, radio).
+@export var hazard: StringName = &""
+@export var hazard_mask: Texture2D
+@export var pits: Array[Vector3] = []
 @export var landmarks: Dictionary[StringName, Vector2] = {}
 
-var _tall: Array[Node2D] = []
+var _tall: Array[WorldProp] = []
+var _blocks: Array[Block] = []
+var _shown: Array[Block] = []
+var _seen: Vector2 = Vector2.INF
+var _sun_step: int = 0
 var _soft: Array[WorldProp] = []
 var _ground: Image
+var _danger: Image
 var _brush_left: float = 0.0
 var _gust: float = 0.0
-var _sun_left: float = 0.0
 
 
 func _ready() -> void:
 	# Los objetos entran al árbol después que el mapa.
-	_collect_tall.call_deferred()
+	_collect.call_deferred()
 	add_to_group(&"game_map")
 	WorldProp.breaking = not peaceful
+	for node in get_children():
+		if node is GPUParticles2D:
+			node.amount = maxi(6, int(node.amount * Settings.density))
 	Sfx.music(music)
 
 
@@ -36,7 +47,7 @@ func limit_camera(camera: Camera2D) -> void:
 
 
 func title() -> String:
-	return "La Raíz Flotante" if map_id == &"hub" else "Arboleda Susurrante"
+	return Biomes.title(map_id)
 
 
 ## ¿Hierba o barro bajo los pies? Lo lee de la propia imagen del suelo (pasiva del Micélido).
@@ -55,7 +66,46 @@ static func is_living_ground(context: Node, at: Vector2) -> bool:
 	return (color.g > color.r * 1.12 and color.g >= color.b * 0.92) or color.r > color.b * 0.96
 
 
+static func of(context: Node) -> GameMap:
+	return context.get_tree().get_first_node_in_group(&"game_map") as GameMap
+
+
+## Qué suelo peligroso hay en un punto; "" si ninguno. La máscara guarda una muestra cada 4 píxeles.
+static func hazard_at(context: Node, at: Vector2) -> StringName:
+	var map := GameMap.of(context)
+	if map == null or map.hazard == &"":
+		return &""
+	if map._danger == null:
+		map._danger = map.hazard_mask.get_image()
+	var pixel := Vector2i((at - map.bounds.position) / 4.0)
+	if not Rect2i(Vector2i.ZERO, map._danger.get_size()).has_point(pixel):
+		return &""
+	return map.hazard if map._danger.get_pixelv(pixel).a > 0.5 else &""
+
+
+## Tirón de las arenas movedizas: más fuerte cuanto más cerca del centro.
+static func undertow(context: Node, at: Vector2) -> Vector2:
+	var map := GameMap.of(context)
+	if map != null:
+		for pit in map.pits:
+			var gap := Vector2(pit.x, pit.y) - at
+			var depth := 1.0 - (gap * Vector2(1.0, 1.45)).length() / pit.z
+			if depth > 0.0:
+				return gap.normalized() * minf(16.0 + 26.0 * depth, gap.length() * 6.0)
+	for whirl: SandWhirl in context.get_tree().get_nodes_in_group(SandWhirl.GROUP):
+		return whirl.pull(at)
+	return Vector2.ZERO
+
+
 func _process(delta: float) -> void:
+	# El polvo y las brasas del aire acompañan a la cámara.
+	var air := get_node_or_null(^"Air") as Node2D
+	var camera := get_viewport().get_camera_2d()
+	if air != null and camera != null:
+		air.global_position = camera.get_screen_center_position().round()
+	var heat := get_node_or_null(^"Heat") as Node2D
+	if heat != null:
+		heat.modulate.a = 0.30 + 0.12 * sin(Time.get_ticks_msec() * 0.0021)
 	_brush_left -= delta
 	if _brush_left <= 0.0:
 		_brush_left = 0.06
@@ -63,28 +113,93 @@ func _process(delta: float) -> void:
 	_gust += delta * (1.1 + absf(WeatherManager.wind) * 5.0)
 	WorldProp.SWAY.set_shader_parameter(&"wind", WeatherManager.wind)
 	WorldProp.SWAY.set_shader_parameter(&"clock", _gust)
-	# El sol se mueve despacio: basta repintar las sombras de vez en cuando.
-	_sun_left -= delta
-	if _sun_left <= 0.0:
-		_sun_left = 5.0
-		get_tree().call_group(WorldProp.SHADED_GROUP, &"queue_redraw")
+	_cull(camera)
+	# El sol se mueve despacio: se repintan las sombras a la vista, un bloque por cuadro.
+	if not _shown.is_empty():
+		_sun_step = (_sun_step + 1) % maxi(300, _shown.size())
+		if _sun_step < _shown.size():
+			for prop in _shown[_sun_step].props:
+				if is_instance_valid(prop):
+					prop.queue_redraw()
 	var focus := _local_player_position()
-	for prop: Node2D in _tall:
+	for prop in _tall:
 		if not is_instance_valid(prop):
 			continue
-		var offset := focus - prop.global_position
+		var offset := focus - prop.position
 		var hides := absf(offset.x) < 30.0 and offset.y < 0.0 and offset.y > -95.0
 		var target := FADED if hides else 1.0
 		if prop.modulate.a != target:
 			prop.modulate.a = move_toward(prop.modulate.a, target, delta * 4.0)
 
 
-func _collect_tall() -> void:
-	_tall.assign(get_tree().get_nodes_in_group(WorldProp.TALL_GROUP).filter(func(node: Node) -> bool: return not node.is_queued_for_deletion()))
-	for node in get_tree().get_nodes_in_group(WorldProp.REACTIVE_GROUP):
-		var prop := node as WorldProp
-		if not prop.is_queued_for_deletion() and prop.kind not in WorldProp.BREAKABLE:
-			_soft.append(prop)
+# --- Solo cuenta lo que se ve -------------------------------------------------------------------------
+# Un mapa tiene más de mil objetos y en pantalla caben unos cien. Se reparten en bloques y los que quedan fuera se
+# ocultan: ni se ordenan por profundidad, ni animan su luz, ni se comprueban. No cambia nada de lo que se ve.
+
+const BLOCK: float = 128.0
+const MARGIN: float = 48.0
+
+class Block:
+	var area: Rect2
+	var props: Array[WorldProp] = []
+	var shown: bool = true
+
+
+func _collect() -> void:
+	var table: Dictionary[Vector2i, Block] = {}
+	for prop: WorldProp in get_tree().get_nodes_in_group(WorldProp.GROUP):
+		if prop.is_queued_for_deletion():
+			continue
+		var cell := Vector2i((prop.global_position / BLOCK).floor())
+		if not table.has(cell):
+			table[cell] = Block.new()
+			table[cell].area = prop.extent()
+		table[cell].area = table[cell].area.merge(prop.extent())
+		table[cell].props.append(prop)
+	_blocks.assign(table.values())
+	_seen = Vector2.INF
+
+
+func _cull(camera: Camera2D) -> void:
+	if camera == null or _blocks.is_empty():
+		return
+	var center := camera.get_screen_center_position()
+	if center.distance_squared_to(_seen) < 144.0:
+		return
+	_seen = center
+	var view := Rect2(center - get_viewport_rect().size * 0.5, get_viewport_rect().size).grow(MARGIN)
+	var changed := false
+	for block in _blocks:
+		var on := view.intersects(block.area)
+		if on != block.shown:
+			block.shown = on
+			changed = true
+			for prop in block.props:
+				if is_instance_valid(prop):
+					prop.reveal(on)
+	if not changed and not _shown.is_empty():
+		return
+	_shown.clear()
+	_tall.clear()
+	_soft.clear()
+	for block in _blocks:
+		if not block.shown:
+			continue
+		_shown.append(block)
+		for prop in block.props:
+			if not is_instance_valid(prop):
+				continue
+			if prop.is_tall():
+				_tall.append(prop)
+			if prop.is_soft():
+				_soft.append(prop)
+
+
+## Un golpe mece las plantas que alcanza.
+func ruffle(attack: TelegraphedAttack) -> void:
+	for prop in _soft:
+		if is_instance_valid(prop):
+			prop.react_to(attack)
 
 
 ## Quien pasa por un arbusto lo aparta.
@@ -95,7 +210,9 @@ func _brush() -> void:
 			if body == null or body.velocity.length_squared() < 900.0:
 				continue
 			for prop in _soft:
-				var gap := prop.global_position - body.global_position
+				if not is_instance_valid(prop):
+					continue
+				var gap := prop.position - body.global_position
 				if absf(gap.x) < 14.0 and absf(gap.y) < 9.0:
 					prop.nudge(signf(body.velocity.x if absf(body.velocity.x) > 8.0 else gap.x) * 1.1)
 

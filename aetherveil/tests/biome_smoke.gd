@@ -1,0 +1,226 @@
+extends Node
+## Una incursión nueva: suelo peligroso, enemigos con mecánica propia, dificultad, presentación del jefe, fases y victoria.
+##   godot --headless --fixed-fps 60 --path . res://tests/biome_smoke.tscn -- --no-save --biome=dunes
+
+const W := WeatherManager.WeatherType
+var main: Main
+var me: PlayerController
+var run: RunDirector
+var biome: StringName = &"cinder"
+var fails: int = 0
+
+
+func _ready() -> void:
+	get_tree().create_timer(200.0).timeout.connect(func() -> void:
+		check(false, "tiempo agotado")
+		get_tree().quit(1))
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--biome="):
+			biome = StringName(arg.trim_prefix("--biome="))
+	main = preload("res://main.tscn").instantiate()
+	add_child(main)
+	await wait(0.2)
+	main._host(&"hub")
+	await wait(0.6)
+	me = PlayerController.local(self)
+	run = main.arena.run
+	await _travel()
+	await _ground()
+	await _foes()
+	await _boss()
+	_quality()
+	get_tree().quit(1 if fails > 0 else 0)
+
+
+func _travel() -> void:
+	check(not Biomes.unlocked(biome, PlayerProfile.new()), "%s está cerrada al empezar" % biome)
+	SaveManager.profile.cleared[&"grove"] = 1
+	check(Biomes.unlocked(biome, SaveManager.profile) and not Biomes.unlocked(&"sunken", SaveManager.profile), "vencer la Arboleda la abre; la última sigue «próximamente»")
+	main.ui.open_service(&"portal", null)
+	await wait(0.2)
+	main.arena.choose(biome, 2)
+	await wait(0.2)
+	check(main.arena.choice == { "map": biome, "difficulty": 2 } and main.ui.busy(), "la elección llega al selector")
+	var go: Button = main.ui._window.find_children("*", "Button", true, false).filter(func(node: Button) -> bool: return node.text == "Cruzar con todo el escuadrón")[0]
+	go.pressed.emit()
+	await until(func() -> bool: return main.arena.map.map_id == biome, "el portal lleva a %s" % biome)
+	run.spawning = false
+	await wait(0.6)
+	check(run.difficulty == 2 and run.biome.boss == Biomes.ALL[biome].boss, "en Cataclismo y con su jefe")
+	check(WeatherManager.current in [W.ASHFALL if biome == &"cinder" else W.SANDSTORM, W.CLEAR], "clima propio (%s)" % WeatherManager.profile.display_name)
+	main.arena.enemies.difficulty = 0
+	var soft := main.arena.enemies.spawn_enemy(&"sporeling", Vector2(0, -60))
+	main.arena.enemies.difficulty = 2
+	var hard := main.arena.enemies.spawn_enemy(&"sporeling", Vector2(20, -60))
+	check(hard.max_health > soft.max_health * 2.0 and hard.damage_scale > soft.damage_scale * 1.5, "Cataclismo: más vida y daño (%d frente a %d)" % [hard.max_health, soft.max_health])
+	main.arena.enemies.difficulty = 0
+	var found := {}
+	for i in 300:
+		var item := LootManager.roll_item(1, 5, 0, 0.0, run.biome.set)
+		found[item.data().set_id] = found.get(item.data().set_id, 0) + 1
+	check(found.get(run.biome.set, 0) > 120, "el botín favorece su conjunto %s" % found)
+	_wipe()
+
+
+func _ground() -> void:
+	var map := main.arena.map
+	if biome == &"cinder":
+		var at := Vector2.INF
+		for i in 60000:
+			var spot := Vector2(randf_range(-500, 500), randf_range(-380, 60))
+			if GameMap.hazard_at(self, spot) == &"lava" and NavGrid.of(self).is_open(spot):
+				at = spot
+				break
+		check(at != Vector2.INF, "hay lava en la zona transitable (%s)" % at)
+		me.server_teleport(at)
+		me.health = me.max_health()
+		await wait(0.05)
+		me._iframes_left = 0.0
+		await until(func() -> bool: return me.health < me.max_health(), "pisar la lava quema", 2.0)
+		me.server_teleport(map.landmarks[&"camp"])
+		await wait(0.2)
+		me.health = me.max_health()
+		await wait(1.2)
+		check(me.health == me.max_health(), "y fuera de ella no")
+	else:
+		var pit: Vector3 = map.pits[4]
+		var middle := Vector2(pit.x, pit.y)
+		var from := middle + Vector2(pit.z * 0.7, 0)
+		me.server_teleport(from)
+		await wait(0.6)
+		check(GameMap.hazard_at(self, from) == &"quicksand" and me.global_position.distance_to(middle) < from.distance_to(middle) - 5.0, "las arenas movedizas tragan hacia el centro (%.0f → %.0f)" % [from.distance_to(middle), me.global_position.distance_to(middle)])
+	me.server_teleport(Vector2.ZERO)
+	await wait(0.2)
+
+
+func _hit(foe: Enemy, from: Vector2, damage: float = 20.0) -> float:
+	var hit := HitInfo.new()
+	hit.damage = damage
+	hit.origin = foe.global_position + from
+	var before := foe.health
+	foe.receive_hit(hit)
+	return before - foe.health
+
+
+func _foes() -> void:
+	if biome == &"cinder":
+		var guard := spawn(&"bronze_guard", Vector2(60, 0))
+		await wait(0.7)
+		guard.set_physics_process(false)
+		guard.state = Enemy.State.CHASE
+		guard.facing = Vector2.LEFT
+		var front := _hit(guard, Vector2(-20, 0))
+		var back := _hit(guard, Vector2(20, 0))
+		check(front < 4.0 and back > 14.0, "el escudo para de frente y no por la espalda (%.1f / %.1f)" % [front, back])
+		guard.queue_free()
+		var golem := spawn(&"magma_golem", Vector2(30, 0))
+		await wait(0.7)
+		golem.set_physics_process(false)
+		me.health = me.max_health()
+		me._iframes_left = 0.0
+		golem._die(Vector2.ZERO)
+		await until(func() -> bool: return me.health < me.max_health(), "el Gólem de Magma estalla al morir", 2.0)
+	else:
+		var worm := spawn(&"sand_worm", Vector2(110, 0))
+		await until(func() -> bool: return worm.state == Enemy.State.CHASE, "el gusano llega enterrado", 2.0)
+		check(worm.buried() and worm.collision_layer == 0 and _hit(worm, Vector2(-20, 0)) == 0.0, "bajo tierra no recibe daño")
+		await until(func() -> bool: return worm.state == Enemy.State.WINDUP, "sale para morder", 8.0)
+		check(not worm.buried() and worm.collision_layer != 0 and _hit(worm, Vector2(-20, 0)) > 5.0, "y entonces sí")
+	_wipe()
+	await wait(1.8)
+
+
+func _boss() -> void:
+	run.spawning = true
+	run.open_gate()
+	me.server_teleport(Vector2(0, -600))
+	await until(func() -> bool: return run.boss != null, "aparece el jefe")
+	var boss := run.boss
+	await wait(1.5)
+	check(main.ui.cinema.playing and me.camera.top_level and not me.input_enabled and me.is_invulnerable(), "presentación: cámara en el jefe y jugador a salvo")
+	check(_hit(boss, Vector2.DOWN) == 0.0, "el jefe tampoco recibe golpes")
+	await until(func() -> bool: return not main.ui.cinema.playing, "termina sola", 6.0)
+	await wait(1.0)
+	check(not me.camera.top_level and me.camera.global_position.distance_to(me.global_position) < 40.0 and me.input_enabled, "la cámara y el control vuelven")
+	check(main.ui.hud._boss_shown > 0.9, "la barra del jefe se llena")
+	var kinds := {}
+	main.arena.get_node(^"FxLayer").child_entered_tree.connect(func(node: Node) -> void:
+		if node is TelegraphedAttack:
+			kinds["anillo" if node.params.inner > 0.0 else String(node.params.fx)] = true
+		elif node is SandWhirl:
+			kinds["remolino"] = true)
+	for step: Array in [[0.9, 1], [0.6, 2], [0.3, 3]]:
+		boss.health = boss.max_health * step[0]
+		for i in 90:
+			me.health = me.max_health()
+			if boss.state == Enemy.State.BURROW:
+				kinds["zambullida"] = true
+			await wait(0.12)
+			if me.global_position.distance_to(RunDirector.BOSS_AT) > 150.0:
+				me.server_teleport(Vector2(0, -620))
+		check(boss.phase == step[1], "fase %d al %d%%" % [step[1], step[0] * 100])
+	var wanted: Array = ["anillo", "magma", "lava_wave", "geyser"] if biome == &"cinder" else ["sand_burst", "sand", "remolino", "zambullida"]
+	check(wanted.all(func(kind: String) -> bool: return kinds.has(kind)), "usa todos sus ataques %s" % [kinds.keys()])
+	check(boss.global_position.distance_to(RunDirector.BOSS_AT) < 190.0, "no sale de su arena")
+	# Un anillo no hiere en el hueco.
+	var ring := TelegraphParams.new()
+	ring.radius = 80.0
+	ring.inner = 50.0
+	ring.windup = 5.0
+	ring.position = me.global_position + Vector2(20, 0)
+	var attack := TelegraphedAttack.spawn(self, ring)
+	await get_tree().physics_frame
+	check(me not in attack._find_targets(), "el hueco del anillo es seguro")
+	attack.params.inner = 5.0
+	check(me in attack._find_targets(), "y su franja no")
+	attack.queue_free()
+	boss._die(Vector2.ZERO)
+	await wait(1.0)
+	check(run.won and SaveManager.profile.cleared.get(biome, 0) == 3, "victoria en Cataclismo registrada")
+	var copy := PlayerProfile.new()
+	copy.load_dict(JSON.parse_string(JSON.stringify(SaveManager.profile.to_dict())))
+	check(copy.cleared.get(biome, 0) == 3, "y se guarda")
+	main.arena.travel(&"hub")
+	await until(func() -> bool: return main.arena.in_hub(), "vuelta al hub")
+	await wait(0.4)
+	check(WeatherManager.current not in [W.SANDSTORM, W.ASHFALL], "el hub no hereda su clima")
+
+
+func _quality() -> void:
+	var rain: GPUParticles2D = main.arena.get_node(^"WeatherController/Emitters/Rain")
+	var amounts: Array[int] = []
+	for id: StringName in [&"low", &"medium", &"high"]:
+		Settings.set_quality(id, false)
+		amounts.append(rain.amount)
+	check(amounts[0] < amounts[1] and amounts[1] < amounts[2], "gráficos Bajo, Medio y Alto %s" % [amounts])
+	Settings.set_quality(&"auto", false)
+	check(Settings.quality == &"auto" and Settings.tier >= 0, "y Predeterminado elige solo (%d)" % Settings.tier)
+
+
+func _wipe() -> void:
+	for node in main.arena.get_node(^"Entities/Enemies").get_children():
+		node.queue_free()
+
+
+func spawn(kind: StringName, offset: Vector2) -> Enemy:
+	return main.arena.enemies.spawn_enemy(kind, me.global_position + offset)
+
+
+func wait(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+
+
+func until(condition: Callable, what: String, limit: float = 8.0) -> void:
+	var left := limit
+	while not condition.call():
+		left -= get_process_delta_time()
+		if left < 0.0:
+			check(false, what)
+			return
+		await get_tree().process_frame
+	check(true, what)
+
+
+func check(ok: bool, what: String) -> void:
+	print("  %s  %s" % ["OK   " if ok else "FALLA", what])
+	fails += 0 if ok else 1

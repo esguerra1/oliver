@@ -5,15 +5,32 @@ const PATH: String = "user://settings.cfg"
 
 var music: float = 0.8
 var effects: float = 0.8
-## Menos partículas y menos lluvia: para celulares modestos. Se activa solo si el juego va lento.
-var light: bool = false
+## Calidad gráfica. &"auto" (predeterminado) mira el aparato y, si va lento, baja solo un escalón; las otras tres se respetan
+## siempre. Cambia cuántas partículas, gotas y restos hay y cada cuánto se repinta el panel; el arte es el mismo en todas.
+const QUALITIES: Dictionary[StringName, String] = { &"auto": "Predeterminado", &"low": "Bajo", &"medium": "Medio", &"high": "Alto" }
+const LOW: int = 0
+const MEDIUM: int = 1
+const HIGH: int = 2
+var quality: StringName = &"auto"
+## Nivel en uso: LOW, MEDIUM o HIGH.
+var tier: int = HIGH
+var light: bool:
+	get:
+		return tier == LOW
+## Cantidad de partículas, de 0 a 1.
+var density: float:
+	get:
+		return [0.35, 0.7, 1.0][tier]
 ## Opacidad de los controles táctiles.
 var controls: float = 1.0
 var haptics: bool = true
 
 var _slow_time: float = 0.0
 
-signal light_changed(on: bool)
+## Lo que se aprendió de este aparato en modo automático; -1 = aún nada.
+var _learned: int = -1
+
+signal quality_changed(tier: int, by_itself: bool)
 
 
 func _enter_tree() -> void:
@@ -30,7 +47,8 @@ func _enter_tree() -> void:
 	set_effects(file.get_value("audio", "effects", effects), false)
 	set_shake(file.get_value("access", "shake", 1.0), false)
 	set_flashes(file.get_value("access", "flashes", true), false)
-	set_light(file.get_value("video", "light", false), false)
+	_learned = file.get_value("video", "learned", LOW if file.get_value("video", "light", false) else -1)
+	set_quality(StringName(str(file.get_value("video", "quality", "auto"))), false)
 	controls = clampf(file.get_value("touch", "opacity", 1.0), 0.2, 1.0)
 	haptics = file.get_value("touch", "haptics", true)
 
@@ -74,21 +92,51 @@ func buzz(milliseconds: int) -> void:
 		Input.vibrate_handheld(milliseconds)
 
 
-func set_light(value: bool, store: bool = true) -> void:
-	if value != light:
-		light = value
-		light_changed.emit(value)
+func set_quality(value: StringName, store: bool = true) -> void:
+	quality = value if QUALITIES.has(value) else &"auto"
+	_set_tier(_guess() if quality == &"auto" else [&"low", &"medium", &"high"].find(quality), false)
 	_store(store)
 
 
-## Solo en partida y con pantalla táctil: 6 segundos por debajo de 32 fps bastan para aligerar.
+func _set_tier(value: int, by_itself: bool) -> void:
+	if value == tier:
+		return
+	tier = value
+	quality_changed.emit(tier, by_itself)
+
+
+## Punto de partida según el aparato: memoria y núcleos en la web, pantalla táctil o no.
+func _guess() -> int:
+	if _learned >= 0:
+		return _learned
+	if not DisplayServer.is_touchscreen_available():
+		return HIGH
+	if OS.has_feature("web"):
+		var memory := float(JavaScriptBridge.eval("navigator.deviceMemory || 4", true))
+		var cores := float(JavaScriptBridge.eval("navigator.hardwareConcurrency || 4", true))
+		return LOW if memory <= 3.0 or cores <= 4.0 and memory < 4.0 else MEDIUM
+	return MEDIUM
+
+
+## La última visita acabó en un cierre inesperado: en automático se empieza con lo más ligero.
+func learn_low() -> void:
+	_learned = LOW
+	if quality == &"auto":
+		_set_tier(LOW, true)
+	_store(true)
+
+
+## En automático y en partida: 6 segundos por debajo de 32 fps bastan para bajar un escalón.
 func _process(delta: float) -> void:
-	if light or not TouchControls.active or get_tree().get_node_count_in_group(&"players") == 0:
+	if light or quality != &"auto" or get_tree().get_node_count_in_group(&"players") == 0:
 		_slow_time = 0.0
 		return
 	_slow_time = _slow_time + delta if Engine.get_frames_per_second() < 32.0 else maxf(0.0, _slow_time - delta * 2.0)
 	if _slow_time > 6.0:
-		set_light(true)
+		_slow_time = 0.0
+		_learned = tier - 1
+		_set_tier(_learned, true)
+		_store(true)
 
 
 ## El oído es logarítmico: el deslizador va al cuadrado antes de pasar a decibelios.
@@ -104,7 +152,8 @@ func _store(really: bool) -> void:
 	var file := ConfigFile.new()
 	file.set_value("audio", "music", music)
 	file.set_value("audio", "effects", effects)
-	file.set_value("video", "light", light)
+	file.set_value("video", "quality", String(quality))
+	file.set_value("video", "learned", _learned)
 	file.set_value("touch", "opacity", controls)
 	file.set_value("touch", "haptics", haptics)
 	file.set_value("access", "shake", CameraShake.strength)
