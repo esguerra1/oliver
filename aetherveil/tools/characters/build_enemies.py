@@ -31,7 +31,8 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     sand='#a8743f #cf9d57 #ecc57e #fbe6b0 #7d5133', dune='#8f5f38 #b98549 #dcb06a #f3d79a #6a4430', hide='#6b3a3c #96584a #c4845c #e8b888 #47262e', gum='#8a2f45 #c04d5c #e98580 #ffc9b4 #561c34',
     chitin='#1f2a3c #2f4358 #4a6a7c #86b0b4 #141b2a', gold='#8a5a1c #c98f2c #f3c64e #fff1a8 #573716', linen='#8b7a66 #b5a487 #dbcdac #f7eed3 #62533f', spirit='#1c8f96 #35c4c0 #8ff0dc #eafff6 #125f6c',
     shade='#2a2140 #40315f #5f4a86 #8f78b8 #171226', night='#1d1a33 #2d2850 #453d74 #6f64a8 #100e20', red='#e0283c #ff4d4d #ff8a78 #ffe0d0 #7a1230', drop='#2f7fd0 #4fb0f0 #9be4ff #ffffff #1f4f96',
-    stone='#3b4150 #59616f #818a92 #b1b8b5 #232734', wing='#56408c #8566c4 #b99bea #e8d6ff #35265c').items()})
+    stone='#3b4150 #59616f #818a92 #b1b8b5 #232734', reef='#a83a5a #e0607a #ff9a92 #ffd6c0 #6b2446', scale='#12566a #1f8290 #46b8b4 #a6ecd8 #0c3a50', salt='#8fb6cc #c4e2ec #effbff #ffffff #5c84a4', jelly='#5a4fc0 #8a7cf0 #c0b4ff #f4eeff #3c3490', volt='#2aa8e0 #6fe2ff #d0fbff #ffffff #1a6cae', fin='#7a2f8a #b052b8 #e08ad8 #ffd0f4 #4c1c60',
+    wing='#56408c #8566c4 #b99bea #e8d6ff #35265c').items()})
 F.NAMES[:] = list(F.MAT)
 
 
@@ -625,6 +626,139 @@ def sand_djinn(R, y, clip, u):
         R.ell(hand, (3.6, 3.6, 3.6), y, 15 + s, 'spirit' if cr or hit else 'linen', 1.)
 
 
+def coral_sentinel(R, y, clip, u):
+    """Centinela de coral: un ídolo de piedra marina colonizado por el arrecife; cuatro orbes de rayo le orbitan."""
+    d = drive(clip, u)
+    a = u * TAU
+    st, cr, hit, fall = d['step'], max(d['crouch'], d['roar']), d['hit'], d['fall']
+    body = 24 + 1.8 * abs(sin(a)) * st + d['breath'] + 2 * cr - 4 * hit - 17 * fall
+    lean = 3 * st - 4 * cr + 6 * hit - 7 * d['hurt']
+    sway = 2.2 * sin(a) * st
+    for i, s in enumerate((1, -1)):
+        ph = a + (0 if s > 0 else math.pi)
+        foot = (s * (8 + 4 * fall), 3.6 + 4 * max(0, sin(ph)) * st, 6 * cos(ph) * st)
+        R.cap((s * 6 + sway, max(6, body - 7), 0), foot, 5.4, 5.4, y, 7 + i, 'stone', .1)
+        R.ell(B.add(foot, (0, 0, 1.6)), (6.4, 3.8, 7.2), y, 107 + i, 'scale', .3)
+    c = (sway, body + 7, lean * .6)
+    rune = lambda p, q, r: (np.abs(q - .1) < .09) | (np.abs(np.sin(p * 4)) < .12) & (q < .1)
+    R.ell(B.add(c, (0, -7, 0)), (10, 7, 8.6), y, 4, 'stone')
+    R.ell(c, (13.6, 14, 10.6), y, 3, ('stone', rune, 'volt'), .1)
+    R.ell(B.add(c, (0, 5, 9.4)), (5.4, 5.4, 2.6), y, 119, 'maw', .6)                      # un solo ojo
+    R.ell(B.add(c, (0, 5, 11.2)), (3.2, 3.2 - 1.4 * (clip == 'hurt'), 1.8), y, 120, 'volt', 2.4)
+    for i, (x, h, z, tx, ty) in enumerate(((-7, 12, -3, -15, 13), (6, 13, -4, 13, 16), (0, 14, -5, -1, 20), (-11, 6, -4, -20, 5), (11, 7, -4, 20, 7))):   # ramas de coral
+        k = 1 - .5 * fall
+        base = B.add(c, (x, h, z))
+        tip = B.add(base, (tx * .55 * k, ty * .72 * k, -2))
+        R.cap(base, tip, 3.6, 2.0, y, 121 + i, 'reef', .4, n=8)
+        for s in (-1, 1):
+            R.cap(B.add(base, (tx * .3 * k, ty * .4 * k, -1)), B.add(tip, (s * 4.6, 2.6, 0)), 2.1, 1.4, y, 121 + i, 'reef', .5, n=6)
+    for s in (-1, 1):                                                                       # brazos cortos de roca
+        sh = B.add(c, (s * 13, 2, 0))
+        hand = (s * (18 + 5 * cr - 4 * hit) + sway, max(5, body - 3 + 19 * cr - 2 * hit - 6 * fall), 5 + 10 * hit)
+        e, hand = F.bend(sh, hand, 9, 9, (s * 1., -.2, -.3))
+        R.cap(sh, e, 5, 4.2, y, 5 + s, 'stone', .3)
+        R.cap(e, hand, 4.4, 5.4, y, 5 + s, 'scale', .4)
+    if clip != 'death' or u < .5:
+        for i in range(4):                                                                  # orbes en cruz: se abren al atacar
+            t = a * .5 + i * TAU / 4 if clip in ('walk', 'idle') else i * TAU / 4
+            r = 21 + 3 * cr + 12 * hit
+            R.ell((r * cos(t), body + 6 + 2 * sin(a + i), r * sin(t)), (3.4 + .9 * cr,) * 3, y, 130 + i, 'volt', 2.2)
+
+
+def ether_medusa(R, y, clip, u):
+    """Medusa de éter: campana que se contrae para nadar por el aire y tentáculos con retraso."""
+    d = drive(clip, u)
+    a = u * TAU
+    cr, hit, fall = max(d['crouch'], d['roar']), d['hit'], d['fall']
+    beat = sin(a) if clip in ('walk', 'idle') else -cr + 1.2 * hit
+    h = 38 + 3.2 * sin(a - .8) + 5 * cr - 5 * hit - 27 * fall
+    lean = 5 * d['step'] - 5 * cr + 10 * hit - 9 * d['hurt']
+    wide, tall = 14.5 * (1 + .13 * beat), 11.5 * (1 - .15 * beat) * (1 - .4 * fall)
+    c = (0, h, lean * .5)
+    for i in range(9):                                                                      # tentáculos
+        t = i / 9 * TAU
+        px, pz = cos(t) * wide * .62, sin(t) * wide * .62
+        length = 27 if i % 3 else 33
+        for k in range(9):
+            q = k / 8
+            wave = 3.4 * sin(a - q * 4 + i * 1.7) * q
+            y_ = max(1.5, h - 3 - length * q * (1 - .35 * cr + .18 * hit))
+            out = 1 - .35 * q + .5 * cr * q + .9 * hit * q
+            R.ell((px * out + wave, y_, pz * out + lean * .5 - lean * .8 * q), (2.1 - 1.2 * q, 2.4, 2.1 - 1.2 * q), y, 40 + i, 'volt' if i % 3 == 0 else 'jelly', .2 + q)
+    for i in range(5):                                                                      # brazos centrales con volantes
+        t = i / 5 * TAU + .3
+        R.cap((cos(t) * 3.4, h - 2, sin(t) * 3.4 + lean * .4), (cos(t + a * .2) * 5 + 2 * sin(a + i), max(2, h - 19), sin(t) * 5 - lean * .3), 3.2, 1.2, y, 60 + i, 'fin', .4, n=8)
+    veins = lambda p, q, r: (np.abs(np.sin(np.arctan2(p, r) * 4)) < .20) & (q < .75)
+    R.ell(c, (wide, tall, wide), y, 3, ('jelly', veins, 'fin'), .4, keep=lambda p, q, r: q > -.42)
+    R.ell(B.add(c, (0, -tall * .34, 0)), (wide * 1.05, 2.8, wide * 1.05), y, 4, 'volt', .6)
+    R.ell(B.add(c, (0, tall * .12, wide * .5)), (5.4, 4.4, wide * .5), y, 101, 'volt', 1.0 + cr)   # núcleo que brilla
+    for s in (-1, 1):
+        R.ell(B.add(c, (s * 5.4, -1.4, wide * .86)), (1.7, 2.4, 1.4), y, 105, 'ink', 2.6)
+
+
+def leviathan(R, y, clip, u):
+    """Leviatán de Sal: serpiente marina que asoma medio cuerpo del agua, con lomos que siguen por detrás."""
+    d = drive(clip, u)
+    a = u * TAU
+    cr, hit, fall, ro = d['crouch'], d['hit'], d['fall'], d['roar']
+    swim = clip == 'walk'
+    for i in range(14):                                                                     # agua que hierve en la base
+        t = i / 14 * TAU + a * .25
+        r = 19 * (1 + .09 * sin(i * 2.3 + a))
+        R.ell((cos(t) * r, 1.4, sin(t) * r * .9), (5.6, 2.4 + 1.8 * sin(t * 2 + a) ** 2, 4.8), y, 90, 'aqua' if i % 2 else 'drop', -2.)
+    for j, (x, z, h) in enumerate(((-17, -15, 13), (16, -18, 11), (25, -5, 7))):             # lomos que asoman
+        k = (1 - .8 * fall) * (1 + .14 * sin(a + j * 1.6))
+        for i in range(9):
+            t = i / 8 * math.pi
+            p = (x + 8.5 * cos(t), h * sin(t) * k, z)
+            R.ell(p, (5.2, 4.8, 5.2), y, 91 + j, 'scale', -.4)
+            if 1 < i < 7:
+                R.cap(B.add(p, (0, 3, 0)), B.add(p, (0, 8, -1)), 1.8, .6, y, 95 + j, 'fin', .4, n=5)
+    length = 45 * (1 + .10 * hit - .08 * d['hurt'] + .10 * ro)
+    head_z = 25 * hit - 10 * cr - 7 * d['hurt'] - 5 * ro + 24 * fall + (5 if swim else 0)
+    drop = 1 - .84 * fall
+    pts, n = [], 13
+    for i in range(n):                                                                      # cuello en S
+        t = i / (n - 1)
+        s = t * t * (3 - 2 * t)
+        curve = 9 * sin(t * math.pi * 1.35 - .5) * (1 - .7 * hit) * drop
+        pts.append((2.6 * sin(a + t * 3) * (1 - hit) * (clip in ('walk', 'idle')), 1 + length * drop * (t - .26 * max(0, hit) * s), head_z * s - curve + 4))
+    belly = lambda p, q, r: np.abs(np.sin(q * 3.2)) < .34
+    for i, p in enumerate(pts):
+        t = i / (n - 1)
+        r = 11.4 * (1 - .30 * t)
+        R.ell(p, (r, 4.6, r * .96), y, 3 + i % 2, 'scale', .1 * i)
+        R.ell(B.add(p, (0, -.3, r * .44)), (r * .64, 3.8, r * .62), y, 20 + i % 2, ('salt', belly, 'scale'), .7)
+        if i > 1:                                                                          # cresta dorsal
+            R.cap(B.add(p, (0, 1, -r * .8)), B.add(p, (0, 5, -r * .8 - 9 * (1 - .4 * abs(t - .6)))), 2.4, .7, y, 40 + i, 'fin', .6, n=6)
+        if i % 3 == 1:                                                                     # costras de sal
+            for s in (-1, 1):
+                R.cap(B.add(p, (s * r * .8, 1, 0)), B.add(p, (s * (r * .8 + 5), 5, -1)), 2.3, .8, y, 60 + i, 'salt', .9, n=6)
+    top = pts[-1]
+    face = np.array((0, .10 - .45 * hit + .45 * ro + .15 * cr, 1.)); face /= np.linalg.norm(face)
+    up = np.array((0, face[2], -face[1]))
+    gape = 1.2 + 6.5 * hit + 6 * ro + 2.6 * cr
+    skull = B.add(B.add(top, up, 4), face, 2)
+    R.ell(skull, (9.8, 7.6, 10.4), y, 1, 'scale', .8)
+    snout = B.add(B.add(skull, face, 11), up, .6 + gape * .22)
+    R.cap(skull, snout, 7.2, 4.6, y, 1, 'scale', .9, n=8)
+    R.ell(B.add(snout, up, 1.8), (4.4, 2.2, 5.4), y, 101, 'salt', 1.4)
+    jaw = B.add(B.add(skull, face, 10), up, -3.4 - gape * .75)
+    R.cap(B.add(skull, up, -3), jaw, 5.6, 3.6, y, 102, 'scale', .7, n=8)
+    R.ell(B.add(B.add(skull, face, 7), up, -1.6 - gape * .25), (5, 1.4 + gape * .42, 6), y, 103, 'gum' if gape < 4 else 'volt', 1.2)
+    for s in (-1, 1):
+        for k in (0, 5, 9):
+            q = B.add(B.add(B.add(skull, face, 5 + k * .8), up, -.6), (s * (5.4 - k * .2), 0, 0))
+            R.cap(q, B.add(q, up, -3.6), 1.3, .5, y, 104, 'cream', 3., n=5)
+        R.ell(B.add(B.add(B.add(skull, face, 5.4), up, 3.4), (s * 6.2, 0, 0)), (2, 2, 2), y, 105, 'glow' if clip != 'death' else 'maw', 2.8)
+        fin = B.add(skull, (s * 8, 1, -2))                                                 # aletas de la cabeza en abanico
+        for k in range(4):
+            spread = (.7 + .5 * max(ro, cr)) * (1 - .5 * fall)
+            R.cap(fin, B.add(fin, (s * (13 - k) * spread, 11 - k * 7, -5)), 2.4, 1.0, y, 106, 'fin', .8, n=8)
+        R.cap(B.add(B.add(skull, up, 5), (s * 4, 0, -1)), B.add(B.add(skull, up, 17), (s * 9, 0, -10)), 3.0, .9, y, 107, 'salt', 1.2, n=9)
+    R.cap(B.add(skull, up, 6), B.add(B.add(skull, up, 15), face, 3), 2.8, .8, y, 108, 'salt', 1.4, n=8)
+
+
 def flame_pet(R, y, clip, u):
     """Brasita: una llama con cara que da brincos."""
     d = drive(clip, u)
@@ -669,6 +803,7 @@ ENEMIES = dict(
     magma_golem=(dressed(frost_golem, stone='basalt', ice='crust', aqua='lava'), 112, 88, .88), ember_salamander=(ember_salamander, 80, 60, .82),
     bronze_guard=(bronze_guard, 80, 69, .75), vulcanor=(vulcanor, 176, 142, 1.12),
     sand_worm=(worm(False), 96, 74, .92), dune_scorpion=(dune_scorpion, 96, 66, .82), sand_djinn=(sand_djinn, 80, 66, .80), dune_devourer=(worm(True), 176, 136, 1.95),
+    coral_sentinel=(coral_sentinel, 96, 76, .84), ether_medusa=(ether_medusa, 80, 66, .84), salt_leviathan=(leviathan, 192, 146, 1.85),
     pet_ember=(flame_pet, 48, 38, .62), pet_drop=(drop_pet, 48, 36, .56), pet_shade=(dressed(ether_moth, wing='night', fungus='shade', cream='shade', plum='night', mustard='night', glow='red', aqua='red'), 48, 38, .42),
     pet_moth=(ether_moth, 48, 38, .40), pet_spore=(sporeling, 48, 36, .42), pet_beast=(sapro_beast, 56, 42, .42))
 

@@ -80,5 +80,5 @@ func _spore_rain(amount: int) -> void:
 		var windup := 1.15 + i * 0.11
 		var params := _params(TelegraphParams.Shape.CIRCLE, windup, 17.0, { "radius": 30.0, "position": at, "fx": &"spore",
 				"element": &"spore", "damage_type": HitInfo.DamageType.ELEMENTAL, "color": Color("#ff6fae"), "small": true })
-		_tag = relay.fire(params)
+		_tags.append(relay.fire(params))
 		relay.bolt(body_center() - Vector2(0, 40), at, params.windup, Color("#ff9ccb"), 120.0, &"spore")

@@ -56,6 +56,7 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 	var ice := Color("#58c8f0")
 	var fire := Color("#ff2f55")
 	var sand := Color("#ff3a52")
+	var volt := Color("#ffd23a")
 	var list: Array[EnemyData] = [
 		_make(&"sporeling", "Esporín", { "cell": 64, "foot": 52, "health": 46.0, "speed": 66.0, "radius": 7.0, "poise": 26.0, "amber": 5, "xp": 9, "ultimate": 4.0, "material": &"spore", "bar_height": 32.0 }, [
 			EnemyAttack.make(CIRCLE, 0.55, 9.0, { "radius": 26.0, "far": 62.0, "cooldown": 1.9, "lunge": 34.0, "leap": 22.0, "knockback": 130.0, "fx": &"spore", "element": &"spore" }),
@@ -104,6 +105,16 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 			EnemyAttack.make(CIRCLE, 0.85, 21.0, { "radius": 42.0, "far": 34.0, "cooldown": 1.2, "knockback": 270.0, "fx": &"sand_burst", "color": sand }),
 		]),
 		_make(&"dune_devourer", "Shar-Khet", { "cell": 176, "foot": 136, "health": 2200.0, "speed": 0.0, "radius": 28.0, "mass": 90.0, "poise": 440.0, "armor": 0.08, "tier": 3, "burrows": true, "amber": 210, "xp": 560, "ultimate": 3.0, "material": &"sand", "bar_height": 112.0, "cry": &"roar" }, []),
+		# --- Santuario Hundido
+		_make(&"coral_sentinel", "Centinela de Coral", { "cell": 96, "foot": 76, "health": 150.0, "speed": 50.0, "radius": 12.0, "mass": 3.0, "poise": 84.0, "armor": 0.10, "recover": 0.9, "amber": 16, "xp": 31, "ultimate": 7.0, "material": &"coral", "bar_height": 58.0, "cry": &"stone" }, [
+			EnemyAttack.make(CIRCLE, 0.7, 18.0, { "radius": 46.0, "far": 44.0, "cooldown": 2.4, "knockback": 240.0, "fx": &"splash", "color": volt }),
+			EnemyAttack.make(LINE, 1.0, 16.0, { "length": 200.0, "width": 20.0, "far": 185.0, "cooldown": 4.6, "ranged": true, "count": 4, "spread": 90.0, "arch": 0.0, "fx": &"volt_line", "element": &"electric", "damage_type": ELEMENTAL, "color": volt, "clip": &"roar" }),
+		]),
+		_make(&"ether_medusa", "Medusa de Éter", { "cell": 80, "foot": 66, "health": 72.0, "speed": 58.0, "radius": 9.0, "mass": 0.8, "poise": 26.0, "flies": true, "keep_away": 74.0, "amber": 13, "xp": 25, "ultimate": 6.0, "material": &"ether", "bar_height": 56.0, "cry": &"spell" }, [
+			EnemyAttack.make(CIRCLE, 0.95, 12.0, { "radius": 46.0, "far": 62.0, "cooldown": 4.4, "stun": 0.55, "fx": &"volt", "element": &"electric", "damage_type": ELEMENTAL, "color": volt, "clip": &"roar" }),
+			EnemyAttack.make(CIRCLE, 0.8, 11.0, { "radius": 20.0, "near": 40.0, "far": 170.0, "cooldown": 2.6, "ranged": true, "at_target": true, "arch": 18.0, "small": true, "stun": 0.25, "fx": &"flash", "element": &"electric", "damage_type": ELEMENTAL, "color": volt }),
+		]),
+		_make(&"salt_leviathan", "Leviatán de Sal", { "cell": 192, "foot": 146, "health": 2450.0, "speed": 24.0, "radius": 28.0, "mass": 90.0, "poise": 470.0, "armor": 0.10, "tier": 3, "amber": 250, "xp": 680, "ultimate": 3.0, "material": &"salt", "bar_height": 122.0, "cry": &"roar" }, []),
 	]
 	var table: Dictionary[StringName, EnemyData] = {}
 	for data in list:

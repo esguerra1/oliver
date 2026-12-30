@@ -11,10 +11,10 @@ export -f one
 # solo <orden>: con red propia, para que no choquen los puertos
 solo() { unshare -n bash -c "python3 -c \"\$LO\"; $1"; }
 game() { solo 'FAST="--fixed-fps 60" one game 200 game_smoke --no-save'; }
-maps() { for k in grove cinder dunes; do solo "one map_$k 40 map_smoke --map=$k" & done; wait; }
+maps() { for k in grove cinder dunes sunken; do solo "one map_$k 40 map_smoke --map=$k" & done; wait; }
 net() { solo 'one net_host 45 net_smoke --host --race=cinderforged & sleep 1; one net_guest 45 net_smoke --join=127.0.0.1 --race=noctalid; wait'; }
 weather() { solo 'one weather_host 55 weather_smoke --host --race=cinderforged & sleep 1; one weather_guest 55 weather_smoke --join=127.0.0.1 --race=galid & sleep 6; one weather_late 30 weather_smoke --join=127.0.0.1 --late; wait'; }
-biomes() { for k in cinder dunes; do solo "FAST='--fixed-fps 60' one biome_$k 150 biome_smoke --no-save --biome=$k" & done; wait; }
+biomes() { for k in cinder dunes sunken; do solo "FAST='--fixed-fps 60' one biome_$k 150 biome_smoke --no-save --biome=$k" & done; wait; }
 progress() { solo 'FAST="--fixed-fps 60" one progress 90 progress_smoke --no-save'; }
 social() { solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--relay=ws://127.0.0.1:9101/mqtt --no-save"
 	one social_ana 85 social_smoke $A --who=ana --hub & P1=$!; sleep 1; one social_beto 85 social_smoke $A --who=beto --join=127.0.0.1 & P2=$!

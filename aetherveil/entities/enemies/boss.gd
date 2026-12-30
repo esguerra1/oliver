@@ -147,8 +147,7 @@ func _params(shape: TelegraphParams.Shape, windup: float, damage: float, options
 
 
 func _fire(shape: TelegraphParams.Shape, windup: float, damage: float, options: Dictionary) -> void:
-	_tag = AttackRelay.of(self).fire(_params(shape, windup, damage, options))
-	_tags.append(_tag)
+	_tags.append(AttackRelay.of(self).fire(_params(shape, windup, damage, options)))
 
 
 func _begin(clip: StringName, windup: float) -> void:
@@ -190,16 +189,7 @@ func _run_queue(delta: float) -> void:
 				action.call()
 
 
-## Todas las zonas del ataque en curso, para cortarlas a la vez.
-var _tags: Array[int] = []
-
-
 func _cancel_attack() -> void:
-	var relay := AttackRelay.of(self)
-	if relay != null and state == State.WINDUP:
-		for tag in _tags:
-			relay.cancel(tag)
-	_tags.clear()
 	super()
 	_queue.clear()
 

@@ -10,7 +10,8 @@ const FADED: float = 0.38
 @export var map_id: StringName = &"grove"
 @export var music: StringName = &"grove"
 @export var peaceful: bool = false
-## Suelo peligroso: &"lava" quema a quien la pisa; &"quicksand" frena y arrastra hacia el centro de `pits` (x, y, radio).
+## Suelo peligroso: &"lava" quema a quien la pisa; &"quicksand" frena y arrastra hacia el centro de `pits` (x, y, radio);
+## &"water" frena un poco (y a los Gálidos los acelera).
 @export var hazard: StringName = &""
 @export var hazard_mask: Texture2D
 @export var pits: Array[Vector3] = []
@@ -26,6 +27,9 @@ var _ground: Image
 var _danger: Image
 var _brush_left: float = 0.0
 var _gust: float = 0.0
+var _shock_warn: float = 0.0
+var _shock_live: float = 0.0
+var _shock: float = 0.0
 
 
 func _ready() -> void:
@@ -92,12 +96,39 @@ static func undertow(context: Node, at: Vector2) -> Vector2:
 			var depth := 1.0 - (gap * Vector2(1.0, 1.45)).length() / pit.z
 			if depth > 0.0:
 				return gap.normalized() * minf(16.0 + 26.0 * depth, gap.length() * 6.0)
-	for whirl: SandWhirl in context.get_tree().get_nodes_in_group(SandWhirl.GROUP):
-		return whirl.pull(at)
-	return Vector2.ZERO
+	# Remolinos del jefe (SandWhirl) y del mapa (DustDevil).
+	var total := Vector2.ZERO
+	for whirl in context.get_tree().get_nodes_in_group(SandWhirl.GROUP):
+		total += whirl.call(&"pull", at) as Vector2
+	return total.limit_length(90.0)
+
+
+## Agua electrificada (Leviatán de Sal): `warn` segundos de aviso y `live` de descarga.
+func electrify(warn: float, live: float) -> void:
+	_shock_warn = warn
+	_shock_live = live
+
+
+## ¿Quema ahora mismo el agua?
+func is_live() -> bool:
+	return _shock_warn <= 0.0 and _shock_live > 0.0
+
+
+func _tick_shock(delta: float) -> void:
+	if _shock_warn > 0.0:
+		_shock_warn -= delta
+	elif _shock_live > 0.0:
+		_shock_live -= delta
+	elif _shock == 0.0:
+		return
+	_shock = 1.0 if is_live() else 0.4 if _shock_warn > 0.0 else 0.0
+	var water := get_node_or_null(^"Water") as Sprite2D
+	if water != null and water.material is ShaderMaterial:
+		(water.material as ShaderMaterial).set_shader_parameter(&"shock", _shock)
 
 
 func _process(delta: float) -> void:
+	_tick_shock(delta)
 	# El polvo y las brasas del aire acompañan a la cámara.
 	var air := get_node_or_null(^"Air") as Node2D
 	var camera := get_viewport().get_camera_2d()

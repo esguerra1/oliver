@@ -64,7 +64,8 @@ var _state_left: float = 0.55
 var _cooldowns: Array[float] = []
 var _attack: EnemyAttack
 var _aim: Vector2 = Vector2.ZERO
-var _tag: int = 0
+## Zonas del ataque en curso, para cortarlas todas a la vez.
+var _tags: Array[int] = []
 var _impulse: Vector2 = Vector2.ZERO
 var _lunge_left: float = 0.0
 var _lunge_velocity: Vector2 = Vector2.ZERO
@@ -366,6 +367,7 @@ func begin_attack(attack: EnemyAttack, at: Vector2) -> void:
 	_state_left = attack.params.windup
 	_act.rpc(attack.clip, attack.params.windup)
 	var relay := AttackRelay.of(self)
+	_tags.clear()
 	for i in attack.count:
 		var params: TelegraphParams = attack.params.duplicate()
 		var angle := _aim.angle()
@@ -376,11 +378,12 @@ func begin_attack(attack: EnemyAttack, at: Vector2) -> void:
 			if attack.at_target:
 				params.position += Vector2.from_angle(TAU * i / attack.count + randf()) * attack.spread * (0.0 if i == 0 else 1.0)
 			else:
-				angle += deg_to_rad(attack.spread) * (i - (attack.count - 1) * 0.5)
+				# Vuelta completa (cruz): el primero apunta al objetivo. Si no, abanico centrado en él.
+				angle += deg_to_rad(attack.spread) * (float(i) if attack.count * attack.spread >= 360.0 else i - (attack.count - 1) * 0.5)
 		elif attack.lunge > 0.0 and attack.params.shape == TelegraphParams.Shape.CIRCLE:
 			params.position += _aim * minf(attack.lunge, global_position.distance_to(at))
 		params.rotation = angle
-		_tag = relay.fire(params)
+		_tags.append(relay.fire(params))
 		if attack.arch >= 0.0:
 			var landing := params.position
 			if params.shape == TelegraphParams.Shape.LINE:
@@ -404,7 +407,9 @@ func _release() -> void:
 func _cancel_attack() -> void:
 	var relay := AttackRelay.of(self)
 	if state == State.WINDUP and relay != null:
-		relay.cancel(_tag)
+		for tag in _tags:
+			relay.cancel(tag)
+	_tags.clear()
 	_lunge_left = 0.0
 	_attack = null
 

@@ -32,6 +32,8 @@ const MATERIALS: Dictionary[StringName, Dictionary] = {
 	&"dust": { "colors": ["#c9bda6", "#a3957f", "#ddd3bf"], "size": [2, 4], "gravity": -0.02, "speed": 38.0, "up": 10.0, "life": 0.38, "drag": 4.0, "shrink": true },
 	&"water": { "colors": ["#8ff5e4", "#5ab4d6", "#d8fbff"], "size": [1, 2], "bounce": 0.0, "stay": 0.1, "speed": 70.0, "up": 120.0 },
 	&"steam": { "colors": ["#ffffff", "#d8e4ee", "#b7c6d6"], "size": [3, 5], "gravity": -0.05, "speed": 60.0, "up": 26.0, "life": 1.3, "drag": 2.5, "shrink": true },
+	&"coral": { "colors": ["#e0607a", "#ff9a92", "#1f8290", "#ffd6c0"], "size": [2, 3], "bounce": 0.45, "stay": 3.0, "speed": 105.0, "up": 160.0 },
+	&"salt": { "colors": ["#effbff", "#c4e2ec", "#46b8b4", "#ffffff"], "size": [2, 3], "bounce": 0.5, "stay": 2.6, "speed": 115.0, "up": 170.0, "glow": true },
 	&"leaf": { "colors": ["#56905f", "#7db56c", "#e0796b"], "size": [1, 2], "gravity": 0.12, "speed": 60.0, "up": 60.0, "life": 1.2, "drag": 2.5 },
 }
 

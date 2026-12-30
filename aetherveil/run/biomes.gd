@@ -10,13 +10,13 @@ const DIFFICULTIES: Array[Dictionary] = [
 	{ "name": "Cataclismo", "color": Color("#ff5a6e"), "health": 2.1, "damage": 1.55, "loot": 2.5 },
 ]
 
-## needs: incursión que hay que haber ganado antes. weather: pesos de cada clima. set: el conjunto que cae más a menudo.
+## event: fenómeno del mapa (MapEvents). needs: incursión que hay que haber ganado antes. weather: pesos de cada clima. set: el conjunto que cae más a menudo.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"grove": {
 		"name": "Arboleda Susurrante", "kind": "Naturaleza y esporas", "color": Color("#8ff5e4"), "needs": &"", "set": &"bark",
 		"text": "Bosque de éter tomado por las esporas. El mejor sitio para empezar.",
 		"boss": &"moss_colossus", "boss_name": "Coloso de Musgo", "epithet": "Guardián dormido del Santuario", "lair": "Santuario del Coloso", "material": &"moss",
-		"weather": { 0: 3.0, 1: 3.0, 2: 1.5, 3: 2.0, 4: 1.5 },
+		"weather": { 0: 3.0, 1: 3.0, 2: 1.5, 3: 2.0, 4: 1.5 }, "event": &"bloom",
 		"monoliths": {
 			&"spore": { "at": Vector2(-440, -302), "name": "Monolito de Esporas", "color": Color("#f29bc8"),
 				"waves": [[&"sporeling", &"sporeling", &"sporeling"], [&"sporeling", &"sporeling", &"thorn_shaman"], [&"sapro_beast", &"thorn_shaman!"]] },
@@ -33,7 +33,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"name": "Páramo de Ceniza", "kind": "Fuego y obsidiana", "color": Color("#ff9a3d"), "needs": &"grove", "set": &"ash",
 		"text": "Pisar las grietas de lava quema. Los gólems estallan al morir y los guardias solo caen por la espalda o al atacar.",
 		"boss": &"vulcanor", "boss_name": "Vulcanor, Señor de la Fragua", "epithet": "Señor de la Fragua", "lair": "Gran Fragua", "material": &"lava",
-		"weather": { 6: 1.0 },
+		"weather": { 6: 1.0 }, "event": &"eruption",
 		"monoliths": {
 			&"ember": { "at": Vector2(-430, -382), "name": "Monolito de Brasa", "color": Color("#ff9a3d"),
 				"waves": [[&"ember_salamander", &"ember_salamander"], [&"bronze_guard", &"ember_salamander"], [&"magma_golem", &"ember_salamander!"]] },
@@ -47,10 +47,10 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"chests": [Vector2(-318, -84), Vector2(480, -80), Vector2(-590, -310)],
 	},
 	&"dunes": {
-		"name": "Dunas del Olvido", "kind": "Arena y tormenta", "color": Color("#ffd98a"), "needs": &"grove", "set": &"salt",
+		"name": "Dunas del Olvido", "kind": "Arena y tormenta", "color": Color("#ffd98a"), "needs": &"grove", "set": &"sand",
 		"text": "Las arenas movedizas te frenan y te tragan hacia el centro. Los gusanos no reciben daño bajo tierra: espera a que salgan.",
 		"boss": &"dune_devourer", "boss_name": "Shar-Khet, Devorador de Dunas", "epithet": "Devorador de Dunas", "lair": "Templo Hundido en la Arena", "material": &"sand",
-		"weather": { 0: 2.0, 5: 3.0 },
+		"weather": { 0: 2.0, 5: 3.0 }, "event": &"devils",
 		"monoliths": {
 			&"sun": { "at": Vector2(-450, -242), "name": "Obelisco del Sol", "color": Color("#ffd45e"),
 				"waves": [[&"dune_scorpion", &"dune_scorpion"], [&"sand_worm", &"sand_djinn"], [&"sand_worm", &"sand_worm", &"dune_scorpion!"]] },
@@ -64,7 +64,21 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"chests": [Vector2(396, -80), Vector2(-600, -230), Vector2(600, -330)],
 	},
 	&"sunken": {
-		"name": "Santuario Hundido", "kind": "Agua y ruinas", "color": Color("#5ab4d6"), "soon": true, "text": "Algo respira bajo el agua. Próximamente.",
+		"name": "Santuario Hundido", "kind": "Agua y ruinas", "color": Color("#7fe6f5"), "needs": &"dunes", "set": &"salt",
+		"text": "El agua frena a todos menos a los Gálidos. Cuando el Leviatán la electrifica, solo la piedra seca te salva.",
+		"boss": &"salt_leviathan", "boss_name": "Leviatán de Sal", "epithet": "La marea que recuerda", "lair": "Fosa del Leviatán", "material": &"water",
+		"weather": { 0: 2.0, 1: 3.0, 4: 1.5 }, "event": &"tide",
+		"monoliths": {
+			&"tide": { "at": Vector2(-455, -337), "name": "Monolito de la Marea", "color": Color("#8ff5e4"),
+				"waves": [[&"coral_sentinel", &"ether_medusa"], [&"ether_medusa", &"ether_medusa", &"coral_sentinel"], [&"coral_sentinel!", &"ether_medusa"]] },
+			&"pearl": { "at": Vector2(455, -277), "name": "Monolito de la Perla", "color": Color("#d8fbff"),
+				"waves": [[&"ether_medusa", &"ether_medusa"], [&"coral_sentinel", &"coral_sentinel"], [&"coral_sentinel", &"ether_medusa!", &"ether_medusa"]] },
+		},
+		"camps": [
+			[Vector2(10, -190), [&"ether_medusa", &"ether_medusa"]], [Vector2(-330, -70), [&"coral_sentinel"]], [Vector2(300, -45), [&"coral_sentinel", &"ether_medusa"]],
+			[Vector2(-215, -300), [&"coral_sentinel", &"ether_medusa"]], [Vector2(0, -355), [&"coral_sentinel!"]],
+		],
+		"chests": [Vector2(-370, -40), Vector2(350, -20), Vector2(600, -240)],
 	},
 }
 

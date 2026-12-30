@@ -12,6 +12,8 @@
 [ext_resource type="Script" path="res://world/nav_grid.gd" id="23"]
 [ext_resource type="Script" path="res://economy/trade_manager.gd" id="24"]
 [ext_resource type="Script" path="res://fx/debris_field.gd" id="25"]
+[ext_resource type="Script" path="res://world/map_events.gd" id="26"]
+[ext_resource type="Script" path="res://world/critters.gd" id="27"]
 
 [node name="Arena" type="Node2D"]
 script = ExtResource("1")
@@ -56,6 +58,12 @@ script = ExtResource("22")
 
 [node name="NavGrid" type="Node2D" parent="."]
 script = ExtResource("23")
+
+[node name="Events" type="Node2D" parent="."]
+script = ExtResource("26")
+
+[node name="Critters" type="Node2D" parent="."]
+script = ExtResource("27")
 
 [node name="Trades" type="Node" parent="."]
 script = ExtResource("24")

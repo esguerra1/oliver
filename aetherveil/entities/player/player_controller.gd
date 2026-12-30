@@ -530,6 +530,11 @@ func _feel_ground(delta: float) -> void:
 		_server_apply_damage.rpc_id(SERVER_ID, burn, HitInfo.DamageType.ELEMENTAL, "", global_position)
 		Fx.debris(self, global_position, &"ember", 10, Vector2.ZERO, 1.0, 4.0)
 		Sfx.play(&"fire", -8.0, global_position, 1.3)
+	elif _ground == &"water" and _burn_left <= 0.0 and GameMap.of(self).is_live() and not is_invulnerable() and life_state == LifeState.ALIVE:
+		_burn_left = 0.5
+		_server_apply_damage.rpc_id(SERVER_ID, max_health() * 0.07, HitInfo.DamageType.ELEMENTAL, "", global_position)
+		Fx.debris(self, global_position, &"spark", 12, Vector2.ZERO, 1.2, 6.0)
+		Sfx.play(&"thunder", -8.0, global_position, 1.6)
 	elif _ground == &"water" and _burn_left <= 0.0 and is_moving:
 		_burn_left = 0.14
 		Fx.debris(self, global_position, &"water", 3, -velocity.normalized(), 0.6, 2.0)

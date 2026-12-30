@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cggxwtcanu6ed"
+path="res://.godot/imported/coral_sentinel.png-ec8b1031ff43c03577acc2bc892de954.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/coral_sentinel.png"
+dest_files=["res://.godot/imported/coral_sentinel.png-ec8b1031ff43c03577acc2bc892de954.image"]
+
+[params]
+

@@ -7,6 +7,7 @@ const ENEMY: PackedScene = preload("res://entities/enemies/enemy.tscn")
 ## Se cargan al salir: su hoja solo ocupa memoria en su incursión.
 const BOSSES: Dictionary[String, String] = {
 	"moss_colossus": "res://entities/enemies/boss_colossus.tscn", "vulcanor": "res://entities/enemies/boss_vulcanor.tscn", "dune_devourer": "res://entities/enemies/boss_devourer.tscn",
+	"salt_leviathan": "res://entities/enemies/boss_leviathan.tscn",
 }
 const HEALTH_PER_PLAYER: float = 0.45
 ## Son menos que antes, así que cada uno aguanta un poco más.

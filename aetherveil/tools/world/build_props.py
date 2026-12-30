@@ -32,6 +32,7 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     lava='#c22a18 #f25a1e #ffa536 #ffeb94 #74161a', charred='#1d1620 #30242b #4a3636 #70524a #120d16', obsid='#2a1b4a #45307a #7a5cc0 #d6c2ff #180f30', brass='#6a3b22 #a4642d #d99a45 #ffdf8c #42231c',
     sandst='#8f5f3a #bb8a50 #dfb673 #f7dfa4 #5f3d2a', darksand='#6d4430 #935f3c #bb8550 #dcae72 #472c24', dune='#a8743f #cf9d57 #ecc57e #fbe6b0 #7d5133', cactus='#2a5a3e #3f8050 #62a860 #a5d57c #1b3d34',
     palm='#2f6a3a #4c9444 #7fc058 #c3e682 #1f4632', bone='#a08a72 #cbb798 #ebdcc0 #fffaec #6f5c50', gold='#8a5a1c #c98f2c #f3c64e #fff1a8 #573716', rug='#7a2440 #b23a50 #e0685c #f7ab84 #4c1833',
+    sea='#1d5a68 #2f8088 #57aca4 #a2dccb #123e50', darksea='#163c50 #225a68 #3a7f86 #6fb0a8 #0f2a3c', kelp='#2a6a3c #4f9a48 #8cc65c #d0ea90 #1b4a34', shell='#b06a86 #dc98a6 #f6c8c4 #fff0e6 #7c4668', pearl='#7fb4d6 #bfe2f2 #f2fcff #ffffff #5a86b4',
     grass='#1d5150 #2b6f62 #429078 #7fc096 #173e44').items()})
 F.NAMES[:] = list(F.MAT)
 Y0 = math.radians(0)
@@ -576,6 +577,87 @@ def urn():
     return s.image()
 
 
+def coral_fan(mat, seed, height=30):
+    """Coral ramificado: cada rama se parte en dos, siempre hacia arriba y hacia fuera."""
+    def f():
+        s = Scene(96, seed=seed)
+        r = s.rng
+
+        def grow(p, way, size, left):
+            tip = (p[0] + math.sin(way) * size, p[1] + math.cos(way) * size, p[2] + r.uniform(-2, 2))
+            s.rod(p, tip, 1.3 + left * .75, .9 + left * .62, mat, 10 + left, .1 * (4 - left), n=7)
+            if left:
+                for turn in (-1, 1):
+                    grow(tip, way * .8 + turn * r.uniform(.28, .62), size * r.uniform(.68, .86), left - 1)
+            else:
+                s.ball(*tip, 1.9, mat, 20, 1.2)
+        for way in (-.55, 0., .5):
+            grow((way * 8, 1, r.uniform(-3, 3)), way, height * .36, 3)
+        s.ball(0, 1.5, 0, (9, 3.4, 7), 'darkstone', 1)
+        return s.image()
+    return f
+
+
+def brain_coral(mat, seed):
+    def f():
+        s = Scene(72, seed=seed)
+        folds = lambda p, q, r: np.abs(np.sin(p * 7 + 2.2 * np.sin(q * 5 + seed))) < .34
+        for x, y, z, r in ((0, 7, 0, 12), (12, 4, 6, 7), (-11, 4, 5, 6)):
+            s.ball(x, y, z, (r, r * .82, r * .9), (mat, folds, 'coral'), 3 + int(x), .2)
+        return s.image()
+    return f
+
+
+def kelp(seed):
+    def f():
+        s = Scene(110, seed=seed)
+        for i in range(6):
+            x, tall, z = (i - 2.5) * 5, s.rng.uniform(38, 72), s.rng.uniform(-5, 5)
+            for k in range(int(tall / 2)):
+                t = k * 2 / tall
+                q = x + 5 * math.sin(t * 5 + i * 1.3) * t
+                s.ball(q, k * 2, z, 1.6 * (1 - .4 * t), 'leaf', 10 + i)
+                if k % 3 == 1:
+                    s.ball(q + (4 if k % 2 else -4), k * 2 + 2, z, (4.4, 2.0, 1.6), 'kelp', 10 + i, .3)
+        return s.image()
+    return f
+
+
+def pearl_lamp():
+    s = Scene(90)
+    s.rod((0, 1, 0), (0, 24, 0), 5.4, 3.6, 'sea', 1)
+    s.ball(0, 2, 0, (9, 3.6, 8), 'sea', 2, .2)
+    for i in range(7):                                                                 # concha abierta que sostiene la perla
+        t = (i / 6 - .5) * 2.5
+        s.rod((0, 25, 0), (math.sin(t) * 13, 28 + math.cos(t) * 11, -4), 2.0, 2.6, 'shell', 3, .1 * (i % 2), n=8)
+    s.ball(0, 32, 3, 6, 'pearl', 5, 1.5)
+    return s.image()
+
+
+def great_shell():
+    """Al fondo del santuario: una concha colosal con una perla que late, entre columnas rotas y corales."""
+    s = Scene(330)
+    for x, h in ((-96, 88), (96, 104), (-126, 46), (126, 40)):
+        s.rod((x, 0, -8), (x, h, -8), 11, 9.6, 'sea', 1, n=40)
+        s.ball(x, h, -8, (15, 5, 13), 'sea', 2, .3)
+        s.ball(x, 3, -8, (15, 5, 13), 'darksea', 2, .3)
+    for i in range(15):
+        t = (i / 14 - .5) * 2.7
+        long = 118 - 20 * abs(t)
+        tip = (math.sin(t) * long, 14 + math.cos(t) * long, -14 - 10 * abs(t))
+        s.rod((math.sin(t) * 12, 14, 0), tip, 6, 11.5, 'shell' if i % 2 else 'pearl', 10 + i % 2, .1, n=34)
+        s.ball(*tip, 12, 'shell', 12, .5)
+    s.ball(0, 10, 14, (66, 12, 26), 'sea', 20, .5)
+    s.ball(0, 17, 16, (52, 6, 19), 'coral', 21, .6)
+    s.ball(0, 37, 24, 21, 'pearl', 30, 2.)
+    s.ball(-7, 45, 40, (5, 4, 3), 'glow', 31, 3.)
+    for x in (-74, -52, 58, 80):
+        for k in range(4):
+            a = (k - 1.5) * .4
+            s.rod((x, 2, 22), (x + math.sin(a) * 24, 14 + math.cos(a) * 20, 20), 3.6, 1.8, 'coral', 40, .4, n=10)
+    return s.image()
+
+
 def dry_bush():
     s = Scene(48, seed=6)
     for i in range(15):
@@ -587,7 +669,12 @@ def dry_bush():
 ASH = dict(stone='basalt', darkstone='darkbasalt', mossy='ash')
 SAND = dict(stone='sandst', darkstone='darksand', mossy='dune')
 ROCK_A, ROCK_B = ((0, 0, 16, 20), (15, 6, 8, 9)), ((0, 0, 9, 10),)
+SEA = dict(stone='sea', darkstone='darksea', mossy='kelp', basalt='sea')
 PROPS = dict(
+    coral_red=coral_fan('coral', 3), coral_gold=coral_fan('warm', 8, 26), coral_violet=coral_fan('aether', 12, 34), brain_coral=brain_coral('shell', 1), kelp=kelp(4), kelp_b=kelp(9), pearl_lamp=pearl_lamp, great_shell=great_shell,
+    rock_sea=dressed(rock(ROCK_A, 72, 2), **SEA), rock_sea_b=dressed(rock(ROCK_B, 44, 5), **SEA), rock_sea_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **SEA),
+    pillar_sea=dressed(pillar(56, False), **SEA), pillar_sea_broken=dressed(pillar(30, True), **SEA), wall_sea=dressed(wall_piece, **SEA), monolith_tide=dressed(monolith('glow'), **SEA), monolith_pearl=dressed(monolith('pearl'), **SEA),
+    tent_sea=dressed(tent, cloth='kelp', warm='glow'),
     tree_burnt=bare_tree('charred', 4, True), tree_burnt_b=bare_tree('charred', 11), brazier=brazier, great_forge=great_forge, great_idol=great_idol,
     rock_ash=dressed(rock(ROCK_A, 72, 2), **ASH), rock_ash_b=dressed(rock(ROCK_B, 44, 5), **ASH), rock_ash_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **ASH),
     crystal_ember=crystal('lava', 64, ((-1, 0, 2, 32, 5.5), (-10, 4, -7, 17, 4), (9, 5, 8, 21, 4))), crystal_obsidian=crystal('obsid', 64, ((0, 0, -3, 38, 6), (9, 4, 7, 22, 4.4), (-9, 5, -8, 18, 4.4))),

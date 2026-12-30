@@ -278,7 +278,15 @@ func notice(text: String, color: Color = UiKit.TEXT) -> void:
 	tween.tween_callback(label.queue_free)
 
 
-func banner(text: String) -> void:
+## Aviso de peligro (fenómenos del mapa, agua electrificada): letra grande del color del peligro.
+func warn(text: String, color: Color) -> void:
+	_banner.add_theme_color_override(&"font_color", color)
+	banner(text, false)
+
+
+func banner(text: String, plain: bool = true) -> void:
+	if plain:
+		_banner.add_theme_color_override(&"font_color", UiKit.GOLD)
 	_banner.text = text
 	_banner.pivot_offset = Vector2(size.x * 0.5, 12)
 	_banner.scale = Vector2(1.6, 0.3)

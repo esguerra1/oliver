@@ -9,6 +9,7 @@ signal travel_started(map_id: StringName)
 ## Escena del mapa; la de sus objetos se llama igual con «_props». Se cargan al viajar: en un celular no caben todos a la vez.
 const MAPS: Dictionary[StringName, String] = {
 	&"hub": "res://world/maps/hub", &"grove": "res://world/maps/whispering_grove", &"cinder": "res://world/maps/cinder_moor", &"dunes": "res://world/maps/lost_dunes",
+	&"sunken": "res://world/maps/sunken_sanctuary",
 }
 const TRAVEL_TIME: float = 2.2
 
@@ -28,6 +29,7 @@ var _traveling: bool = false
 @onready var run: RunDirector = $Run
 @onready var nav: NavGrid = $NavGrid
 @onready var trades: TradeManager = $Trades
+@onready var events: MapEvents = $Events
 
 
 func _ready() -> void:
@@ -136,6 +138,8 @@ func _apply_map(id: StringName, difficulty: int = 0) -> void:
 	$Entities/Dummy3.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(34, 40)
 	nav.clear()
 	run.setup(map, difficulty)
+	events.reset()
+	$Critters.setup(id)
 	var player := PlayerController.local(self)
 	if player != null:
 		map.limit_camera(player.camera)

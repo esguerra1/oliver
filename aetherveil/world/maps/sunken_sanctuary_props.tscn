@@ -1,0 +1,2356 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
+
+[node name="Props" type="Node2D"]
+y_sort_enabled = true
+
+[node name="tent_sea_0" parent="." instance=ExtResource("1")]
+position = Vector2(-96, -52)
+kind = &"tent_sea"
+
+[node name="tent_sea_1" parent="." instance=ExtResource("1")]
+position = Vector2(100, -62)
+kind = &"tent_sea"
+flip = true
+
+[node name="campfire_2" parent="." instance=ExtResource("1")]
+position = Vector2(0, 38)
+kind = &"campfire"
+
+[node name="brain_coral_3" parent="." instance=ExtResource("1")]
+position = Vector2(-46, 62)
+kind = &"brain_coral"
+
+[node name="brain_coral_4" parent="." instance=ExtResource("1")]
+position = Vector2(52, 60)
+kind = &"brain_coral"
+flip = true
+
+[node name="urn_5" parent="." instance=ExtResource("1")]
+position = Vector2(-136, -22)
+kind = &"urn"
+
+[node name="urn_6" parent="." instance=ExtResource("1")]
+position = Vector2(-122, -10)
+kind = &"urn"
+
+[node name="urn_7" parent="." instance=ExtResource("1")]
+position = Vector2(142, -30)
+kind = &"urn"
+
+[node name="pearl_lamp_8" parent="." instance=ExtResource("1")]
+position = Vector2(-40, -92)
+kind = &"pearl_lamp"
+
+[node name="pearl_lamp_9" parent="." instance=ExtResource("1")]
+position = Vector2(58, -98)
+kind = &"pearl_lamp"
+flip = true
+
+[node name="pearl_lamp_10" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -242)
+kind = &"pearl_lamp"
+
+[node name="pearl_lamp_11" parent="." instance=ExtResource("1")]
+position = Vector2(88, -288)
+kind = &"pearl_lamp"
+flip = true
+
+[node name="pillar_sea_12" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -392)
+kind = &"pillar_sea"
+
+[node name="pillar_sea_13" parent="." instance=ExtResource("1")]
+position = Vector2(64, -392)
+kind = &"pillar_sea"
+
+[node name="rock_sea_14" parent="." instance=ExtResource("1")]
+position = Vector2(128, -228)
+kind = &"rock_sea"
+
+[node name="monolith_tide_15" parent="." instance=ExtResource("1")]
+position = Vector2(-455, -337)
+kind = &"monolith_tide"
+
+[node name="pillar_sea_16" parent="." instance=ExtResource("1")]
+position = Vector2(-563, -351)
+kind = &"pillar_sea"
+
+[node name="pillar_sea_broken_17" parent="." instance=ExtResource("1")]
+position = Vector2(-347, -347)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_broken_18" parent="." instance=ExtResource("1")]
+position = Vector2(-559, -227)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_19" parent="." instance=ExtResource("1")]
+position = Vector2(-351, -223)
+kind = &"pillar_sea"
+
+[node name="wall_sea_20" parent="." instance=ExtResource("1")]
+position = Vector2(-507, -377)
+kind = &"wall_sea"
+
+[node name="wall_sea_21" parent="." instance=ExtResource("1")]
+position = Vector2(-395, -379)
+kind = &"wall_sea"
+flip = true
+
+[node name="coral_red_22" parent="." instance=ExtResource("1")]
+position = Vector2(-601, -291)
+kind = &"coral_red"
+
+[node name="coral_red_23" parent="." instance=ExtResource("1")]
+position = Vector2(-315, -277)
+kind = &"coral_red"
+flip = true
+
+[node name="pearl_lamp_24" parent="." instance=ExtResource("1")]
+position = Vector2(-499, -197)
+kind = &"pearl_lamp"
+
+[node name="pearl_lamp_25" parent="." instance=ExtResource("1")]
+position = Vector2(-409, -195)
+kind = &"pearl_lamp"
+flip = true
+
+[node name="urn_26" parent="." instance=ExtResource("1")]
+position = Vector2(-381, -329)
+kind = &"urn"
+
+[node name="urn_27" parent="." instance=ExtResource("1")]
+position = Vector2(-533, -325)
+kind = &"urn"
+
+[node name="monolith_pearl_28" parent="." instance=ExtResource("1")]
+position = Vector2(455, -277)
+kind = &"monolith_pearl"
+
+[node name="pillar_sea_29" parent="." instance=ExtResource("1")]
+position = Vector2(347, -291)
+kind = &"pillar_sea"
+
+[node name="pillar_sea_broken_30" parent="." instance=ExtResource("1")]
+position = Vector2(563, -287)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_broken_31" parent="." instance=ExtResource("1")]
+position = Vector2(351, -167)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_32" parent="." instance=ExtResource("1")]
+position = Vector2(559, -163)
+kind = &"pillar_sea"
+
+[node name="wall_sea_33" parent="." instance=ExtResource("1")]
+position = Vector2(403, -317)
+kind = &"wall_sea"
+
+[node name="wall_sea_34" parent="." instance=ExtResource("1")]
+position = Vector2(515, -319)
+kind = &"wall_sea"
+flip = true
+
+[node name="coral_violet_35" parent="." instance=ExtResource("1")]
+position = Vector2(309, -231)
+kind = &"coral_violet"
+
+[node name="coral_violet_36" parent="." instance=ExtResource("1")]
+position = Vector2(595, -217)
+kind = &"coral_violet"
+flip = true
+
+[node name="pearl_lamp_37" parent="." instance=ExtResource("1")]
+position = Vector2(411, -137)
+kind = &"pearl_lamp"
+
+[node name="pearl_lamp_38" parent="." instance=ExtResource("1")]
+position = Vector2(501, -135)
+kind = &"pearl_lamp"
+flip = true
+
+[node name="urn_39" parent="." instance=ExtResource("1")]
+position = Vector2(529, -269)
+kind = &"urn"
+
+[node name="urn_40" parent="." instance=ExtResource("1")]
+position = Vector2(377, -265)
+kind = &"urn"
+
+[node name="great_shell_41" parent="." instance=ExtResource("1")]
+position = Vector2(0, -834)
+kind = &"great_shell"
+
+[node name="pillar_sea_broken_42" parent="." instance=ExtResource("1")]
+position = Vector2(155, -609)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_43" parent="." instance=ExtResource("1")]
+position = Vector2(64, -524)
+kind = &"pillar_sea"
+
+[node name="pillar_sea_44" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -524)
+kind = &"pillar_sea"
+
+[node name="pillar_sea_broken_45" parent="." instance=ExtResource("1")]
+position = Vector2(-155, -609)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_46" parent="." instance=ExtResource("1")]
+position = Vector2(-155, -730)
+kind = &"pillar_sea"
+
+[node name="pillar_sea_47" parent="." instance=ExtResource("1")]
+position = Vector2(-64, -815)
+kind = &"pillar_sea"
+
+[node name="pillar_sea_broken_48" parent="." instance=ExtResource("1")]
+position = Vector2(64, -815)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_49" parent="." instance=ExtResource("1")]
+position = Vector2(155, -730)
+kind = &"pillar_sea"
+
+[node name="kelp_50" parent="." instance=ExtResource("1")]
+position = Vector2(-322, -874)
+kind = &"kelp"
+
+[node name="coral_violet_51" parent="." instance=ExtResource("1")]
+position = Vector2(662, 229)
+kind = &"coral_violet"
+
+[node name="rock_sea_big_52" parent="." instance=ExtResource("1")]
+position = Vector2(621, -449)
+kind = &"rock_sea_big"
+
+[node name="rock_sea_53" parent="." instance=ExtResource("1")]
+position = Vector2(376, 132)
+kind = &"rock_sea"
+
+[node name="kelp_b_54" parent="." instance=ExtResource("1")]
+position = Vector2(667, 153)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_violet_55" parent="." instance=ExtResource("1")]
+position = Vector2(598, -995)
+kind = &"coral_violet"
+
+[node name="rock_sea_56" parent="." instance=ExtResource("1")]
+position = Vector2(116, 212)
+kind = &"rock_sea"
+flip = true
+
+[node name="kelp_57" parent="." instance=ExtResource("1")]
+position = Vector2(-400, 198)
+kind = &"kelp"
+
+[node name="rock_sea_58" parent="." instance=ExtResource("1")]
+position = Vector2(311, 246)
+kind = &"rock_sea"
+
+[node name="kelp_b_59" parent="." instance=ExtResource("1")]
+position = Vector2(436, -593)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_big_60" parent="." instance=ExtResource("1")]
+position = Vector2(615, 48)
+kind = &"rock_sea_big"
+
+[node name="kelp_61" parent="." instance=ExtResource("1")]
+position = Vector2(-448, 156)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_62" parent="." instance=ExtResource("1")]
+position = Vector2(616, -39)
+kind = &"kelp"
+
+[node name="kelp_b_63" parent="." instance=ExtResource("1")]
+position = Vector2(-447, -676)
+kind = &"kelp_b"
+
+[node name="coral_red_64" parent="." instance=ExtResource("1")]
+position = Vector2(279, 135)
+kind = &"coral_red"
+flip = true
+
+[node name="rock_sea_big_65" parent="." instance=ExtResource("1")]
+position = Vector2(401, -422)
+kind = &"rock_sea_big"
+
+[node name="kelp_66" parent="." instance=ExtResource("1")]
+position = Vector2(-496, 150)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_67" parent="." instance=ExtResource("1")]
+position = Vector2(690, -801)
+kind = &"kelp"
+
+[node name="rock_sea_68" parent="." instance=ExtResource("1")]
+position = Vector2(387, -997)
+kind = &"rock_sea"
+
+[node name="coral_red_69" parent="." instance=ExtResource("1")]
+position = Vector2(532, -443)
+kind = &"coral_red"
+
+[node name="kelp_70" parent="." instance=ExtResource("1")]
+position = Vector2(513, 239)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_71" parent="." instance=ExtResource("1")]
+position = Vector2(129, -501)
+kind = &"kelp"
+
+[node name="rock_sea_big_72" parent="." instance=ExtResource("1")]
+position = Vector2(545, -829)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="coral_gold_73" parent="." instance=ExtResource("1")]
+position = Vector2(224, -197)
+kind = &"coral_gold"
+flip = true
+
+[node name="pillar_sea_broken_74" parent="." instance=ExtResource("1")]
+position = Vector2(-209, -156)
+kind = &"pillar_sea_broken"
+
+[node name="coral_red_75" parent="." instance=ExtResource("1")]
+position = Vector2(518, -786)
+kind = &"coral_red"
+
+[node name="coral_red_76" parent="." instance=ExtResource("1")]
+position = Vector2(497, -630)
+kind = &"coral_red"
+
+[node name="coral_violet_77" parent="." instance=ExtResource("1")]
+position = Vector2(-693, 108)
+kind = &"coral_violet"
+
+[node name="kelp_78" parent="." instance=ExtResource("1")]
+position = Vector2(-112, 190)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_79" parent="." instance=ExtResource("1")]
+position = Vector2(-264, -584)
+kind = &"kelp"
+
+[node name="coral_gold_80" parent="." instance=ExtResource("1")]
+position = Vector2(-557, -99)
+kind = &"coral_gold"
+
+[node name="kelp_81" parent="." instance=ExtResource("1")]
+position = Vector2(495, -567)
+kind = &"kelp"
+
+[node name="rock_sea_82" parent="." instance=ExtResource("1")]
+position = Vector2(365, 209)
+kind = &"rock_sea"
+
+[node name="rock_sea_big_83" parent="." instance=ExtResource("1")]
+position = Vector2(249, -403)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="coral_red_84" parent="." instance=ExtResource("1")]
+position = Vector2(-245, 70)
+kind = &"coral_red"
+
+[node name="rock_sea_big_85" parent="." instance=ExtResource("1")]
+position = Vector2(300, 181)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="rock_sea_big_86" parent="." instance=ExtResource("1")]
+position = Vector2(442, -665)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="kelp_b_87" parent="." instance=ExtResource("1")]
+position = Vector2(-512, -652)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_88" parent="." instance=ExtResource("1")]
+position = Vector2(-578, -842)
+kind = &"rock_sea"
+
+[node name="kelp_b_89" parent="." instance=ExtResource("1")]
+position = Vector2(-673, -43)
+kind = &"kelp_b"
+
+[node name="rock_sea_big_90" parent="." instance=ExtResource("1")]
+position = Vector2(175, -818)
+kind = &"rock_sea_big"
+
+[node name="brain_coral_91" parent="." instance=ExtResource("1")]
+position = Vector2(169, -551)
+kind = &"brain_coral"
+
+[node name="rock_sea_92" parent="." instance=ExtResource("1")]
+position = Vector2(-323, -510)
+kind = &"rock_sea"
+flip = true
+
+[node name="pillar_sea_broken_93" parent="." instance=ExtResource("1")]
+position = Vector2(242, -514)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_94" parent="." instance=ExtResource("1")]
+position = Vector2(562, -555)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_b_95" parent="." instance=ExtResource("1")]
+position = Vector2(-537, 1)
+kind = &"kelp_b"
+
+[node name="kelp_96" parent="." instance=ExtResource("1")]
+position = Vector2(-663, -575)
+kind = &"kelp"
+
+[node name="rock_sea_97" parent="." instance=ExtResource("1")]
+position = Vector2(619, -394)
+kind = &"rock_sea"
+
+[node name="kelp_b_98" parent="." instance=ExtResource("1")]
+position = Vector2(391, -599)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_99" parent="." instance=ExtResource("1")]
+position = Vector2(342, -831)
+kind = &"kelp"
+
+[node name="pillar_sea_broken_100" parent="." instance=ExtResource("1")]
+position = Vector2(-593, -793)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="pillar_sea_broken_101" parent="." instance=ExtResource("1")]
+position = Vector2(562, -492)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="rock_sea_big_102" parent="." instance=ExtResource("1")]
+position = Vector2(469, 51)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="kelp_103" parent="." instance=ExtResource("1")]
+position = Vector2(358, 33)
+kind = &"kelp"
+
+[node name="rock_sea_104" parent="." instance=ExtResource("1")]
+position = Vector2(-433, -774)
+kind = &"rock_sea"
+
+[node name="brain_coral_105" parent="." instance=ExtResource("1")]
+position = Vector2(-63, 212)
+kind = &"brain_coral"
+flip = true
+
+[node name="kelp_106" parent="." instance=ExtResource("1")]
+position = Vector2(-525, -781)
+kind = &"kelp"
+
+[node name="kelp_107" parent="." instance=ExtResource("1")]
+position = Vector2(296, -927)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_b_108" parent="." instance=ExtResource("1")]
+position = Vector2(-261, 252)
+kind = &"kelp_b"
+
+[node name="brain_coral_109" parent="." instance=ExtResource("1")]
+position = Vector2(139, 150)
+kind = &"brain_coral"
+flip = true
+
+[node name="pillar_sea_broken_110" parent="." instance=ExtResource("1")]
+position = Vector2(-433, -953)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="rock_sea_big_111" parent="." instance=ExtResource("1")]
+position = Vector2(663, -97)
+kind = &"rock_sea_big"
+
+[node name="coral_gold_112" parent="." instance=ExtResource("1")]
+position = Vector2(-298, -167)
+kind = &"coral_gold"
+flip = true
+
+[node name="pillar_sea_broken_113" parent="." instance=ExtResource("1")]
+position = Vector2(-580, -506)
+kind = &"pillar_sea_broken"
+
+[node name="coral_violet_114" parent="." instance=ExtResource("1")]
+position = Vector2(506, -698)
+kind = &"coral_violet"
+flip = true
+
+[node name="coral_red_115" parent="." instance=ExtResource("1")]
+position = Vector2(-452, 58)
+kind = &"coral_red"
+
+[node name="kelp_116" parent="." instance=ExtResource("1")]
+position = Vector2(262, -647)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_117" parent="." instance=ExtResource("1")]
+position = Vector2(-588, 170)
+kind = &"rock_sea"
+flip = true
+
+[node name="kelp_118" parent="." instance=ExtResource("1")]
+position = Vector2(172, -910)
+kind = &"kelp"
+flip = true
+
+[node name="coral_violet_119" parent="." instance=ExtResource("1")]
+position = Vector2(-566, 51)
+kind = &"coral_violet"
+
+[node name="kelp_120" parent="." instance=ExtResource("1")]
+position = Vector2(295, -748)
+kind = &"kelp"
+
+[node name="kelp_121" parent="." instance=ExtResource("1")]
+position = Vector2(-212, -234)
+kind = &"kelp"
+
+[node name="kelp_122" parent="." instance=ExtResource("1")]
+position = Vector2(422, 40)
+kind = &"kelp"
+flip = true
+
+[node name="coral_violet_123" parent="." instance=ExtResource("1")]
+position = Vector2(338, -575)
+kind = &"coral_violet"
+flip = true
+
+[node name="rock_sea_big_124" parent="." instance=ExtResource("1")]
+position = Vector2(-683, -763)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="rock_sea_125" parent="." instance=ExtResource("1")]
+position = Vector2(607, -705)
+kind = &"rock_sea"
+
+[node name="coral_violet_126" parent="." instance=ExtResource("1")]
+position = Vector2(-248, 206)
+kind = &"coral_violet"
+
+[node name="kelp_127" parent="." instance=ExtResource("1")]
+position = Vector2(594, -657)
+kind = &"kelp"
+
+[node name="pillar_sea_broken_128" parent="." instance=ExtResource("1")]
+position = Vector2(-508, -957)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_broken_129" parent="." instance=ExtResource("1")]
+position = Vector2(-232, -518)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="rock_sea_130" parent="." instance=ExtResource("1")]
+position = Vector2(-655, 249)
+kind = &"rock_sea"
+
+[node name="pillar_sea_broken_131" parent="." instance=ExtResource("1")]
+position = Vector2(253, -908)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="kelp_132" parent="." instance=ExtResource("1")]
+position = Vector2(-471, -833)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_133" parent="." instance=ExtResource("1")]
+position = Vector2(-235, -864)
+kind = &"rock_sea"
+
+[node name="rock_sea_b_134" parent="." instance=ExtResource("1")]
+position = Vector2(-632, -231)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="coral_violet_135" parent="." instance=ExtResource("1")]
+position = Vector2(-465, 247)
+kind = &"coral_violet"
+
+[node name="kelp_136" parent="." instance=ExtResource("1")]
+position = Vector2(-368, 72)
+kind = &"kelp"
+
+[node name="rock_sea_b_137" parent="." instance=ExtResource("1")]
+position = Vector2(183, -607)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="kelp_b_138" parent="." instance=ExtResource("1")]
+position = Vector2(399, -861)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_139" parent="." instance=ExtResource("1")]
+position = Vector2(-282, -779)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_big_140" parent="." instance=ExtResource("1")]
+position = Vector2(302, -527)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="kelp_b_141" parent="." instance=ExtResource("1")]
+position = Vector2(-625, -629)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_142" parent="." instance=ExtResource("1")]
+position = Vector2(550, -659)
+kind = &"rock_sea"
+
+[node name="kelp_143" parent="." instance=ExtResource("1")]
+position = Vector2(-446, -55)
+kind = &"kelp"
+flip = true
+
+[node name="coral_red_144" parent="." instance=ExtResource("1")]
+position = Vector2(552, -607)
+kind = &"coral_red"
+flip = true
+
+[node name="coral_red_145" parent="." instance=ExtResource("1")]
+position = Vector2(311, -979)
+kind = &"coral_red"
+flip = true
+
+[node name="pillar_sea_broken_146" parent="." instance=ExtResource("1")]
+position = Vector2(649, -627)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="coral_violet_147" parent="." instance=ExtResource("1")]
+position = Vector2(-398, -609)
+kind = &"coral_violet"
+
+[node name="rock_sea_big_148" parent="." instance=ExtResource("1")]
+position = Vector2(268, -838)
+kind = &"rock_sea_big"
+
+[node name="kelp_149" parent="." instance=ExtResource("1")]
+position = Vector2(-395, 0)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_150" parent="." instance=ExtResource("1")]
+position = Vector2(-345, -557)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_151" parent="." instance=ExtResource("1")]
+position = Vector2(367, -793)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_b_152" parent="." instance=ExtResource("1")]
+position = Vector2(71, 119)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="coral_red_153" parent="." instance=ExtResource("1")]
+position = Vector2(-195, 208)
+kind = &"coral_red"
+
+[node name="brain_coral_154" parent="." instance=ExtResource("1")]
+position = Vector2(-253, -216)
+kind = &"brain_coral"
+flip = true
+
+[node name="kelp_155" parent="." instance=ExtResource("1")]
+position = Vector2(-472, 1)
+kind = &"kelp"
+
+[node name="kelp_b_156" parent="." instance=ExtResource("1")]
+position = Vector2(471, 142)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_157" parent="." instance=ExtResource("1")]
+position = Vector2(-290, -5)
+kind = &"kelp"
+
+[node name="coral_violet_158" parent="." instance=ExtResource("1")]
+position = Vector2(416, -765)
+kind = &"coral_violet"
+
+[node name="kelp_159" parent="." instance=ExtResource("1")]
+position = Vector2(-181, -872)
+kind = &"kelp"
+
+[node name="brain_coral_160" parent="." instance=ExtResource("1")]
+position = Vector2(-206, 100)
+kind = &"brain_coral"
+flip = true
+
+[node name="kelp_161" parent="." instance=ExtResource("1")]
+position = Vector2(441, -847)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_162" parent="." instance=ExtResource("1")]
+position = Vector2(185, 149)
+kind = &"kelp"
+
+[node name="rock_sea_163" parent="." instance=ExtResource("1")]
+position = Vector2(549, 194)
+kind = &"rock_sea"
+
+[node name="kelp_b_164" parent="." instance=ExtResource("1")]
+position = Vector2(226, -701)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_b_165" parent="." instance=ExtResource("1")]
+position = Vector2(674, -163)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="rock_sea_big_166" parent="." instance=ExtResource("1")]
+position = Vector2(442, -494)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="coral_red_167" parent="." instance=ExtResource("1")]
+position = Vector2(-672, -198)
+kind = &"coral_red"
+flip = true
+
+[node name="brain_coral_168" parent="." instance=ExtResource("1")]
+position = Vector2(293, 66)
+kind = &"brain_coral"
+
+[node name="rock_sea_big_169" parent="." instance=ExtResource("1")]
+position = Vector2(-517, -894)
+kind = &"rock_sea_big"
+
+[node name="rock_sea_170" parent="." instance=ExtResource("1")]
+position = Vector2(-154, -425)
+kind = &"rock_sea"
+flip = true
+
+[node name="kelp_b_171" parent="." instance=ExtResource("1")]
+position = Vector2(-586, -744)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_violet_172" parent="." instance=ExtResource("1")]
+position = Vector2(-661, 160)
+kind = &"coral_violet"
+
+[node name="coral_red_173" parent="." instance=ExtResource("1")]
+position = Vector2(470, 190)
+kind = &"coral_red"
+
+[node name="kelp_b_174" parent="." instance=ExtResource("1")]
+position = Vector2(-182, -954)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_violet_175" parent="." instance=ExtResource("1")]
+position = Vector2(593, -823)
+kind = &"coral_violet"
+
+[node name="kelp_b_176" parent="." instance=ExtResource("1")]
+position = Vector2(-610, -75)
+kind = &"kelp_b"
+flip = true
+
+[node name="pillar_sea_broken_177" parent="." instance=ExtResource("1")]
+position = Vector2(242, -571)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="pillar_sea_broken_178" parent="." instance=ExtResource("1")]
+position = Vector2(-399, -912)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_broken_179" parent="." instance=ExtResource("1")]
+position = Vector2(-594, -553)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_b_180" parent="." instance=ExtResource("1")]
+position = Vector2(277, -691)
+kind = &"kelp_b"
+
+[node name="pillar_sea_broken_181" parent="." instance=ExtResource("1")]
+position = Vector2(-500, 79)
+kind = &"pillar_sea_broken"
+
+[node name="coral_violet_182" parent="." instance=ExtResource("1")]
+position = Vector2(165, -424)
+kind = &"coral_violet"
+
+[node name="kelp_b_183" parent="." instance=ExtResource("1")]
+position = Vector2(600, -613)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_184" parent="." instance=ExtResource("1")]
+position = Vector2(566, 21)
+kind = &"rock_sea"
+
+[node name="rock_sea_big_185" parent="." instance=ExtResource("1")]
+position = Vector2(482, -523)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="pillar_sea_broken_186" parent="." instance=ExtResource("1")]
+position = Vector2(661, -993)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_187" parent="." instance=ExtResource("1")]
+position = Vector2(230, 92)
+kind = &"kelp"
+flip = true
+
+[node name="coral_red_188" parent="." instance=ExtResource("1")]
+position = Vector2(-596, -458)
+kind = &"coral_red"
+
+[node name="rock_sea_big_189" parent="." instance=ExtResource("1")]
+position = Vector2(536, 110)
+kind = &"rock_sea_big"
+
+[node name="pillar_sea_broken_190" parent="." instance=ExtResource("1")]
+position = Vector2(-616, -922)
+kind = &"pillar_sea_broken"
+
+[node name="rock_sea_191" parent="." instance=ExtResource("1")]
+position = Vector2(-348, -690)
+kind = &"rock_sea"
+flip = true
+
+[node name="pillar_sea_broken_192" parent="." instance=ExtResource("1")]
+position = Vector2(-667, -811)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="coral_gold_193" parent="." instance=ExtResource("1")]
+position = Vector2(-89, 116)
+kind = &"coral_gold"
+flip = true
+
+[node name="coral_red_194" parent="." instance=ExtResource("1")]
+position = Vector2(597, 202)
+kind = &"coral_red"
+
+[node name="rock_sea_195" parent="." instance=ExtResource("1")]
+position = Vector2(-642, -971)
+kind = &"rock_sea"
+flip = true
+
+[node name="coral_red_196" parent="." instance=ExtResource("1")]
+position = Vector2(-556, -929)
+kind = &"coral_red"
+
+[node name="coral_red_197" parent="." instance=ExtResource("1")]
+position = Vector2(659, -715)
+kind = &"coral_red"
+
+[node name="rock_sea_big_198" parent="." instance=ExtResource("1")]
+position = Vector2(-258, -672)
+kind = &"rock_sea_big"
+
+[node name="coral_violet_199" parent="." instance=ExtResource("1")]
+position = Vector2(-465, -881)
+kind = &"coral_violet"
+
+[node name="kelp_200" parent="." instance=ExtResource("1")]
+position = Vector2(-569, -34)
+kind = &"kelp"
+
+[node name="pillar_sea_broken_201" parent="." instance=ExtResource("1")]
+position = Vector2(395, -681)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_202" parent="." instance=ExtResource("1")]
+position = Vector2(-280, -919)
+kind = &"kelp"
+
+[node name="pillar_sea_broken_203" parent="." instance=ExtResource("1")]
+position = Vector2(487, -955)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="kelp_b_204" parent="." instance=ExtResource("1")]
+position = Vector2(210, -851)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_205" parent="." instance=ExtResource("1")]
+position = Vector2(-376, -512)
+kind = &"kelp"
+
+[node name="coral_red_206" parent="." instance=ExtResource("1")]
+position = Vector2(-620, 124)
+kind = &"coral_red"
+flip = true
+
+[node name="rock_sea_207" parent="." instance=ExtResource("1")]
+position = Vector2(677, -353)
+kind = &"rock_sea"
+
+[node name="rock_sea_big_208" parent="." instance=ExtResource("1")]
+position = Vector2(-274, -723)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="coral_violet_209" parent="." instance=ExtResource("1")]
+position = Vector2(-219, -564)
+kind = &"coral_violet"
+flip = true
+
+[node name="coral_violet_210" parent="." instance=ExtResource("1")]
+position = Vector2(-678, -533)
+kind = &"coral_violet"
+
+[node name="kelp_b_211" parent="." instance=ExtResource("1")]
+position = Vector2(-669, -449)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_violet_212" parent="." instance=ExtResource("1")]
+position = Vector2(702, -961)
+kind = &"coral_violet"
+flip = true
+
+[node name="coral_gold_213" parent="." instance=ExtResource("1")]
+position = Vector2(509, -55)
+kind = &"coral_gold"
+
+[node name="kelp_b_214" parent="." instance=ExtResource("1")]
+position = Vector2(499, 4)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_big_215" parent="." instance=ExtResource("1")]
+position = Vector2(-155, 170)
+kind = &"rock_sea_big"
+
+[node name="coral_gold_216" parent="." instance=ExtResource("1")]
+position = Vector2(-136, -197)
+kind = &"coral_gold"
+
+[node name="coral_violet_217" parent="." instance=ExtResource("1")]
+position = Vector2(-655, 18)
+kind = &"coral_violet"
+
+[node name="kelp_b_218" parent="." instance=ExtResource("1")]
+position = Vector2(-434, -557)
+kind = &"kelp_b"
+
+[node name="rock_sea_219" parent="." instance=ExtResource("1")]
+position = Vector2(351, -708)
+kind = &"rock_sea"
+flip = true
+
+[node name="rock_sea_220" parent="." instance=ExtResource("1")]
+position = Vector2(-540, 240)
+kind = &"rock_sea"
+
+[node name="rock_sea_big_221" parent="." instance=ExtResource("1")]
+position = Vector2(559, 237)
+kind = &"rock_sea_big"
+
+[node name="coral_violet_222" parent="." instance=ExtResource("1")]
+position = Vector2(585, -943)
+kind = &"coral_violet"
+
+[node name="coral_violet_223" parent="." instance=ExtResource("1")]
+position = Vector2(663, -547)
+kind = &"coral_violet"
+
+[node name="pillar_sea_broken_224" parent="." instance=ExtResource("1")]
+position = Vector2(-452, -601)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="brain_coral_225" parent="." instance=ExtResource("1")]
+position = Vector2(-332, 39)
+kind = &"brain_coral"
+flip = true
+
+[node name="pillar_sea_broken_226" parent="." instance=ExtResource("1")]
+position = Vector2(631, 105)
+kind = &"pillar_sea_broken"
+
+[node name="coral_violet_227" parent="." instance=ExtResource("1")]
+position = Vector2(-303, -612)
+kind = &"coral_violet"
+
+[node name="pillar_sea_broken_228" parent="." instance=ExtResource("1")]
+position = Vector2(-353, 193)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_b_229" parent="." instance=ExtResource("1")]
+position = Vector2(-378, -976)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_gold_230" parent="." instance=ExtResource("1")]
+position = Vector2(-539, -140)
+kind = &"coral_gold"
+flip = true
+
+[node name="pillar_sea_broken_231" parent="." instance=ExtResource("1")]
+position = Vector2(169, -158)
+kind = &"pillar_sea_broken"
+
+[node name="rock_sea_232" parent="." instance=ExtResource("1")]
+position = Vector2(573, -415)
+kind = &"rock_sea"
+flip = true
+
+[node name="rock_sea_big_233" parent="." instance=ExtResource("1")]
+position = Vector2(-195, -487)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="kelp_234" parent="." instance=ExtResource("1")]
+position = Vector2(-688, -858)
+kind = &"kelp"
+flip = true
+
+[node name="coral_red_235" parent="." instance=ExtResource("1")]
+position = Vector2(-640, -775)
+kind = &"coral_red"
+
+[node name="pillar_sea_broken_236" parent="." instance=ExtResource("1")]
+position = Vector2(-543, -581)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="coral_red_237" parent="." instance=ExtResource("1")]
+position = Vector2(-705, -607)
+kind = &"coral_red"
+flip = true
+
+[node name="kelp_b_238" parent="." instance=ExtResource("1")]
+position = Vector2(179, 226)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_violet_239" parent="." instance=ExtResource("1")]
+position = Vector2(-674, -939)
+kind = &"coral_violet"
+
+[node name="kelp_b_240" parent="." instance=ExtResource("1")]
+position = Vector2(695, -864)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_red_241" parent="." instance=ExtResource("1")]
+position = Vector2(-329, -986)
+kind = &"coral_red"
+flip = true
+
+[node name="kelp_242" parent="." instance=ExtResource("1")]
+position = Vector2(-192, -605)
+kind = &"kelp"
+flip = true
+
+[node name="coral_violet_243" parent="." instance=ExtResource("1")]
+position = Vector2(-229, -925)
+kind = &"coral_violet"
+flip = true
+
+[node name="kelp_244" parent="." instance=ExtResource("1")]
+position = Vector2(-647, 70)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_245" parent="." instance=ExtResource("1")]
+position = Vector2(138, 253)
+kind = &"rock_sea"
+
+[node name="kelp_b_246" parent="." instance=ExtResource("1")]
+position = Vector2(-637, -869)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_247" parent="." instance=ExtResource("1")]
+position = Vector2(473, -754)
+kind = &"kelp"
+
+[node name="coral_violet_248" parent="." instance=ExtResource("1")]
+position = Vector2(706, 119)
+kind = &"coral_violet"
+flip = true
+
+[node name="kelp_b_249" parent="." instance=ExtResource("1")]
+position = Vector2(639, -886)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_b_250" parent="." instance=ExtResource("1")]
+position = Vector2(-162, -521)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="coral_violet_251" parent="." instance=ExtResource("1")]
+position = Vector2(425, -936)
+kind = &"coral_violet"
+flip = true
+
+[node name="rock_sea_big_252" parent="." instance=ExtResource("1")]
+position = Vector2(376, -534)
+kind = &"rock_sea_big"
+
+[node name="brain_coral_253" parent="." instance=ExtResource("1")]
+position = Vector2(-134, 130)
+kind = &"brain_coral"
+
+[node name="coral_red_254" parent="." instance=ExtResource("1")]
+position = Vector2(329, -414)
+kind = &"coral_red"
+flip = true
+
+[node name="rock_sea_big_255" parent="." instance=ExtResource("1")]
+position = Vector2(-300, 143)
+kind = &"rock_sea_big"
+
+[node name="rock_sea_b_256" parent="." instance=ExtResource("1")]
+position = Vector2(613, -116)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="kelp_257" parent="." instance=ExtResource("1")]
+position = Vector2(587, -767)
+kind = &"kelp"
+flip = true
+
+[node name="coral_gold_258" parent="." instance=ExtResource("1")]
+position = Vector2(432, -40)
+kind = &"coral_gold"
+
+[node name="pillar_sea_broken_259" parent="." instance=ExtResource("1")]
+position = Vector2(208, -939)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="rock_sea_260" parent="." instance=ExtResource("1")]
+position = Vector2(653, -837)
+kind = &"rock_sea"
+
+[node name="kelp_b_261" parent="." instance=ExtResource("1")]
+position = Vector2(-348, -762)
+kind = &"kelp_b"
+
+[node name="pillar_sea_broken_262" parent="." instance=ExtResource("1")]
+position = Vector2(561, -728)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="coral_red_263" parent="." instance=ExtResource("1")]
+position = Vector2(665, 75)
+kind = &"coral_red"
+flip = true
+
+[node name="kelp_264" parent="." instance=ExtResource("1")]
+position = Vector2(-481, -506)
+kind = &"kelp"
+
+[node name="coral_violet_265" parent="." instance=ExtResource("1")]
+position = Vector2(346, 92)
+kind = &"coral_violet"
+
+[node name="coral_violet_266" parent="." instance=ExtResource("1")]
+position = Vector2(340, -894)
+kind = &"coral_violet"
+
+[node name="kelp_267" parent="." instance=ExtResource("1")]
+position = Vector2(579, -67)
+kind = &"kelp"
+
+[node name="kelp_268" parent="." instance=ExtResource("1")]
+position = Vector2(-308, 197)
+kind = &"kelp"
+
+[node name="coral_red_269" parent="." instance=ExtResource("1")]
+position = Vector2(-660, -139)
+kind = &"coral_red"
+
+[node name="rock_sea_270" parent="." instance=ExtResource("1")]
+position = Vector2(-214, -985)
+kind = &"rock_sea"
+flip = true
+
+[node name="rock_sea_271" parent="." instance=ExtResource("1")]
+position = Vector2(207, -134)
+kind = &"rock_sea"
+flip = true
+
+[node name="coral_violet_272" parent="." instance=ExtResource("1")]
+position = Vector2(-607, 215)
+kind = &"coral_violet"
+
+[node name="kelp_b_273" parent="." instance=ExtResource("1")]
+position = Vector2(-495, -60)
+kind = &"kelp_b"
+
+[node name="coral_red_274" parent="." instance=ExtResource("1")]
+position = Vector2(533, 66)
+kind = &"coral_red"
+
+[node name="kelp_b_275" parent="." instance=ExtResource("1")]
+position = Vector2(486, -910)
+kind = &"kelp_b"
+
+[node name="coral_violet_276" parent="." instance=ExtResource("1")]
+position = Vector2(661, 24)
+kind = &"coral_violet"
+flip = true
+
+[node name="pillar_sea_broken_277" parent="." instance=ExtResource("1")]
+position = Vector2(-571, -628)
+kind = &"pillar_sea_broken"
+
+[node name="rock_sea_278" parent="." instance=ExtResource("1")]
+position = Vector2(292, -606)
+kind = &"rock_sea"
+
+[node name="kelp_279" parent="." instance=ExtResource("1")]
+position = Vector2(-186, 252)
+kind = &"kelp"
+flip = true
+
+[node name="pillar_sea_broken_280" parent="." instance=ExtResource("1")]
+position = Vector2(-704, -307)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="coral_red_281" parent="." instance=ExtResource("1")]
+position = Vector2(-545, 124)
+kind = &"coral_red"
+flip = true
+
+[node name="kelp_282" parent="." instance=ExtResource("1")]
+position = Vector2(532, -935)
+kind = &"kelp"
+
+[node name="coral_gold_283" parent="." instance=ExtResource("1")]
+position = Vector2(286, -166)
+kind = &"coral_gold"
+flip = true
+
+[node name="rock_sea_284" parent="." instance=ExtResource("1")]
+position = Vector2(-420, -722)
+kind = &"rock_sea"
+flip = true
+
+[node name="brain_coral_285" parent="." instance=ExtResource("1")]
+position = Vector2(-674, -249)
+kind = &"brain_coral"
+flip = true
+
+[node name="pillar_sea_broken_286" parent="." instance=ExtResource("1")]
+position = Vector2(377, -946)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="rock_sea_287" parent="." instance=ExtResource("1")]
+position = Vector2(-279, -858)
+kind = &"rock_sea"
+
+[node name="coral_red_288" parent="." instance=ExtResource("1")]
+position = Vector2(-340, 244)
+kind = &"coral_red"
+
+[node name="kelp_b_289" parent="." instance=ExtResource("1")]
+position = Vector2(-271, -420)
+kind = &"kelp_b"
+
+[node name="brain_coral_290" parent="." instance=ExtResource("1")]
+position = Vector2(71, 194)
+kind = &"brain_coral"
+flip = true
+
+[node name="coral_violet_291" parent="." instance=ExtResource("1")]
+position = Vector2(-232, -633)
+kind = &"coral_violet"
+flip = true
+
+[node name="rock_sea_292" parent="." instance=ExtResource("1")]
+position = Vector2(-668, -688)
+kind = &"rock_sea"
+
+[node name="pillar_sea_broken_293" parent="." instance=ExtResource("1")]
+position = Vector2(439, 239)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="brain_coral_294" parent="." instance=ExtResource("1")]
+position = Vector2(-226, 23)
+kind = &"brain_coral"
+
+[node name="kelp_295" parent="." instance=ExtResource("1")]
+position = Vector2(-249, 115)
+kind = &"kelp"
+
+[node name="rock_sea_big_296" parent="." instance=ExtResource("1")]
+position = Vector2(-544, 193)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="rock_sea_big_297" parent="." instance=ExtResource("1")]
+position = Vector2(-414, 97)
+kind = &"rock_sea_big"
+
+[node name="kelp_298" parent="." instance=ExtResource("1")]
+position = Vector2(542, -23)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_big_299" parent="." instance=ExtResource("1")]
+position = Vector2(-529, -826)
+kind = &"rock_sea_big"
+
+[node name="kelp_300" parent="." instance=ExtResource("1")]
+position = Vector2(207, -256)
+kind = &"kelp"
+flip = true
+
+[node name="coral_red_301" parent="." instance=ExtResource("1")]
+position = Vector2(494, -841)
+kind = &"coral_red"
+
+[node name="kelp_302" parent="." instance=ExtResource("1")]
+position = Vector2(-585, -891)
+kind = &"kelp"
+flip = true
+
+[node name="pillar_sea_broken_303" parent="." instance=ExtResource("1")]
+position = Vector2(657, -946)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="rock_sea_304" parent="." instance=ExtResource("1")]
+position = Vector2(-571, -972)
+kind = &"rock_sea"
+flip = true
+
+[node name="rock_sea_305" parent="." instance=ExtResource("1")]
+position = Vector2(-493, -566)
+kind = &"rock_sea"
+flip = true
+
+[node name="rock_sea_big_306" parent="." instance=ExtResource("1")]
+position = Vector2(370, -641)
+kind = &"rock_sea_big"
+
+[node name="pillar_sea_broken_307" parent="." instance=ExtResource("1")]
+position = Vector2(-213, 167)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_b_308" parent="." instance=ExtResource("1")]
+position = Vector2(-347, -613)
+kind = &"kelp_b"
+
+[node name="kelp_b_309" parent="." instance=ExtResource("1")]
+position = Vector2(-328, -920)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_gold_310" parent="." instance=ExtResource("1")]
+position = Vector2(-484, -129)
+kind = &"coral_gold"
+
+[node name="rock_sea_311" parent="." instance=ExtResource("1")]
+position = Vector2(231, 250)
+kind = &"rock_sea"
+flip = true
+
+[node name="rock_sea_b_312" parent="." instance=ExtResource("1")]
+position = Vector2(250, 44)
+kind = &"rock_sea_b"
+
+[node name="pillar_sea_broken_313" parent="." instance=ExtResource("1")]
+position = Vector2(-258, -982)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="kelp_314" parent="." instance=ExtResource("1")]
+position = Vector2(-304, -665)
+kind = &"kelp"
+
+[node name="brain_coral_315" parent="." instance=ExtResource("1")]
+position = Vector2(146, -219)
+kind = &"brain_coral"
+flip = true
+
+[node name="rock_sea_big_316" parent="." instance=ExtResource("1")]
+position = Vector2(-594, 13)
+kind = &"rock_sea_big"
+
+[node name="coral_red_317" parent="." instance=ExtResource("1")]
+position = Vector2(581, 79)
+kind = &"coral_red"
+flip = true
+
+[node name="rock_sea_big_318" parent="." instance=ExtResource("1")]
+position = Vector2(438, 94)
+kind = &"rock_sea_big"
+
+[node name="kelp_319" parent="." instance=ExtResource("1")]
+position = Vector2(596, 142)
+kind = &"kelp"
+
+[node name="coral_red_320" parent="." instance=ExtResource("1")]
+position = Vector2(690, -594)
+kind = &"coral_red"
+flip = true
+
+[node name="kelp_b_321" parent="." instance=ExtResource("1")]
+position = Vector2(-673, -640)
+kind = &"kelp_b"
+
+[node name="coral_violet_322" parent="." instance=ExtResource("1")]
+position = Vector2(-395, -813)
+kind = &"coral_violet"
+flip = true
+
+[node name="pillar_sea_broken_323" parent="." instance=ExtResource("1")]
+position = Vector2(-166, -145)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_broken_324" parent="." instance=ExtResource("1")]
+position = Vector2(254, -976)
+kind = &"pillar_sea_broken"
+
+[node name="coral_red_325" parent="." instance=ExtResource("1")]
+position = Vector2(-397, -858)
+kind = &"coral_red"
+
+[node name="kelp_b_326" parent="." instance=ExtResource("1")]
+position = Vector2(-549, -683)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_327" parent="." instance=ExtResource("1")]
+position = Vector2(158, 99)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_328" parent="." instance=ExtResource("1")]
+position = Vector2(-325, 93)
+kind = &"rock_sea"
+flip = true
+
+[node name="pillar_sea_broken_329" parent="." instance=ExtResource("1")]
+position = Vector2(-484, 195)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="coral_red_330" parent="." instance=ExtResource("1")]
+position = Vector2(-475, -988)
+kind = &"coral_red"
+
+[node name="coral_violet_331" parent="." instance=ExtResource("1")]
+position = Vector2(-691, -84)
+kind = &"coral_violet"
+flip = true
+
+[node name="kelp_332" parent="." instance=ExtResource("1")]
+position = Vector2(-316, -826)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_333" parent="." instance=ExtResource("1")]
+position = Vector2(310, -652)
+kind = &"kelp"
+flip = true
+
+[node name="coral_red_334" parent="." instance=ExtResource("1")]
+position = Vector2(613, -551)
+kind = &"coral_red"
+
+[node name="rock_sea_big_335" parent="." instance=ExtResource("1")]
+position = Vector2(74, -401)
+kind = &"rock_sea_big"
+
+[node name="kelp_336" parent="." instance=ExtResource("1")]
+position = Vector2(-617, -688)
+kind = &"kelp"
+flip = true
+
+[node name="coral_violet_337" parent="." instance=ExtResource("1")]
+position = Vector2(-481, -777)
+kind = &"coral_violet"
+flip = true
+
+[node name="rock_sea_big_338" parent="." instance=ExtResource("1")]
+position = Vector2(-500, -724)
+kind = &"rock_sea_big"
+
+[node name="kelp_b_339" parent="." instance=ExtResource("1")]
+position = Vector2(-390, -669)
+kind = &"kelp_b"
+flip = true
+
+[node name="brain_coral_340" parent="." instance=ExtResource("1")]
+position = Vector2(-162, -250)
+kind = &"brain_coral"
+flip = true
+
+[node name="kelp_341" parent="." instance=ExtResource("1")]
+position = Vector2(550, -875)
+kind = &"kelp"
+
+[node name="coral_violet_342" parent="." instance=ExtResource("1")]
+position = Vector2(417, 187)
+kind = &"coral_violet"
+
+[node name="kelp_343" parent="." instance=ExtResource("1")]
+position = Vector2(-650, -407)
+kind = &"kelp"
+
+[node name="kelp_b_344" parent="." instance=ExtResource("1")]
+position = Vector2(-285, -539)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_b_345" parent="." instance=ExtResource("1")]
+position = Vector2(-82, -426)
+kind = &"kelp_b"
+flip = true
+
+[node name="coral_violet_346" parent="." instance=ExtResource("1")]
+position = Vector2(-237, -773)
+kind = &"coral_violet"
+flip = true
+
+[node name="coral_gold_347" parent="." instance=ExtResource("1")]
+position = Vector2(-112, -514)
+kind = &"coral_gold"
+flip = true
+
+[node name="kelp_b_348" parent="." instance=ExtResource("1")]
+position = Vector2(216, -654)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_349" parent="." instance=ExtResource("1")]
+position = Vector2(278, -441)
+kind = &"kelp"
+
+[node name="kelp_b_350" parent="." instance=ExtResource("1")]
+position = Vector2(-121, 250)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_b_351" parent="." instance=ExtResource("1")]
+position = Vector2(219, -782)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_big_352" parent="." instance=ExtResource("1")]
+position = Vector2(-397, 145)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="coral_red_353" parent="." instance=ExtResource("1")]
+position = Vector2(242, 184)
+kind = &"coral_red"
+flip = true
+
+[node name="coral_red_354" parent="." instance=ExtResource("1")]
+position = Vector2(-203, -820)
+kind = &"coral_red"
+
+[node name="kelp_b_355" parent="." instance=ExtResource("1")]
+position = Vector2(692, -278)
+kind = &"kelp_b"
+
+[node name="kelp_b_356" parent="." instance=ExtResource("1")]
+position = Vector2(443, -448)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_b_357" parent="." instance=ExtResource("1")]
+position = Vector2(669, -434)
+kind = &"kelp_b"
+flip = true
+
+[node name="pillar_sea_broken_358" parent="." instance=ExtResource("1")]
+position = Vector2(383, 252)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="coral_red_359" parent="." instance=ExtResource("1")]
+position = Vector2(660, -768)
+kind = &"coral_red"
+flip = true
+
+[node name="rock_sea_big_360" parent="." instance=ExtResource("1")]
+position = Vector2(287, -794)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="kelp_b_361" parent="." instance=ExtResource("1")]
+position = Vector2(-528, -533)
+kind = &"kelp_b"
+flip = true
+
+[node name="pillar_sea_broken_362" parent="." instance=ExtResource("1")]
+position = Vector2(522, 156)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_363" parent="." instance=ExtResource("1")]
+position = Vector2(-389, 246)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_364" parent="." instance=ExtResource("1")]
+position = Vector2(-221, -699)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_b_365" parent="." instance=ExtResource("1")]
+position = Vector2(-642, -730)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_big_366" parent="." instance=ExtResource("1")]
+position = Vector2(429, -709)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="rock_sea_367" parent="." instance=ExtResource("1")]
+position = Vector2(392, 84)
+kind = &"rock_sea"
+
+[node name="coral_violet_368" parent="." instance=ExtResource("1")]
+position = Vector2(-470, -928)
+kind = &"coral_violet"
+
+[node name="rock_sea_big_369" parent="." instance=ExtResource("1")]
+position = Vector2(-457, 111)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="kelp_b_370" parent="." instance=ExtResource("1")]
+position = Vector2(453, 7)
+kind = &"kelp_b"
+flip = true
+
+[node name="kelp_371" parent="." instance=ExtResource("1")]
+position = Vector2(678, -907)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_b_372" parent="." instance=ExtResource("1")]
+position = Vector2(246, -744)
+kind = &"kelp_b"
+
+[node name="rock_sea_big_373" parent="." instance=ExtResource("1")]
+position = Vector2(-152, -905)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="pillar_sea_broken_374" parent="." instance=ExtResource("1")]
+position = Vector2(595, -875)
+kind = &"pillar_sea_broken"
+
+[node name="pillar_sea_broken_375" parent="." instance=ExtResource("1")]
+position = Vector2(641, -674)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_b_376" parent="." instance=ExtResource("1")]
+position = Vector2(-291, 58)
+kind = &"kelp_b"
+
+[node name="coral_red_377" parent="." instance=ExtResource("1")]
+position = Vector2(-591, 88)
+kind = &"coral_red"
+flip = true
+
+[node name="coral_violet_378" parent="." instance=ExtResource("1")]
+position = Vector2(433, -988)
+kind = &"coral_violet"
+
+[node name="coral_violet_379" parent="." instance=ExtResource("1")]
+position = Vector2(437, -543)
+kind = &"coral_violet"
+
+[node name="rock_sea_b_380" parent="." instance=ExtResource("1")]
+position = Vector2(-72, 157)
+kind = &"rock_sea_b"
+
+[node name="rock_sea_big_381" parent="." instance=ExtResource("1")]
+position = Vector2(234, 136)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="kelp_b_382" parent="." instance=ExtResource("1")]
+position = Vector2(-615, -136)
+kind = &"kelp_b"
+
+[node name="kelp_b_383" parent="." instance=ExtResource("1")]
+position = Vector2(663, -28)
+kind = &"kelp_b"
+
+[node name="pillar_sea_broken_384" parent="." instance=ExtResource("1")]
+position = Vector2(615, 250)
+kind = &"pillar_sea_broken"
+
+[node name="coral_red_385" parent="." instance=ExtResource("1")]
+position = Vector2(-219, -445)
+kind = &"coral_red"
+
+[node name="rock_sea_big_386" parent="." instance=ExtResource("1")]
+position = Vector2(338, 157)
+kind = &"rock_sea_big"
+flip = true
+
+[node name="kelp_b_387" parent="." instance=ExtResource("1")]
+position = Vector2(269, 224)
+kind = &"kelp_b"
+
+[node name="rock_sea_388" parent="." instance=ExtResource("1")]
+position = Vector2(-671, 206)
+kind = &"rock_sea"
+
+[node name="kelp_b_389" parent="." instance=ExtResource("1")]
+position = Vector2(452, -802)
+kind = &"kelp_b"
+flip = true
+
+[node name="pillar_sea_broken_390" parent="." instance=ExtResource("1")]
+position = Vector2(119, -434)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="kelp_b_391" parent="." instance=ExtResource("1")]
+position = Vector2(296, -882)
+kind = &"kelp_b"
+flip = true
+
+[node name="rock_sea_392" parent="." instance=ExtResource("1")]
+position = Vector2(530, -981)
+kind = &"rock_sea"
+
+[node name="kelp_393" parent="." instance=ExtResource("1")]
+position = Vector2(494, 92)
+kind = &"kelp"
+
+[node name="rock_sea_394" parent="." instance=ExtResource("1")]
+position = Vector2(-617, -30)
+kind = &"rock_sea"
+
+[node name="rock_sea_395" parent="." instance=ExtResource("1")]
+position = Vector2(703, 254)
+kind = &"rock_sea"
+
+[node name="coral_gold_396" parent="." instance=ExtResource("1")]
+position = Vector2(-627, -183)
+kind = &"coral_gold"
+
+[node name="rock_sea_397" parent="." instance=ExtResource("1")]
+position = Vector2(-351, 143)
+kind = &"rock_sea"
+
+[node name="pillar_sea_broken_398" parent="." instance=ExtResource("1")]
+position = Vector2(340, -754)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="kelp_399" parent="." instance=ExtResource("1")]
+position = Vector2(444, -893)
+kind = &"kelp"
+
+[node name="rock_sea_big_400" parent="." instance=ExtResource("1")]
+position = Vector2(406, -816)
+kind = &"rock_sea_big"
+
+[node name="coral_gold_401" parent="." instance=ExtResource("1")]
+position = Vector2(115, 110)
+kind = &"coral_gold"
+
+[node name="pillar_sea_broken_402" parent="." instance=ExtResource("1")]
+position = Vector2(-376, -725)
+kind = &"pillar_sea_broken"
+
+[node name="coral_red_403" parent="." instance=ExtResource("1")]
+position = Vector2(-250, -819)
+kind = &"coral_red"
+
+[node name="pillar_sea_broken_404" parent="." instance=ExtResource("1")]
+position = Vector2(427, 139)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="coral_gold_405" parent="." instance=ExtResource("1")]
+position = Vector2(396, 1)
+kind = &"coral_gold"
+
+[node name="rock_sea_406" parent="." instance=ExtResource("1")]
+position = Vector2(639, 187)
+kind = &"rock_sea"
+
+[node name="pillar_sea_broken_407" parent="." instance=ExtResource("1")]
+position = Vector2(-622, -826)
+kind = &"pillar_sea_broken"
+flip = true
+
+[node name="brain_coral_408" parent="." instance=ExtResource("1")]
+position = Vector2(542, 117)
+kind = &"brain_coral"
+flip = true
+
+[node name="coral_gold_409" parent="." instance=ExtResource("1")]
+position = Vector2(431, -808)
+kind = &"coral_gold"
+flip = true
+
+[node name="coral_gold_410" parent="." instance=ExtResource("1")]
+position = Vector2(-240, -611)
+kind = &"coral_gold"
+
+[node name="brain_coral_411" parent="." instance=ExtResource("1")]
+position = Vector2(-520, 113)
+kind = &"brain_coral"
+
+[node name="kelp_412" parent="." instance=ExtResource("1")]
+position = Vector2(-289, 222)
+kind = &"kelp"
+flip = true
+
+[node name="coral_gold_413" parent="." instance=ExtResource("1")]
+position = Vector2(531, -180)
+kind = &"coral_gold"
+
+[node name="rock_sea_b_414" parent="." instance=ExtResource("1")]
+position = Vector2(13, -1012)
+kind = &"rock_sea_b"
+
+[node name="brain_coral_415" parent="." instance=ExtResource("1")]
+position = Vector2(481, -1006)
+kind = &"brain_coral"
+
+[node name="coral_gold_416" parent="." instance=ExtResource("1")]
+position = Vector2(666, -784)
+kind = &"coral_gold"
+flip = true
+
+[node name="kelp_417" parent="." instance=ExtResource("1")]
+position = Vector2(632, 64)
+kind = &"kelp"
+
+[node name="kelp_418" parent="." instance=ExtResource("1")]
+position = Vector2(555, -596)
+kind = &"kelp"
+
+[node name="coral_gold_419" parent="." instance=ExtResource("1")]
+position = Vector2(559, 7)
+kind = &"coral_gold"
+
+[node name="coral_gold_420" parent="." instance=ExtResource("1")]
+position = Vector2(-95, -921)
+kind = &"coral_gold"
+
+[node name="coral_gold_421" parent="." instance=ExtResource("1")]
+position = Vector2(-427, 213)
+kind = &"coral_gold"
+flip = true
+
+[node name="brain_coral_422" parent="." instance=ExtResource("1")]
+position = Vector2(-484, -1021)
+kind = &"brain_coral"
+
+[node name="rock_sea_b_423" parent="." instance=ExtResource("1")]
+position = Vector2(-154, -386)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="coral_gold_424" parent="." instance=ExtResource("1")]
+position = Vector2(-377, 165)
+kind = &"coral_gold"
+
+[node name="rock_sea_b_425" parent="." instance=ExtResource("1")]
+position = Vector2(-253, -539)
+kind = &"rock_sea_b"
+
+[node name="rock_sea_b_426" parent="." instance=ExtResource("1")]
+position = Vector2(-106, 89)
+kind = &"rock_sea_b"
+
+[node name="rock_sea_b_427" parent="." instance=ExtResource("1")]
+position = Vector2(143, -1017)
+kind = &"rock_sea_b"
+
+[node name="brain_coral_428" parent="." instance=ExtResource("1")]
+position = Vector2(92, 206)
+kind = &"brain_coral"
+
+[node name="coral_gold_429" parent="." instance=ExtResource("1")]
+position = Vector2(499, -26)
+kind = &"coral_gold"
+flip = true
+
+[node name="kelp_430" parent="." instance=ExtResource("1")]
+position = Vector2(-435, -1003)
+kind = &"kelp"
+flip = true
+
+[node name="coral_gold_431" parent="." instance=ExtResource("1")]
+position = Vector2(-701, -1003)
+kind = &"coral_gold"
+
+[node name="coral_gold_432" parent="." instance=ExtResource("1")]
+position = Vector2(456, 12)
+kind = &"coral_gold"
+
+[node name="coral_gold_433" parent="." instance=ExtResource("1")]
+position = Vector2(571, -325)
+kind = &"coral_gold"
+flip = true
+
+[node name="brain_coral_434" parent="." instance=ExtResource("1")]
+position = Vector2(617, -636)
+kind = &"brain_coral"
+flip = true
+
+[node name="kelp_435" parent="." instance=ExtResource("1")]
+position = Vector2(521, -543)
+kind = &"kelp"
+
+[node name="coral_gold_436" parent="." instance=ExtResource("1")]
+position = Vector2(420, -575)
+kind = &"coral_gold"
+
+[node name="coral_gold_437" parent="." instance=ExtResource("1")]
+position = Vector2(263, -871)
+kind = &"coral_gold"
+flip = true
+
+[node name="brain_coral_438" parent="." instance=ExtResource("1")]
+position = Vector2(48, -982)
+kind = &"brain_coral"
+
+[node name="brain_coral_439" parent="." instance=ExtResource("1")]
+position = Vector2(147, -186)
+kind = &"brain_coral"
+
+[node name="kelp_440" parent="." instance=ExtResource("1")]
+position = Vector2(379, -500)
+kind = &"kelp"
+flip = true
+
+[node name="coral_gold_441" parent="." instance=ExtResource("1")]
+position = Vector2(-498, -117)
+kind = &"coral_gold"
+
+[node name="brain_coral_442" parent="." instance=ExtResource("1")]
+position = Vector2(-648, -96)
+kind = &"brain_coral"
+
+[node name="coral_gold_443" parent="." instance=ExtResource("1")]
+position = Vector2(213, -140)
+kind = &"coral_gold"
+flip = true
+
+[node name="coral_gold_444" parent="." instance=ExtResource("1")]
+position = Vector2(522, -607)
+kind = &"coral_gold"
+flip = true
+
+[node name="coral_gold_445" parent="." instance=ExtResource("1")]
+position = Vector2(382, -595)
+kind = &"coral_gold"
+
+[node name="rock_sea_b_446" parent="." instance=ExtResource("1")]
+position = Vector2(-598, -752)
+kind = &"rock_sea_b"
+
+[node name="kelp_447" parent="." instance=ExtResource("1")]
+position = Vector2(697, -557)
+kind = &"kelp"
+flip = true
+
+[node name="coral_gold_448" parent="." instance=ExtResource("1")]
+position = Vector2(330, -910)
+kind = &"coral_gold"
+flip = true
+
+[node name="rock_sea_b_449" parent="." instance=ExtResource("1")]
+position = Vector2(403, -449)
+kind = &"rock_sea_b"
+
+[node name="brain_coral_450" parent="." instance=ExtResource("1")]
+position = Vector2(294, 248)
+kind = &"brain_coral"
+flip = true
+
+[node name="brain_coral_451" parent="." instance=ExtResource("1")]
+position = Vector2(598, -544)
+kind = &"brain_coral"
+
+[node name="brain_coral_452" parent="." instance=ExtResource("1")]
+position = Vector2(264, 167)
+kind = &"brain_coral"
+flip = true
+
+[node name="coral_gold_453" parent="." instance=ExtResource("1")]
+position = Vector2(-415, -792)
+kind = &"coral_gold"
+flip = true
+
+[node name="coral_gold_454" parent="." instance=ExtResource("1")]
+position = Vector2(457, 240)
+kind = &"coral_gold"
+
+[node name="kelp_455" parent="." instance=ExtResource("1")]
+position = Vector2(-347, -903)
+kind = &"kelp"
+
+[node name="rock_sea_b_456" parent="." instance=ExtResource("1")]
+position = Vector2(-593, -165)
+kind = &"rock_sea_b"
+
+[node name="kelp_457" parent="." instance=ExtResource("1")]
+position = Vector2(633, -144)
+kind = &"kelp"
+
+[node name="rock_sea_b_458" parent="." instance=ExtResource("1")]
+position = Vector2(281, -952)
+kind = &"rock_sea_b"
+
+[node name="rock_sea_b_459" parent="." instance=ExtResource("1")]
+position = Vector2(616, -366)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="kelp_460" parent="." instance=ExtResource("1")]
+position = Vector2(574, 60)
+kind = &"kelp"
+
+[node name="rock_sea_b_461" parent="." instance=ExtResource("1")]
+position = Vector2(403, 174)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="brain_coral_462" parent="." instance=ExtResource("1")]
+position = Vector2(-370, -26)
+kind = &"brain_coral"
+flip = true
+
+[node name="brain_coral_463" parent="." instance=ExtResource("1")]
+position = Vector2(461, -806)
+kind = &"brain_coral"
+flip = true
+
+[node name="coral_gold_464" parent="." instance=ExtResource("1")]
+position = Vector2(670, -297)
+kind = &"coral_gold"
+
+[node name="brain_coral_465" parent="." instance=ExtResource("1")]
+position = Vector2(-658, -228)
+kind = &"brain_coral"
+flip = true
+
+[node name="kelp_466" parent="." instance=ExtResource("1")]
+position = Vector2(585, -726)
+kind = &"kelp"
+
+[node name="rock_sea_b_467" parent="." instance=ExtResource("1")]
+position = Vector2(-531, -46)
+kind = &"rock_sea_b"
+
+[node name="brain_coral_468" parent="." instance=ExtResource("1")]
+position = Vector2(-234, -505)
+kind = &"brain_coral"
+
+[node name="brain_coral_469" parent="." instance=ExtResource("1")]
+position = Vector2(-354, -135)
+kind = &"brain_coral"
+flip = true
+
+[node name="rock_sea_b_470" parent="." instance=ExtResource("1")]
+position = Vector2(-640, -517)
+kind = &"rock_sea_b"
+
+[node name="kelp_471" parent="." instance=ExtResource("1")]
+position = Vector2(599, -512)
+kind = &"kelp"
+
+[node name="coral_gold_472" parent="." instance=ExtResource("1")]
+position = Vector2(-393, -669)
+kind = &"coral_gold"
+
+[node name="brain_coral_473" parent="." instance=ExtResource("1")]
+position = Vector2(329, 17)
+kind = &"brain_coral"
+
+[node name="rock_sea_b_474" parent="." instance=ExtResource("1")]
+position = Vector2(647, -451)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="kelp_475" parent="." instance=ExtResource("1")]
+position = Vector2(540, 44)
+kind = &"kelp"
+
+[node name="coral_gold_476" parent="." instance=ExtResource("1")]
+position = Vector2(-429, -527)
+kind = &"coral_gold"
+flip = true
+
+[node name="rock_sea_b_477" parent="." instance=ExtResource("1")]
+position = Vector2(394, -783)
+kind = &"rock_sea_b"
+
+[node name="rock_sea_b_478" parent="." instance=ExtResource("1")]
+position = Vector2(209, -630)
+kind = &"rock_sea_b"
+
+[node name="kelp_479" parent="." instance=ExtResource("1")]
+position = Vector2(570, 130)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_480" parent="." instance=ExtResource("1")]
+position = Vector2(210, 111)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_b_481" parent="." instance=ExtResource("1")]
+position = Vector2(-187, -232)
+kind = &"rock_sea_b"
+
+[node name="brain_coral_482" parent="." instance=ExtResource("1")]
+position = Vector2(697, -299)
+kind = &"brain_coral"
+flip = true
+
+[node name="brain_coral_483" parent="." instance=ExtResource("1")]
+position = Vector2(564, -425)
+kind = &"brain_coral"
+flip = true
+
+[node name="brain_coral_484" parent="." instance=ExtResource("1")]
+position = Vector2(-437, 252)
+kind = &"brain_coral"
+
+[node name="coral_gold_485" parent="." instance=ExtResource("1")]
+position = Vector2(-215, -168)
+kind = &"coral_gold"
+
+[node name="rock_sea_b_486" parent="." instance=ExtResource("1")]
+position = Vector2(-452, 51)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="brain_coral_487" parent="." instance=ExtResource("1")]
+position = Vector2(395, -714)
+kind = &"brain_coral"
+flip = true
+
+[node name="rock_sea_b_488" parent="." instance=ExtResource("1")]
+position = Vector2(345, -766)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="coral_gold_489" parent="." instance=ExtResource("1")]
+position = Vector2(-433, -854)
+kind = &"coral_gold"
+flip = true
+
+[node name="kelp_490" parent="." instance=ExtResource("1")]
+position = Vector2(112, 178)
+kind = &"kelp"
+
+[node name="coral_gold_491" parent="." instance=ExtResource("1")]
+position = Vector2(-534, -615)
+kind = &"coral_gold"
+
+[node name="rock_sea_b_492" parent="." instance=ExtResource("1")]
+position = Vector2(540, 71)
+kind = &"rock_sea_b"
+
+[node name="kelp_493" parent="." instance=ExtResource("1")]
+position = Vector2(-468, -596)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_494" parent="." instance=ExtResource("1")]
+position = Vector2(506, -63)
+kind = &"kelp"
+
+[node name="coral_gold_495" parent="." instance=ExtResource("1")]
+position = Vector2(240, -60)
+kind = &"coral_gold"
+flip = true
+
+[node name="brain_coral_496" parent="." instance=ExtResource("1")]
+position = Vector2(-691, -929)
+kind = &"brain_coral"
+flip = true
+
+[node name="kelp_497" parent="." instance=ExtResource("1")]
+position = Vector2(312, -811)
+kind = &"kelp"
+flip = true
+
+[node name="rock_sea_b_498" parent="." instance=ExtResource("1")]
+position = Vector2(498, 191)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="rock_sea_b_499" parent="." instance=ExtResource("1")]
+position = Vector2(-378, -934)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="coral_gold_500" parent="." instance=ExtResource("1")]
+position = Vector2(371, -619)
+kind = &"coral_gold"
+
+[node name="kelp_501" parent="." instance=ExtResource("1")]
+position = Vector2(-646, -255)
+kind = &"kelp"
+
+[node name="kelp_502" parent="." instance=ExtResource("1")]
+position = Vector2(-215, -1035)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_503" parent="." instance=ExtResource("1")]
+position = Vector2(-659, -29)
+kind = &"kelp"
+flip = true
+
+[node name="coral_gold_504" parent="." instance=ExtResource("1")]
+position = Vector2(-552, -1006)
+kind = &"coral_gold"
+
+[node name="kelp_505" parent="." instance=ExtResource("1")]
+position = Vector2(573, -620)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_506" parent="." instance=ExtResource("1")]
+position = Vector2(148, 187)
+kind = &"kelp"
+
+[node name="coral_gold_507" parent="." instance=ExtResource("1")]
+position = Vector2(71, 254)
+kind = &"coral_gold"
+flip = true
+
+[node name="rock_sea_b_508" parent="." instance=ExtResource("1")]
+position = Vector2(549, 154)
+kind = &"rock_sea_b"
+
+[node name="brain_coral_509" parent="." instance=ExtResource("1")]
+position = Vector2(-447, -662)
+kind = &"brain_coral"
+
+[node name="coral_gold_510" parent="." instance=ExtResource("1")]
+position = Vector2(-375, 3)
+kind = &"coral_gold"
+flip = true
+
+[node name="brain_coral_511" parent="." instance=ExtResource("1")]
+position = Vector2(-208, -496)
+kind = &"brain_coral"
+
+[node name="rock_sea_b_512" parent="." instance=ExtResource("1")]
+position = Vector2(683, -261)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="brain_coral_513" parent="." instance=ExtResource("1")]
+position = Vector2(-716, -968)
+kind = &"brain_coral"
+
+[node name="rock_sea_b_514" parent="." instance=ExtResource("1")]
+position = Vector2(-394, -770)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="kelp_515" parent="." instance=ExtResource("1")]
+position = Vector2(603, -984)
+kind = &"kelp"
+flip = true
+
+[node name="brain_coral_516" parent="." instance=ExtResource("1")]
+position = Vector2(-713, -274)
+kind = &"brain_coral"
+
+[node name="coral_gold_517" parent="." instance=ExtResource("1")]
+position = Vector2(518, -580)
+kind = &"coral_gold"
+
+[node name="brain_coral_518" parent="." instance=ExtResource("1")]
+position = Vector2(-158, -158)
+kind = &"brain_coral"
+
+[node name="kelp_519" parent="." instance=ExtResource("1")]
+position = Vector2(-254, -942)
+kind = &"kelp"
+flip = true
+
+[node name="kelp_520" parent="." instance=ExtResource("1")]
+position = Vector2(714, -578)
+kind = &"kelp"
+flip = true
+
+[node name="coral_gold_521" parent="." instance=ExtResource("1")]
+position = Vector2(196, -576)
+kind = &"coral_gold"
+
+[node name="rock_sea_b_522" parent="." instance=ExtResource("1")]
+position = Vector2(458, 159)
+kind = &"rock_sea_b"
+
+[node name="rock_sea_b_523" parent="." instance=ExtResource("1")]
+position = Vector2(-172, 152)
+kind = &"rock_sea_b"
+flip = true
+
+[node name="coral_gold_524" parent="." instance=ExtResource("1")]
+position = Vector2(-387, -410)
+kind = &"coral_gold"
+
+[node name="coral_gold_525" parent="." instance=ExtResource("1")]
+position = Vector2(-457, -1025)
+kind = &"coral_gold"
+flip = true
+
+[node name="kelp_526" parent="." instance=ExtResource("1")]
+position = Vector2(394, -524)
+kind = &"kelp"
+
+[node name="kelp_527" parent="." instance=ExtResource("1")]
+position = Vector2(378, 186)
+kind = &"kelp"
+flip = true

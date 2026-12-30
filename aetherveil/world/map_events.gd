@@ -1,0 +1,94 @@
+class_name MapEvents
+extends Node2D
+## El terreno también juega: cada incursión tiene un fenómeno propio que estalla de vez en cuando (Biomes.ALL[...].event).
+## Siempre avisa, y hiere igual a jugadores y a enemigos: llevarlos a la zona es una buena jugada.
+## Decide el servidor; el resto llega por AttackRelay y por los avisos de aquí.
+
+const FIRST: float = 28.0
+const EVERY := Vector2(34.0, 52.0)
+## Nombre y color del aviso de cada fenómeno.
+const NAMES: Dictionary[StringName, Array] = {
+	&"bloom": ["¡Florecen las esporas!", Color("#f29bc8")], &"eruption": ["¡La tierra entra en erupción!", Color("#ff9a3d")],
+	&"devils": ["¡Remolinos de arena!", Color("#ffd98a")], &"tide": ["¡Sube la marea!", Color("#7fe6f5")],
+}
+const BOTH: int = PhysicsLayers.PLAYERS | PhysicsLayers.ENEMIES
+
+var _left: float = FIRST
+@onready var _run: RunDirector = get_node(^"../Run")
+
+
+func reset() -> void:
+	_left = FIRST
+	for node in get_children():
+		node.queue_free()
+
+
+func _physics_process(delta: float) -> void:
+	if not multiplayer.is_server() or not _run.active or not _run.spawning or _run.won or _run.boss != null:
+		return
+	_left -= delta
+	if _left > 0.0:
+		return
+	_left = randf_range(EVERY.x, EVERY.y) * (1.0 - 0.08 * _run.echo_level())
+	var players := get_tree().get_nodes_in_group(&"players").filter(func(player: PlayerController) -> bool: return player.life_state == PlayerController.LifeState.ALIVE)
+	if not players.is_empty():
+		play(_run.biome.get("event", &"bloom"), (players.pick_random() as Node2D).global_position)
+
+
+## Servidor. También lo llaman las pruebas y las Grietas.
+func play(event: StringName, at: Vector2) -> void:
+	_announce.rpc(event)
+	match event:
+		&"bloom":
+			# Una mancha que se abre desde el centro hacia fuera.
+			for i in 11:
+				var spot := at + Vector2.from_angle(i * 2.4) * (26.0 * sqrt(float(i)) + (0.0 if i == 0 else 24.0))
+				_strike(TelegraphParams.Shape.CIRCLE, spot, 1.6 + 0.16 * i, 15.0, { "radius": 30.0, "fx": &"spore", "element": &"spore", "color": Color("#ff6fae"), "knockback": 90.0 })
+		&"eruption":
+			for i in 12:
+				var spot := at + Vector2.from_angle(randf() * TAU) * randf_range(0.0 if i < 2 else 46.0, 190.0)
+				var wait := 1.6 + 0.2 * i
+				_strike(TelegraphParams.Shape.CIRCLE, spot, wait, 20.0, { "radius": 28.0, "fx": &"geyser", "element": &"fire", "color": Color("#ff2f55"), "knockback": 150.0 })
+				AttackRelay.of(self).bolt(spot + Vector2(randf_range(-90, 90), -230), spot, wait, Color("#ff9a3d"), 30.0, &"lava")
+		&"devils":
+			for i in 3:
+				var side := 1.0 if i % 2 == 0 else -1.0
+				_devil.rpc(at + Vector2(-230.0 * side, -80.0 + 80.0 * i), Vector2(64.0 * side, randf_range(-12.0, 12.0)), 7.5)
+		&"tide":
+			# Tres olas que cruzan la zona, con un hueco cada una.
+			var way := -1.0 if randf() < 0.5 else 1.0
+			for wave in 3:
+				var gap := randi_range(1, 4)
+				for lane in 6:
+					if lane == gap or lane == gap - 1:
+						continue
+					_strike(TelegraphParams.Shape.LINE, at + Vector2(-190.0 * way, -125.0 + 50.0 * lane), 1.7 + 1.1 * wave, 17.0, { "length": 380.0, "width": 44.0,
+							"rotation": 0.0 if way > 0.0 else PI, "fx": &"water_line", "element": &"water", "color": Color("#ff4f72"), "knockback": 240.0 })
+
+
+func _strike(shape: TelegraphParams.Shape, at: Vector2, windup: float, damage: float, options: Dictionary) -> void:
+	var hard: Dictionary = Biomes.DIFFICULTIES[_run.difficulty]
+	var params := EnemyAttack.make(shape, windup, damage * float(hard.damage), options).params
+	params.position = at
+	params.target_mask = BOTH
+	params.damage_type = HitInfo.DamageType.ELEMENTAL
+	AttackRelay.of(self).fire(params)
+
+
+@rpc("authority", "call_local", "reliable")
+func _announce(event: StringName) -> void:
+	if not NAMES.has(event):
+		return
+	get_tree().call_group(&"service_listener", &"warn", NAMES[event][0], NAMES[event][1])
+	CameraShake.shake(self, 0.3)
+	Sfx.play(&"warn", -2.0)
+	Sfx.play(&"stone", 0.0, Vector2.INF, 0.5)
+
+
+@rpc("authority", "call_local", "reliable")
+func _devil(at: Vector2, speed: Vector2, seconds: float) -> void:
+	var devil := DustDevil.new()
+	devil.position = at
+	devil.speed = speed
+	devil.left = clampf(seconds, 1.0, 12.0)
+	add_child(devil)

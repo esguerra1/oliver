@@ -3,6 +3,7 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://tests/biome_smoke.tscn -- --no-save --biome=dunes
 
 const W := WeatherManager.WeatherType
+const NAMES_OK: Array[StringName] = [&"bloom", &"eruption", &"devils", &"tide"]
 var main: Main
 var me: PlayerController
 var run: RunDirector
@@ -35,7 +36,10 @@ func _ready() -> void:
 func _travel() -> void:
 	check(not Biomes.unlocked(biome, PlayerProfile.new()), "%s está cerrada al empezar" % biome)
 	SaveManager.profile.cleared[&"grove"] = 1
-	check(Biomes.unlocked(biome, SaveManager.profile) and not Biomes.unlocked(&"sunken", SaveManager.profile), "vencer la Arboleda la abre; la última sigue «próximamente»")
+	if biome == &"sunken":
+		check(not Biomes.unlocked(biome, SaveManager.profile), "y con la Arboleda sola, también")
+		SaveManager.profile.cleared[&"dunes"] = 1
+	check(Biomes.unlocked(biome, SaveManager.profile), "se abre al vencer la anterior")
 	main.ui.open_service(&"portal", null)
 	await wait(0.2)
 	main.arena.choose(biome, 2)
@@ -47,7 +51,7 @@ func _travel() -> void:
 	run.spawning = false
 	await wait(0.6)
 	check(run.difficulty == 2 and run.biome.boss == Biomes.ALL[biome].boss, "en Cataclismo y con su jefe")
-	check(WeatherManager.current in [W.ASHFALL if biome == &"cinder" else W.SANDSTORM, W.CLEAR], "clima propio (%s)" % WeatherManager.profile.display_name)
+	check(int(WeatherManager.current) in Biomes.ALL[biome].weather, "clima propio (%s)" % WeatherManager.profile.display_name)
 	main.arena.enemies.difficulty = 0
 	var soft := main.arena.enemies.spawn_enemy(&"sporeling", Vector2(0, -60))
 	main.arena.enemies.difficulty = 2
@@ -82,6 +86,22 @@ func _ground() -> void:
 		me.health = me.max_health()
 		await wait(1.2)
 		check(me.health == me.max_health(), "y fuera de ella no")
+	elif biome == &"sunken":
+		me.server_teleport(RunDirector.BOSS_AT + Vector2(0, 80))
+		await wait(0.2)
+		check(GameMap.hazard_at(self, me.global_position) == &"water", "el santuario está inundado")
+		check(GameMap.hazard_at(self, Vector2(0, -670)) == &"" and GameMap.hazard_at(self, Vector2(0, -558)) == &"", "menos las islas de piedra")
+		me.health = me.max_health()
+		map.electrify(0.3, 5.0)
+		await wait(0.15)
+		me._iframes_left = 0.0
+		check(me.health == me.max_health(), "el aviso todavía no hiere")
+		await until(func() -> bool: return me.health < me.max_health(), "el agua electrificada quema", 2.0)
+		me.server_teleport(Vector2(0, -670))
+		await wait(0.3)
+		me.health = me.max_health()
+		await wait(1.0)
+		check(map.is_live() and me.health == me.max_health(), "y la piedra seca salva")
 	else:
 		var pit: Vector3 = map.pits[4]
 		var middle := Vector2(pit.x, pit.y)
@@ -120,6 +140,22 @@ func _foes() -> void:
 		me._iframes_left = 0.0
 		golem._die(Vector2.ZERO)
 		await until(func() -> bool: return me.health < me.max_health(), "el Gólem de Magma estalla al morir", 2.0)
+	elif biome == &"sunken":
+		var idol := spawn(&"coral_sentinel", Vector2(120, 0))
+		await until(func() -> bool: return idol.state == Enemy.State.WINDUP and idol._attack.count == 4, "el Centinela prepara sus cuatro orbes", 12.0)
+		check(idol._tags.size() == 4, "en cruz")
+		idol._cancel_attack()
+		await wait(0.1)
+		var left := main.arena.get_node(^"FxLayer").get_children().filter(func(node: Node) -> bool: return node is TelegraphedAttack and node.params.source_enemy == String(idol.name) and not node.is_queued_for_deletion())
+		check(left.is_empty(), "y cortarle el ataque borra las cuatro líneas")
+		idol.queue_free()
+		me._iframes_left = 0.0
+		me.health = me.max_health()
+		var bell := spawn(&"ether_medusa", Vector2(50, 0))
+		await until(func() -> bool:
+			me._iframes_left = 0.0
+			return me._dazed_left > 0.0, "la Medusa aturde", 14.0)
+		check(bell.data.flies and me._dazed_left <= PlayerController.MAX_DAZE, "un instante")
 	else:
 		var worm := spawn(&"sand_worm", Vector2(110, 0))
 		await until(func() -> bool: return worm.state == Enemy.State.CHASE, "el gusano llega enterrado", 2.0)
@@ -128,6 +164,18 @@ func _foes() -> void:
 		check(not worm.buried() and worm.collision_layer != 0 and _hit(worm, Vector2(-20, 0)) > 5.0, "y entonces sí")
 	_wipe()
 	await wait(1.8)
+	# El fenómeno del mapa: avisa, y también hiere a los enemigos.
+	me.health = me.max_health()
+	var layer := main.arena.get_node(^"FxLayer")
+	main.arena.events.play(run.biome.event, me.global_position)
+	await wait(0.1)
+	var zones := layer.get_children().filter(func(node: Node) -> bool: return node is TelegraphedAttack).size() + main.arena.events.get_child_count()
+	check(zones >= 3 and NAMES_OK.has(run.biome.event), "el mapa se anima: %s (%d zonas)" % [run.biome.event, zones])
+	await wait(4.5)
+	main.arena.events.reset()
+	me.health = me.max_health()
+	me.server_teleport(Vector2.ZERO)
+	await wait(0.4)
 
 
 func _boss() -> void:
@@ -155,11 +203,13 @@ func _boss() -> void:
 			me.health = me.max_health()
 			if boss.state == Enemy.State.BURROW:
 				kinds["zambullida"] = true
+			if main.arena.map.is_live():
+				kinds["agua"] = true
 			await wait(0.12)
 			if me.global_position.distance_to(RunDirector.BOSS_AT) > 150.0:
 				me.server_teleport(Vector2(0, -620))
 		check(boss.phase == step[1], "fase %d al %d%%" % [step[1], step[0] * 100])
-	var wanted: Array = ["anillo", "magma", "lava_wave", "geyser"] if biome == &"cinder" else ["sand_burst", "sand", "remolino", "zambullida"]
+	var wanted: Array = ["anillo", "magma", "lava_wave", "geyser"] if biome == &"cinder" else ["anillo", "water_line", "column", "agua"] if biome == &"sunken" else ["sand_burst", "sand", "remolino", "zambullida"]
 	check(wanted.all(func(kind: String) -> bool: return kinds.has(kind)), "usa todos sus ataques %s" % [kinds.keys()])
 	check(boss.global_position.distance_to(RunDirector.BOSS_AT) < 190.0, "no sale de su arena")
 	# Un anillo no hiere en el hueco.

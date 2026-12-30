@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dx5wkrwx4c5b5"
+path="res://.godot/imported/ether_medusa.png-bcb0e76024b3b68a99589e209f56ae1a.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/ether_medusa.png"
+dest_files=["res://.godot/imported/ether_medusa.png-bcb0e76024b3b68a99589e209f56ae1a.image"]
+
+[params]
+
