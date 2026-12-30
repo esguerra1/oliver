@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RaceData" format=3]
+
+[ext_resource type="Script" path="res://races/race_data.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://races/mycelid_frames.tres" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"mycelid"
+display_name = "Micélido"
+passive_description = "Simbiosis: regenera vida lentamente sobre pasto o lodo."
+max_health = 100.0
+speed_multiplier = 1
+physical_damage_taken = 1
+backstab_crit_bonus = 0
+sprite_frames = ExtResource("2")

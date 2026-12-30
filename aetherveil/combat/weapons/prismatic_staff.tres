@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="2"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="4"]
+
+[sub_resource type="Resource" id="t0"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(0.75, 0.6, 1, 1)
+shape = 0
+windup = 0.18
+radius = 20.0
+damage = 16.0
+damage_type = 1
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+telegraph = SubResource("t0")
+id = &"staff_basic"
+display_name = "Destello"
+cooldown = 0.5
+lock_time = 0.1
+cast_range = 200.0
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(0.75, 0.6, 1, 1)
+shape = 0
+windup = 1.0
+radius = 62.0
+damage = 52.0
+damage_type = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+telegraph = SubResource("t1")
+id = &"needle_rain"
+display_name = "Lluvia de Agujas"
+cooldown = 7
+lock_time = 0.25
+cast_range = 220.0
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(0.75, 0.6, 1, 1)
+shape = 0
+windup = 0.2
+radius = 60.0
+damage = 10.0
+damage_type = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+telegraph = SubResource("t2")
+id = &"vital_bond"
+display_name = "Vínculo Vital"
+cooldown = 10
+lock_time = 0.2
+cast_range = 0.0
+
+[sub_resource type="Resource" id="t3"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(0.75, 0.6, 1, 1)
+shape = 0
+windup = 0.8
+radius = 100.0
+damage = 120.0
+damage_type = 1
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+telegraph = SubResource("t3")
+impact_fx = ExtResource("4")
+id = &"staff_ult"
+display_name = "Prisma Total"
+cooldown = 1
+lock_time = 0.5
+cast_range = 240.0
+
+[resource]
+script = ExtResource("1")
+id = &"prismatic_staff"
+display_name = "Báculo Prismático"
+basic_attack = SubResource("s0")
+skill_1 = SubResource("s1")
+skill_2 = SubResource("s2")
+ultimate = SubResource("s3")
+ultimate_element = &"light"

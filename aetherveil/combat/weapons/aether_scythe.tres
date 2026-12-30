@@ -1,0 +1,93 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="2"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="4"]
+
+[sub_resource type="Resource" id="t0"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(0.35, 0.95, 0.85, 1)
+shape = 2
+windup = 0.08
+radius = 52.0
+angle_degrees = 150.0
+damage = 14.0
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+telegraph = SubResource("t0")
+id = &"scythe_basic"
+display_name = "Barrido"
+cooldown = 0.42
+lock_time = 0.12
+cast_range = 0.0
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(0.35, 0.95, 0.85, 1)
+shape = 0
+windup = 0.3
+radius = 80.0
+damage = 24.0
+knockback = -220.0
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+telegraph = SubResource("t1")
+id = &"harvest"
+display_name = "Cosecha"
+cooldown = 6
+lock_time = 0.25
+cast_range = 0.0
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(0.35, 0.95, 0.85, 1)
+shape = 1
+windup = 0.2
+length = 120.0
+width = 34.0
+damage = 36.0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+telegraph = SubResource("t2")
+id = &"spectral_dance"
+display_name = "Danza Espectral"
+cooldown = 9
+lock_time = 0.3
+cast_range = 0.0
+
+[sub_resource type="Resource" id="t3"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(0.35, 0.95, 0.85, 1)
+shape = 0
+windup = 0.6
+radius = 110.0
+damage = 110.0
+damage_type = 1
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+telegraph = SubResource("t3")
+impact_fx = ExtResource("4")
+id = &"scythe_ult"
+display_name = "Segador del Velo"
+cooldown = 1
+lock_time = 0.5
+cast_range = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"aether_scythe"
+display_name = "Guadaña de Éter"
+basic_attack = SubResource("s0")
+skill_1 = SubResource("s1")
+skill_2 = SubResource("s2")
+ultimate = SubResource("s3")
+ultimate_element = &"shadow"

@@ -1,0 +1,98 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="1"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="2"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/vfx/ground_slam.tscn" id="4"]
+
+[sub_resource type="Resource" id="t0"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(1, 0.62, 0.25, 1)
+shape = 2
+windup = 0.2
+radius = 48.0
+angle_degrees = 100.0
+damage = 26.0
+stun = 0.2
+
+[sub_resource type="Resource" id="s0"]
+script = ExtResource("2")
+telegraph = SubResource("t0")
+id = &"axe_basic"
+display_name = "Golpe pesado"
+cooldown = 0.8
+lock_time = 0.25
+cast_range = 0.0
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(1, 0.62, 0.25, 1)
+shape = 0
+windup = 0.45
+radius = 58.0
+damage = 40.0
+stun = 0.6
+knockback = 160.0
+interrupts = true
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("2")
+telegraph = SubResource("t1")
+impact_fx = ExtResource("4")
+id = &"crater_leap"
+display_name = "Salto de Cráter"
+cooldown = 8
+lock_time = 0.4
+cast_range = 110.0
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(1, 0.62, 0.25, 1)
+shape = 0
+windup = 0.25
+radius = 90.0
+damage = 8.0
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("2")
+telegraph = SubResource("t2")
+id = &"iron_taunt"
+display_name = "Provocación Férrea"
+cooldown = 12
+lock_time = 0.3
+cast_range = 0.0
+
+[sub_resource type="Resource" id="t3"]
+script = ExtResource("3")
+target_mask = 4
+color = Color(1, 0.62, 0.25, 1)
+shape = 1
+windup = 0.7
+length = 240.0
+width = 60.0
+damage = 130.0
+stun = 1.0
+interrupts = true
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("2")
+telegraph = SubResource("t3")
+impact_fx = ExtResource("4")
+id = &"axe_ult"
+display_name = "Falla Tectónica"
+cooldown = 1
+lock_time = 0.6
+cast_range = 0.0
+
+[resource]
+script = ExtResource("1")
+id = &"seismic_axe"
+display_name = "Hacha Sísmica"
+basic_attack = SubResource("s0")
+skill_1 = SubResource("s1")
+skill_2 = SubResource("s2")
+ultimate = SubResource("s3")
+ultimate_element = &"earth"

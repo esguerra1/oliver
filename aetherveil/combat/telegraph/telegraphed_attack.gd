@@ -1,0 +1,148 @@
+class_name TelegraphedAttack
+extends Node2D
+## Indicador en el suelo que crece durante el aviso (windup) y golpea al llenarse.
+##
+## Sirve para jefes, enemigos y habilidades de área. Uso local:
+##     var attack := TelegraphedAttack.spawn(self, params)
+##     attack.impacted.connect(_on_impact)
+##
+## En red: cada peer crea su propia copia (el jefe la reparte con un RPC y params.to_dict()) y nada
+## se sincroniza cuadro a cuadro. En el impacto todos buscan objetivos, pero cada objetivo solo
+## recibe el golpe en el peer que tiene su autoridad:
+##   - Jugador: decide su propio cliente. Lo que esquivas en tu pantalla cuenta como esquivado.
+##   - Enemigo: decide el servidor.
+
+## targets: todos los cuerpos dentro de la zona, en este peer.
+signal impacted(targets: Array[Node2D])
+signal cancelled
+
+const FX_LAYER_GROUP: StringName = &"fx_layer"
+const MAX_TARGETS: int = 64
+const FLASH_TIME: float = 0.18
+const ARC_POINTS: int = 40
+
+var params: TelegraphParams
+
+var _elapsed: float = 0.0
+var _resolved: bool = false
+
+
+## Crea el ataque en la capa de efectos (grupo "fx_layer"), que se dibuja por debajo de los personajes.
+static func spawn(context: Node, attack_params: TelegraphParams) -> TelegraphedAttack:
+	var attack := TelegraphedAttack.new()
+	attack.params = attack_params
+	attack.position = attack_params.position
+	attack.rotation = attack_params.rotation
+	var layer := context.get_tree().get_first_node_in_group(FX_LAYER_GROUP)
+	assert(layer != null, "Falta un nodo en el grupo 'fx_layer'.")
+	layer.add_child(attack)
+	return attack
+
+
+## 0 al aparecer, 1 en el impacto.
+func progress() -> float:
+	return 1.0 if params.windup <= 0.0 else clampf(_elapsed / params.windup, 0.0, 1.0)
+
+
+## Corta el ataque antes del impacto (jefe interrumpido o muerto).
+func cancel() -> void:
+	if _resolved:
+		return
+	_resolved = true
+	cancelled.emit()
+	queue_free()
+
+
+func _physics_process(delta: float) -> void:
+	_elapsed += delta
+	if not _resolved and _elapsed >= params.windup:
+		_resolve()
+	elif _resolved and _elapsed >= params.windup + FLASH_TIME:
+		queue_free()
+	queue_redraw()
+
+
+func _resolve() -> void:
+	_resolved = true
+	var targets := _find_targets()
+	var hit := params.to_hit()
+	for target in targets:
+		if target.is_multiplayer_authority() and target.has_method(&"receive_hit"):
+			target.call(&"receive_hit", hit)
+	impacted.emit(targets)
+
+
+func _find_targets() -> Array[Node2D]:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.collision_mask = params.target_mask
+	query.transform = global_transform
+	if params.shape == TelegraphParams.Shape.LINE:
+		var box := RectangleShape2D.new()
+		box.size = Vector2(params.length, params.width)
+		query.shape = box
+		query.transform = global_transform.translated_local(Vector2(params.length * 0.5, 0.0))
+	else:
+		var circle := CircleShape2D.new()
+		circle.radius = params.radius
+		query.shape = circle
+
+	var targets: Array[Node2D] = []
+	for result in get_world_2d().direct_space_state.intersect_shape(query, MAX_TARGETS):
+		var body := result.collider as Node2D
+		if body != null and body not in targets and _inside_cone(body):
+			targets.append(body)
+	return targets
+
+
+func _inside_cone(body: Node2D) -> bool:
+	if params.shape != TelegraphParams.Shape.CONE:
+		return true
+	var local := to_local(body.global_position)
+	return local.length() < 4.0 or absf(local.angle()) <= deg_to_rad(params.angle_degrees) * 0.5
+
+
+# --- Dibujo -----------------------------------------------------------------------------------------
+
+func _draw() -> void:
+	if _resolved:
+		var fade := 1.0 - clampf((_elapsed - params.windup) / FLASH_TIME, 0.0, 1.0)
+		_draw_shape(1.0, Color(1.0, 0.95, 0.85, 0.75 * fade))
+		return
+	var fill := progress()
+	# Base tenue con la zona completa, relleno que crece y un borde que parpadea al final.
+	_draw_shape(1.0, Color(params.color, 0.16))
+	_draw_shape(fill, Color(params.color, 0.26 + 0.24 * fill))
+	var urgent := fill > 0.75 and fmod(_elapsed, 0.12) < 0.06
+	_draw_outline(Color.WHITE if urgent else Color(params.color, 0.95))
+
+
+func _draw_shape(amount: float, color: Color) -> void:
+	if amount <= 0.0:
+		return
+	match params.shape:
+		TelegraphParams.Shape.CIRCLE:
+			draw_circle(Vector2.ZERO, params.radius * amount, color)
+		TelegraphParams.Shape.LINE:
+			draw_rect(Rect2(0.0, -params.width * 0.5, params.length * amount, params.width), color)
+		TelegraphParams.Shape.CONE:
+			draw_colored_polygon(_cone_points(params.radius * amount), color)
+
+
+func _draw_outline(color: Color) -> void:
+	match params.shape:
+		TelegraphParams.Shape.CIRCLE:
+			draw_arc(Vector2.ZERO, params.radius, 0.0, TAU, ARC_POINTS, color, 1.0)
+		TelegraphParams.Shape.LINE:
+			draw_rect(Rect2(0.0, -params.width * 0.5, params.length, params.width), color, false, 1.0)
+		TelegraphParams.Shape.CONE:
+			var points := _cone_points(params.radius)
+			points.append(points[0])
+			draw_polyline(points, color, 1.0)
+
+
+func _cone_points(reach: float) -> PackedVector2Array:
+	var half := deg_to_rad(params.angle_degrees) * 0.5
+	var points := PackedVector2Array([Vector2.ZERO])
+	for i in ARC_POINTS + 1:
+		points.append(Vector2.from_angle(lerpf(-half, half, float(i) / ARC_POINTS)) * reach)
+	return points
