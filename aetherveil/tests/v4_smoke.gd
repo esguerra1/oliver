@@ -55,9 +55,9 @@ func _camera() -> void:
 		await get_tree().process_frame
 		var gap := CameraShake._pixel(me.global_position) - me.camera.global_position
 		var step := gap - last
-		# Solo cuenta el paso regular: un golpe o un arbusto sí deben mover la cámara.
-		if absf(me.global_position.distance_to(at) - 2.0) > 0.1 and i > 8:
-			way = Vector2.ZERO
+		# Solo cuenta el paso regular: chocar con un recurso del mapa (salen al azar) sí debe mover la cámara.
+		if i > 8 and absf(me.global_position.distance_to(at) - 2.0) > 0.02:
+			break
 		at = me.global_position
 		if i > 1 and step.y != 0.0:
 			if step.y * way.y < 0.0:
@@ -65,7 +65,7 @@ func _camera() -> void:
 			way = step
 		last = gap
 	Input.action_release(&"move_up")
-	check(me.global_position.y < -40.0 and flips == 0, "la cámara sigue sin vibrar (%d vaivenes en %.0f px)" % [flips, -me.global_position.y])
+	check(me.global_position.y < -30.0 and flips == 0, "la cámara sigue sin vibrar (%d vaivenes en %.0f px)" % [flips, -me.global_position.y])
 
 
 func _relics() -> void:
