@@ -1,0 +1,120 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.95, 0.6, 0.78, 1)
+radius = 26.0
+windup = 0.26
+element = &"spore"
+damage_type = 1
+knockback = 40.0
+show_area = false
+damage = 13.0
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.95, 0.6, 0.78, 1)
+radius = 26.0
+windup = 0.26
+element = &"spore"
+damage_type = 1
+knockback = 40.0
+show_area = false
+damage = 14.0
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.95, 0.6, 0.78, 1)
+radius = 42.0
+windup = 0.32
+element = &"spore"
+damage_type = 1
+knockback = 150.0
+show_area = false
+damage = 26.0
+fx = &"spore"
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("s")
+id = &"crook_basic"
+display_name = "Espora Saltarina"
+icon = &"germinal_crook"
+cooldown = 0.42
+lock_time = 0.12
+cast_range = 165.0
+bolt = true
+bolt_arch = 34.0
+bolt_material = &"spore"
+sound = &"slime"
+combo = Array[ExtResource("t")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.95, 0.6, 0.78, 1)
+radius = 60.0
+windup = 0.35
+damage = 22.0
+stun = 1.0
+knockback = -220.0
+fx = &"roots"
+element = &"earth"
+damage_type = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+id = &"roots"
+display_name = "Abrazo de Raíces"
+icon = &"t_thorns"
+description = "Raíces que juntan a los enemigos y los atan un segundo."
+cooldown = 8.0
+lock_time = 0.3
+cast_range = 160.0
+action = &"shout"
+sound = &"wood"
+telegraph = SubResource("t1")
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.95, 0.6, 0.78, 1)
+radius = 36.0
+windup = 0.35
+damage = 22.0
+stun = 0.5
+fx = &"spore"
+element = &"spore"
+damage_type = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("s")
+id = &"wild_garden"
+display_name = "Jardín Salvaje"
+icon = &"t_regen"
+description = "Seis brotes estallan por toda la zona."
+cooldown = 9.0
+lock_time = 0.35
+cast_range = 160.0
+action = &"shout"
+sound = &"spell_2"
+repeats = 6
+interval = 0.12
+scatter = 60.0
+telegraph = SubResource("t2")
+
+[resource]
+script = ExtResource("w")
+id = &"germinal_crook"
+display_name = "Cayado Germinal"
+color = Color(0.95, 0.6, 0.78, 1)
+sheet_path = "res://assets/weapons/germinal_crook.png"
+basic_attack = SubResource("basic")
+skill_1 = SubResource("s1")
+focus_skill = SubResource("s2")

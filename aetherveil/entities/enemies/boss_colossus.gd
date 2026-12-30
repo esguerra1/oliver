@@ -77,7 +77,7 @@ func _check_phase() -> void:
 	_act.rpc(&"roar", 1.2)
 	_shout.rpc()
 	if wanted == 2:
-		_summon(2)
+		_summon(_helpers())
 	else:
 		WeatherManager.change_weather(WeatherManager.WeatherType.SPORE_FOG, 60.0)
 
@@ -95,7 +95,7 @@ func _next_attack(distance: float) -> void:
 				2: _sweep(target.global_position)
 				3: _slam(close)
 			if _step % 9 == 0:
-				_summon(2)
+				_summon(1)
 		3:
 			match _step % 3:
 				0:
@@ -170,9 +170,14 @@ func _spore_rain(amount: int) -> void:
 		relay.bolt(body_center() - Vector2(0, 40), at, params.windup, Color("#ff9ccb"), 120.0, &"spore")
 
 
+## Solo, basta una bestia; en grupo, dos.
+func _helpers() -> int:
+	return 1 if get_tree().get_node_count_in_group(&"players") <= 1 else 2
+
+
 func _summon(amount: int) -> void:
 	var spawner := EnemySpawner.of(self)
-	if spawner == null:
+	if spawner == null or spawner.alive_count() > 1 + _helpers():
 		return
 	for i in amount:
 		spawner.spawn_enemy(&"sapro_beast", global_position + Vector2.from_angle(PI * i + 0.4) * 78.0)

@@ -8,7 +8,7 @@ var fails: int = 0
 
 
 func _ready() -> void:
-	get_tree().create_timer(240.0).timeout.connect(func() -> void:
+	get_tree().create_timer(420.0).timeout.connect(func() -> void:
 		check(false, "tiempo agotado")
 		get_tree().quit(1))
 	_profile()
@@ -42,6 +42,15 @@ func _profile() -> void:
 		check(profile.equip(item), "se equipa %s" % id) if item.data().slot != ItemData.Slot.WEAPON else null
 	for slot: StringName in [&"chest", &"cape", &"nexus"]:
 		profile.unequip(slot)
+	var looks := {}
+	for id: StringName in RaceDB.RACES:
+		profile.adopt_race(id)
+		looks[profile.loadout().weapons[0]] = true
+	check(looks.size() == RaceDB.RACES.size(), "cada raza empuña un arma distinta: %s" % [looks.keys()])
+	var old := PlayerProfile.new()
+	old.load_dict({ "race": "galid", "level": 9, "gear": { "weapon_1": { "id": "axe", "r": 2, "u": 4, "l": 7 }, "weapon_2": { "id": "scythe" } } })
+	check(old.gear[&"weapon_1"].upgrade == 4 and old.loadout().weapons == ["boreal_trident", "aether_scythe"], "una partida vieja conserva su mejora en el arma de linaje")
+	profile.race = &"mycelid"
 	check(_same(profile.total_stats(), plain), "quitar todo devuelve las estadísticas exactas")
 	var gem := ItemInstance.create(&"chest_ash", ItemDB.Rarity.CORRUPT, 10)
 	profile.add_item(gem)
@@ -86,17 +95,16 @@ func _combat() -> void:
 	# Cada habilidad de cada arma, raza y Ultimate, sin errores y con daño.
 	for id: StringName in ItemDB.WEAPONS:
 		me.weapons = [ItemDB.WEAPONS[id], me.weapons[1]]
-		for slot: WeaponData.Slot in [WeaponData.Slot.BASIC, WeaponData.Slot.SKILL_1, WeaponData.Slot.SKILL_2, WeaponData.Slot.ULTIMATE]:
+		for slot: WeaponData.Slot in [WeaponData.Slot.BASIC, WeaponData.Slot.SKILL_1]:
+			_clear_field()
 			var target := spawn(&"frost_golem", Vector2(30, 0))
 			await wait(0.6)
+			me.health = me.max_health()
 			target.set_physics_process(false)
 			target.state = Enemy.State.CHASE
 			target.global_position = me.global_position + Vector2(34, 0)
 			await wait(0.1)
-			if slot == WeaponData.Slot.ULTIMATE:
-				me._play_ultimate.rpc(0, me.global_position, target.global_position)
-			else:
-				me._play_skill.rpc(0, slot, me.global_position, target.global_position)
+			me._play_skill.rpc(0, slot, me.global_position, target.global_position)
 			await until(func() -> bool: return not is_instance_valid(target) or target.health < target.max_health, "%s: %s hace daño" % [id, me.get_skill(me.weapons[0], slot).display_name], 4.0)
 			if is_instance_valid(target):
 				target.queue_free()
@@ -104,9 +112,30 @@ func _combat() -> void:
 			await wait(0.3)
 	for race: StringName in RaceDB.RACES:
 		me.race = RaceDB.get_race(race)
-		me._play_skill.rpc(0, WeaponData.Slot.RACE, me.global_position, me.global_position + Vector2(40, 0))
-		await wait(0.5)
-	check(true, "las 4 activas de raza se lanzan sin errores")
+		for slot: WeaponData.Slot in [WeaponData.Slot.SKILL_2, WeaponData.Slot.RACE, WeaponData.Slot.ULTIMATE]:
+			me.server_teleport(Vector2.ZERO)
+			_clear_field()
+			var target := spawn(&"frost_golem", Vector2(40, 0))
+			await wait(0.7)
+			me.health = me.max_health()
+			target.set_physics_process(false)
+			target.state = Enemy.State.CHASE
+			target.global_position = me.global_position + Vector2(40, 0)
+			await wait(0.1)
+			var skill := me.get_skill(me.weapons[0], slot)
+			var to := skill.pick_target(me, target.global_position)
+			if slot == WeaponData.Slot.ULTIMATE:
+				me._play_ultimate.rpc(0, me.global_position, to)
+			else:
+				me._play_skill.rpc(0, slot, me.global_position, to)
+			await until(func() -> bool: return not is_instance_valid(target) or target.health < target.max_health, "%s: %s hace daño" % [race, skill.display_name], 4.0)
+			if race == &"galid" and slot == WeaponData.Slot.ULTIMATE and is_instance_valid(target):
+				check(target.state == Enemy.State.STUN, "la Era Glacial congela")
+			if skill.id == &"race_noctalid":
+				check(me.is_veiled(), "el Noctálido queda invisible")
+			if is_instance_valid(target):
+				target.queue_free()
+			await wait(0.4)
 	me.race = RaceDB.get_race(&"mycelid")
 	# Curarse con animación.
 	me.health = 20.0
@@ -152,6 +181,12 @@ func _enemies() -> void:
 		foe.queue_free()
 	me.server_teleport(Vector2.ZERO)
 	await wait(0.2)
+
+
+## Nada de lo anterior puede herir al siguiente objetivo.
+func _clear_field() -> void:
+	for id in me.get_tree().get_nodes_in_group(ElementalZone.GROUP) + me.get_tree().get_nodes_in_group(&"sprouts_1"):
+		id.queue_free()
 
 
 func _free(at: Vector2) -> bool:
@@ -218,7 +253,7 @@ func _windows() -> void:
 	SaveManager.profile.currencies[&"lagrimas_eter"] = 200
 	SaveManager.profile.currencies[&"fragmentos_cromaticos"] = 200
 	for service: StringName in GameUi.SERVICES:
-		if service == &"trade":
+		if service in [&"trade", &"boon"]:
 			continue
 		main.ui.open_service(service, null)
 		await wait(0.2)
@@ -229,6 +264,12 @@ func _windows() -> void:
 					node.pressed.emit()
 					await get_tree().process_frame
 		check(main.ui.busy(), "ventana %s: todos sus botones responden" % service)
+	SaveManager.profile.boons.clear()
+	main.ui.open_service(&"boon", null)
+	await wait(0.2)
+	main.ui._window.find_children("*", "Button", true, false).filter(func(node: Button) -> bool: return node.text == "")[0].pressed.emit()
+	await wait(0.2)
+	check(SaveManager.profile.boons.size() == 1 and not main.ui.busy(), "se elige una bendición y cuenta: %s" % SaveManager.profile.boons)
 	main.ui.close()
 	check(SaveManager.profile.currencies.values().all(func(value: int) -> bool: return value >= 0), "ninguna moneda queda en negativo")
 	await wait(0.3)

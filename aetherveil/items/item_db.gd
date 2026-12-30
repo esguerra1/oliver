@@ -10,12 +10,13 @@ const RARITY_POWER: Array[float] = [1.0, 1.45, 2.0, 2.7, 3.1]
 const RARITY_SOCKETS: Array[int] = [0, 1, 1, 2, 2]
 const RARITY_VALUE: Array[int] = [12, 35, 90, 160, 320]
 const MAX_UPGRADE: int = 10
+const LINEAGE: StringName = &"lineage"
 
 ## Se carga al primer uso: con preload habría un ciclo (arma → habilidad → jugador → catálogo → arma).
 static var WEAPONS: Dictionary[StringName, WeaponData] = {}:
 	get:
 		if WEAPONS.is_empty():
-			for id: StringName in [&"aether_scythe", &"seismic_axe", &"prismatic_staff"]:
+			for id: StringName in [&"aether_scythe", &"seismic_axe", &"prismatic_staff", &"germinal_crook", &"forge_maul", &"twin_fangs", &"boreal_trident"]:
 				WEAPONS[id] = load("res://combat/weapons/%s.tres" % id)
 		return WEAPONS
 const SETS: Dictionary[StringName, Dictionary] = {
@@ -56,6 +57,7 @@ static var RUNES: Dictionary[StringName, RuneData] = _build_runes()
 static func _build_items() -> Dictionary[StringName, ItemData]:
 	var S := ItemData.Slot
 	var list: Array[ItemData] = [
+		ItemData.make(LINEAGE, "Arma de linaje", S.WEAPON, &"germinal_crook", { &"power": 0.08, &"crit": 0.02 }),
 		ItemData.make(&"scythe", "Guadaña de Éter", S.WEAPON, &"scythe", { &"power": 0.06, &"crit": 0.02 }),
 		ItemData.make(&"axe", "Hacha Sísmica", S.WEAPON, &"axe", { &"power": 0.08 }),
 		ItemData.make(&"staff", "Báculo Prismático", S.WEAPON, &"staff", { &"power": 0.05, &"element": 0.05 }),
@@ -76,10 +78,20 @@ static func _build_items() -> Dictionary[StringName, ItemData]:
 	var table: Dictionary[StringName, ItemData] = {}
 	for item in list:
 		table[item.id] = item
+	table[LINEAGE].weapon_id = &"germinal_crook"
 	table[&"scythe"].weapon_id = &"aether_scythe"
 	table[&"axe"].weapon_id = &"seismic_axe"
 	table[&"staff"].weapon_id = &"prismatic_staff"
 	return table
+
+
+## El arma de linaje toma la forma de la raza del jugador de este cliente: cambia de raza y se transforma,
+## con la misma rareza, mejoras y runas.
+static func shape_lineage(weapon_id: StringName) -> void:
+	var item := ITEMS[LINEAGE]
+	item.weapon_id = weapon_id
+	item.icon = weapon_id
+	item.display_name = WEAPONS[weapon_id].display_name
 
 
 static func _build_runes() -> Dictionary[StringName, RuneData]:

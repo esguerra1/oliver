@@ -17,6 +17,8 @@ enum Motion { NONE, LEAP, DASH }
 @export var slash: bool = false
 ## Un proyectil vuela hasta el objetivo durante el aviso.
 @export var bolt: bool = false
+@export var bolt_arch: float = 0.0
+@export var bolt_material: StringName = &"ether"
 @export var sound: StringName = &"swing"
 
 @export_group("Movimiento")
@@ -31,6 +33,10 @@ enum Motion { NONE, LEAP, DASH }
 ## Radio en el que caen al azar los golpes repetidos.
 @export var scatter: float = 0.0
 @export var follows_caster: bool = false
+## Grados entre un golpe repetido y el siguiente, en abanico.
+@export var fan: float = 0.0
+## Cuánto crece cada golpe repetido respecto del primero (0.5 = +50%).
+@export var grow: float = 0.0
 
 @export_group("Apoyo")
 @export var heal: float = 0.0
@@ -38,13 +44,40 @@ enum Motion { NONE, LEAP, DASH }
 @export var shield_time: float = 5.0
 @export var support_radius: float = 0.0
 @export var taunt_time: float = 0.0
+## Levanta también a los aliados caídos.
+@export var revives: bool = false
+## Hongos que se plantan y disparan solos.
+@export var sprouts: int = 0
+## Segundos invisible para los enemigos.
+@export var veil_time: float = 0.0
+@export var sure_crit: bool = false
+## Aparece a la espalda del enemigo más cercano al punto elegido.
+@export var seek: bool = false
 
 @export_group("Terreno")
 @export var zone_element: StringName = &""
 @export var zone_time: float = 0.0
 @export var zone_radius: float = 50.0
+## El terreno se reparte por el camino recorrido.
+@export var trail_zones: int = 0
 
 const COMBO_ACTIONS: Array[StringName] = [&"attack", &"attack_b", &"attack_c"]
+
+
+func pick_target(caster: PlayerController, target: Vector2) -> Vector2:
+	if not seek:
+		return target
+	var best: Enemy = null
+	var closest := 95.0
+	for node in caster.get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy != null and enemy.is_alive() and enemy.global_position.distance_to(target) < closest \
+				and enemy.global_position.distance_to(caster.global_position) < cast_range + 30.0:
+			closest = enemy.global_position.distance_to(target)
+			best = enemy
+	if best == null:
+		return target
+	return best.global_position + caster.global_position.direction_to(best.global_position) * (best.data.radius + 14.0)
 
 
 func execute(caster: PlayerController, origin: Vector2, target: Vector2, cast: SkillCast) -> void:
@@ -65,55 +98,63 @@ func execute(caster: PlayerController, origin: Vector2, target: Vector2, cast: S
 		var at := target if cast_range > 0.0 and base.shape != TelegraphParams.Shape.LINE else origin
 		if scatter > 0.0:
 			at += Vector2.from_angle(rng.randf() * TAU) * sqrt(rng.randf()) * scatter
+		var way := angle + deg_to_rad(fan) * (i - (repeats - 1) * 0.5)
 		if i == 0:
-			_strike(caster, base, at, angle, cast)
+			_strike(caster, base, at, way, cast)
 		else:
-			_later(caster, i * interval, _strike.bind(caster, base, at, angle, cast))
+			_later(caster, i * interval, _strike.bind(caster, base, at, way, cast, 1.0 + grow * i))
+	if veil_time > 0.0:
+		caster.veil(veil_time)
+	for i in sprouts:
+		var spot := (target if cast_range > 0.0 else origin) + Vector2.from_angle(angle + PI * 0.5 + TAU * i / sprouts) * (22.0 if cast_range > 0.0 else 60.0)
+		_later(caster, base.windup + i * 0.08, func() -> void: Sprout.plant(caster, spot, _scaled(caster, base, cast)))
+	if cast.slot == WeaponData.Slot.BASIC and cast.step == 2 and caster.race.finisher_zone != &"":
+		_later(caster, base.windup, func() -> void:
+			var spot := target if cast_range > 0.0 else caster.global_position + Vector2.from_angle(angle) * base.radius * 0.6
+			ElementalZone.create(caster, caster.race.finisher_zone, spot, 28.0, 2.2, caster.peer_id, true))
 	if _is_support() or zone_element != &"":
-		_later(caster, base.windup, _support.bind(caster, target if cast_range > 0.0 else origin))
+		_later(caster, base.windup, _support.bind(caster, target if cast_range > 0.0 else origin, origin))
 
 
 func _animate(caster: PlayerController, base: TelegraphParams, angle: float, origin: Vector2, target: Vector2, cast: SkillCast) -> void:
 	var clip := action if combo.is_empty() else COMBO_ACTIONS[cast.step % COMBO_ACTIONS.size()]
+	var thrust := not combo.is_empty() and base.shape == TelegraphParams.Shape.LINE
+	if thrust:
+		clip = &"thrust"
 	if motion != Motion.LEAP:
 		caster.visual.play_action(clip, action_speed)
-	if slash:
+	if thrust:
+		Sfx.play(sound, -6.0, caster.global_position, 1.25)
+		Fx.thrust(caster, angle, base.length * (1.0 + caster.stat(&"area")), cast.color())
+	elif slash:
 		var heavy := cast.step == 2 or cast.slot != WeaponData.Slot.BASIC
 		var side := -1.0 if cast.step == 1 else 1.0
-		var degrees := base.angle_degrees + 30.0 if base.shape == TelegraphParams.Shape.CONE else 330.0
+		var degrees := base.angle_degrees + 30.0 if base.shape == TelegraphParams.Shape.CONE else 330.0 if cast_range <= 0.0 else 150.0
+		var reach := base.radius + (18.0 if cast_range > 0.0 else 0.0)
 		for i in repeats:
 			_later(caster, i * interval, func() -> void:
-				var arc := Fx.slash(caster, caster, angle + i * 0.9 * side, base.radius * (1.0 + caster.stat(&"area")), degrees, cast.color(), side if i % 2 == 0 else -side, heavy)
+				var arc := Fx.slash(caster, caster, angle + i * 0.9 * side, reach * (1.0 + caster.stat(&"area")), degrees, cast.color(), side if i % 2 == 0 else -side, heavy)
 				caster.last_arc = arc
 				Sfx.play(sound, -7.0, caster.global_position, 0.8 if heavy else 1.0))
 	else:
 		Sfx.play(sound, -5.0, caster.global_position)
 	if bolt:
 		var way := Vector2.from_angle(angle)
-		Fx.bolt(caster, origin + way * 14.0, target, base.windup, cast.color(), 5.0 if cast.step == 2 else 3.0)
+		if fan > 0.0:
+			for i in repeats:
+				var ray := Vector2.from_angle(angle + deg_to_rad(fan) * (i - (repeats - 1) * 0.5))
+				Fx.bolt(caster, origin + ray * 14.0, origin + ray * base.length, base.windup + 0.08, cast.color(), 2.0, 0.0, bolt_material)
+		else:
+			Fx.bolt(caster, origin + way * 14.0, target, base.windup, cast.color(), 5.0 if cast.step == 2 else 3.0, bolt_arch, bolt_material)
 		Fx.light(caster, origin + way * 16.0 - Vector2(0, 16), cast.color(), 0.6, 0.15)
 
 
-func _strike(caster: PlayerController, base: TelegraphParams, at: Vector2, angle: float, cast: SkillCast) -> void:
-	var stats := caster.stats
-	var params: TelegraphParams = base.duplicate()
+func _strike(caster: PlayerController, base: TelegraphParams, at: Vector2, angle: float, cast: SkillCast, size: float = 1.0) -> void:
+	var params := _scaled(caster, base, cast)
+	params.radius *= size
 	params.position = caster.global_position if follows_caster else at
 	params.rotation = angle
-	params.source_peer = caster.peer_id
-	params.damage *= 1.0 + caster.stat(&"power")
-	if params.damage_type == HitInfo.DamageType.ELEMENTAL:
-		params.damage *= 1.0 + caster.stat(&"element")
-	params.radius *= 1.0 + caster.stat(&"area")
-	params.width *= 1.0 + caster.stat(&"area")
-	params.crit_chance = 1.0 if cast.focused else caster.stat(&"crit")
-	params.crit_bonus = 0.5 + caster.stat(&"crit_damage")
-	params.backstab = caster.race.backstab_crit_bonus
-	params.execute = caster.stat(&"execute")
-	params.lifesteal = caster.stat(&"lifesteal")
-	params.echo = caster.rune(&"echo")
-	if caster.rune(&"gravity") > 0.0 and cast.slot != WeaponData.Slot.BASIC and params.knockback == 0.0:
-		params.knockback = -140.0
-	if not stats.is_empty() and cast.slot == WeaponData.Slot.ULTIMATE:
+	if cast.slot == WeaponData.Slot.ULTIMATE:
 		params.interrupts = true
 	var attack := TelegraphedAttack.spawn(caster, params)
 	if follows_caster or motion == Motion.LEAP:
@@ -123,22 +164,46 @@ func _strike(caster: PlayerController, base: TelegraphParams, at: Vector2, angle
 			caster.on_attack_landed(targets, params, cast))
 
 
+## Copia del golpe con las bonificaciones del lanzador.
+func _scaled(caster: PlayerController, base: TelegraphParams, cast: SkillCast) -> TelegraphParams:
+	var params: TelegraphParams = base.duplicate()
+	params.source_peer = caster.peer_id
+	params.damage *= 1.0 + caster.stat(&"power")
+	if params.damage_type == HitInfo.DamageType.ELEMENTAL:
+		params.damage *= 1.0 + caster.stat(&"element")
+	params.radius *= 1.0 + caster.stat(&"area")
+	params.width *= 1.0 + caster.stat(&"area")
+	params.crit_chance = 1.0 if cast.focused or sure_crit or (cast.slot == WeaponData.Slot.BASIC and cast.step == 2 and caster.race.finisher_crit) else caster.stat(&"crit")
+	params.crit_bonus = 0.5 + caster.stat(&"crit_damage")
+	params.backstab = caster.race.backstab_crit_bonus
+	params.execute = caster.stat(&"execute")
+	params.lifesteal = caster.stat(&"lifesteal")
+	params.echo = caster.rune(&"echo")
+	if caster.rune(&"gravity") > 0.0 and cast.slot != WeaponData.Slot.BASIC and params.knockback == 0.0:
+		params.knockback = -140.0
+	return params
+
+
 func _is_support() -> bool:
-	return heal > 0.0 or shield > 0.0 or taunt_time > 0.0
+	return revives or heal > 0.0 or shield > 0.0 or taunt_time > 0.0
 
 
-func _support(caster: PlayerController, at: Vector2) -> void:
+func _support(caster: PlayerController, at: Vector2, origin: Vector2) -> void:
 	if motion != Motion.NONE:
 		at = caster.global_position
 	if taunt_time > 0.0:
 		Fx.pulse(caster, PulseFx.Kind.TAUNT, caster.global_position, maxf(support_radius, 60.0), Color("#ff7a5c"), 0.9, caster)
 		CameraShake.shake(caster, 0.25, caster.global_position, 320.0)
-	if zone_element != &"":
+	for i in trail_zones:
+		ElementalZone.create(caster, zone_element, origin.lerp(at, float(i) / maxi(1, trail_zones - 1)), zone_radius, zone_time, caster.peer_id)
+	if zone_element != &"" and trail_zones == 0:
 		ElementalZone.create(caster, zone_element, at, zone_radius, zone_time, caster.peer_id)
 	if not _is_support():
 		return
 	for node in caster.get_tree().get_nodes_in_group(&"players"):
 		var ally := node as PlayerController
+		if revives and ally.life_state == PlayerController.LifeState.DOWNED and ally.global_position.distance_to(at) <= support_radius:
+			ally.server_revive(0.5)
 		if ally.global_position.distance_to(at) > support_radius or ally.life_state != PlayerController.LifeState.ALIVE:
 			continue
 		if ally != caster and heal > 0.0:

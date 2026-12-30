@@ -26,6 +26,11 @@ func build() -> void:
 		left.add_child(UiKit.label("Nadie más en la partida", UiKit.DIM))
 	if NetworkManager.room_code() != "":
 		left.add_child(UiKit.label("Sala: %s" % NetworkManager.room_code(), Color("#8ff5e4")))
+		left.add_child(UiKit.button("Invitar amigos", func() -> void:
+			WebShell.invite(NetworkManager.room_code())
+			ui.notice("Enlace de invitación listo para enviar", Color("#8ff5e4"))))
+	if OS.has_feature("web"):
+		left.add_child(UiKit.button("Pantalla completa", WebShell.fullscreen))
 	var right := VBoxContainer.new()
 	right.add_child(UiKit.label("Ajustes", UiKit.GOLD))
 	right.add_child(_slider("Música", Settings.music, func(value: float) -> void: Settings.set_music(value)))
@@ -37,6 +42,13 @@ func build() -> void:
 		flashes_text())
 	flashes.name = "Flashes"
 	right.add_child(flashes)
+	var light := UiKit.button("", func() -> void: pass)
+	var show_light := func() -> void: light.text = "Modo ligero: %s" % ("sí" if Settings.light else "no")
+	light.pressed.connect(func() -> void:
+		Settings.set_light(not Settings.light)
+		show_light.call())
+	show_light.call()
+	right.add_child(light)
 	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú\nMantén la cara y arrastra: gestos", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos", UiKit.DIM))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 16)

@@ -6,6 +6,15 @@ extends Resource
 @export var display_name: String
 @export_multiline var passive_description: String
 
+@export var role: String
+@export var finisher_description: String
+## Color de sus habilidades.
+@export var color: Color = Color.WHITE
+## Arma de linaje (id de ItemDB.WEAPONS): solo la empuña esta raza.
+@export var weapon: StringName
+## Segunda arma de un personaje nuevo (id de ItemDB.ITEMS).
+@export var second_weapon: StringName
+
 @export_group("Estadísticas")
 @export var max_health: float = 100.0
 @export_range(0.5, 2.0, 0.01) var speed_multiplier: float = 1.0
@@ -17,10 +26,19 @@ extends Resource
 @export_group("Rasgos")
 ## Habilidad activa de raza (tecla C).
 @export var active_skill: SkillData
+@export var skill_2: SkillData
+@export var ultimate: SkillData
+## Tercer golpe del combo: terreno que deja y si es siempre crítico.
+@export var finisher_zone: StringName
+@export var finisher_crit: bool = false
 
 @export_group("Visual")
 ## Hoja del cuerpo, con la cuadrícula de CharacterVisual.
-@export var sheet: Texture2D
+@export_file("*.png") var sheet_path: String
+## Se carga al usarla y se libera sola: tenerlas todas a la vez ocupa 100 MB de vídeo.
+var sheet: Texture2D:
+	get:
+		return load(sheet_path)
 
 
 func damage_multiplier(type: HitInfo.DamageType) -> float:

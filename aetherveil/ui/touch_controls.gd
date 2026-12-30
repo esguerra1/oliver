@@ -252,7 +252,7 @@ func _draw_button(id: StringName, down: bool) -> void:
 	var text := ""
 	var weapon := player.current_weapon()
 	if SKILLS.has(id):
-		var skill := player.get_skill(weapon, SKILLS[id])
+		var skill := player.get_skill(weapon, SKILLS[id], player.is_focused())
 		icon = ItemDB.icon(skill.icon, true)
 		if id == &"ultimate":
 			cooling = 1.0 - player.ultimate_charge / PlayerController.MAX_ULTIMATE

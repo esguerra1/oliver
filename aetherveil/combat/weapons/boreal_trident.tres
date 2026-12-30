@@ -1,0 +1,129 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.5, 0.94, 1, 1)
+shape = 1
+length = 94.0
+width = 22.0
+windup = 0.09
+knockback = 80.0
+element = &"ice"
+damage_type = 1
+show_area = false
+damage = 16.0
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.5, 0.94, 1, 1)
+shape = 1
+length = 94.0
+width = 22.0
+windup = 0.09
+knockback = 80.0
+element = &"ice"
+damage_type = 1
+show_area = false
+damage = 17.0
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.5, 0.94, 1, 1)
+shape = 2
+radius = 74.0
+angle_degrees = 170.0
+windup = 0.13
+damage = 29.0
+knockback = 230.0
+stun = 0.2
+element = &"ice"
+damage_type = 1
+show_area = false
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("s")
+id = &"trident_basic"
+display_name = "Estocada"
+icon = &"boreal_trident"
+cooldown = 0.42
+lock_time = 0.14
+step_force = 70.0
+slash = true
+combo = Array[ExtResource("t")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.5, 0.94, 1, 1)
+radius = 72.0
+windup = 0.12
+damage = 12.0
+knockback = -150.0
+element = &"ice"
+damage_type = 1
+show_area = false
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+id = &"boreal_whirl"
+display_name = "Remolino Boreal"
+icon = &"t_dash"
+description = "Un torbellino de nieve que atrae y frena."
+cooldown = 7.0
+lock_time = 0.6
+action = &"spin"
+slash = true
+repeats = 4
+interval = 0.18
+follows_caster = true
+zone_element = &"water"
+zone_time = 3.0
+zone_radius = 60.0
+sound = &"swing"
+telegraph = SubResource("t1")
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.5, 0.94, 1, 1)
+shape = 1
+length = 165.0
+width = 36.0
+windup = 0.18
+damage = 42.0
+stun = 1.2
+fx = &"spike"
+element = &"ice"
+damage_type = 1
+show_area = false
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("s")
+id = &"arctic_thrust"
+display_name = "Estocada Ártica"
+icon = &"nexus_salt"
+description = "Cruzas la línea enemiga y la dejas congelada."
+cooldown = 9.0
+lock_time = 0.35
+cast_range = 150.0
+motion = 2
+action = &"thrust"
+sound = &"gem"
+telegraph = SubResource("t2")
+
+[resource]
+script = ExtResource("w")
+id = &"boreal_trident"
+display_name = "Tridente Boreal"
+color = Color(0.5, 0.94, 1, 1)
+sheet_path = "res://assets/weapons/boreal_trident.png"
+basic_attack = SubResource("basic")
+skill_1 = SubResource("s1")
+focus_skill = SubResource("s2")

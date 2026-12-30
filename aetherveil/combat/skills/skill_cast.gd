@@ -8,7 +8,8 @@ var weapon: WeaponData
 var step: int = 0
 ## Tras una esquiva perfecta: crítico asegurado.
 var focused: bool = false
+var tint: Color = Color.WHITE
 
 
 func color() -> Color:
-	return weapon.color if weapon != null else Color.WHITE
+	return tint

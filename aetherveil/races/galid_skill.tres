@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="AreaSkill" format=3]
+
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="r0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.5, 0.94, 1, 1)
+shape = 1
+length = 215.0
+width = 30.0
+damage = 30.0
+element = &"ice"
+damage_type = 1
+windup = 0.28
+stun = 1.4
+fx = &"spike"
+
+[resource]
+script = ExtResource("s")
+telegraph = SubResource("r0")
+id = &"gal_lance"
+display_name = "Lanza Glacial"
+icon = &"staff_1"
+description = "Una línea de hielo que congela a cuantos toca."
+cooldown = 8.0
+lock_time = 0.3
+cast_range = 0.0
+action = &"cast"
+sound = &"gem"

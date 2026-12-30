@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="AreaSkill" format=3]
+
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="r0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.95, 0.6, 0.78, 1)
+radius = 125.0
+damage = 70.0
+element = &"spore"
+damage_type = 1
+windup = 0.6
+knockback = 120.0
+stun = 0.4
+interrupts = true
+fx = &"bloom"
+
+[resource]
+script = ExtResource("s")
+telegraph = SubResource("r0")
+id = &"myc_ult"
+display_name = "Bosque Vivo"
+icon = &"t_element"
+description = "El suelo florece: hiere a los enemigos, cura mucho y levanta a los aliados caídos."
+lock_time = 0.7
+heal = 70.0
+support_radius = 150.0
+revives = true
+sprouts = 3
+zone_element = &"spore"
+zone_time = 7.0
+zone_radius = 105.0
+action = &"shout"
+sound = &"spell_2"

@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
 [ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
 [ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
-[ext_resource type="Texture2D" path="res://assets/weapons/aether_scythe.png" id="sheet"]
 
 [sub_resource type="Resource" id="r0"]
 script = ExtResource("t")
@@ -108,44 +107,12 @@ motion = 2
 sound = &"spell"
 telegraph = SubResource("r6")
 
-[sub_resource type="Resource" id="r8"]
-script = ExtResource("t")
-target_mask = 4
-color = Color(0.45, 0.95, 0.88, 1)
-shape = 0
-windup = 0.42
-radius = 112.0
-damage = 48.0
-damage_type = 1
-element = &"shadow"
-knockback = 60.0
-stun = 0.3
-interrupts = true
-fx = &"reaper"
-
-[sub_resource type="Resource" id="r9"]
-script = ExtResource("s")
-id = &"scythe_ult"
-display_name = "Segador del Velo"
-icon = &"scythe_ult"
-description = "Un tajo circular que siega todo a tu alrededor."
-cooldown = 1.0
-lock_time = 0.8
-action = &"spin"
-slash = true
-repeats = 3
-interval = 0.22
-follows_caster = true
-telegraph = SubResource("r8")
-
 [resource]
 script = ExtResource("w")
 id = &"aether_scythe"
 display_name = "Guadaña de Éter"
 color = Color(0.45, 0.95, 0.88, 1)
-sheet = ExtResource("sheet")
+sheet_path = "res://assets/weapons/aether_scythe.png"
 basic_attack = SubResource("r3")
 skill_1 = SubResource("r5")
-skill_2 = SubResource("r7")
-ultimate = SubResource("r9")
-ultimate_element = &"shadow"
+focus_skill = SubResource("r7")

@@ -18,8 +18,10 @@ func _ready() -> void:
 	Input.set_custom_mouse_cursor(preload("res://assets/ui/cursor.png"), Input.CURSOR_ARROW, Vector2(22, 22))
 	TouchControls.detect()
 	_watch_orientation()
-	_show_menu("")
+	_show_menu(WebShell.REASONS.get(WebShell.last_closure, ""))
 	_read_arguments()
+	if WebShell.should_resume():
+		_resume.call_deferred()
 
 
 ## Con el celular en vertical no caben los controles: se pide girarlo.
@@ -46,15 +48,28 @@ func _show_menu(message: String) -> void:
 	if menu == null:
 		menu = MainMenu.new()
 		menu.host_pressed.connect(_host.bind(&"hub"))
+		menu.resume_pressed.connect(_resume)
 		menu.join_pressed.connect(func(address: String) -> void: _report(NetworkManager.join(address)))
 		$UI.add_child(menu)
 	menu.show_status(message)
 	Sfx.music(&"hub")
 
 
-func _host(start: StringName) -> void:
+func _host(start: StringName, code: String = "") -> void:
 	Arena.start_map = start
-	_report(NetworkManager.host())
+	_report(NetworkManager.host(NetworkManager.DEFAULT_PORT, code))
+
+
+## Vuelve a la sala de hace un momento: el anfitrión la reabre con el mismo código; el invitado entra otra vez.
+func _resume() -> void:
+	var room := WebShell.recent_room()
+	if room.is_empty():
+		return
+	if room.get("host", false):
+		_host(&"hub", str(room.code))
+	else:
+		menu.show_status("Volviendo a la sala %s…" % room.code)
+		_report(NetworkManager.join(str(room.code)))
 
 
 func _report(error: Error) -> void:
@@ -63,8 +78,10 @@ func _report(error: Error) -> void:
 
 
 func _on_session_started() -> void:
-	menu.queue_free()
-	menu = null
+	if menu != null:
+		menu.queue_free()
+		menu = null
+	WebShell.set_playing(true, NetworkManager.room_code(), multiplayer.is_server())
 	arena = ARENA.instantiate()
 	add_child(arena)
 	ui = GameUi.new()
@@ -75,10 +92,17 @@ func _on_session_started() -> void:
 
 
 func _on_session_ended(reason: String) -> void:
-	if is_instance_valid(arena):
-		arena.queue_free()
-	if is_instance_valid(ui):
-		ui.queue_free()
+	SaveManager.save_game()
+	if not NetworkManager.rejoining:
+		WebShell.set_playing(false)
+	# Fuera del árbol ya: si se vuelve a entrar enseguida, dos partidas a la vez se mezclarían.
+	# La interfaz primero, porque consulta a los jugadores.
+	for part: Node in [ui, arena]:
+		if is_instance_valid(part):
+			part.get_parent().remove_child(part)
+			part.queue_free()
+	ui = null
+	arena = null
 	_show_menu(reason)
 
 
@@ -86,11 +110,15 @@ func _read_arguments() -> void:
 	var args := OS.get_cmdline_user_args()
 	for arg in args:
 		if arg.begins_with("--race="):
-			SaveManager.profile.race = StringName(arg.trim_prefix("--race="))
+			SaveManager.profile.adopt_race(StringName(arg.trim_prefix("--race=")))
 		elif arg.begins_with("--name="):
 			SaveManager.profile.player_name = PlayerProfile.clean_name(arg.trim_prefix("--name="))
 	for arg in args:
-		if arg == "--host":
+		if arg == "--report":
+			# Para tests/rejoin_smoke.sh.
+			NetworkManager.session_started.connect(func() -> void: printerr("session_started"))
+			NetworkManager.session_ended.connect(func(reason: String) -> void: printerr("session_ended ", reason))
+		elif arg == "--host":
 			_host(&"grove")
 		elif arg == "--hub":
 			_host(&"hub")

@@ -31,7 +31,15 @@ func _server_join(race_id: StringName, loadout: Dictionary) -> void:
 	var count := players.get_children().filter(func(node: Node) -> bool: return node is PlayerController).size()
 	var offset := Vector2.from_angle(TAU * count / NetworkManager.MAX_PLAYERS) * spawn_radius
 	var arena := get_parent() as Arena
-	spawn({ "id": id, "race": race_id, "position": arena.map.landmarks[&"camp"] + offset, "loadout": loadout })
+	var at := arena.map.landmarks[&"camp"] + offset
+	# Quien entra (o vuelve) a media incursión aparece junto a un compañero en pie.
+	if not arena.in_hub():
+		for node in players.get_children():
+			var ally := node as PlayerController
+			if ally != null and ally.life_state == PlayerController.LifeState.ALIVE:
+				at = ally.global_position + Vector2(0, 8)
+				break
+	spawn({ "id": id, "race": race_id, "position": at, "loadout": loadout })
 
 
 func _build_player(data: Dictionary) -> Node:

@@ -20,10 +20,16 @@ const HEARTBEAT: float = 5.0
 var peer: WebRTCMultiplayerPeer
 var code: String = ""
 var is_ready: bool = false
+var has_failed: bool = false
+## Identifica a este jugador aunque vuelva con otro número de conexión.
+static var _who: String = "%x%x" % [randi(), randi()]
 
 var _hosting: bool = false
 var _socket := WebSocketPeer.new()
 var _my_id: String
+## El mismo en cada reintento: con otro, el servidor diría que el código ya está ocupado.
+var _token: int = randi()
+var _seats: Dictionary[String, int] = {}
 var _sent_offer: bool = false
 var _links: Dictionary[String, WebRTCPeerConnection] = {}
 var _heartbeat: float = HEARTBEAT
@@ -31,11 +37,22 @@ var _retry: float = 0.0
 var _waiting: float = JOIN_TIMEOUT
 
 
-static func host(p_peer: WebRTCMultiplayerPeer) -> WebRoom:
+static func is_code(text: String) -> bool:
+	if text.length() != CODE_LENGTH:
+		return false
+	for letter in text:
+		if letter not in LETTERS:
+			return false
+	return true
+
+
+## Con `wanted` se vuelve a abrir la sala de antes, para que los demás la encuentren.
+static func host(p_peer: WebRTCMultiplayerPeer, wanted: String = "") -> WebRoom:
 	var room := WebRoom.new()
 	room._hosting = true
 	room.peer = p_peer
-	for i in CODE_LENGTH:
+	room.code = wanted if is_code(wanted) else ""
+	while room.code.length() < CODE_LENGTH:
 		room.code += LETTERS[randi() % LETTERS.length()]
 	room._my_id = PREFIX + room.code
 	return room
@@ -58,7 +75,7 @@ func _ready() -> void:
 func _connect_socket() -> void:
 	_socket = WebSocketPeer.new()
 	_socket.inbound_buffer_size = 1 << 18
-	_socket.connect_to_url(_server() + ROUTE % [_my_id, randi()])
+	_socket.connect_to_url(_server() + ROUTE % [_my_id, _token])
 
 
 ## Con ?servidor=wss://… en la dirección se usa otro servidor PeerJS (uno propio, o el de las pruebas).
@@ -84,7 +101,7 @@ func _process(delta: float) -> void:
 			# Quien ya está jugando no nota el corte; el anfitrión vuelve a apuntarse para admitir a más gente.
 			is_ready = false
 			_retry += delta
-			if _retry > 4.0 and (_hosting or not _sent_offer):
+			if _retry > 1.5 and (_hosting or not _sent_offer):
 				_retry = 0.0
 				_connect_socket()
 	if not _hosting and _waiting > 0.0:
@@ -93,7 +110,7 @@ func _process(delta: float) -> void:
 			return
 		_waiting -= delta
 		if _waiting <= 0.0:
-			failed.emit("No se pudo entrar en la sala %s. Revisa el código o probad en la misma WiFi." % code)
+			_fail("No se pudo entrar en la sala %s. Revisa el código o probad en la misma WiFi." % code)
 
 
 func _receive(text: String) -> void:
@@ -112,7 +129,12 @@ func _receive(text: String) -> void:
 					link.create_offer()
 		"OFFER":
 			var id := int(payload.get("id", 0))
+			var who := str(payload.get("who", from))
+			# Vuelve quien se cortó: su asiento viejo se libera antes de sentarlo otra vez.
+			if _hosting and _seats.has(who) and _seats[who] in multiplayer.get_peers():
+				peer.disconnect_peer(_seats[who], true)
 			if _hosting and id > 1 and not _links.has(from) and multiplayer.get_peers().size() < NetworkManager.MAX_PLAYERS - 1 and not id in multiplayer.get_peers():
+				_seats[who] = id
 				var link := _link(from, id)
 				if link != null:
 					link.set_remote_description("offer", str(payload.get("sdp", "")))
@@ -124,7 +146,13 @@ func _receive(text: String) -> void:
 				_links[from].add_ice_candidate(str(payload.get("media", "")), int(payload.get("index", 0)), str(payload.get("name", "")))
 		"EXPIRE":
 			if not _hosting:
-				failed.emit("No existe la sala %s." % code)
+				_fail("No existe la sala %s." % code)
+
+
+func _fail(reason: String) -> void:
+	if not has_failed:
+		has_failed = true
+		failed.emit(reason)
 
 
 func _link(other: String, id: int) -> WebRTCPeerConnection:
@@ -134,7 +162,7 @@ func _link(other: String, id: int) -> WebRTCPeerConnection:
 		return null
 	link.session_description_created.connect(func(type: String, sdp: String) -> void:
 		link.set_local_description(type, sdp)
-		_send(type.to_upper(), other, { "sdp": sdp, "id": peer.get_unique_id() }))
+		_send(type.to_upper(), other, { "sdp": sdp, "id": peer.get_unique_id(), "who": _who }))
 	link.ice_candidate_created.connect(func(media: String, index: int, title: String) -> void:
 		_send("CANDIDATE", other, { "media": media, "index": index, "name": title }))
 	peer.add_peer(link, id)

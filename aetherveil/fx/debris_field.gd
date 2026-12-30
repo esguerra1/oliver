@@ -6,6 +6,7 @@ extends Node2D
 const GROUP: StringName = &"debris_field"
 const MAX_PARTICLES: int = 900
 const GRAVITY: float = 520.0
+const SHATTER_STEP: int = 2
 
 ## colors: tonos al azar. size: píxeles. gravity: 1 pesa, <0 flota. bounce: 0 no rebota. stay: s en el suelo.
 ## speed: empuje. up: impulso vertical. life: s en el aire (los que flotan). glow: brilla en la oscuridad.
@@ -68,7 +69,7 @@ func count() -> int:
 func burst(at: Vector2, material: StringName, amount: int, direction: Vector2 = Vector2.ZERO, force: float = 1.0, height: float = 12.0) -> void:
 	var data := MATERIALS[material]
 	var colors: Array = data.colors
-	for i in amount:
+	for i in maxi(1, amount / 2) if Settings.light else amount:
 		var angle := randf() * TAU
 		if direction != Vector2.ZERO:
 			angle = direction.angle() + randfn(0.0, 0.5)
@@ -108,18 +109,20 @@ func gather(target: Node2D, from: Vector2, material: StringName, amount: int, sp
 		_push(bit)
 
 
-## Rompe el fotograma actual de un sprite en sus propios píxeles: la muerte del enemigo.
-func shatter(sprite: Sprite2D, direction: Vector2, force: float = 1.0, step: int = 3) -> void:
-	if sprite.texture == null:
+## Rompe el fotograma actual de un sprite en sus propios píxeles: la muerte del enemigo. `small` es su hoja reducida
+## (tools/characters/build_shatter.py): leer la grande desde la tarjeta gráfica daba tirones y llenaba la memoria.
+func shatter(sprite: Sprite2D, small: Image, direction: Vector2, force: float = 1.0, step: int = 3) -> void:
+	if sprite.texture == null or small == null:
 		return
-	var image := _image(sprite.texture)
+	if Settings.light:
+		step *= 2
 	var cell := Vector2i(sprite.texture.get_width() / sprite.hframes, sprite.texture.get_height() / sprite.vframes)
-	var corner := sprite.frame_coords * cell
+	var corner := sprite.frame_coords * Vector2i((Vector2(cell) / SHATTER_STEP).ceil())
 	var ground := sprite.global_position
 	for y in range(0, cell.y, step):
 		for x in range(0, cell.x, step):
-			var color := image.get_pixel(corner.x + x, corner.y + y)
-			if color.a < 0.5 or _bits.size() >= MAX_PARTICLES:
+			var color := small.get_pixel(corner.x + x / SHATTER_STEP, corner.y + y / SHATTER_STEP)
+			if color.a < 0.5 or _bits.size() >= _limit():
 				continue
 			var local := Vector2(x, y) - Vector2(cell) * 0.5 + sprite.offset
 			if sprite.flip_h:
@@ -140,20 +143,15 @@ func shatter(sprite: Sprite2D, direction: Vector2, force: float = 1.0, step: int
 			_push(bit)
 
 
-static var _images: Dictionary[Texture2D, Image] = {}
-
-static func _image(texture: Texture2D) -> Image:
-	if not _images.has(texture):
-		var image := texture.get_image()
-		if image.is_compressed():
-			image.decompress()
-		_images[texture] = image
-	return _images[texture]
+func _limit() -> int:
+	return 320 if Settings.light else 600 if TouchControls.active else MAX_PARTICLES
 
 
 func _push(bit: Bit) -> void:
-	if _bits.size() >= MAX_PARTICLES:
-		_bits.pop_front()
+	if _bits.size() >= _limit():
+		# Se recicla uno cualquiera: quitar el primero movería la lista entera.
+		_bits[randi() % _bits.size()] = bit
+		return
 	_bits.append(bit)
 
 

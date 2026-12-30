@@ -6,6 +6,8 @@ const GROUP: StringName = &"enemy_spawner"
 const ENEMY: PackedScene = preload("res://entities/enemies/enemy.tscn")
 const BOSS: PackedScene = preload("res://entities/enemies/boss_colossus.tscn")
 const HEALTH_PER_PLAYER: float = 0.45
+## Son menos que antes, así que cada uno aguanta un poco más.
+const TOUGHNESS: float = 1.15
 
 ## Lo mantiene RunDirector.
 var echo_level: int = 0
@@ -23,7 +25,7 @@ func _enter_tree() -> void:
 
 
 ## Solo servidor.
-func spawn_enemy(kind: StringName, at: Vector2, elite: bool = false) -> Enemy:
+func spawn_enemy(kind: StringName, at: Vector2, elite: bool = false, appear: float = 0.55) -> Enemy:
 	var data := EnemyData.DB[kind]
 	var players := get_tree().get_nodes_in_group(&"players")
 	var level := 1.0
@@ -34,8 +36,9 @@ func spawn_enemy(kind: StringName, at: Vector2, elite: bool = false) -> Enemy:
 	var scale := (1.0 + HEALTH_PER_PLAYER * maxi(0, players.size() - 1)) * (1.0 + 0.11 * (level - 1.0)) * (1.0 + 0.12 * echo_level)
 	_next += 1
 	return spawn({
-		"id": _next, "kind": String(kind), "at": at, "elite": elite, "level": roundi(level), "echo": echo_level,
-		"health": roundf(data.health * scale * (2.4 if elite else 1.0)),
+		"id": _next, "kind": String(kind), "at": at, "elite": elite, "level": roundi(level), "echo": echo_level, "appear": appear,
+		"affix": String(Enemy.AFFIXES.keys().pick_random()) if elite and data.tier < 3 else "",
+		"health": roundf(data.health * (TOUGHNESS if data.tier < 3 else 1.0) * scale * (2.4 if elite else 1.0)),
 		"damage": (1.0 + 0.05 * (level - 1.0)) * (1.0 + 0.10 * echo_level) * (1.25 if elite else 1.0),
 	}) as Enemy
 

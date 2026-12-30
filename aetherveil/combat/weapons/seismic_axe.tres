@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
 [ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
 [ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
-[ext_resource type="Texture2D" path="res://assets/weapons/seismic_axe.png" id="sheet"]
 
 [sub_resource type="Resource" id="r0"]
 script = ExtResource("t")
@@ -112,43 +111,12 @@ shield = 45.0
 shield_time = 6.0
 telegraph = SubResource("r6")
 
-[sub_resource type="Resource" id="r8"]
-script = ExtResource("t")
-target_mask = 4
-color = Color(1, 0.66, 0.3, 1)
-shape = 1
-windup = 0.6
-length = 250.0
-width = 66.0
-damage = 135.0
-stun = 1.0
-knockback = 200.0
-interrupts = true
-element = &"earth"
-damage_type = 1
-fx = &"fissure"
-
-[sub_resource type="Resource" id="r9"]
-script = ExtResource("s")
-id = &"axe_ult"
-display_name = "Falla Tectónica"
-icon = &"axe_ult"
-description = "Partes el suelo en una grieta de fuego."
-cooldown = 1.0
-lock_time = 0.8
-action = &"attack_c"
-action_speed = 0.55
-sound = &"growl"
-telegraph = SubResource("r8")
-
 [resource]
 script = ExtResource("w")
 id = &"seismic_axe"
 display_name = "Hacha Sísmica"
 color = Color(1, 0.66, 0.3, 1)
-sheet = ExtResource("sheet")
+sheet_path = "res://assets/weapons/seismic_axe.png"
 basic_attack = SubResource("r3")
 skill_1 = SubResource("r5")
-skill_2 = SubResource("r7")
-ultimate = SubResource("r9")
-ultimate_element = &"earth"
+focus_skill = SubResource("r7")

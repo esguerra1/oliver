@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="RaceData" format=3]
 
 [ext_resource type="Script" path="res://races/race_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/characters/galid.png" id="2"]
 [ext_resource type="Resource" path="res://races/galid_active.tres" id="active"]
+[ext_resource type="Resource" path="res://races/galid_skill.tres" id="skill"]
+[ext_resource type="Resource" path="res://races/galid_ultimate.tres" id="ult"]
 
 [resource]
 script = ExtResource("1")
@@ -13,5 +14,14 @@ max_health = 95.0
 speed_multiplier = 1
 physical_damage_taken = 1
 backstab_crit_bonus = 0
-sheet = ExtResource("2")
+sheet_path = "res://assets/characters/galid.png"
 active_skill = ExtResource("active")
+skill_2 = ExtResource("skill")
+ultimate = ExtResource("ult")
+role = "Control y hielo"
+finisher_description = "Remate: deja hielo que frena."
+color = Color(0.5, 0.94, 1, 1)
+finisher_zone = &"water"
+finisher_crit = false
+weapon = &"boreal_trident"
+second_weapon = &"staff"

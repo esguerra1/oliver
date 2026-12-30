@@ -214,7 +214,7 @@ func _draw_skills() -> void:
 	var weapon := player.current_weapon()
 	for i in SLOTS.size():
 		var slot: WeaponData.Slot = SLOTS[i][0]
-		var skill := player.get_skill(weapon, slot)
+		var skill := player.get_skill(weapon, slot, player.is_focused())
 		if skill == null:
 			continue
 		var total := skill.cooldown * (1.0 - player.stat(&"haste"))
@@ -224,7 +224,7 @@ func _draw_skills() -> void:
 	if ready:
 		var glow := 0.4 + 0.3 * sin(_time * 6.0)
 		draw_rect(Rect2(at, Vector2(22, 22)).grow(2 + roundf(_ult_pop * 6.0)), Color(weapon.color, glow))
-	_skill(at, weapon.ultimate.icon, 0.0, 0.0, "", _ult_pop if ready else 0.0, not ready)
+	_skill(at, player.race.ultimate.icon, 0.0, 0.0, "", _ult_pop if ready else 0.0, not ready)
 	if not ready:
 		var fill := roundf(18.0 * (1.0 - player.ultimate_charge / PlayerController.MAX_ULTIMATE))
 		draw_rect(Rect2(at + Vector2(2, 2), Vector2(18, fill)), Color(0.05, 0.03, 0.1, 0.65))
@@ -239,7 +239,12 @@ func _draw_allies() -> void:
 		var icon: StringName = StringName("race_%s" % ally.race.id)
 		var down := ally.life_state != PlayerController.LifeState.ALIVE
 		draw_texture_rect(ItemDB.icon(icon, true), Rect2(6, y, 16, 16), false, Color(1, 1, 1, 0.4) if down else Color.WHITE)
-		_text(Vector2(25, y + 7), ally.display_name if ally.display_name != "" else "Aliado", UiKit.TEXT)
+		var away := NetworkManager.is_away(ally.peer_id)
+		var called := ally.display_name if ally.display_name != "" else "Aliado"
+		_text(Vector2(25, y + 7), called + (" (ausente)" if away else ""), UiKit.DIM if away else UiKit.TEXT)
+		var trip := NetworkManager.ping(ally.peer_id)
+		if trip >= 0 and not away and not down:
+			_text(Vector2(77, y + 15), "%d ms" % trip, Color("#8df0a0") if trip < 90 else Color("#ffd45e") if trip < 180 else Color("#ff6b6b"))
 		if down:
 			var dead := ally.life_state == PlayerController.LifeState.DEAD
 			draw_texture_rect(EmoteWheel.icon(&"skull" if dead else &"help"), Rect2(7, y + sin(_time * 8.0), 14, 14), false)
@@ -276,6 +281,11 @@ func _draw_run() -> void:
 	_text(Vector2(size.x - 6, 12), ui.arena.map.title(), UiKit.GOLD, 1.0)
 	_text(Vector2(size.x - 6, 22), WeatherManager.profile.display_name, UiKit.DIM, 1.0)
 	_text(Vector2(size.x - 6, 33), run.objective(), UiKit.TEXT, 1.0)
+	var host_away := not multiplayer.is_server() and NetworkManager.is_away(1)
+	if host_away:
+		_text(Vector2(size.x * 0.5, 62), "Esperando al anfitrión…", Color("#ffb35c") if fmod(_time, 1.0) < 0.6 else UiKit.DIM, 0.5, true)
+	for i in SaveManager.profile.boons.size():
+		draw_texture_rect(ItemDB.icon(Boons.ALL[SaveManager.profile.boons[i]].icon, true), Rect2(size.x - 20 - i * 16, 37, 14, 14), false)
 	if NetworkManager.room_code() != "" and not run.active:
 		_text(Vector2(size.x * 0.5, 12), "Sala: %s" % NetworkManager.room_code(), Color("#8ff5e4"), 0.5)
 	if not run.active:

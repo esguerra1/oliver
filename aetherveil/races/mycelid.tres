@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="RaceData" format=3]
 
 [ext_resource type="Script" path="res://races/race_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/characters/mycelid.png" id="2"]
 [ext_resource type="Resource" path="res://races/mycelid_active.tres" id="active"]
+[ext_resource type="Resource" path="res://races/mycelid_skill.tres" id="skill"]
+[ext_resource type="Resource" path="res://races/mycelid_ultimate.tres" id="ult"]
 
 [resource]
 script = ExtResource("1")
@@ -13,5 +14,14 @@ max_health = 100.0
 speed_multiplier = 1
 physical_damage_taken = 1
 backstab_crit_bonus = 0
-sheet = ExtResource("2")
+sheet_path = "res://assets/characters/mycelid.png"
 active_skill = ExtResource("active")
+skill_2 = ExtResource("skill")
+ultimate = ExtResource("ult")
+role = "Invocador y apoyo"
+finisher_description = "Remate: suelta esporas que curan."
+color = Color(0.95, 0.6, 0.78, 1)
+finisher_zone = &"spore"
+finisher_crit = false
+weapon = &"germinal_crook"
+second_weapon = &"staff"

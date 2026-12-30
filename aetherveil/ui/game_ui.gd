@@ -6,7 +6,7 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"forge": [ForgeWindow, "Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "Taberna del Nexo"],
 	&"contracts": [ContractsWindow, "Tablón de Contratos"], &"portal": [PortalWindow, "Portal del Velo"],
 	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
-	&"trade": [TradeWindow, "Intercambio"],
+	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"results": [ResultsWindow, "Incursión"],
 }
 
 var arena: Arena
@@ -65,6 +65,14 @@ func _ready() -> void:
 	add_child(_curtain)
 	var profile := SaveManager.profile
 	profile.changed.connect(func() -> void: _stale = true)
+	WebShell.back_pressed.connect(func() -> void:
+		if busy():
+			close()
+		else:
+			toggle(&"pause"))
+	Settings.light_changed.connect(func(on: bool) -> void:
+		if on:
+			notice("Modo ligero activado para ir más fluido"))
 	profile.leveled_up.connect(_on_level_up)
 	profile.contract_done.connect(func(contract: Dictionary) -> void:
 		notice("Contrato cumplido: %s" % (contract.text % contract.count), Color("#8df0a0"))
@@ -90,6 +98,7 @@ func bind_arena(p_arena: Arena) -> void:
 	arena.run.finished.connect(func(victory: bool) -> void:
 		if victory:
 			banner("¡Coloso derrotado!"))
+	arena.run.boon_offered.connect(func() -> void: _open_later(&"boon", 1.4))
 	arena.trades.requested.connect(_on_trade_requested)
 	arena.trades.opened.connect(func(_partner: int) -> void: open_service(&"trade", null))
 	arena.trades.closed.connect(func(message: String) -> void:
@@ -110,6 +119,14 @@ func _arrive(map: GameMap) -> void:
 	var tween := create_tween()
 	tween.tween_property(_curtain, ^"modulate:a", 0.0, 0.6)
 	banner(map.title())
+	if map.peaceful and RunTally.result != "":
+		_open_later(&"results", 1.0)
+
+
+func _open_later(service: StringName, seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+	if is_inside_tree() and is_instance_valid(player) and _window_id != &"trade":
+		open_service(service, null)
 
 
 func _on_level_up(level: int) -> void:
@@ -193,7 +210,8 @@ func _process(delta: float) -> void:
 	var profile := SaveManager.profile
 	if _stale:
 		_stale = false
-		player.loadout = profile.loadout()
+		if player.is_inside_tree():
+			player.loadout = profile.loadout()
 		if _window != null:
 			_window.refresh()
 	if profile.food_left > 0.0:

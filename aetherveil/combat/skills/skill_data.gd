@@ -13,6 +13,11 @@ extends Resource
 @export var cast_range: float = 0.0
 
 
+## El dueño puede afinar el punto elegido antes de enviarlo a los demás.
+func pick_target(_caster: PlayerController, target: Vector2) -> Vector2:
+	return target
+
+
 ## Se ejecuta en TODOS los peers con los mismos datos. Aquí van los visuales y las zonas de golpe;
 ## el daño lo aplica solo la autoridad de cada objetivo (ver TelegraphedAttack).
 func execute(_caster: PlayerController, _origin: Vector2, _target: Vector2, _cast: SkillCast) -> void:

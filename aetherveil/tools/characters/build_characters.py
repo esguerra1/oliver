@@ -170,9 +170,11 @@ def columns(yaw):
     yield carry(F.joints(hip=(0, base + .6, 0), lean=-5, nod=1.1, feet=STANCE, swing=((30, 60), (0, 10))), yaw)
     yield F.joints(hip=(0, 7.2, -2), lean=6, nod=.3, feet=((6.5, 3.1, 11), (-6.5, 3.1, 11)), wide=3, hands=((5, 14, 11), (-5, 14, 11)))   # 66-67 sentarse junto al fuego
     yield F.joints(hip=(0, 7.2, -2), lean=8, nod=.1, feet=((6.5, 3.1, 11), (-6.5, 3.1, 11)), wide=3, hands=((5, 13.4, 11), (-5, 13.4, 11)))
+    for z, lean, feet, hip in ((-5, -6, STANCE, 19.4), (10, 12, LUNGE, 18.6), (14, 16, LUNGE, 18.2), (4, 4, LUNGE, 19.2)):   # 68-71 estocada
+        yield strike(lean, feet, (-5, 26, z), (.12, .02, 1), hip=hip)
 
 
-COLUMNS = 68
+COLUMNS = 72
 
 
 # ---------------------------------------------------------------- prendas compartidas
@@ -330,7 +332,59 @@ def prismatic_staff(R, J, y):
         R.ell(add(add(g, u, 29), u, t * 5.4), [3.5 * (1 - abs(t)) + .5] * 3, y, 202, 'violet' if t < 0 else 'cyan', 1.)
 
 
-WEAPONS = dict(aether_scythe=aether_scythe, seismic_axe=seismic_axe, prismatic_staff=prismatic_staff)
+# Armas de linaje: una por raza
+def germinal_crook(R, J, y):
+    g, u, v = J['weapon']
+    shaft(R, J, y, 'bark', 22, 17, 1.7)
+    for k, d in enumerate((-12, -3, 7, 15)):                                                   # hiedra
+        R.ell(add(add(g, u, d), v, 1.6 * (-1) ** k), (1.7, 1.7, 1.7), y, 202, 'moss', .9)
+    for d, w in ((21, 8.4), (23, 8.0), (25, 6.8), (27, 4.8), (28.6, 2.4)):                       # sombrero de seta
+        for t in np.linspace(-1, 1, 9):
+            R.ell(add(add(g, u, d - 1.6 * t * t), v, t * w), (2.0, 2.0, 2.0), y, 203, 'cap', .9)
+    for d, t in ((25, -4), (27, 1.5), (23.5, 5)):
+        R.ell(add(add(g, u, d), v, t), (1.9, 1.9, 1.9), y, 204, 'spot', 1.6)
+    R.ell(add(g, u, 18.6), (3.2, 1.6, 3.2), y, 202, 'spot', .8)
+
+
+def forge_maul(R, J, y):
+    g, u, v = J['weapon']
+    shaft(R, J, y, 'leather', 17, 17, 1.7)
+    top = add(g, u, 18.5)
+    for side in np.linspace(-10, 10, 15):
+        for k in np.linspace(-4.6, 4.6, 6):
+            edge = abs(side) > 8
+            R.ell(add(add(top, v, side), u, k * (1.12 if edge else .9)), (2.3, 2.3, 2.3), y, 202, 'gold' if edge else 'iron', .8)
+    for side in (-4.5, 0, 4.5):                                                                # grietas de brasa
+        for k in (-2.5, 0, 2.5):
+            R.ell(add(add(top, v, side + k * .4), u, k), (2.7, 2.7, 2.7), y, 203, 'ember', 1.5)
+    R.ell(add(g, u, -15), (2.4, 2.4, 2.4), y, 203, 'gold', .8)
+
+
+def twin_fangs(R, J, y):
+    g, u, v = J['weapon']
+    left = J['arm'][0][2]
+    for hand, way in ((g, 1), (left, -1)):                                                     # la izquierda, en agarre inverso
+        R.cap(add(hand, u, -3 * way), add(hand, u, 2.5 * way), 1.5, 1.5, y, 201, 'dark', .6)
+        for s in (-1, 1):
+            R.ell(add(add(hand, u, 3 * way), v, s * 2.4), (1.7, 1.4, 1.7), y, 203, 'gold', 1.)
+        for i in range(14):
+            t = i / 13
+            R.ell(add(add(hand, u, (4 + 15 * t) * way), v, 4.2 * math.sin(t * 2.2) * way), [2.3 * (1 - t) + .7] * 3, y, 202, 'violet' if t < .45 else 'steel', 1.2)
+
+
+def boreal_trident(R, J, y):
+    g, u, v = J['weapon']
+    shaft(R, J, y, 'deep', 19, 20)
+    R.ell(add(g, u, 17), (2.6, 2.6, 2.6), y, 203, 'gold', 1.)
+    for s in (-1, 0, 1):
+        for i in range(12):
+            t = i / 11
+            side = s * 6.2 * min(1, t * 3.2)
+            R.ell(add(add(g, u, 17 + (15 if s == 0 else 12) * t), v, side), [1.9 * (1 - t) + .8] * 3, y, 202, 'cyan' if t < .5 else 'ice', 1.2)
+
+
+WEAPONS = dict(aether_scythe=aether_scythe, seismic_axe=seismic_axe, prismatic_staff=prismatic_staff,
+               germinal_crook=germinal_crook, forge_maul=forge_maul, twin_fangs=twin_fangs, boreal_trident=boreal_trident)
 
 
 # ---------------------------------------------------------------- hojas
@@ -388,6 +442,30 @@ def save(folder, name, o):
     print(os.path.relpath(path), '%d x %d' % (o.shape[1], o.shape[0]))
 
 
+def icon(name):
+    """El arma sola, en diagonal y ampliada, sobre el tamaño de los demás iconos."""
+    global SCALE
+    from sys import path
+    path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ui'))
+    from build_ui import small
+    old, SCALE = SCALE, .72
+    R = Raster()
+    d = math.sqrt(.5)
+    J = dict(weapon=((0, 36, 0), np.array((d, d, 0)), np.array((d, -d, 0))), arm=[(0, 0, (5, 31, 6)), (0, 0, (0, 36, 0))])
+    WEAPONS[name](R, J, 0.)
+    im = Image.fromarray(R.draw()[0])
+    SCALE = old
+    im = im.crop(im.getbbox())
+    side = max(im.size)
+    big = Image.new('RGBA', (side, side))
+    big.paste(im, ((side - im.width) // 2, (side - im.height) // 2))
+    out = os.path.join(ASSETS, 'icons')
+    ref = Image.open(os.path.join(out, 'scythe.png')).size[0]
+    big.resize((ref, ref), Image.NEAREST).save(os.path.join(out, name + '.png'))
+    s = Image.open(os.path.join(out, 'small', 'scythe.png')).size[0]
+    small(big, s).save(os.path.join(out, 'small', name + '.png'))
+
+
 def build(name):
     if name in RACES:
         wear, skin, under, color = RACES[name]
@@ -396,9 +474,12 @@ def build(name):
         save('characters', name, sheet(race_cell(wear, color)))
     else:
         save('weapons', name, sheet(weapon_cell(WEAPONS[name])))
+        if name in ('germinal_crook', 'forge_maul', 'twin_fangs', 'boreal_trident'):
+            icon(name)
 
 
 if __name__ == '__main__':
+    from sys import argv
     from concurrent.futures import ProcessPoolExecutor
     with ProcessPoolExecutor() as pool:
-        list(pool.map(build, [*RACES, *WEAPONS]))
+        list(pool.map(build, argv[1:] or [*RACES, *WEAPONS]))

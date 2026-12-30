@@ -1,0 +1,88 @@
+// Protege la partida en el navegador: gesto «atrás», pantalla que se apaga, cambio de app, fallo de vídeo y cierres.
+// Lo inserta tools/web/build_web.py en la página exportada; autoload/web_shell.gd habla con window.Velo.
+(() => {
+	const read = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+	const write = (key, value) => { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* modo privado */ } };
+	const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
+	const touch = navigator.maxTouchPoints > 0;
+	const Velo = window.Velo = { playing: false, back: null, hide: null, last: '', keepWindowed: false };
+	let lock = null;
+
+	// ¿Cómo acabó la vez anterior? «viva» solo sigue guardado si la página murió de golpe.
+	const alive = read('velo.viva');
+	const closing = read('velo.cierre');
+	if (closing && Date.now() - closing.at < 60000) Velo.last = closing.why;
+	else if (alive === 'jugando') Velo.last = 'sistema';
+	write('velo.viva', null);
+	write('velo.cierre', null);
+	Velo.room = () => { const room = read('velo.sala'); return JSON.stringify(room && Date.now() - room.at < 600000 ? room : {}); };
+	Velo.resume = sessionStorage.getItem('velo.volver') === '1';
+	sessionStorage.removeItem('velo.volver');
+
+	const wake = async () => {
+		try { if (Velo.playing && document.visibilityState === 'visible' && navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) { /* sin batería o sin permiso */ }
+	};
+	Velo.setPlaying = (playing, code, host) => {
+		if (playing && !Velo.playing) history.pushState({ velo: 1 }, '');
+		Velo.playing = playing;
+		write('velo.viva', playing ? 'jugando' : null);
+		write('velo.sala', playing && code ? { code, host, at: Date.now() } : null);
+		if (playing) wake(); else if (lock) { lock.release(); lock = null; }
+	};
+	Velo.touchRoom = () => { const room = read('velo.sala'); if (room) { room.at = Date.now(); write('velo.sala', room); } };
+
+	// Vuelve a cargar y reanuda; si falla muchas veces seguidas se detiene para no entrar en bucle.
+	Velo.recover = (why) => {
+		if (Velo.recovering) return;
+		Velo.recovering = true;
+		write('velo.viva', null);
+		write('velo.cierre', { why, at: Date.now() });
+		const times = JSON.parse(sessionStorage.getItem('velo.fallos') || '[]').filter((t) => Date.now() - t < 90000);
+		times.push(Date.now());
+		sessionStorage.setItem('velo.fallos', JSON.stringify(times));
+		if (Velo.playing && times.length < 3) sessionStorage.setItem('velo.volver', '1');
+		Velo.playing = false;
+		if (times.length < 4) setTimeout(() => location.reload(), 400);
+		else document.body.innerHTML = '<p style="color:#efe6ff;font:18px sans-serif;text-align:center;margin-top:30vh">Este dispositivo se quedó sin memoria.<br>Cierra otras apps y vuelve a abrir el juego. Tu progreso está guardado.</p>';
+	};
+	addEventListener('webglcontextlost', (event) => { event.preventDefault(); event.stopImmediatePropagation(); Velo.recover('video'); }, true);
+	const fatal = (error) => { const text = String((error && error.message) || error); if (error instanceof WebAssembly.RuntimeError || /out of memory|Aborted\(/i.test(text)) Velo.recover('motor'); };
+	addEventListener('error', (event) => fatal(event.error || event.message));
+	addEventListener('unhandledrejection', (event) => fatal(event.reason));
+
+	// «Atrás» abre la pausa en vez de salir; cerrar la pestaña pide confirmación.
+	addEventListener('popstate', () => { if (Velo.playing) { history.pushState({ velo: 1 }, ''); if (Velo.back) Velo.back(); } });
+	addEventListener('beforeunload', (event) => { if (Velo.playing) { event.preventDefault(); event.returnValue = ''; } });
+	addEventListener('pagehide', () => { if (Velo.hide) Velo.hide(); write('velo.viva', null); });
+	document.addEventListener('visibilitychange', () => {
+		const hidden = document.visibilityState === 'hidden';
+		if (Velo.playing) write('velo.viva', hidden ? 'oculta' : 'jugando');
+		if (hidden && Velo.hide) Velo.hide(); else wake();
+	});
+	// Los bordes son del gesto «atrás» del sistema: que no empiece ahí.
+	addEventListener('touchstart', (event) => { const x = event.touches[0].clientX; if (Velo.playing && event.cancelable && (x < 32 || x > innerWidth - 32)) event.preventDefault(); }, { passive: false, capture: true });
+
+	Velo.fullscreen = async () => {
+		const page = document.documentElement;
+		if (!page.requestFullscreen || document.fullscreenElement) return;
+		try { await page.requestFullscreen({ navigationUI: 'hide' }); await screen.orientation.lock('landscape'); } catch (e) { /* iPhone: no existe */ }
+	};
+	addEventListener('pointerup', () => { if (touch && !standalone && Velo.playing && !Velo.keepWindowed) Velo.fullscreen(); }, true);
+	// Quien sale de pantalla completa a propósito no quiere que se la vuelvan a poner.
+	document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.visibilityState === 'visible') Velo.keepWindowed = true; });
+
+	Velo.invite = async (code) => {
+		const url = location.origin + location.pathname + '?sala=' + code;
+		try {
+			if (touch && navigator.share) { await navigator.share({ title: 'Velo de Éter', text: 'Entra en mi sala ' + code, url }); return; }
+		} catch (e) { if (e.name === 'AbortError') return; }
+		try { await navigator.clipboard.writeText(url); } catch (e) { prompt('Copia este enlace:', url); }
+	};
+	// Versión nueva: el service worker pregunta antes de recargar; en plena partida se espera a la próxima vez.
+	if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (event) => {
+		if (event.data === 'velo.version' && event.ports[0]) { event.ports[0].postMessage('ok'); if (!Velo.playing) location.reload(); }
+	});
+	const style = document.createElement('style');
+	style.textContent = 'html,body{overscroll-behavior:none;touch-action:none;position:fixed;inset:0;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}';
+	document.head.appendChild(style);
+})();

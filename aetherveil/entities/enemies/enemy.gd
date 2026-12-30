@@ -11,10 +11,17 @@ signal died(enemy: Enemy)
 enum State { APPEAR, CHASE, WINDUP, RECOVER, STUN, DEAD }
 
 const MELEE_TOKENS: int = 2
-const RANGED_TOKENS: int = 2
+const RANGED_TOKENS: int = 1
 const SIGHT: float = 330.0
 const LEASH: float = 620.0
 const POISE_RECOVERY: float = 9.0
+## Un grupo acampado no ve más allá de esto y, si lo alejan demasiado, vuelve a su sitio.
+const CAMP_SIGHT: float = 135.0
+const CAMP_LEASH: float = 330.0
+## Tipos de élite: nombre y color.
+const AFFIXES: Dictionary[StringName, Array] = {
+	&"swift": ["Veloz", Color("#7ff0ff")], &"guarded": ["Acorazado", Color("#ffd45e")], &"volatile": ["Volátil", Color("#ff7a4a")],
+}
 
 # --- Lo fija setup() en todos los peers.
 var data: EnemyData
@@ -23,9 +30,15 @@ var max_health: float = 50.0
 var damage_scale: float = 1.0
 var enemy_level: int = 1
 var echo_level: int = 0
+var affix: StringName = &""
+## Segundos que tarda en salir del portal; mientras, ni ataca ni recibe golpes.
+var appear_time: float = 0.55
 
 # --- Replicado.
-var net_position: Vector2 = Vector2.ZERO
+var net_position: Vector2 = Vector2.ZERO:
+	set(value):
+		net_position = value
+		_motion.push(value)
 var facing: Vector2 = Vector2.DOWN
 var state: State = State.APPEAR:
 	set(value):
@@ -42,6 +55,11 @@ var poise: float = 1.0
 
 # --- Solo en el servidor.
 var target: PlayerController
+## Grupo acampado al que pertenece: si uno ve al jugador, avisa a los demás.
+var camped: bool = false
+var pack: Array[Enemy] = []
+var _back_off: float = 0.0
+var _speed_scale: float = 1.0
 var _state_left: float = 0.55
 var _cooldowns: Array[float] = []
 var _attack: EnemyAttack
@@ -62,6 +80,7 @@ var _orbit: float = 1.0
 var _wander: Vector2 = Vector2.ZERO
 var _home: Vector2 = Vector2.ZERO
 
+var _motion := NetMotion.new(0.05)
 var _bar_time: float = 0.0
 var _bar_lag: float = 1.0
 
@@ -79,6 +98,10 @@ func setup(info: Dictionary) -> void:
 	damage_scale = info.damage
 	enemy_level = info.level
 	echo_level = info.echo
+	affix = StringName(info.get("affix", ""))
+	appear_time = info.get("appear", 0.55)
+	_state_left = appear_time
+	_speed_scale = 1.35 if affix == &"swift" else 1.0
 	poise = 1.0
 
 
@@ -101,7 +124,14 @@ func _ready() -> void:
 	visual.landed.connect(_on_landed)
 	_bar_time = 0.0
 	Fx.debris.call_deferred(self, global_position, &"shadow", 14, Vector2.ZERO, 1.3)
-	Fx.pulse.call_deferred(self, PulseFx.Kind.SWIRL, global_position, data.radius * 3.0, Color("#8d63e8"), 0.5, null, true)
+	Fx.pulse.call_deferred(self, PulseFx.Kind.SWIRL, global_position, data.radius * 3.0, Color("#8d63e8"), maxf(0.5, appear_time), null, true)
+	if appear_time > 0.7:
+		# Primero se abre el portal; el enemigo sale cuando ya se ha podido ver dónde.
+		Fx.pulse.call_deferred(self, PulseFx.Kind.GLYPH, global_position, data.radius * 2.6, Color("#8d63e8"), appear_time, null, true)
+		visual.hide()
+		get_tree().create_timer(appear_time - 0.35).timeout.connect(func() -> void:
+			if is_instance_valid(visual) and state != State.DEAD:
+				visual.reappear())
 
 
 func is_alive() -> bool:
@@ -128,7 +158,7 @@ func _physics_process(delta: float) -> void:
 	elif global_position.distance_squared_to(net_position) > 90.0 * 90.0:
 		global_position = net_position
 	else:
-		global_position = global_position.lerp(net_position, 1.0 - exp(-18.0 * delta))
+		global_position = _motion.sample()
 
 
 func _process(delta: float) -> void:
@@ -148,7 +178,8 @@ func _tick(delta: float) -> void:
 	_blind_left -= delta
 	_slow_left -= delta
 	for i in _cooldowns.size():
-		_cooldowns[i] -= delta
+		_cooldowns[i] -= delta * (1.4 if affix == &"swift" else 1.0)
+	_back_off -= delta
 	if state != State.STUN:
 		poise = minf(1.0, poise + POISE_RECOVERY * delta / data.poise)
 
@@ -162,6 +193,9 @@ func _think(delta: float) -> void:
 			if _state_left <= 0.0:
 				if state == State.STUN:
 					poise = 1.0
+				elif state == State.RECOVER and data.keep_away <= 0.0 and data.mass < 4.0 and randf() < 0.75:
+					# Golpea y se aparta: deja respirar y da sitio al siguiente.
+					_back_off = randf_range(0.7, 1.3)
 				state = State.CHASE
 		State.WINDUP:
 			velocity = velocity.move_toward(Vector2.ZERO, 700.0 * delta)
@@ -180,10 +214,13 @@ func _pick_target() -> void:
 		target = _taunter
 		return
 	var best: PlayerController = null
-	var closest := SIGHT if target == null else LEASH
+	var far := CAMP_LEASH if camped else LEASH
+	var closest := (CAMP_SIGHT if camped else SIGHT) if target == null else far
+	if camped and target != null and global_position.distance_to(_home) > CAMP_LEASH:
+		closest = 0.0
 	for node in get_tree().get_nodes_in_group(&"players"):
 		var player := node as PlayerController
-		if player.life_state != PlayerController.LifeState.ALIVE:
+		if player.life_state != PlayerController.LifeState.ALIVE or NetworkManager.is_away(player.peer_id) or player.is_veiled():
 			continue
 		# Un poco de lealtad al objetivo actual evita que baile entre dos jugadores.
 		var distance := player.global_position.distance_to(global_position) * (0.75 if player == target else 1.0)
@@ -192,10 +229,18 @@ func _pick_target() -> void:
 			best = player
 	if best != null and target == null:
 		_alert.rpc()
+		for friend: Variant in pack:
+			if is_instance_valid(friend) and friend != self and friend.is_alive() and friend.target == null:
+				friend.target = best
 	target = best
 
 
 func _roam(delta: float) -> void:
+	if camped and _blind_left <= 0.0 and global_position.distance_to(_home) > 80.0:
+		# Perdió el rastro: vuelve al campamento y se repone.
+		health = minf(max_health, health + max_health * 0.12 * delta) if health < max_health else health
+		_steer(_way_to(_home) * data.speed, delta)
+		return
 	if _state_left <= 0.0:
 		_state_left = randf_range(1.0, 2.6)
 		_wander = Vector2.ZERO if randf() < 0.4 else (_home + Vector2.from_angle(randf() * TAU) * 60.0 - global_position).normalized()
@@ -209,7 +254,7 @@ func _approach(delta: float) -> void:
 	var wish := Vector2.ZERO
 	var ring := data.keep_away
 	if ring <= 0.0:
-		ring = 24.0 if _token_free(false) else 74.0
+		ring = 24.0 if _back_off <= 0.0 and _token_free(false) else 78.0
 	if distance > ring + 12.0:
 		wish = _way_to(target.global_position)
 	elif distance < ring - 16.0:
@@ -252,6 +297,7 @@ func _separation() -> Vector2:
 func _steer(wish: Vector2, delta: float) -> void:
 	if _slow_left > 0.0:
 		wish *= _slow_amount
+	wish *= _speed_scale
 	velocity = velocity.move_toward(wish, data.speed * 7.0 * delta)
 	walking = velocity.length() > 9.0
 	if target == null and walking:
@@ -273,10 +319,14 @@ func _token_free(ranged: bool) -> bool:
 
 
 func _try_attack() -> bool:
+	if _back_off > 0.0:
+		return false
 	var distance := target.global_position.distance_to(global_position)
+	# Desde fuera de la pantalla no se dispara: no se vería venir.
+	var visible_height := absf(target.global_position.y - global_position.y) < 140.0
 	for i in range(data.attacks.size() - 1, -1, -1):
 		var attack := data.attacks[i]
-		if _cooldowns[i] > 0.0 or distance < attack.near or distance > attack.far or not _token_free(attack.ranged):
+		if _cooldowns[i] > 0.0 or distance < attack.near or distance > attack.far or not _token_free(attack.ranged) or (attack.ranged and not visible_height):
 			continue
 		if not data.flies and distance > 60.0:
 			var nav := NavGrid.of(self)
@@ -408,7 +458,7 @@ func taunt(player: PlayerController, seconds: float) -> void:
 
 ## Todos los peers, en el instante del impacto: destello, chispas, sacudida, congelado y vuelo.
 func preview_hit(hit: HitInfo) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or not visual.visible:
 		return
 	var away := hit.push_direction(global_position)
 	var heavy := absf(hit.knockback) >= 180.0 or hit.stun >= 0.3
@@ -425,23 +475,32 @@ func preview_hit(hit: HitInfo) -> void:
 
 ## Solo en el servidor.
 func receive_hit(hit: HitInfo) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or (state == State.APPEAR and appear_time > 0.7):
 		return
 	var result := Damage.resolve(hit, global_position, health / max_health, facing)
 	var amount: float = result.amount * (1.0 - data.armor) * (1.3 if state == State.STUN else 1.0)
+	if affix == &"guarded" and state != State.STUN:
+		amount *= 0.45
 	var away := hit.push_direction(global_position)
 	shove(away * hit.knockback)
 	_hitstop = 0.05 if absf(hit.knockback) < 180.0 else 0.08
 	var source := PlayerController.find(self, hit.source_peer) if hit.source_peer != 0 else null
 	if source != null and target == null:
 		target = source
+		for friend: Variant in pack:
+			if is_instance_valid(friend) and friend.is_alive() and friend.target == null:
+				friend.target = source
 	_take(amount, result.crit, hit.element, hit.source_peer, away * maxf(hit.knockback, 90.0))
 	Damage.credit(self, hit, amount, data.ultimate)
 	if state == State.DEAD:
 		return
+	if hit.element == &"ice" and hit.stun >= 0.8 and data.tier < 3 and state != State.STUN:
+		_cancel_attack()
+		_stagger(hit.stun * (0.6 if elite or data.tier > 0 else 1.0), "")
+		_frozen.rpc(_state_left)
 	if hit.interrupts and state == State.WINDUP:
 		_interrupted()
-	_add_poise_damage(amount * 0.5 + hit.stun * 55.0 + (12.0 if result.crit else 0.0))
+	_add_poise_damage(amount * (1.1 if affix == &"guarded" else 0.5) + hit.stun * 55.0 + (12.0 if result.crit else 0.0))
 	Damage.try_echo(self, hit)
 
 
@@ -483,8 +542,20 @@ func _die(push: Vector2) -> void:
 	_cancel_attack()
 	state = State.DEAD
 	died.emit(self)
+	if affix == &"volatile":
+		_explode()
 	_death.rpc(push)
 	get_tree().create_timer(1.6).timeout.connect(queue_free)
+
+
+## Élite volátil: deja una carga que estalla. Hay que apartarse.
+func _explode() -> void:
+	var relay := AttackRelay.of(self)
+	if relay == null:
+		return
+	var params: TelegraphParams = EnemyAttack.make(TelegraphParams.Shape.CIRCLE, 0.95, 20.0 * damage_scale, { "radius": 50.0, "knockback": 240.0, "fx": &"quake", "color": Color("#ff7a4a") }).params
+	params.position = global_position
+	relay.fire(params)
 
 
 # ====================================================================================================
@@ -544,6 +615,18 @@ func _broken(text: String) -> void:
 	Sfx.play(&"stone_2", 0.0, global_position, 1.3)
 
 
+## Bloque de hielo: azul y quieto hasta que se rompe.
+@rpc("authority", "call_local", "reliable")
+func _frozen(seconds: float) -> void:
+	visual.modulate = Color(0.55, 0.9, 1.6)
+	Fx.debris(self, global_position, &"ice", 12, Vector2.ZERO, 0.9, 10.0)
+	get_tree().create_timer(seconds).timeout.connect(func() -> void:
+		if is_inside_tree():
+			visual.modulate = Color.WHITE
+			Fx.debris(self, global_position, &"ice", 18, Vector2.ZERO, 1.3, 14.0)
+			Sfx.play(&"gem", -4.0, global_position, 0.7))
+
+
 @rpc("authority", "call_local", "unreliable")
 func _crashed(normal: Vector2, wall: bool) -> void:
 	visual.squash(Vector2(0.75, 1.25))
@@ -574,7 +657,7 @@ func _death(push: Vector2) -> void:
 		return
 	var field := DebrisField.of(self)
 	if field != null:
-		field.shatter(visual.sprite, push.normalized(), clampf(push.length() / 260.0, 0.5, 1.3), 4 if data.cell > 100 else 3)
+		field.shatter(visual.sprite, visual.small, push.normalized(), clampf(push.length() / 260.0, 0.5, 1.3), 4 if data.cell > 100 else 3)
 	Fx.debris(self, global_position, data.material, 14, push.normalized(), 1.2)
 	Fx.debris(self, global_position, &"ether", 10, Vector2.ZERO, 1.0)
 	Fx.pulse(self, PulseFx.Kind.RING, global_position, data.radius * 4.0, Color("#d9ccff"), 0.3, null, true)
@@ -582,17 +665,23 @@ func _death(push: Vector2) -> void:
 
 
 func _draw() -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or not visual.visible:
 		return
 	if elite:
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.5))
 		var pulse := 0.5 + 0.3 * sin(Time.get_ticks_msec() * 0.006)
-		draw_arc(Vector2.ZERO, data.radius * 1.9, 0, TAU, 28, Color(1.0, 0.75, 0.3, pulse), 2.0)
+		draw_arc(Vector2.ZERO, data.radius * 1.9, 0, TAU, 28, Color(AFFIXES[affix][1] if AFFIXES.has(affix) else Color("#ffbf4d"), pulse), 2.0)
 		draw_set_transform(Vector2.ZERO)
 	if data.tier >= 3 or (_bar_time <= 0.0 and not elite):
 		return
 	var wide := 30.0 if elite or data.tier > 0 else 22.0
 	var at := Vector2(-wide * 0.5, -data.bar_height * (1.2 if elite else 1.0) - 4.0).round()
+	if AFFIXES.has(affix):
+		var text: String = AFFIXES[affix][0]
+		var width := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		var from := Vector2(-roundf(width * 0.5), at.y - 3.0)
+		draw_string_outline(UiKit.FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color("#17101f"))
+		draw_string(UiKit.FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, AFFIXES[affix][1])
 	draw_rect(Rect2(at - Vector2.ONE, Vector2(wide + 2.0, 5.0)), Color("#17101f"))
 	draw_rect(Rect2(at, Vector2(roundf(wide * _bar_lag), 3.0)), Color("#fff2c8"))
 	draw_rect(Rect2(at, Vector2(roundf(wide * health / max_health), 3.0)), Color("#ffb347") if elite else Color("#ff4d5e"))

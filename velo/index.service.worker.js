@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798638631|6399124';
+const CACHE_VERSION = '1798640850|6121588';
 /** @type {string} */
 const CACHE_PREFIX = 'Velo de Éter (Ae-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -21,14 +21,15 @@ const CACHEABLE_FILES = ["index.wasm","index.pck"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
 self.addEventListener('install', (event) => {
-	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES)));
+	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES.map((name) => new Request(name, { cache: 'reload' }))))).then(() => self.skipWaiting());
 });
 
 self.addEventListener('activate', (event) => {
 	event.waitUntil(caches.keys().then(
 		function (keys) {
 			// Remove old caches.
-			return Promise.all(keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
+			const old = keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME);
+			return Promise.all(old.map((key) => caches.delete(key))).then(() => self.clients.claim()).then(() => (old.length > 0 ? announce() : null));
 		}
 	).then(function () {
 		// Enable navigation preload if available.
@@ -164,3 +165,14 @@ self.addEventListener('message', (event) => {
 	});
 });
 
+
+// Versión nueva: la página decide cuándo recargar; las antiguas, que no contestan, se recargan solas.
+async function announce() {
+	const pages = await self.clients.matchAll({ type: 'window' });
+	await Promise.all(pages.map((page) => new Promise((resolve) => {
+		const channel = new MessageChannel();
+		const timer = setTimeout(() => page.navigate(page.url).catch(() => null).then(resolve), 1200);
+		channel.port1.onmessage = () => { clearTimeout(timer); resolve(); };
+		page.postMessage('velo.version', [channel.port2]);
+	})));
+}

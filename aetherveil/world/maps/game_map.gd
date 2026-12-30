@@ -44,7 +44,9 @@ static func is_living_ground(context: Node, at: Vector2) -> bool:
 		return false
 	if map._ground == null:
 		map._ground = (map.get_node(^"Ground") as Sprite2D).texture.get_image()
-	var pixel := Vector2i(at - (map.get_node(^"Ground") as Sprite2D).position)
+		# Basta una muestra de cada 4 píxeles: 16 veces menos memoria.
+		map._ground.resize(map._ground.get_width() / 4, map._ground.get_height() / 4, Image.INTERPOLATE_NEAREST)
+	var pixel := Vector2i((at - (map.get_node(^"Ground") as Sprite2D).position) / 4.0)
 	if not Rect2i(Vector2i.ZERO, map._ground.get_size()).has_point(pixel):
 		return false
 	var color := map._ground.get_pixelv(pixel)

@@ -75,7 +75,7 @@ func _view_center() -> Vector2:
 
 func _set_density(emitter: GPUParticles2D, amount: float) -> void:
 	emitter.emitting = amount > 0.01
-	emitter.amount_ratio = clampf(amount, 0.01, 1.0)
+	emitter.amount_ratio = clampf(amount * (0.4 if Settings.light else 1.0), 0.01, 1.0)
 
 
 ## Crossfade: los volúmenes ya vienen interpolados; un sonido inaudible se detiene.

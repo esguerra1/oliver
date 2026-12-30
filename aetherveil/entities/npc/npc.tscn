@@ -12,10 +12,10 @@ script = ExtResource("2")
 
 [node name="Body" type="Sprite2D" parent="Visual"]
 offset = Vector2(0, -26)
-hframes = 68
+hframes = 72
 vframes = 5
 
 [node name="Weapon" type="Sprite2D" parent="Visual"]
 offset = Vector2(0, -26)
-hframes = 68
+hframes = 72
 vframes = 5

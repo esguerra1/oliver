@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AreaSkill" format=3]
+
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="r0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.6, 0.25, 1)
+shape = 1
+length = 230.0
+width = 52.0
+damage = 95.0
+element = &"fire"
+damage_type = 1
+windup = 0.6
+knockback = 200.0
+stun = 1.0
+interrupts = true
+fx = &"fissure"
+
+[resource]
+script = ExtResource("s")
+telegraph = SubResource("r0")
+id = &"cin_ult"
+display_name = "Corazón del Volcán"
+icon = &"axe_ult"
+description = "Tres grietas de fuego en abanico y un gran escudo."
+lock_time = 0.8
+repeats = 3
+interval = 0.1
+fan = 30.0
+shield = 70.0
+shield_time = 8.0
+support_radius = 20.0
+action = &"attack_c"
+action_speed = 0.55
+sound = &"growl"

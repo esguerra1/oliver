@@ -10,7 +10,7 @@ const INFO: Dictionary[StringName, Array] = {
 	&"crit": ["Prob. de crítico", "%"],
 	&"crit_damage": ["Daño crítico", "%"],
 	&"armor": ["Reducción de daño", "%"],
-	&"haste": ["Reducción de enfriamiento", "%"],
+	&"haste": ["Recarga rápida", "%"],
 	&"regen": ["Vida por segundo", "+"],
 	&"speed": ["Velocidad", "%"],
 	&"healing": ["Curación recibida", "%"],

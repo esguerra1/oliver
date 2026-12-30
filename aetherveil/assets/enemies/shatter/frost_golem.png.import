@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c0ktj7hoqkllw"
+path="res://.godot/imported/frost_golem.png-d4c2548cc092b3300b97241afa1778ed.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/frost_golem.png"
+dest_files=["res://.godot/imported/frost_golem.png-d4c2548cc092b3300b97241afa1778ed.image"]
+
+[params]
+

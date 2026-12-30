@@ -74,7 +74,10 @@ var peer_id: int = SERVER_ID
 var race: RaceData
 
 # --- Replicado por OwnerSync (autoridad: dueño).
-var net_position: Vector2 = Vector2.ZERO
+var net_position: Vector2 = Vector2.ZERO:
+	set(value):
+		net_position = value
+		_motion.push(value)
 ## Nombre, nivel, armas, bonificaciones y aspecto (ver PlayerProfile.loadout). Siempre se asigna un diccionario nuevo.
 var loadout: Dictionary = {}:
 	set(value):
@@ -125,6 +128,10 @@ var stats: Dictionary = {}
 var trail_color: Color = Color("#73d9ff")
 var pet_id: StringName = &""
 
+var veil_left: float = 0.0
+## Hojas de sus armas, retenidas para que cambiar de arma no lea del disco.
+var _sheets: Array[Texture2D] = []
+
 ## Último tajo dibujado: el hitstop también lo congela.
 var last_arc: SlashArc
 
@@ -167,6 +174,7 @@ var _leech_pool: float = 0.0
 var _shield_fx: PulseFx
 var _nexus_glow: Sprite2D
 var _pet: Pet
+var _motion := NetMotion.new(0.033)
 var _ghost_left: float = 0.0
 
 @onready var visual: CharacterVisual = $Visual
@@ -229,9 +237,11 @@ func _apply_loadout() -> void:
 	var ids: Array = loadout.get("weapons", []) if loadout.get("weapons") is Array else []
 	if ids.size() == 2 and ItemDB.WEAPONS.has(StringName(str(ids[0]))) and ItemDB.WEAPONS.has(StringName(str(ids[1]))):
 		weapons = [ItemDB.WEAPONS[StringName(str(ids[0]))], ItemDB.WEAPONS[StringName(str(ids[1]))]]
+	_sheets.assign(weapons.map(func(weapon: WeaponData) -> Texture2D: return weapon.sheet))
 	trail_color = (ItemDB.TRAILS.get(StringName(str(loadout.get("trail", ""))), ItemDB.TRAILS[&"aether"]) as Dictionary).color
 	pet_id = StringName(str(loadout.get("pet", "")))
-	if is_node_ready():
+	# Al cerrar la partida el jugador sale del árbol antes de liberarse: ahí ya no hay red.
+	if is_node_ready() and is_inside_tree():
 		_show_weapon(weapon_index, current_weapon())
 		_show_nexus(int(loadout.get("nexus", -1)))
 		_show_pet()
@@ -332,11 +342,11 @@ func _owner_process(delta: float) -> void:
 
 
 ## Copias remotas: persiguen la última posición recibida para esconder los saltos entre paquetes.
-func _follow_network(delta: float) -> void:
+func _follow_network(_delta: float) -> void:
 	if global_position.distance_squared_to(net_position) > 96.0 * 96.0:
 		global_position = net_position
 	else:
-		global_position = global_position.lerp(net_position, 1.0 - exp(-22.0 * delta))
+		global_position = _motion.sample()
 
 
 # ====================================================================================================
@@ -365,7 +375,7 @@ func _move(delta: float) -> void:
 			velocity = _dash_direction * base_speed * 1.15
 	else:
 		is_dashing = false
-		var target := input * base_speed * race.speed_multiplier * (1.0 + stat(&"speed")) * WeatherManager.speed_multiplier(race.id)
+		var target := input * base_speed * race.speed_multiplier * (1.25 if is_veiled() else 1.0) * (1.0 + stat(&"speed")) * WeatherManager.speed_multiplier(race.id)
 		if _slow_left > 0.0:
 			target *= attack_move
 		var rate := friction if input.is_zero_approx() else acceleration
@@ -492,15 +502,22 @@ func swap_weapon() -> void:
 		_combo_left = 0.0
 
 
-func get_skill(weapon: WeaponData, slot: WeaponData.Slot) -> SkillData:
-	if slot == WeaponData.Slot.RACE:
-		return race.active_skill
-	return weapon.get_skill(slot) if weapon != null else null
+## El arma pone el ataque básico y la habilidad 1; la raza, todo lo demás.
+func get_skill(weapon: WeaponData, slot: WeaponData.Slot, focused: bool = false) -> SkillData:
+	match slot:
+		WeaponData.Slot.RACE: return race.active_skill
+		WeaponData.Slot.SKILL_2: return race.skill_2
+		WeaponData.Slot.ULTIMATE: return race.ultimate
+	if weapon == null:
+		return null
+	if slot == WeaponData.Slot.SKILL_1:
+		return weapon.focus_skill if focused else weapon.skill_1
+	return weapon.basic_attack
 
 
-## El enfriamiento de raza es uno solo; los demás son de cada arma.
+## Lo de la raza se enfría una sola vez; lo del arma, en cada arma.
 func _cooldown_key(slot: WeaponData.Slot) -> Vector2i:
-	return Vector2i(-1 if slot == WeaponData.Slot.RACE else weapon_index, slot)
+	return Vector2i(weapon_index if slot in [WeaponData.Slot.BASIC, WeaponData.Slot.SKILL_1] else -1, slot)
 
 
 func cooldown_left(slot: WeaponData.Slot) -> float:
@@ -518,7 +535,7 @@ func is_focused() -> bool:
 ## Devuelve true si la habilidad salió. Solo la llama el dueño.
 func try_use_skill(slot: WeaponData.Slot) -> bool:
 	var weapon := current_weapon()
-	var skill := get_skill(weapon, slot)
+	var skill := get_skill(weapon, slot, is_focused())
 	var key := _cooldown_key(slot)
 	if skill == null or _lock_left > 0.0 or _dash_left > 0.0 or _forced_left > 0.0 or _cooldowns.get(key, 0.0) > 0.0:
 		return false
@@ -537,7 +554,7 @@ func try_use_skill(slot: WeaponData.Slot) -> bool:
 	_cooldowns[key] = cooldown
 	_lock_left = skill.lock_time
 	_slow_left = maxf(_slow_left, skill.lock_time + 0.16)
-	var target := global_position + (aim_point() - global_position).limit_length(maxf(skill.cast_range, 1.0))
+	var target := skill.pick_target(self, global_position + (aim_point() - global_position).limit_length(maxf(skill.cast_range, 1.0)))
 	var focused := is_focused()
 	_focus_left = 0.0
 	_play_skill.rpc(weapon_index, slot, global_position, target, step, focused)
@@ -554,14 +571,17 @@ func _play_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target: Ve
 func _execute_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target: Vector2, step: int = 0, focused: bool = false) -> void:
 	if weapon < 0 or weapon >= weapons.size():
 		return
-	var skill := get_skill(weapons[weapon], slot)
+	var skill := get_skill(weapons[weapon], slot, focused)
 	if skill == null:
 		return
 	var cast := SkillCast.new()
 	cast.slot = slot
 	cast.weapon = weapons[weapon]
 	cast.step = step
-	cast.focused = focused
+	cast.focused = focused or is_veiled()
+	cast.tint = weapons[weapon].color if slot in [WeaponData.Slot.BASIC, WeaponData.Slot.SKILL_1] else race.color
+	# Atacar rompe la invisibilidad.
+	veil_left = 0.0
 	skill.execute(self, origin, target, cast)
 
 
@@ -570,10 +590,10 @@ func _execute_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target:
 func _server_request_ultimate(weapon: int, target: Vector2) -> void:
 	if not _is_server_call_from_owner() or life_state != LifeState.ALIVE or ultimate_charge < MAX_ULTIMATE:
 		return
-	if weapon < 0 or weapon >= weapons.size() or weapons[weapon].ultimate == null:
+	if weapon < 0 or weapon >= weapons.size() or race.ultimate == null:
 		return
 	ultimate_charge = 0.0
-	var reach := maxf(weapons[weapon].ultimate.cast_range, 1.0)
+	var reach := maxf(race.ultimate.cast_range, 1.0)
 	var at := global_position + (target - global_position).limit_length(reach)
 	_play_ultimate.rpc(weapon, global_position, at)
 	var relay := AttackRelay.of(self)
@@ -584,8 +604,8 @@ func _server_request_ultimate(weapon: int, target: Vector2) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func _play_ultimate(weapon: int, origin: Vector2, target: Vector2) -> void:
 	if multiplayer.get_remote_sender_id() == SERVER_ID:
-		Fx.ultimate_cast(self, weapons[weapon].color)
-		visual.flash(0.12, weapons[weapon].color.lightened(0.5))
+		Fx.ultimate_cast(self, race.color)
+		visual.flash(0.12, race.color.lightened(0.5))
 		visual.squash(Vector2(0.75, 1.3))
 		if is_local():
 			_iframes_left = maxf(_iframes_left, 0.7)
@@ -648,6 +668,7 @@ func receive_hit(hit: HitInfo) -> void:
 			_focus_left = FOCUS_TIME
 			_dash_cooldown_left = 0.0
 			_show_perfect_dodge.rpc()
+			RunTally.dodges += 1
 			perfect_dodged.emit()
 		return
 	# Fluidez (Gálido): corriendo a buen ritmo, los proyectiles pequeños le resbalan.
@@ -709,6 +730,7 @@ func _show_hurt(amount: float, absorbed: float, origin: Vector2) -> void:
 	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, at, 18.0, Color("#ff8a8a"), 0.16)
 	Sfx.play(&"hit", -3.0, global_position, 0.7)
 	if is_local():
+		RunTally.hurt += amount
 		CameraShake.kick(self, away * 7.0)
 		CameraShake.shake(self, clampf(amount / 50.0, 0.25, 0.7))
 		FloatingText.spawn(self, at - Vector2(0, 16), "-%d" % ceili(amount), FloatingText.Style.HURT)
@@ -900,6 +922,26 @@ func _server_process(delta: float) -> void:
 		life_state = LifeState.DEAD
 
 
+## Cualquier peer puede pedirlo a la vez (la habilidad corre en todos); solo el servidor lo aplica.
+func server_revive(ratio: float) -> void:
+	if multiplayer.is_server() and life_state == LifeState.DOWNED:
+		_revivers.clear()
+		revive_progress = 0.0
+		health = max_health() * ratio
+		life_state = LifeState.ALIVE
+
+
+## Invisible para los enemigos hasta atacar o hasta que se acabe. Corre igual en todos los peers.
+func veil(seconds: float) -> void:
+	veil_left = seconds
+	Fx.debris(self, global_position, &"shadow", 24, Vector2.ZERO, 1.4)
+	Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 40.0, race.color, 0.35, self)
+
+
+func is_veiled() -> bool:
+	return veil_left > 0.0
+
+
 ## Servidor: vuelve a la partida sin que nadie lo reanime.
 func server_respawn(at: Vector2, ratio: float = 0.6) -> void:
 	_revivers.clear()
@@ -963,6 +1005,8 @@ func _on_life_state_changed() -> void:
 			Fx.revive(self)
 		elif life_state == LifeState.DOWNED:
 			Fx.downed(self)
+			if is_local():
+				RunTally.falls += 1
 		else:
 			Fx.debris(self, global_position, &"ether", 24, Vector2.ZERO, 1.0)
 	life_state_changed.emit(life_state)
@@ -978,9 +1022,10 @@ func _is_server_call_from_owner() -> bool:
 # ====================================================================================================
 
 func _update_visuals(delta: float) -> void:
+	veil_left = maxf(0.0, veil_left - delta)
 	visual.facing = aim_direction
 	visual.set_state(_visual_state())
-	visual.modulate = Color(0.55, 0.55, 0.65) if life_state == LifeState.DEAD else Color.WHITE
+	visual.modulate = Color(0.55, 0.55, 0.65) if life_state == LifeState.DEAD else Color(0.6, 0.5, 1.0, 0.35 if is_local() else 0.15) if is_veiled() else Color.WHITE
 	if shield <= 0.0 and is_instance_valid(_shield_fx):
 		_shield_fx.queue_free()
 		Fx.debris(self, global_position, &"ice", 12, Vector2.ZERO, 1.2, 22.0)

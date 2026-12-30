@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cqyucatrdsbue"
+path="res://.godot/imported/ether_moth.png-77035fdabc4d7c5d5455058294990d70.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/ether_moth.png"
+dest_files=["res://.godot/imported/ether_moth.png-77035fdabc4d7c5d5455058294990d70.image"]
+
+[params]
+

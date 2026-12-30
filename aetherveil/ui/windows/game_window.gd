@@ -91,7 +91,7 @@ func describe_item(item: ItemInstance, against: ItemInstance = null) -> void:
 		_details.add_child(UiKit.label("Hueco vacío" if rune == &"" else ItemDB.RUNES[rune].display_name, Color("#6f668a") if rune == &"" else ItemDB.RUNES[rune].color))
 	if item.data().slot == ItemData.Slot.WEAPON:
 		var weapon := ItemDB.WEAPONS[item.data().weapon_id]
-		_details.add_child(UiKit.paragraph("%s · %s" % [weapon.skill_1.display_name, weapon.skill_2.display_name], width))
+		_details.add_child(UiKit.paragraph("%s. Con Foco: %s" % [weapon.skill_1.display_name, weapon.focus_skill.display_name], width))
 	var set_id := item.data().set_id
 	if set_id != &"":
 		var count: int = profile.set_counts().get(set_id, 0)

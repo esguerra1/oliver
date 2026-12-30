@@ -14,6 +14,8 @@ const CLIPS: Dictionary[StringName, Array] = {
 var facing: Vector2 = Vector2.DOWN
 var walk_speed: float = 1.0
 var flies: bool = false
+## Hoja reducida en memoria normal, para romperse al morir.
+var small: Image
 ## Altura: sube con golpes fuertes y saltos, cae con gravedad y rebota.
 var z: float = 0.0
 var vz: float = 0.0
@@ -39,6 +41,7 @@ signal landed(speed: float)
 
 func setup(data: EnemyData, big: float) -> void:
 	sprite.texture = load("res://assets/enemies/%s.png" % data.id)
+	small = load("res://assets/enemies/shatter/%s.png" % data.id)
 	sprite.hframes = COLUMNS
 	sprite.vframes = 5
 	sprite.offset = Vector2(0, data.cell * 0.5 - data.foot)
@@ -48,6 +51,12 @@ func setup(data: EnemyData, big: float) -> void:
 	var shader := ShaderMaterial.new()
 	shader.shader = CharacterVisual.FLASH_SHADER
 	sprite.material = shader
+
+
+func reappear() -> void:
+	_appear = 0.0
+	_squash = Vector2(0.7, 1.35)
+	show()
 
 
 ## Clip de fondo (idle, walk, stun): se ve cuando no hay uno de una pasada.

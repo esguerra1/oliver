@@ -3,10 +3,10 @@ extends RefCounted
 ## Contratos diarios y semanales. Salen de la fecha, así todos los jugadores ven los mismos.
 
 const DAILY: Array[Dictionary] = [
-	{ "goal": &"kill", "text": "Derrota a %d enemigos", "count": 40, "amber": 120, "fragments": 6 },
-	{ "goal": &"kill_sporeling", "text": "Aplasta %d Esporines", "count": 20, "amber": 100, "fragments": 5 },
-	{ "goal": &"kill_sapro_beast", "text": "Caza %d Sapro-Bestias", "count": 10, "amber": 140, "fragments": 7 },
-	{ "goal": &"kill_frost_golem", "text": "Quiebra %d Gólems Gálidos", "count": 5, "amber": 160, "fragments": 8 },
+	{ "goal": &"kill", "text": "Derrota a %d enemigos", "count": 25, "amber": 120, "fragments": 6 },
+	{ "goal": &"kill_sporeling", "text": "Aplasta %d Esporines", "count": 10, "amber": 100, "fragments": 5 },
+	{ "goal": &"kill_sapro_beast", "text": "Caza %d Sapro-Bestias", "count": 6, "amber": 140, "fragments": 7 },
+	{ "goal": &"kill_frost_golem", "text": "Quiebra %d Gólems Gálidos", "count": 3, "amber": 160, "fragments": 8 },
 	{ "goal": &"purify", "text": "Purifica %d monolitos", "count": 2, "amber": 150, "fragments": 8 },
 	{ "goal": &"crit", "text": "Asesta %d golpes críticos", "count": 60, "amber": 110, "fragments": 5 },
 	{ "goal": &"reaction", "text": "Provoca %d reacciones elementales", "count": 5, "amber": 150, "fragments": 8 },
@@ -14,7 +14,7 @@ const DAILY: Array[Dictionary] = [
 ]
 const WEEKLY: Array[Dictionary] = [
 	{ "goal": &"boss", "text": "Derriba al Coloso de Musgo %d veces", "count": 3, "amber": 500, "fragments": 40 },
-	{ "goal": &"kill", "text": "Derrota a %d enemigos esta semana", "count": 300, "amber": 450, "fragments": 35 },
+	{ "goal": &"kill", "text": "Derrota a %d enemigos esta semana", "count": 180, "amber": 450, "fragments": 35 },
 ]
 
 

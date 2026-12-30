@@ -7,26 +7,22 @@
 script = ExtResource("t")
 target_mask = 4
 color = Color(0.55, 0.39, 0.9, 1)
-shape = 1
-length = 160.0
-width = 36.0
-damage = 34.0
+radius = 46.0
+damage = 6.0
 element = &"shadow"
 damage_type = 1
-windup = 0.1
-fx = &"spectral"
+windup = 0.05
 show_area = false
 
 [resource]
 script = ExtResource("s")
-id = &"race_noctalid"
-icon = &"race_noctalid"
-lock_time = 0.3
 telegraph = SubResource("r0")
-display_name = "Paso Sombrío"
-description = "Un corte veloz que cruza a los enemigos."
-cast_range = 150.0
-cooldown = 9.0
-action = &"dash"
-motion = 2
+id = &"race_noctalid"
+display_name = "Velo Nocturno"
+icon = &"race_noctalid"
+description = "Invisible 3 s: los enemigos te pierden, corres más y tu próximo ataque es crítico."
+cooldown = 13.0
+lock_time = 0.15
+veil_time = 3.0
+action = &"cast"
 sound = &"spell"

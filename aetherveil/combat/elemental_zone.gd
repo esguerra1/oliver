@@ -12,18 +12,21 @@ var element: StringName
 var radius: float = 50.0
 var left: float = 5.0
 var source_peer: int = 0
+## Charco pequeño de un remate: no provoca reacciones.
+var quiet: bool = false
 
 var _time: float = 0.0
 var _tick: float = 0.0
 
 
-static func create(context: Node, p_element: StringName, at: Vector2, p_radius: float, seconds: float, peer: int) -> ElementalZone:
+static func create(context: Node, p_element: StringName, at: Vector2, p_radius: float, seconds: float, peer: int, p_quiet: bool = false) -> ElementalZone:
 	var zone := ElementalZone.new()
 	zone.element = p_element
 	zone.position = at
 	zone.radius = p_radius
 	zone.left = seconds * WeatherManager.duration_multiplier(p_element)
 	zone.source_peer = peer
+	zone.quiet = p_quiet
 	Fx.under(context).add_child(zone)
 	return zone
 
@@ -31,15 +34,16 @@ static func create(context: Node, p_element: StringName, at: Vector2, p_radius: 
 func _ready() -> void:
 	add_to_group(GROUP)
 	var style: StringName = { &"water": &"frost", &"fire": &"fire", &"spore": &"spore" }.get(element, &"")
-	Fx.impact(self, style, global_position, radius)
-	if multiplayer.is_server():
+	if not quiet:
+		Fx.impact(self, style, global_position, radius)
+	if multiplayer.is_server() and not quiet:
 		_check_reactions.call_deferred()
 
 
 func _check_reactions() -> void:
 	for node in get_tree().get_nodes_in_group(GROUP):
 		var other := node as ElementalZone
-		if other == self or other.left <= 0.0 or left <= 0.0 or other.global_position.distance_to(global_position) > radius + other.radius:
+		if other == self or other.quiet or other.left <= 0.0 or left <= 0.0 or other.global_position.distance_to(global_position) > radius + other.radius:
 			continue
 		for reaction: StringName in REACTIONS:
 			var pair: Array = REACTIONS[reaction]

@@ -116,6 +116,7 @@ func _apply_map(id: StringName) -> void:
 	$Entities/Dummy.position = map.landmarks.get(&"dummy", Vector2(120, 6))
 	$Entities/Dummy2.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(-34, 40)
 	$Entities/Dummy3.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(34, 40)
+	nav.clear()
 	run.setup(map)
 	var player := PlayerController.local(self)
 	if player != null:

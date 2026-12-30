@@ -4,6 +4,7 @@ extends Control
 
 signal host_pressed
 signal join_pressed(address: String)
+signal resume_pressed
 
 const SHOW_CLIPS: Array[StringName] = [&"attack", &"attack_b", &"attack_c", &"cheer", &"wave", &"spin"]
 
@@ -12,6 +13,7 @@ var _address: LineEdit
 var _status: Label
 var _race_title: Label
 var _race_text: Label
+var _race_skills: VBoxContainer
 var _visual: CharacterVisual
 var _clip_left: float = 1.5
 var _time: float = 0.0
@@ -46,17 +48,17 @@ func _ready() -> void:
 	title.add_theme_font_size_override(&"font_size", 40)
 	title.add_theme_color_override(&"font_outline_color", UiKit.INK)
 	title.add_theme_constant_override(&"outline_size", 8)
-	title.position = Vector2(0, 14)
-	title.size = Vector2(480, 40)
+	title.position = Vector2(4, 14)
+	title.size = Vector2(230, 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 
 	var panel := PanelContainer.new()
-	panel.position = Vector2(236, 66)
+	panel.position = Vector2(238, 6)
 	add_child(panel)
 	var column := VBoxContainer.new()
-	column.custom_minimum_size.x = 196
-	column.add_theme_constant_override(&"separation", 5)
+	column.custom_minimum_size.x = 218
+	column.add_theme_constant_override(&"separation", 3)
 	panel.add_child(column)
 	_name = LineEdit.new()
 	_name.placeholder_text = "Tu nombre"
@@ -74,9 +76,16 @@ func _ready() -> void:
 	column.add_child(races)
 	_race_title = UiKit.label("", UiKit.GOLD)
 	column.add_child(_race_title)
-	_race_text = UiKit.paragraph("", 196)
-	_race_text.custom_minimum_size.y = 40
+	_race_text = UiKit.paragraph("", 218)
 	column.add_child(_race_text)
+	_race_skills = VBoxContainer.new()
+	_race_skills.add_theme_constant_override(&"separation", 1)
+	column.add_child(_race_skills)
+	var recent := WebShell.recent_room()
+	if not recent.is_empty():
+		column.add_child(UiKit.button("Volver a la sala %s" % recent.code, func() -> void:
+			_store()
+			resume_pressed.emit()))
 	column.add_child(UiKit.button("Crear partida", func() -> void:
 		_store()
 		host_pressed.emit()))
@@ -84,6 +93,7 @@ func _ready() -> void:
 	if NetworkManager.uses_rooms():
 		_address.placeholder_text = "Código de sala"
 		_address.max_length = WebRoom.CODE_LENGTH
+		_address.text = WebShell.invited_to()
 	else:
 		_address.text = "127.0.0.1"
 	_address.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -99,6 +109,11 @@ func _ready() -> void:
 	_visual.scale = Vector2(3, 3)
 	add_child(_visual)
 	_pick_race(SaveManager.profile.race)
+	if NetworkManager.uses_rooms() and _address.text != "":
+		show_status("Te invitaron a la sala %s: toca «Unirse»." % _address.text)
+	var version := UiKit.label("Versión %s" % ProjectSettings.get_setting("application/config/version", "1"), UiKit.DIM)
+	version.position = Vector2(8, 256)
+	add_child(version)
 
 
 ## Más ancho que 16:9 (celulares): el menú queda centrado y el fondo sobra a los lados.
@@ -107,19 +122,29 @@ func _center() -> void:
 
 
 func show_status(text: String) -> void:
+	if text == "" and _status.text != "":
+		return
 	_status.text = text
 
 
 func _pick_race(id: StringName) -> void:
 	var race := RaceDB.get_race(id)
-	SaveManager.profile.race = race.id
-	_race_title.text = "%s · nivel %d · %d de vida" % [race.display_name, SaveManager.profile.level, race.max_health]
-	_race_text.text = race.passive_description
+	SaveManager.profile.adopt_race(race.id)
+	_race_title.text = "%s · %s" % [race.display_name, race.role]
+	_race_text.text = "Nivel %d · %d de vida. %s %s" % [SaveManager.profile.level, race.max_health, race.passive_description, race.finisher_description]
+	UiKit.clear(_race_skills)
+	var weapon := ItemDB.WEAPONS[race.weapon]
+	_race_line(race.weapon, weapon.display_name, weapon.skill_1.description)
+	for skill: SkillData in [race.skill_2, race.active_skill, race.ultimate]:
+		_race_line(skill.icon, skill.display_name, skill.description)
 	_visual.set_body_sheet(race.sheet)
-	var weapon: ItemInstance = SaveManager.profile.gear[&"weapon_1"]
-	_visual.set_weapon_sheet(ItemDB.WEAPONS[weapon.data().weapon_id].sheet)
+	_visual.set_weapon_sheet(weapon.sheet)
 	_visual.play_action(&"cheer")
 	_clip_left = 1.8
+
+
+func _race_line(icon: StringName, title: String, text: String) -> void:
+	_race_skills.add_child(UiKit.row([UiKit.icon(icon), UiKit.paragraph("%s: %s" % [title, text], 196, UiKit.TEXT)]))
 
 
 func _store() -> void:

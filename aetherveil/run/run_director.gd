@@ -6,25 +6,32 @@ extends Node2D
 signal changed
 signal echo_changed(value: float, level: int)
 signal finished(victory: bool)
+## Este jugador puede elegir una bendición.
+signal boon_offered
 
 const GROUP: StringName = &"run_director"
 const GATE_AT := Vector2(0, -446)
 const RESPAWN_TIME: float = 10.0
-const WAKE_DISTANCE: float = 170.0
+## Los grupos se colocan antes de que entren en pantalla: esperan acampados, no aparecen de la nada.
+const WAKE_DISTANCE: float = 330.0
+## Enemigos a la vez en una oleada: 4 a solas y 1 más por aliado. El resto espera su turno en el portal.
+const CROWD: int = 4
+const WAVE_REST: float = 3.0
+const CHESTS: Array[Vector2] = [Vector2(-440, -400), Vector2(440, -400), Vector2(-600, -240)]
 const ECHO_PER_SECOND: float = 0.13
 const ECHO_NAMES: Array[String] = ["En calma", "Murmullo", "Resonancia", "Clamor", "Cataclismo"]
 const MONOLITHS: Dictionary[StringName, Dictionary] = {
 	&"spore": { "at": Vector2(-440, -302), "name": "Monolito de Esporas", "color": Color("#f29bc8"),
-		"waves": [[&"sporeling", &"sporeling", &"sporeling", &"sporeling"], [&"sporeling", &"sporeling", &"thorn_shaman", &"thorn_shaman"], [&"sapro_beast", &"sapro_beast", &"sporeling", &"thorn_shaman!"]] },
+		"waves": [[&"sporeling", &"sporeling", &"sporeling"], [&"sporeling", &"sporeling", &"thorn_shaman"], [&"sapro_beast", &"thorn_shaman!"]] },
 	&"frost": { "at": Vector2(385, -318), "name": "Monolito Gálido", "color": Color("#8ff5e4"),
-		"waves": [[&"ether_moth", &"ether_moth", &"sporeling", &"sporeling"], [&"ether_moth", &"ether_moth", &"sapro_beast", &"sapro_beast"], [&"frost_golem", &"ether_moth", &"ether_moth"]] },
+		"waves": [[&"ether_moth", &"sporeling", &"sporeling"], [&"sapro_beast", &"ether_moth"], [&"frost_golem", &"ether_moth"]] },
 }
 const CAMPS: Array[Array] = [
-	[Vector2(10, -210), [&"sporeling", &"sporeling", &"sporeling"]],
-	[Vector2(0, -290), [&"sporeling", &"sapro_beast", &"ether_moth"]],
-	[Vector2(-215, -275), [&"sporeling", &"sporeling", &"thorn_shaman"]],
-	[Vector2(205, -270), [&"sapro_beast", &"ether_moth", &"ether_moth"]],
-	[Vector2(0, -355), [&"thorn_shaman", &"sapro_beast!"]],
+	[Vector2(10, -210), [&"sporeling", &"sporeling"]],
+	[Vector2(0, -290), [&"sapro_beast"]],
+	[Vector2(-215, -275), [&"sporeling", &"thorn_shaman"]],
+	[Vector2(205, -270), [&"ether_moth", &"ether_moth"]],
+	[Vector2(0, -355), [&"sapro_beast!"]],
 ]
 
 # --- Estado compartido.
@@ -44,6 +51,9 @@ var spawning: bool = true
 var _woken: Dictionary[int, bool] = {}
 var _wave_enemies: Array[Enemy] = []
 var _wave_left: float = 0.0
+## Los de esta oleada que aún no han salido.
+var _wave_queue: Array = []
+var _spawn_left: float = 0.0
 var _dead_time: Dictionary[int, float] = {}
 var _sync_left: float = 0.0
 var _wipe_left: float = -1.0
@@ -72,7 +82,12 @@ func setup(map: GameMap) -> void:
 	boss = null
 	_woken.clear()
 	_wave_enemies.clear()
+	_wave_queue.clear()
 	_dead_time.clear()
+	SaveManager.profile.boons.clear()
+	SaveManager.profile.changed.emit()
+	if active:
+		RunTally.reset()
 	_wipe_left = -1.0
 	for node in get_children():
 		node.queue_free()
@@ -90,6 +105,8 @@ func setup(map: GameMap) -> void:
 			node.used.connect(func(_player: PlayerController) -> void: _request_purify.rpc_id(1, id))
 			add_child(node)
 			_monolith_nodes.append(node)
+		for at in CHESTS:
+			_add_chest(at)
 	changed.emit()
 
 
@@ -140,28 +157,55 @@ func _physics_process(delta: float) -> void:
 
 
 func _wake_camps(players: Array[Node]) -> void:
+	# En plena defensa no se suma nadie de fuera.
+	if channeling != &"" or not NavGrid.of(self).is_ready():
+		return
 	for i in CAMPS.size():
 		if _woken.has(i):
 			continue
 		for player: PlayerController in players:
 			if player.global_position.distance_to(CAMPS[i][0]) < WAKE_DISTANCE:
 				_woken[i] = true
-				spawn_group(CAMPS[i][1], CAMPS[i][0], 10.0, 60.0)
+				var group := spawn_group(CAMPS[i][1], CAMPS[i][0], 10.0, 45.0)
+				for enemy in group:
+					enemy.camped = true
+					enemy.pack = group
 				break
 
 
 ## Un "!" al final del tipo lo hace élite. Con el Eco alto aparecen más élites.
-func spawn_group(kinds: Array, center: Vector2, near: float, far: float) -> Array[Enemy]:
+func spawn_group(kinds: Array, center: Vector2, near: float, far: float, appear: float = 0.55) -> Array[Enemy]:
 	var nav := NavGrid.of(self)
 	var group: Array[Enemy] = []
 	for entry: StringName in kinds:
 		var text := String(entry)
 		var elite := text.ends_with("!") or randf() < 0.04 * echo_level()
-		var at := nav.random_open(center, near, far) if nav != null and nav.is_ready() else center
-		var enemy := EnemySpawner.of(self).spawn_enemy(StringName(text.trim_suffix("!")), at, elite)
+		var at := center
+		if nav != null and nav.is_ready():
+			at = _clear_spot(nav, center, near, far)
+		var enemy := EnemySpawner.of(self).spawn_enemy(StringName(text.trim_suffix("!")), at, elite, appear)
 		if enemy != null:
 			group.append(enemy)
 	return group
+
+
+## Un hueco que no esté encima de ningún jugador ni de otro enemigo recién llegado.
+func _clear_spot(nav: NavGrid, center: Vector2, near: float, far: float) -> Vector2:
+	var best := center
+	var widest := -1.0
+	for i in 10:
+		var at := nav.random_open(center, near, far)
+		var gap := 90.0
+		for player: Node2D in get_tree().get_nodes_in_group(&"players"):
+			gap = minf(gap, at.distance_to(player.global_position))
+		for enemy: Node2D in get_tree().get_nodes_in_group(&"enemies"):
+			gap = minf(gap, at.distance_to(enemy.global_position) * 2.0)
+		if gap > widest:
+			widest = gap
+			best = at
+		if gap >= 90.0:
+			break
+	return best
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -183,6 +227,12 @@ func _run_waves(delta: float) -> void:
 	if channeling == &"":
 		return
 	_wave_enemies = _wave_enemies.filter(func(enemy: Variant) -> bool: return is_instance_valid(enemy) and (enemy as Enemy).is_alive())
+	if not _wave_queue.is_empty():
+		_spawn_left -= delta
+		if _spawn_left <= 0.0 and _wave_enemies.size() < CROWD + get_tree().get_node_count_in_group(&"players") - 1:
+			_spawn_left = 0.55
+			_wave_enemies.append_array(spawn_group([_wave_queue.pop_front()], MONOLITHS[channeling].at + Vector2(0, 60), 55.0, 135.0, 1.1))
+		return
 	if not _wave_enemies.is_empty():
 		return
 	_wave_left -= delta
@@ -196,9 +246,10 @@ func _run_waves(delta: float) -> void:
 	for extra in maxi(0, get_tree().get_nodes_in_group(&"players").size() - 1):
 		kinds.append(kinds[0])
 	wave += 1
-	_wave_left = 1.6
+	_wave_left = WAVE_REST
 	_channel_fx.rpc(channeling, wave)
-	_wave_enemies = spawn_group(kinds, MONOLITHS[channeling].at + Vector2(0, 60), 40.0, 120.0)
+	_wave_queue = kinds
+	_spawn_left = 0.6
 	_send()
 
 
@@ -235,7 +286,7 @@ func _victory() -> void:
 
 ## Muerto con aliados en pie: vuelve en el Campamento. Todos fuera de combate: la incursión fracasa.
 func _check_fallen(players: Array[Node], delta: float) -> void:
-	var standing := players.any(func(player: PlayerController) -> bool: return player.life_state == PlayerController.LifeState.ALIVE)
+	var standing := players.any(func(player: PlayerController) -> bool: return player.life_state == PlayerController.LifeState.ALIVE and not NetworkManager.is_away(player.peer_id))
 	if not standing:
 		if _wipe_left < 0.0:
 			_wipe_left = 4.5
@@ -327,6 +378,33 @@ func open_gate() -> void:
 	_gate = null
 
 
+## Cofre propio de cada jugador: explorar tiene premio, y nadie se lo quita a nadie.
+func _add_chest(at: Vector2) -> void:
+	var chest := Interactable.new()
+	chest.position = at
+	chest.prompt = "Abrir"
+	chest.hold_time = 0.7
+	chest.reach = 30.0
+	var sprite := Sprite2D.new()
+	sprite.texture = ItemDB.icon(&"chest_gold")
+	sprite.position = Vector2(0, -10)
+	chest.add_child(sprite)
+	chest.used.connect(func(player: PlayerController) -> void:
+		chest.enabled = false
+		Fx.debris(self, at, &"gold", 24, Vector2.ZERO, 1.6, 10.0)
+		Fx.light(self, at - Vector2(0, 10), Color("#ffd98a"), 2.0, 0.6)
+		Sfx.play(&"open", 0.0, at)
+		RunRewards.drop_loot(self, at + Vector2(0, 14), 1, 40, player.level, echo_level())
+		if randf() < 0.5:
+			LootDrop.spawn(self, at + Vector2(0, 14), { "kind": &"potion", "amount": 1 })
+		var tween := sprite.create_tween()
+		tween.tween_property(sprite, ^"scale", Vector2(1.3, 0.7), 0.08)
+		tween.tween_property(sprite, ^"scale", Vector2(0.9, 1.1), 0.1)
+		tween.tween_property(sprite, ^"modulate:a", 0.0, 0.5)
+		tween.tween_callback(chest.queue_free))
+	add_child(chest)
+
+
 func _build_exit() -> void:
 	_exit = Interactable.new()
 	_exit.position = Vector2(0, -610)
@@ -368,6 +446,7 @@ func _purified_fx(id: StringName, level: int) -> void:
 		SaveManager.profile.add_xp(90)
 		RunRewards.drop_loot(self, at + Vector2(0, 34), 2, 45, player.level, level)
 		RunRewards.tears(self, at + Vector2(0, 34), 12, level)
+		boon_offered.emit()
 
 
 @rpc("authority", "call_local", "reliable")
@@ -379,6 +458,7 @@ func _victory_fx() -> void:
 			attack.cancel()
 	SaveManager.profile.runs_won += 1
 	SaveManager.profile.track(&"boss")
+	RunTally.finish(true)
 	finished.emit(true)
 	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
 		if player.life_state == PlayerController.LifeState.ALIVE:
@@ -388,6 +468,7 @@ func _victory_fx() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _wipe_fx() -> void:
+	RunTally.finish(false)
 	CameraShake.shake(self, 0.8)
 	Sfx.play(&"die", 3.0, Vector2.INF, 0.5)
 	var player := PlayerController.local(self)

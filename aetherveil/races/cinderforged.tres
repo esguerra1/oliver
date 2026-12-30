@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="RaceData" format=3]
 
 [ext_resource type="Script" path="res://races/race_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/characters/cinderforged.png" id="2"]
 [ext_resource type="Resource" path="res://races/cinderforged_active.tres" id="active"]
+[ext_resource type="Resource" path="res://races/cinderforged_skill.tres" id="skill"]
+[ext_resource type="Resource" path="res://races/cinderforged_ultimate.tres" id="ult"]
 
 [resource]
 script = ExtResource("1")
@@ -13,5 +14,14 @@ max_health = 120.0
 speed_multiplier = 0.9
 physical_damage_taken = 0.85
 backstab_crit_bonus = 0
-sheet = ExtResource("2")
+sheet_path = "res://assets/characters/cinderforged.png"
 active_skill = ExtResource("active")
+skill_2 = ExtResource("skill")
+ultimate = ExtResource("ult")
+role = "Tanque de fuego"
+finisher_description = "Remate: prende el suelo."
+color = Color(1, 0.6, 0.25, 1)
+finisher_zone = &"fire"
+finisher_crit = false
+weapon = &"forge_maul"
+second_weapon = &"axe"

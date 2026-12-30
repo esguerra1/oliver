@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cde8wtf88b3a3"
+path="res://.godot/imported/moss_colossus.png-f1510c1cae7b010373df9e62930ddeb0.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/moss_colossus.png"
+dest_files=["res://.godot/imported/moss_colossus.png-f1510c1cae7b010373df9e62930ddeb0.image"]
+
+[params]
+

@@ -39,6 +39,11 @@ func build(bounds: Rect2) -> void:
 				_grid.set_point_solid(Vector2i(x, y))
 
 
+## El mapa cambió: hasta el próximo build() no vale ningún camino.
+func clear() -> void:
+	_grid = null
+
+
 func is_ready() -> bool:
 	return _grid != null
 

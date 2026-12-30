@@ -2,7 +2,7 @@ class_name CharacterVisual
 extends Node2D
 ## Dibuja un personaje a partir de dos hojas con la misma cuadrícula: el cuerpo de la raza y el arma.
 ## Filas: S, SE, E, NE, N (el oeste es el espejo). Columnas: CLIPS. Las genera tools/characters/build_characters.py:
-## 68 poses por 5 direcciones = 340 dibujos por raza.
+## 72 poses por 5 direcciones = 360 dibujos por raza.
 ## No conoce al jugador: recibe un estado y una dirección, y sirve igual para copias remotas o NPCs.
 
 class Clip:
@@ -17,7 +17,7 @@ class Clip:
 		fps = p_fps
 		loop = p_loop
 
-const COLUMNS: int = 68
+const COLUMNS: int = 72
 const ROWS: int = 5
 ## Octante de Vector2.angle() (0 = este, en sentido horario) -> fila de la hoja.
 const OCTANT_ROW: Array[int] = [2, 1, 0, 1, 2, 3, 4, 3]
@@ -49,6 +49,7 @@ static var CLIPS: Dictionary[StringName, Clip] = {
 	&"pickup": Clip.new(62, 1, 6.0, false),
 	&"get_up": Clip.new(63, 3, 7.0, false),
 	&"sit": Clip.new(66, 2, 1.6),
+	&"thrust": Clip.new(68, 4, 18.0, false),
 }
 
 ## Accesibilidad: apaga los destellos.

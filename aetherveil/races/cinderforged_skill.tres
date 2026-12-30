@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="AreaSkill" format=3]
+
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="r0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.6, 0.25, 1)
+shape = 1
+length = 150.0
+width = 48.0
+damage = 40.0
+element = &"fire"
+damage_type = 1
+windup = 0.24
+knockback = 300.0
+stun = 0.5
+interrupts = true
+show_area = false
+
+[resource]
+script = ExtResource("s")
+telegraph = SubResource("r0")
+id = &"cin_charge"
+display_name = "Carga de Magma"
+icon = &"t_crit"
+description = "Embistes, apartas a todos y dejas un camino de fuego. Corta ataques."
+cooldown = 9.0
+lock_time = 0.35
+cast_range = 140.0
+motion = 2
+trail_zones = 3
+zone_element = &"fire"
+zone_time = 3.5
+zone_radius = 30.0
+action = &"dash"
+sound = &"fire"

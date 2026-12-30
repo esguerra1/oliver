@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://qn71p3nkqxkm"
+path="res://.godot/imported/sapro_beast.png-331586cf3c3d5aa08f54d122515f68cc.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/sapro_beast.png"
+dest_files=["res://.godot/imported/sapro_beast.png-331586cf3c3d5aa08f54d122515f68cc.image"]
+
+[params]
+

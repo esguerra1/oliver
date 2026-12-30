@@ -23,7 +23,10 @@ static func show_on(target: Node2D, height: float, amount: float, crit: bool, el
 		# Los golpes de los demás se ven, pero no compiten con los tuyos.
 		FloatingText.spawn(target, at, text, FloatingText.Style.NORMAL, tint if mine else Color(tint, 0.6))
 	if mine:
+		RunTally.damage += amount
 		_log.append(Vector2(Time.get_ticks_msec() / 1000.0, amount))
+		if _log.size() > 200:
+			_log = _log.slice(100)
 
 
 static func dps() -> float:

@@ -43,5 +43,13 @@ func _ready() -> void:
 			near = near or Vector2(cell * STEP).distance_to(map.landmarks[landmark]) < 60.0
 		print("  %s  se llega a %s" % ["OK   " if near else "FALLA", landmark])
 		fails += 0 if near else 1
+	if "--spots" in OS.get_cmdline_user_args():
+		for cell in reached:
+			if cell.x % 5 == 0 and cell.y % 5 == 0:
+				print("spot ", cell * STEP)
+	for at in RunDirector.CHESTS:
+		var free := reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 9.0)
+		print("  %s  el cofre de %s está a mano" % ["OK   " if free else "FALLA", at])
+		fails += 0 if free else 1
 	print("  %s  nadie sale del mapa (%d casillas alcanzables)" % ["FALLA" if escaped else "OK   ", reached.size()])
 	get_tree().quit(1 if fails > 0 or escaped else 0)

@@ -1,8 +1,9 @@
 [gd_resource type="Resource" script_class="RaceData" format=3]
 
 [ext_resource type="Script" path="res://races/race_data.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/characters/noctalid.png" id="2"]
 [ext_resource type="Resource" path="res://races/noctalid_active.tres" id="active"]
+[ext_resource type="Resource" path="res://races/noctalid_skill.tres" id="skill"]
+[ext_resource type="Resource" path="res://races/noctalid_ultimate.tres" id="ult"]
 
 [resource]
 script = ExtResource("1")
@@ -13,5 +14,14 @@ max_health = 85.0
 speed_multiplier = 1.2
 physical_damage_taken = 1
 backstab_crit_bonus = 0.25
-sheet = ExtResource("2")
+sheet_path = "res://assets/characters/noctalid.png"
 active_skill = ExtResource("active")
+skill_2 = ExtResource("skill")
+ultimate = ExtResource("ult")
+role = "Asesino de las sombras"
+finisher_description = "Remate: siempre es crítico."
+color = Color(0.55, 0.39, 0.9, 1)
+finisher_zone = &""
+finisher_crit = true
+weapon = &"twin_fangs"
+second_weapon = &"scythe"

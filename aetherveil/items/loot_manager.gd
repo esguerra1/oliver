@@ -40,7 +40,7 @@ static func roll_drops(tier: int, amber: int, level: int, echo: int, luck: float
 		drops.append({ "kind": &"amber", "amount": maxi(1, gold / clampi(gold / 4, 1, 6 + tier * 3)) })
 	if randf() < 0.10 + 0.05 * tier:
 		drops.append({ "kind": &"potion" if randf() < 0.75 else &"ether", "amount": 1 })
-	var chance: float = [0.09, 0.30, 1.0, 1.0][tier] * (1.0 + luck)
+	var chance: float = [0.15, 0.42, 1.0, 1.0][tier] * (1.0 + luck)
 	for i in [1, 1, 2, 3][tier]:
 		if randf() < chance:
 			drops.append({ "kind": &"item", "item": roll_item(tier, level, echo, luck) })

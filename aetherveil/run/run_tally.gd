@@ -1,0 +1,40 @@
+class_name RunTally
+extends RefCounted
+## Marcador de la incursión en curso para este jugador. Se enseña al volver al hub.
+
+static var started: float = 0.0
+static var kills: int = 0
+static var damage: float = 0.0
+static var hurt: float = 0.0
+static var falls: int = 0
+static var dodges: int = 0
+static var seconds: float = 0.0
+## "" en curso, "win" o "lose" al terminar y hasta que se enseña.
+static var result: String = ""
+
+
+static func reset() -> void:
+	started = Time.get_ticks_msec() / 1000.0
+	kills = 0
+	damage = 0.0
+	hurt = 0.0
+	falls = 0
+	dodges = 0
+	result = ""
+
+
+static func finish(victory: bool) -> void:
+	seconds = Time.get_ticks_msec() / 1000.0 - started
+	result = "win" if victory else "lose"
+
+
+static func rank() -> String:
+	if result != "win":
+		return "C"
+	if falls == 0 and seconds < 480.0:
+		return "S"
+	return "A" if falls <= 1 else "B"
+
+
+static func clock(value: float) -> String:
+	return "%d:%02d" % [int(value) / 60, int(value) % 60]

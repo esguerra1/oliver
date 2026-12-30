@@ -18,7 +18,10 @@ const SLOT_OF: Dictionary[StringName, ItemData.Slot] = {
 }
 
 var player_name: String = ""
-var race: StringName = RaceDB.DEFAULT
+var race: StringName = RaceDB.DEFAULT:
+	set(value):
+		race = value
+		ItemDB.shape_lineage(RaceDB.get_race(value).weapon)
 var level: int = 1
 var xp: int = 0
 var talents: Dictionary = {}
@@ -35,11 +38,14 @@ var trail: StringName = &"aether"
 var pet: StringName = &""
 var cosmetics: Array[StringName] = [&"aether"]
 var runs_won: int = 0
+var best_time: float = 0.0
+## Bendiciones de la incursión en curso; no se guardan.
+var boons: Array[StringName] = []
 
 
 func _init() -> void:
 	gear = {
-		&"weapon_1": ItemInstance.create(&"scythe"), &"weapon_2": ItemInstance.create(&"axe"),
+		&"weapon_1": ItemInstance.create(ItemDB.LINEAGE), &"weapon_2": ItemInstance.create(&"axe"),
 		&"chest": null, &"cape": null, &"nexus": null,
 	}
 
@@ -113,23 +119,22 @@ func remove_item(item: ItemInstance) -> void:
 	changed.emit()
 
 
+## El primer hueco es para el arma de linaje; el segundo, para cualquier otra.
+static func fits(item: ItemInstance, slot: StringName) -> bool:
+	if item.data().slot != ItemData.Slot.WEAPON:
+		return SLOT_OF[slot] == item.data().slot
+	return slot == (&"weapon_1" if item.base_id == ItemDB.LINEAGE else &"weapon_2")
+
+
 ## Equipa un objeto de la bolsa; lo que llevaba vuelve a ella. Sin hueco indicado, elige el que corresponde.
 func equip(item: ItemInstance, slot: StringName = &"") -> bool:
 	if item not in bag:
 		return false
-	if slot == &"":
-		for candidate in GEAR:
-			if SLOT_OF[candidate] == item.data().slot and (slot == &"" or gear[candidate] == null):
-				slot = candidate
-				if gear[candidate] == null:
-					break
-	if slot == &"" or SLOT_OF[slot] != item.data().slot:
+	for candidate in GEAR:
+		if slot == &"" and fits(item, candidate):
+			slot = candidate
+	if slot == &"" or not fits(item, slot):
 		return false
-	# Dos armas iguales no aportan nada: la nueva ocupa el sitio de la que ya llevas.
-	if item.data().slot == ItemData.Slot.WEAPON:
-		for other: StringName in [&"weapon_1", &"weapon_2"]:
-			if gear[other] != null and gear[other].base_id == item.base_id:
-				slot = other
 	bag.erase(item)
 	if gear[slot] != null:
 		bag.append(gear[slot])
@@ -173,6 +178,15 @@ func socket_rune(item: ItemInstance, index: int, id: StringName) -> bool:
 	return true
 
 
+## La primera arma es siempre la de linaje. La segunda es la que recomienda la raza mientras no haya otra ganada.
+func adopt_race(id: StringName) -> void:
+	race = id
+	var second := gear[&"weapon_2"]
+	if level == 1 and bag.is_empty() and second.score() <= 100.0:
+		gear[&"weapon_2"] = ItemInstance.create(RaceDB.get_race(id).second_weapon)
+	changed.emit()
+
+
 # --- Suma final -------------------------------------------------------------------------------------
 
 func total_stats() -> Dictionary:
@@ -187,6 +201,8 @@ func total_stats() -> Dictionary:
 	Stats.add(total, Talents.stats(talents))
 	if food != &"" and food_left > 0.0:
 		Stats.add(total, ItemDB.FOODS[food].stats)
+	for id in boons:
+		Stats.add(total, Boons.ALL[id].stats)
 	return total
 
 
@@ -226,7 +242,7 @@ func to_dict() -> Dictionary:
 		"version": 1, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food), "food_left": food_left,
-		"trail": String(trail), "pet": String(pet), "cosmetics": cosmetics, "runs_won": runs_won,
+		"trail": String(trail), "pet": String(pet), "cosmetics": cosmetics, "runs_won": runs_won, "best_time": best_time,
 	}
 
 
@@ -249,7 +265,10 @@ func load_dict(raw: Dictionary) -> void:
 	var stored_gear := _dictionary(raw, "gear")
 	for slot in GEAR:
 		var item := ItemInstance.from_dict(stored_gear.get(String(slot)))
-		if item != null and item.data().slot == SLOT_OF[slot]:
+		# Partidas de antes de las armas de linaje: la principal se transforma y conserva su calidad.
+		if item != null and slot == &"weapon_1":
+			item.base_id = ItemDB.LINEAGE
+		if item != null and fits(item, slot):
 			gear[slot] = item
 		elif SLOT_OF[slot] != ItemData.Slot.WEAPON:
 			gear[slot] = null
@@ -275,6 +294,7 @@ func load_dict(raw: Dictionary) -> void:
 	pet = StringName(str(raw.get("pet", "")))
 	pet = pet if ItemDB.PETS.has(pet) else &""
 	runs_won = int(raw.get("runs_won", 0))
+	best_time = maxf(0.0, float(raw.get("best_time", 0.0)))
 	changed.emit()
 
 

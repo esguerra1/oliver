@@ -3,7 +3,9 @@ extends RefCounted
 ## Recompensas de este cliente: experiencia, contratos y botín propio. Nadie reparte ni compite.
 
 ## Tras tantas tiradas sin un Épico, el siguiente objeto lo es.
-const PITY: int = 22
+const PITY: int = 14
+## Hay un tercio menos de enemigos: cada uno vale más, y la incursión da lo mismo que antes.
+const WORTH: float = 1.6
 
 static var _dry: int = 0
 
@@ -16,13 +18,15 @@ static func enemy_defeated(enemy: Enemy) -> void:
 	var data := enemy.data
 	profile.track(&"kill")
 	profile.track(StringName("kill_" + data.id))
-	var xp := int(data.xp * (2.2 if enemy.elite else 1.0) * (1.0 + 0.05 * (enemy.enemy_level - 1)))
+	RunTally.kills += 1
+	var worth := WORTH if data.tier < 3 else 1.0
+	var xp := int(data.xp * worth * (2.2 if enemy.elite else 1.0) * (1.0 + 0.05 * (enemy.enemy_level - 1)))
 	profile.add_xp(xp)
 	var field := DebrisField.of(enemy)
 	if field != null:
 		field.gather(player, enemy.global_position, &"ether", 6, 14.0)
 	var tier := mini(3, data.tier + (1 if enemy.elite and data.tier == 0 else 0))
-	drop_loot(enemy, enemy.global_position, tier, int(data.amber * (2.5 if enemy.elite else 1.0)), enemy.enemy_level, enemy.echo_level)
+	drop_loot(enemy, enemy.global_position, tier, int(data.amber * worth * (2.5 if enemy.elite else 1.0)), enemy.enemy_level, enemy.echo_level)
 	if tier >= 3:
 		tears(enemy, enemy.global_position, 24, enemy.echo_level)
 

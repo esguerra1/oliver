@@ -1,0 +1,122 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.6, 0.25, 1)
+radius = 38.0
+windup = 0.2
+knockback = 190.0
+stun = 0.18
+show_area = false
+damage = 29.0
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.6, 0.25, 1)
+radius = 38.0
+windup = 0.2
+knockback = 190.0
+stun = 0.18
+show_area = false
+damage = 31.0
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.6, 0.25, 1)
+radius = 54.0
+windup = 0.3
+knockback = 340.0
+stun = 0.5
+show_area = false
+damage = 58.0
+interrupts = true
+fx = &"slam"
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("s")
+id = &"maul_basic"
+display_name = "Mazazo"
+icon = &"forge_maul"
+cooldown = 0.66
+lock_time = 0.3
+cast_range = 34.0
+slash = true
+step_force = 110.0
+action_speed = 0.75
+sound = &"swing_3"
+combo = Array[ExtResource("t")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.6, 0.25, 1)
+radius = 46.0
+windup = 0.32
+damage = 24.0
+knockback = 170.0
+stun = 0.3
+interrupts = true
+fx = &"slam"
+element = &"fire"
+damage_type = 1
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+id = &"forge_echo"
+display_name = "Réplica de Fragua"
+icon = &"axe_1"
+description = "Tres ondas de choque, cada una más ancha."
+cooldown = 8.0
+lock_time = 0.55
+action = &"attack_c"
+action_speed = 0.7
+sound = &"growl"
+repeats = 3
+interval = 0.24
+grow = 0.45
+telegraph = SubResource("t1")
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(1, 0.6, 0.25, 1)
+radius = 80.0
+windup = 0.5
+damage = 78.0
+knockback = 280.0
+stun = 1.0
+interrupts = true
+fx = &"quake"
+element = &"fire"
+damage_type = 1
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("s")
+id = &"anvil"
+display_name = "Juicio del Yunque"
+icon = &"race_cinderforged"
+description = "Saltas y caes como un yunque al rojo."
+cooldown = 9.0
+lock_time = 0.6
+cast_range = 130.0
+motion = 1
+leap_height = 64.0
+sound = &"swing_3"
+telegraph = SubResource("t2")
+
+[resource]
+script = ExtResource("w")
+id = &"forge_maul"
+display_name = "Martillo de Fragua"
+color = Color(1, 0.6, 0.25, 1)
+sheet_path = "res://assets/weapons/forge_maul.png"
+basic_attack = SubResource("basic")
+skill_1 = SubResource("s1")
+focus_skill = SubResource("s2")

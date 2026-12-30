@@ -29,13 +29,16 @@ godot --path . -- --hub --touch                         # hub, con controles tá
 ## Celular y navegador
 
 ```bash
-godot --headless --path . --export-release Web export/web/index.html   # plantilla web 4.4.1
-cp export/web/* ../velo/                                               # carpeta que publica GitHub Pages
+python3 tools/web/build_web.py --godot /ruta/a/godot   # exporta, protege la página y copia a ../velo (GitHub Pages)
 ```
 
 Un navegador no puede abrir puertos, así que allí el cooperativo usa **salas con código** (`WebRoom`: WebRTC, con el servidor
 público de PeerJS solo para presentarse). Sin TURN: con ciertos datos móviles dos teléfonos pueden no verse; en la misma WiFi
 funciona. `?servidor=wss://…` usa otro servidor PeerJS. En escritorio se sigue jugando por IP, y ambos modos no se mezclan.
+
+`tools/web/velo.js` (y `WebShell` dentro del juego) evita los cierres del navegador: el gesto «atrás» abre la pausa, la pantalla no
+se apaga, y si el celular libera la memoria de vídeo la página se recarga y vuelve a la misma sala. Quien pierde al anfitrión
+reconecta solo durante un rato. El **modo ligero** (Pausa) reduce partículas; se activa solo si va lento.
 
 ## Cómo se juega
 
@@ -43,18 +46,31 @@ La Raíz Flotante (hub) → Portal del Velo → Arboleda: purificar dos monolito
 Musgo (fases al 70% y 35%; en la furia, Eco al doble y Tormenta de Esporas) → vuelta al hub. El **Eco de Éter** sube con el
 tiempo: enemigos más duros, mejor botín y más lágrimas.
 
+Cada monolito purificado da a elegir una **bendición** (`Boons`) que dura toda la incursión. Hay cofres fuera del camino, élites con
+rasgo (veloz, blindado, volátil) y un resumen con rango al terminar.
+
+| Raza | Papel | Arma de linaje | Skill 2 | Racial | Ultimate | Remate del combo |
+|---|---|---|---|---|---|---|
+| Micélido | Invocador y apoyo | Cayado Germinal: esporas en arco | Guardianes de Micelio | Brote Simbiótico | Bosque Vivo | Esporas que curan |
+| Cinderforged | Tanque de fuego | Martillo de Fragua: mazazos en área | Carga de Magma | Estallido de Fragua | Corazón del Volcán | Prende el suelo |
+| Noctálido | Asesino | Colmillos Gemelos: ráfagas dobles | Marca de la Noche | Velo Nocturno (invisible) | Segador del Velo | Siempre crítico |
+| Gálido | Control y hielo | Tridente Boreal: estocadas largas | Lanza Glacial | Marea Gélida | Era Glacial | Hielo que frena |
+
+La primera arma es siempre la de linaje: al cambiar de raza se transforma y conserva rareza, mejora y runas. La segunda puede ser la
+Guadaña, el Hacha o el Báculo. Tras una esquiva perfecta (**Foco**), la Skill 1 sale en su versión mayor.
+
 Hub: Forja (mejorar, forjar, fundir runas, vender), Mercado, Taberna (comida, estelas, mascotas), Tablón de Contratos, Jardín de
 Pruebas con DPS. Comercio entre jugadores desde Pausa, con doble confirmación. Se guarda solo en `user://save_data.json`.
 
 ## Carpetas
 
 ```
-autoload/     NetworkManager, WebRoom, SaveManager, EconomyManager, Sfx, Settings, WeatherManager
+autoload/     NetworkManager, WebRoom, WebShell, SaveManager, EconomyManager, Sfx, Settings, WeatherManager
 core/         HitInfo, Stats, CameraShake, capas de física
 entities/     player/, enemies/ (IA, jefe, aparición), npc/, pet/, training_dummy/
 combat/       telegraph/, skills/, weapons/, AttackRelay, Damage, ElementalZone
 fx/           Fx (fachada), DebrisField (partículas con física), pulsos, tajos, números, destellos
-items/        ItemDB, objetos, runas, botín          progression/  perfil, talentos, contratos
+items/        ItemDB, objetos, runas, botín          progression/  perfil, talentos, contratos, bendiciones
 run/          RunDirector (incursión), botín, recompensas          economy/  comercio
 races/ weather/ world/ (Arena, mapas, objetos, NavGrid)          ui/  Hud, GameUi, TouchControls, windows/
 ```
@@ -87,14 +103,14 @@ Player (CharacterBody2D)            Arena (Node2D)
 ## Personajes y armas
 
 `CharacterVisual` superpone dos hojas con la misma cuadrícula (`assets/characters/<raza>.png` y `assets/weapons/<arma>.png`,
-celdas de 80x80, 8 direcciones), así que cualquier raza lleva cualquier arma. Las hojas se generan por código:
+celdas de 80x80, 8 direcciones), así que cuerpo y arma se combinan sin ajustes. Las hojas se generan por código:
 
 ```bash
 pip install pillow numpy
 python3 tools/characters/build_characters.py
 ```
 
-Para una raza nueva: una función con su ropa y una línea en `RACES` del script, más su `.tres` en `races/` y en `RaceDB`.
+Para una raza nueva: una función con su ropa y una línea en `RACES` del script, más su `.tres` en `races/` y en `RaceDB` (con su `weapon`, `skill_2`, `active_skill` y `ultimate`).
 Para un arma nueva: una función y una línea en `WEAPONS`, más su `.tres` en `combat/weapons/`.
 
 ## Escenario: la Arboleda Susurrante
@@ -141,7 +157,8 @@ Conectados: Eco de Éter, velocidad del jugador, curación recibida, daño eleme
 
 ## Pruebas
 
-Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`). Salen con código 0 si todo pasa.
+Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `rejoin_smoke.sh`: el
+anfitrión se cae y el invitado vuelve). Salen con código 0 si todo pasa.
 
 ## Créditos
 

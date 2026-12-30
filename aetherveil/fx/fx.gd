@@ -100,6 +100,25 @@ static func slash(context: Node, who: Node2D, angle: float, radius: float, degre
 	return arc
 
 
+## Estocada: una punta de luz que sale disparada y se afila.
+static func thrust(who: Node2D, angle: float, length: float, color: Color) -> void:
+	var layer := over(who)
+	if layer == null:
+		return
+	var tip := Polygon2D.new()
+	tip.polygon = PackedVector2Array([Vector2(10, -6), Vector2(length * 0.75, -4), Vector2(length, 0), Vector2(length * 0.75, 4), Vector2(10, 6), Vector2(length * 0.3, 0)])
+	tip.color = Color(color.lightened(0.45), 0.9)
+	tip.position = who.global_position - Vector2(0, 14)
+	tip.rotation = angle
+	tip.scale = Vector2(0.35, 1.3)
+	layer.add_child(tip)
+	var tween := tip.create_tween().set_parallel()
+	tween.tween_property(tip, ^"scale", Vector2(1.0, 0.25), 0.15).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
+	tween.tween_property(tip, ^"modulate:a", 0.0, 0.09).set_delay(0.09)
+	tween.chain().tween_callback(tip.queue_free)
+	debris(who, who.global_position + Vector2.from_angle(angle) * length * 0.8, &"ice", 4, Vector2.from_angle(angle), 0.8, 12.0)
+
+
 static func bolt(context: Node, from: Vector2, to: Vector2, duration: float, color: Color, size: float = 3.0, arch: float = 0.0, material: StringName = &"ether") -> void:
 	var layer := over(context)
 	if layer == null:
@@ -220,6 +239,36 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			debris(context, at, &"spore", 22, Vector2.ZERO, 1.6)
 			light(context, at, Color("#c25fa8"), radius / 34.0, 0.4)
 			Sfx.play(&"slime", -2.0, at, 0.8)
+		&"bloom":
+			impact(context, &"spore", at, radius * 0.45)
+			pulse(context, PulseFx.Kind.GLYPH, at, radius * 0.8, Color("#8df0a0"), 1.0, null, true)
+			pulse(context, PulseFx.Kind.RING, at, radius * 1.1, Color("#f29bc8"), 0.6, null, true)
+			for i in 12:
+				debris(context, at + Vector2.from_angle(TAU * i / 12.0) * radius * randf_range(0.4, 0.95), [&"moss", &"heal", &"spore"][i % 3], 5, Vector2.ZERO, 1.3, 2.0)
+			CameraShake.shake(context, 0.4, at, 420.0)
+			Sfx.play(&"gem_2", 2.0, at, 0.8)
+		&"spike":
+			var way := Vector2.from_angle(angle)
+			for i in 6:
+				var spot := at + way * length * (i + 0.6) / 6.0
+				context.get_tree().create_timer(i * 0.03).timeout.connect(func() -> void:
+					if is_instance_valid(context) and context.is_inside_tree():
+						sheet(context, &"frost", spot - Vector2(0, 12), 0.7, Color.WHITE, 130.0)
+						debris(context, spot, &"ice", 6, way, 1.1, 4.0)
+						Sfx.play(&"gem", -4.0, spot, 1.1))
+			light(context, at + way * length * 0.5, Color("#5ad8e8"), 2.0, 0.4)
+			CameraShake.shake(context, 0.2, at, 340.0)
+		&"glacier":
+			impact(context, &"frost", at, radius * 0.35)
+			for i in 10:
+				var spot := at + Vector2.from_angle(TAU * i / 10.0) * radius * (0.45 if i % 2 == 0 else 0.85)
+				sheet(context, &"frost", spot - Vector2(0, 10), 0.9, Color.WHITE, 90.0)
+				debris(context, spot, &"ice", 7, Vector2.ZERO, 1.5, 4.0)
+			pulse(context, PulseFx.Kind.RING, at, radius * 1.1, Color("#d8fbff"), 0.6, null, true)
+			pulse(context, PulseFx.Kind.GLYPH, at, radius * 0.8, Color("#8ff5e4"), 1.0, null, true)
+			CameraShake.shake(context, 0.7, at, 500.0)
+			Sfx.play(&"stone_2", 2.0, at, 1.5)
+			Sfx.play(&"gem_2", 2.0, at, 0.6)
 		&"claw":
 			for i in 3:
 				var fx := pulse(context, PulseFx.Kind.IMPACT_STAR, at + Vector2((i - 1) * 9, -12 + (i - 1) * 3), 12.0, Color("#ffd0d0"), 0.16)

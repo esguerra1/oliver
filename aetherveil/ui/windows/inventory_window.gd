@@ -3,7 +3,7 @@ extends GameWindow
 ## Equipo puesto, bolsa y runas. Clic: equipar o quitar. Runa y luego objeto: engarzar.
 
 const GHOSTS: Dictionary[StringName, StringName] = {
-	&"weapon_1": &"scythe", &"weapon_2": &"axe", &"chest": &"chest_plain", &"cape": &"cape_plain", &"nexus": &"nexus_plain",
+	&"weapon_1": &"germinal_crook", &"weapon_2": &"axe", &"chest": &"chest_plain", &"cape": &"cape_plain", &"nexus": &"nexus_plain",
 }
 
 var _gear: VBoxContainer
