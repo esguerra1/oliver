@@ -19,6 +19,8 @@ var source_peer: int = 0
 ## Nombre del enemigo que golpea; vacío si no es un enemigo (espinas).
 var source_enemy: String = ""
 var small: bool = false
+## Golpe de una reacción elemental: su número se pinta distinto.
+var reaction: bool = false
 ## Dirección del golpe si no sale de un centro.
 var direction: Vector2 = Vector2.ZERO
 var crit_chance: float = 0.0

@@ -14,6 +14,7 @@ const GLOW_MATERIAL: CanvasItemMaterial = preload("res://world/shaders/glow.tres
 const TALL_GROUP: StringName = &"tall_props"
 ## Lo que responde a golpes y pisadas: follaje que se dobla y cajas que se rompen.
 const REACTIVE_GROUP: StringName = &"reactive_props"
+const SHADED_GROUP: StringName = &"shaded_props"
 const BREAKABLE: Array[StringName] = [&"crate", &"barrel"]
 
 ## En el hub no se rompe nada.
@@ -99,6 +100,8 @@ func _rebuild() -> void:
 	sprite.material = SWAY if data.get("sway", false) else null
 	_setup_collision(data.get("radius", 0.0), data.get("length", 0.0))
 	_setup_glow(data)
+	if data.get("shadow", 0.0) > 0.0:
+		add_to_group(SHADED_GROUP)
 	if data.get("tall", false):
 		add_to_group(TALL_GROUP)
 	if not Engine.is_editor_hint() and (data.get("sway", false) or kind in BREAKABLE):
@@ -204,5 +207,9 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var shadow: float = KINDS[kind].get("shadow", 0.0) if KINDS.has(kind) else 0.0
 	if shadow > 0.0 and not _broken:
-		draw_set_transform(Vector2(shadow * 0.18, 0.0), 0.0, Vector2(1.0, 0.42))
-		draw_circle(Vector2.ZERO, shadow, Color(0.04, 0.05, 0.14, 0.34))
+		var lean := DayCycle.shadow_lean() if not Engine.is_editor_hint() else 0.2
+		var dark := 0.34 * (DayCycle.shadow_strength() if not Engine.is_editor_hint() else 1.0)
+		# Borde suave: una penumbra ancha y el núcleo.
+		draw_set_transform(Vector2(shadow * 0.42 * lean, 0.0), 0.0, Vector2(1.0 + absf(lean) * 0.35, 0.44))
+		draw_circle(Vector2.ZERO, shadow * 1.08, Color(0.04, 0.05, 0.14, dark * 0.4))
+		draw_circle(Vector2.ZERO, shadow * 0.9, Color(0.04, 0.05, 0.14, dark * 0.75))

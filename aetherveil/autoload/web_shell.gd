@@ -66,6 +66,18 @@ func invite(code: String) -> void:
 		DisplayServer.clipboard_set(code)
 
 
+## Copia al portapapeles. En el navegador hay que hacerlo desde la página.
+func copy(text: String) -> void:
+	if _shell != null:
+		_shell.copy(text)
+	else:
+		DisplayServer.clipboard_set(text)
+
+
+func room_link(code: String) -> String:
+	return str(JavaScriptBridge.eval("location.origin+location.pathname", true)) + "?sala=" + code if _shell != null else code
+
+
 func fullscreen() -> void:
 	if _shell != null:
 		_shell.keepWindowed = false

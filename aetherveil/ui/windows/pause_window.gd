@@ -26,9 +26,13 @@ func build() -> void:
 		left.add_child(UiKit.label("Nadie más en la partida", UiKit.DIM))
 	if NetworkManager.room_code() != "":
 		left.add_child(UiKit.label("Sala: %s" % NetworkManager.room_code(), Color("#8ff5e4")))
-		left.add_child(UiKit.button("Invitar amigos", func() -> void:
-			WebShell.invite(NetworkManager.room_code())
-			ui.notice("Enlace de invitación listo para enviar", Color("#8ff5e4"))))
+		var code := NetworkManager.room_code()
+		left.add_child(UiKit.row([UiKit.button("Copiar código", func() -> void:
+			WebShell.copy(code)
+			ui.notice("Código %s copiado" % code, Color("#8ff5e4"))), UiKit.button("Copiar enlace", func() -> void:
+			WebShell.copy(WebShell.room_link(code))
+			ui.notice("Enlace copiado: quien lo abra entra directo", Color("#8ff5e4")))]))
+		left.add_child(UiKit.button("Enviar invitación", func() -> void: WebShell.invite(code)))
 	if OS.has_feature("web"):
 		left.add_child(UiKit.button("Pantalla completa", WebShell.fullscreen))
 	var right := VBoxContainer.new()
@@ -36,20 +40,32 @@ func build() -> void:
 	right.add_child(_slider("Música", Settings.music, func(value: float) -> void: Settings.set_music(value)))
 	right.add_child(_slider("Efectos", Settings.effects, func(value: float) -> void: Settings.set_effects(value)))
 	right.add_child(_slider("Temblor", CameraShake.strength, func(value: float) -> void: Settings.set_shake(value)))
+	if TouchControls.active:
+		var opacity := _slider("Botones", Settings.controls, func(value: float) -> void: Settings.set_controls(value))
+		(opacity.get_child(1) as HSlider).min_value = 0.2
+		right.add_child(opacity)
 	var flashes: Button
 	flashes = UiKit.button("Destellos: %s" % ("sí" if CharacterVisual.flashes else "no"), func() -> void:
 		Settings.set_flashes(not CharacterVisual.flashes)
 		flashes_text())
 	flashes.name = "Flashes"
-	right.add_child(flashes)
 	var light := UiKit.button("", func() -> void: pass)
-	var show_light := func() -> void: light.text = "Modo ligero: %s" % ("sí" if Settings.light else "no")
+	var show_light := func() -> void: light.text = "Ligero: %s" % ("sí" if Settings.light else "no")
 	light.pressed.connect(func() -> void:
 		Settings.set_light(not Settings.light)
 		show_light.call())
 	show_light.call()
-	right.add_child(light)
-	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú\nMantén la cara y arrastra: gestos", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos", UiKit.DIM))
+	right.add_child(UiKit.row([flashes, light]))
+	if TouchControls.active:
+		var buzz := UiKit.button("", func() -> void: pass)
+		var show_buzz := func() -> void: buzz.text = "Vibración: %s" % ("sí" if Settings.haptics else "no")
+		buzz.pressed.connect(func() -> void:
+			Settings.set_haptics(not Settings.haptics)
+			Settings.buzz(40)
+			show_buzz.call())
+		show_buzz.call()
+		right.add_child(buzz)
+	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú\nToca la cara: gestos\nDoble toque: marcar un punto", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos · G marcar", UiKit.DIM))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 16)
 	body.add_child(left)

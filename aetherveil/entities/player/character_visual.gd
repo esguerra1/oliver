@@ -251,5 +251,8 @@ func _update_octant() -> void:
 
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.45))
-	draw_circle(Vector2.ZERO, shadow_radius * (1.0 - clampf(lift / 90.0, 0.0, 0.5)), Color(0.0, 0.0, 0.0, 0.3))
+	var lean := DayCycle.shadow_lean()
+	var size := shadow_radius * (1.0 - clampf(lift / 90.0, 0.0, 0.5))
+	draw_set_transform(Vector2(size * 0.4 * lean, 0.0), 0.0, Vector2(1.0 + absf(lean) * 0.3, 0.45))
+	draw_circle(Vector2.ZERO, size * 1.1, Color(0.0, 0.0, 0.05, 0.12))
+	draw_circle(Vector2.ZERO, size * 0.9, Color(0.0, 0.0, 0.05, 0.24 * DayCycle.shadow_strength()))

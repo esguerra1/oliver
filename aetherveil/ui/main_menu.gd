@@ -92,14 +92,22 @@ func _ready() -> void:
 	_address = LineEdit.new()
 	if NetworkManager.uses_rooms():
 		_address.placeholder_text = "Código de sala"
-		_address.max_length = WebRoom.CODE_LENGTH
+		# Se puede pegar el código con espacios, en minúsculas o el enlace entero: se arregla solo.
+		_address.text_changed.connect(func(typed: String) -> void:
+			var clean := WebRoom.tidy(typed)
+			if clean != typed:
+				_address.text = clean
+				_address.caret_column = clean.length())
 		_address.text = WebShell.invited_to()
 	else:
 		_address.text = "127.0.0.1"
 	_address.size_flags_horizontal = SIZE_EXPAND_FILL
 	column.add_child(UiKit.row([_address, UiKit.button("Unirse", func() -> void:
 		_store()
-		show_status("Conectando…")
+		if NetworkManager.uses_rooms() and WebRoom.complaint(WebRoom.tidy(_address.text)) != "":
+			show_status(WebRoom.complaint(WebRoom.tidy(_address.text)))
+			return
+		show_status("Buscando la sala %s…" % _address.text if NetworkManager.uses_rooms() else "Conectando…")
 		join_pressed.emit(_address.text.strip_edges()))]))
 	_status = UiKit.paragraph("", 196, Color("#ffb35c"))
 	column.add_child(_status)

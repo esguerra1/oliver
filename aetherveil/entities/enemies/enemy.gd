@@ -490,7 +490,7 @@ func receive_hit(hit: HitInfo) -> void:
 		for friend: Variant in pack:
 			if is_instance_valid(friend) and friend.is_alive() and friend.target == null:
 				friend.target = source
-	_take(amount, result.crit, hit.element, hit.source_peer, away * maxf(hit.knockback, 90.0))
+	_take(amount, result.crit, &"reaction" if hit.reaction else hit.element, hit.source_peer, away * maxf(hit.knockback, 90.0))
 	Damage.credit(self, hit, amount, data.ultimate)
 	if state == State.DEAD:
 		return

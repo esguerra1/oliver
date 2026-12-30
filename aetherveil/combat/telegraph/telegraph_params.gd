@@ -81,6 +81,7 @@ func to_hit() -> HitInfo:
 	hit.source_peer = source_peer
 	hit.source_enemy = source_enemy
 	hit.small = small
+	hit.reaction = fx in [&"steam", &"chain", &"rupture"]
 	hit.crit_chance = crit_chance
 	hit.crit_bonus = crit_bonus
 	hit.backstab = backstab

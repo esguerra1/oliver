@@ -1,9 +1,9 @@
 class_name EmoteWheel
 extends Control
-## Rueda radial: mantener Ctrl, apuntar y soltar.
+## Rueda radial: mantener, apuntar y soltar. En táctil también vale un toque: se queda abierta y se elige con otro.
 
 const NAMES: Dictionary[StringName, String] = {
-	&"wave": "Hola", &"heart": "Gracias", &"star": "¡Bien!", &"help": "¡Ayuda!", &"skull": "Peligro", &"laugh": "Ja, ja",
+	&"wave": "Hola", &"heart": "Gracias", &"star": "¡Bien!", &"help": "¡Ayuda!", &"skull": "Peligro", &"laugh": "Ja, ja", &"go": "¡Vamos!", &"wait": "Espera",
 }
 
 static var _icons: Dictionary[StringName, Texture2D] = {}
@@ -13,6 +13,10 @@ var touch_way: Vector2 = Vector2.INF
 
 var _open: float = 0.0
 var _chosen: int = -1
+## Abierta con un toque corto: espera a que se elija tocando.
+var sticky: bool = false
+var _held: float = 0.0
+var _radius: float = 48.0
 
 
 func _ready() -> void:
@@ -32,10 +36,19 @@ func is_open() -> bool:
 
 func tick(player: PlayerController, allowed: bool, delta: float) -> void:
 	if allowed and Input.is_action_pressed(&"emote_wheel"):
+		sticky = false
+		_held += delta
 		_open = minf(1.0, _open + delta * 9.0)
 		var way := get_global_mouse_position() - size * 0.5 if touch_way == Vector2.INF else touch_way
 		_chosen = posmod(roundi((way.angle() + PI / 2.0) / (TAU / NAMES.size())), NAMES.size()) if way.length() > 14.0 else -1
+	elif allowed and sticky:
+		_open = minf(1.0, _open + delta * 9.0)
+	elif _open > 0.0 and allowed and TouchControls.active and _chosen < 0 and _held < 0.35 and _held > 0.0:
+		sticky = true
+		_held = 0.0
 	elif _open > 0.0:
+		sticky = false
+		_held = 0.0
 		if _chosen >= 0 and allowed:
 			player.play_emote(NAMES.keys()[_chosen])
 		_chosen = -1
@@ -43,15 +56,29 @@ func tick(player: PlayerController, allowed: bool, delta: float) -> void:
 	queue_redraw()
 
 
+## Toque con la rueda fija: elige un gesto o la cierra.
+func tap(player: PlayerController, at: Vector2) -> void:
+	sticky = false
+	_open = 0.0
+	_held = 0.0
+	for i in NAMES.size():
+		if at.distance_to(_spot(i)) < 20.0:
+			player.play_emote(NAMES.keys()[i])
+
+
+func _spot(index: int) -> Vector2:
+	return size * 0.5 + Vector2.from_angle(-PI / 2.0 + TAU * index / NAMES.size()) * _radius
+
+
 func _draw() -> void:
 	if _open <= 0.0:
 		return
 	var center := size * 0.5
 	var ease_out := 1.0 - pow(1.0 - _open, 3.0)
-	draw_circle(center, 62.0 * ease_out, Color(UiKit.INK, 0.55))
+	draw_circle(center, 68.0 * ease_out, Color(UiKit.INK, 0.55))
 	for i in NAMES.size():
 		var id: StringName = NAMES.keys()[i]
-		var at := center + Vector2.from_angle(-PI / 2.0 + TAU * i / NAMES.size()) * 44.0 * ease_out
+		var at := center + (_spot(i) - center) * ease_out
 		var hot := i == _chosen
 		draw_circle(at, 16.0 if hot else 13.0, UiKit.GOLD if hot else Color("#6b5aa0"))
 		draw_circle(at, 15.0 if hot else 12.0, Color("#2b2340"))

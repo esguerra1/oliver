@@ -157,6 +157,8 @@ func _draw() -> void:
 	_draw_purse()
 	if not ui.busy():
 		_draw_run()
+	_draw_link()
+	_draw_marks()
 	_draw_prompt()
 	_draw_danger()
 
@@ -210,6 +212,9 @@ func _draw_skills() -> void:
 		draw_rect(area.grow(-1), weapon.color if active else Color("#3a3154"))
 		draw_rect(area.grow(-2), Color("#1d1730"))
 		draw_texture_rect(ItemDB.icon(weapon.basic_attack.icon, true), Rect2(area.position + Vector2(2, 2), Vector2(20, 20)), false, Color(1, 1, 1, 1.0 if active else 0.45))
+		var wait := player.weapon_cooldown(i)
+		if not active and wait.left > 0.0:
+			_pie(area.grow(-2), clampf(float(wait.left) / float(wait.total), 0.0, 1.0))
 	_text(base + Vector2(25, 26), "Q", UiKit.GOLD, 0.5)
 	var weapon := player.current_weapon()
 	for i in SLOTS.size():
@@ -279,7 +284,7 @@ func _draw_run() -> void:
 		return
 	var run := ui.arena.run
 	_text(Vector2(size.x - 6, 12), ui.arena.map.title(), UiKit.GOLD, 1.0)
-	_text(Vector2(size.x - 6, 22), WeatherManager.profile.display_name, UiKit.DIM, 1.0)
+	_text(Vector2(size.x - 6, 22), "%s · %s" % [WeatherManager.profile.display_name, DayCycle.label()], UiKit.DIM, 1.0)
 	_text(Vector2(size.x - 6, 33), run.objective(), UiKit.TEXT, 1.0)
 	var host_away := not multiplayer.is_server() and NetworkManager.is_away(1)
 	if host_away:
@@ -309,6 +314,31 @@ func _draw_run() -> void:
 			draw_rect(Rect2(boss.position + Vector2(roundf(220.0 * mark), -2), Vector2(2, 13)), UiKit.INK)
 			draw_rect(Rect2(boss.position + Vector2(roundf(220.0 * mark), -1), Vector2(1, 11)), Color("#fff2dc"))
 		_text(Vector2(size.x * 0.5, 43), "Coloso de Musgo", Color("#ffe0b0"), 0.5)
+
+
+## Estado de la sala: barras de señal y cuántos hay dentro.
+func _draw_link() -> void:
+	var crowd := multiplayer.get_peers().size() + 1
+	if crowd < 2 and NetworkManager.room_code() == "":
+		return
+	var trip := NetworkManager.worst_ping()
+	var bars := 4 if trip < 0 or trip < 80 else 3 if trip < 140 else 2 if trip < 240 else 1
+	var tone: Color = [Color("#ff6b6b"), Color("#ff6b6b"), Color("#ffd45e"), Color("#8df0a0"), Color("#8df0a0")][bars] if crowd > 1 else UiKit.DIM
+	var at := Vector2(164, 13)
+	for i in 4:
+		draw_rect(Rect2(at + Vector2(i * 3 - 1, -3 - i * 2), Vector2(4, 4 + i * 2)), UiKit.INK)
+		draw_rect(Rect2(at + Vector2(i * 3, -2 - i * 2), Vector2(2, 2 + i * 2)), tone if i < bars else Color("#3a3154"))
+	_text(at + Vector2(0, 10), "%d/%d" % [crowd, NetworkManager.MAX_PLAYERS], UiKit.DIM)
+
+
+## Las marcas del escuadrón que quedan fuera de pantalla asoman por el borde.
+func _draw_marks() -> void:
+	for node in get_tree().get_nodes_in_group(PingMark.GROUP):
+		var mark := node as PingMark
+		var at := mark.get_global_transform_with_canvas().origin
+		var inside := Rect2(Vector2(18, 18), size - Vector2(36, 36))
+		if not inside.has_point(at):
+			PingMark.draw_icon(self, at.clamp(inside.position, inside.end).round(), mark.color, mark.danger)
 
 
 func _draw_prompt() -> void:

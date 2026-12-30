@@ -37,6 +37,30 @@ var _retry: float = 0.0
 var _waiting: float = JOIN_TIMEOUT
 
 
+## Deja solo las letras y cifras, en mayúsculas; también entiende un enlace de invitación pegado entero.
+static func tidy(text: String) -> String:
+	var from := text.to_lower().find("sala=")
+	var clean := ""
+	for letter in (text.substr(from + 5, CODE_LENGTH) if from >= 0 else text).to_upper():
+		if (letter >= "A" and letter <= "Z") or (letter >= "0" and letter <= "9"):
+			clean += letter
+	return clean.left(CODE_LENGTH)
+
+
+## Por qué no vale un código, dicho para quien lo escribe; "" si vale.
+static func complaint(code: String) -> String:
+	if code.length() < CODE_LENGTH:
+		return "El código tiene %d letras o números." % CODE_LENGTH
+	for letter in code:
+		if letter not in LETTERS:
+			return "Los códigos no llevan «%s»: revísalo." % letter
+	return ""
+
+
+static func version() -> String:
+	return str(ProjectSettings.get_setting("application/config/version", "1"))
+
+
 static func is_code(text: String) -> bool:
 	if text.length() != CODE_LENGTH:
 		return false
@@ -110,7 +134,7 @@ func _process(delta: float) -> void:
 			return
 		_waiting -= delta
 		if _waiting <= 0.0:
-			_fail("No se pudo entrar en la sala %s. Revisa el código o probad en la misma WiFi." % code)
+			_fail("No se pudo entrar en la sala %s. Prueben en la misma WiFi." % code)
 
 
 func _receive(text: String) -> void:
@@ -130,6 +154,14 @@ func _receive(text: String) -> void:
 		"OFFER":
 			var id := int(payload.get("id", 0))
 			var who := str(payload.get("who", from))
+			if not _hosting or id <= 1:
+				return
+			if str(payload.get("v", "")) != version():
+				_send("ANSWER", from, { "no": "version", "v": version() })
+				return
+			if _seats.get(who, 0) not in multiplayer.get_peers() and multiplayer.get_peers().size() >= NetworkManager.MAX_PLAYERS - 1:
+				_send("ANSWER", from, { "no": "full" })
+				return
 			# Vuelve quien se cortó: su asiento viejo se libera antes de sentarlo otra vez.
 			if _hosting and _seats.has(who) and _seats[who] in multiplayer.get_peers():
 				peer.disconnect_peer(_seats[who], true)
@@ -139,14 +171,17 @@ func _receive(text: String) -> void:
 				if link != null:
 					link.set_remote_description("offer", str(payload.get("sdp", "")))
 		"ANSWER":
-			if _links.has(from):
+			if payload.has("no") and not _hosting:
+				_fail("La sala %s está llena (%d jugadores)." % [code, NetworkManager.MAX_PLAYERS] if payload.no == "full"
+						else "Tu versión (%s) y la de la sala (%s) no coinciden: cierren y vuelvan a abrir el juego." % [version(), payload.get("v", "?")])
+			elif _links.has(from):
 				_links[from].set_remote_description("answer", str(payload.get("sdp", "")))
 		"CANDIDATE":
 			if _links.has(from):
 				_links[from].add_ice_candidate(str(payload.get("media", "")), int(payload.get("index", 0)), str(payload.get("name", "")))
 		"EXPIRE":
 			if not _hosting:
-				_fail("No existe la sala %s." % code)
+				_fail("No existe la sala %s: revisa el código o pide que la abran." % code)
 
 
 func _fail(reason: String) -> void:
@@ -162,7 +197,7 @@ func _link(other: String, id: int) -> WebRTCPeerConnection:
 		return null
 	link.session_description_created.connect(func(type: String, sdp: String) -> void:
 		link.set_local_description(type, sdp)
-		_send(type.to_upper(), other, { "sdp": sdp, "id": peer.get_unique_id(), "who": _who }))
+		_send(type.to_upper(), other, { "sdp": sdp, "id": peer.get_unique_id(), "who": _who, "v": version() }))
 	link.ice_candidate_created.connect(func(media: String, index: int, title: String) -> void:
 		_send("CANDIDATE", other, { "media": media, "index": index, "name": title }))
 	peer.add_peer(link, id)

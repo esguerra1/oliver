@@ -9,6 +9,8 @@ extends Node
 signal profile_loaded
 
 const DEFAULT_PATH: String = "user://save_data.json"
+## Copia en el navegador: Safari a veces vacía IndexedDB (donde vive user://) pero conserva localStorage, o al revés.
+const MIRROR: String = "velo.partida"
 const AUTOSAVE_SECONDS: float = 5.0
 
 var path: String = DEFAULT_PATH
@@ -56,12 +58,14 @@ func save_game() -> Error:
 	_dirty = false
 	if not enabled:
 		return OK
+	var text := JSON.stringify(profile.to_dict().merged({ "saved_at": Time.get_unix_time_from_system() }))
+	_mirror(text)
 	var temporary := path + ".tmp"
 	var file := FileAccess.open(temporary, FileAccess.WRITE)
 	if file == null:
 		push_warning("No se pudo guardar: %s" % error_string(FileAccess.get_open_error()))
 		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(profile.to_dict(), "\t"))
+	file.store_string(text)
 	file.close()
 	if FileAccess.file_exists(path):
 		DirAccess.rename_absolute(ProjectSettings.globalize_path(path), ProjectSettings.globalize_path(path + ".bak"))
@@ -72,13 +76,37 @@ func save_game() -> Error:
 func load_game() -> bool:
 	if not enabled:
 		return false
+	var newest := {}
+	var copy: Variant = JSON.parse_string(_mirrored())
+	if copy is Dictionary:
+		newest = copy
 	for candidate: String in [path, path + ".bak"]:
 		if not FileAccess.file_exists(candidate):
 			continue
 		var parser := JSON.new()
 		if parser.parse(FileAccess.get_file_as_string(candidate)) == OK and parser.data is Dictionary:
-			profile.load_dict(parser.data)
-			profile_loaded.emit()
-			return true
+			# Gana la más reciente de las dos.
+			if newest.is_empty() or float(parser.data.get("saved_at", 0.0)) >= float(newest.get("saved_at", 0.0)):
+				newest = parser.data
+			break
 		push_warning("Partida dañada: %s" % candidate)
-	return false
+	if newest.is_empty():
+		return false
+	profile.load_dict(newest)
+	profile_loaded.emit()
+	return true
+
+
+func _storage() -> JavaScriptObject:
+	return JavaScriptBridge.get_interface("Velo") if OS.has_feature("web") else null
+
+
+func _mirror(text: String) -> void:
+	var shell := _storage()
+	if shell != null:
+		shell.keep(MIRROR, text)
+
+
+func _mirrored() -> String:
+	var shell := _storage()
+	return str(shell.kept(MIRROR)) if shell != null else ""

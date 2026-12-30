@@ -15,6 +15,8 @@
 	else if (alive === 'jugando') Velo.last = 'sistema';
 	write('velo.viva', null);
 	write('velo.cierre', null);
+	Velo.keep = (key, text) => { try { localStorage.setItem(key, text); } catch (e) { /* modo privado o sin espacio */ } };
+	Velo.kept = (key) => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } };
 	Velo.room = () => { const room = read('velo.sala'); return JSON.stringify(room && Date.now() - room.at < 600000 ? room : {}); };
 	Velo.resume = sessionStorage.getItem('velo.volver') === '1';
 	sessionStorage.removeItem('velo.volver');
@@ -71,6 +73,7 @@
 	// Quien sale de pantalla completa a propósito no quiere que se la vuelvan a poner.
 	document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.visibilityState === 'visible') Velo.keepWindowed = true; });
 
+	Velo.copy = async (text) => { try { await navigator.clipboard.writeText(text); } catch (e) { prompt('Copia esto:', text); } };
 	Velo.invite = async (code) => {
 		const url = location.origin + location.pathname + '?sala=' + code;
 		try {

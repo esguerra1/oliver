@@ -7,6 +7,9 @@ var music: float = 0.8
 var effects: float = 0.8
 ## Menos partículas y menos lluvia: para celulares modestos. Se activa solo si el juego va lento.
 var light: bool = false
+## Opacidad de los controles táctiles.
+var controls: float = 1.0
+var haptics: bool = true
 
 var _slow_time: float = 0.0
 
@@ -28,6 +31,8 @@ func _enter_tree() -> void:
 	set_shake(file.get_value("access", "shake", 1.0), false)
 	set_flashes(file.get_value("access", "flashes", true), false)
 	set_light(file.get_value("video", "light", false), false)
+	controls = clampf(file.get_value("touch", "opacity", 1.0), 0.2, 1.0)
+	haptics = file.get_value("touch", "haptics", true)
 
 
 func set_music(value: float, store: bool = true) -> void:
@@ -51,6 +56,22 @@ func set_shake(value: float, store: bool = true) -> void:
 func set_flashes(value: bool, store: bool = true) -> void:
 	CharacterVisual.flashes = value
 	_store(store)
+
+
+func set_controls(value: float) -> void:
+	controls = clampf(value, 0.2, 1.0)
+	_store(true)
+
+
+func set_haptics(value: bool) -> void:
+	haptics = value
+	_store(true)
+
+
+## Vibración breve en celulares. Safari no la tiene: allí no pasa nada.
+func buzz(milliseconds: int) -> void:
+	if haptics and TouchControls.active:
+		Input.vibrate_handheld(milliseconds)
 
 
 func set_light(value: bool, store: bool = true) -> void:
@@ -84,6 +105,8 @@ func _store(really: bool) -> void:
 	file.set_value("audio", "music", music)
 	file.set_value("audio", "effects", effects)
 	file.set_value("video", "light", light)
+	file.set_value("touch", "opacity", controls)
+	file.set_value("touch", "haptics", haptics)
 	file.set_value("access", "shake", CameraShake.strength)
 	file.set_value("access", "flashes", CharacterVisual.flashes)
 	file.save(PATH)

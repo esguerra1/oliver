@@ -38,8 +38,10 @@ const INPUT_BUFFER: float = 0.18
 const COMBO_WINDOW: float = 0.75
 const PERFECT_DODGE_WINDOW: float = 0.17
 const FOCUS_TIME: float = 2.5
+const HITSTOP_MAX: float = 0.045
+const PING_PAUSE: float = 1.0
 const EMOTES: Dictionary[StringName, StringName] = {
-	&"wave": &"wave", &"heart": &"cheer", &"skull": &"sit", &"help": &"shout", &"laugh": &"cheer", &"star": &"cheer",
+	&"wave": &"wave", &"heart": &"cheer", &"skull": &"sit", &"help": &"shout", &"laugh": &"cheer", &"star": &"cheer", &"go": &"shout", &"wait": &"sit",
 }
 
 @export_group("Movimiento")
@@ -156,6 +158,7 @@ var _forced_velocity: Vector2 = Vector2.ZERO
 var _forced_left: float = 0.0
 var _consume_left: float = 0.0
 var _interact_latch: bool = false
+var _ping_left: float = 0.0
 var _dash_left: float = 0.0
 var _dash_cooldown_left: float = 0.0
 var _iframes_left: float = 0.0
@@ -173,6 +176,7 @@ var _regen_left: float = 1.0
 var _leech_pool: float = 0.0
 var _shield_fx: PulseFx
 var _nexus_glow: Sprite2D
+var _eyes: Sprite2D
 var _pet: Pet
 var _motion := NetMotion.new(0.033)
 var _ghost_left: float = 0.0
@@ -314,6 +318,7 @@ func _tick_timers(delta: float) -> void:
 	_combo_left = maxf(0.0, _combo_left - delta)
 	_slow_left = maxf(0.0, _slow_left - delta)
 	_consume_left = maxf(0.0, _consume_left - delta)
+	_ping_left = maxf(0.0, _ping_left - delta)
 	_dash_age += delta
 	for key: Vector2i in _cooldowns:
 		_cooldowns[key] = maxf(0.0, _cooldowns[key] - delta)
@@ -490,6 +495,8 @@ func _handle_combat_input() -> void:
 		try_use_skill(WeaponData.Slot.BASIC)
 	if Input.is_action_just_pressed(&"ultimate") and ultimate_charge >= MAX_ULTIMATE:
 		_server_request_ultimate.rpc_id(SERVER_ID, weapon_index, aim_point())
+	if Input.is_action_just_pressed(&"ping"):
+		ping_at(aim_point())
 	if Input.is_action_just_pressed(&"use_consumable_1"):
 		use_consumable(&"potion")
 	if Input.is_action_just_pressed(&"use_consumable_2"):
@@ -522,6 +529,11 @@ func _cooldown_key(slot: WeaponData.Slot) -> Vector2i:
 
 func cooldown_left(slot: WeaponData.Slot) -> float:
 	return _cooldowns.get(_cooldown_key(slot), 0.0)
+
+
+## Lo que le falta a la habilidad propia de un arma, esté en la mano o guardada: { left, total }.
+func weapon_cooldown(index: int) -> Dictionary:
+	return { "left": _cooldowns.get(Vector2i(index, WeaponData.Slot.SKILL_1), 0.0), "total": maxf(weapons[index].skill_1.cooldown * (1.0 - stat(&"haste")), 0.01) }
 
 
 func dash_ratio() -> float:
@@ -616,19 +628,25 @@ func _play_ultimate(weapon: int, origin: Vector2, target: Vector2) -> void:
 func on_attack_landed(targets: Array[Node2D], params: TelegraphParams, cast: SkillCast) -> void:
 	if targets.is_empty():
 		return
-	var stop := 0.035 if cast.slot == WeaponData.Slot.BASIC else 0.06
-	if cast.step == 2:
-		stop = 0.07
-	if cast.slot == WeaponData.Slot.ULTIMATE:
-		stop = 0.11
+	# Entre 30 y 45 ms: se nota el golpe sin que el juego parezca atascado.
+	var heavy := cast.slot != WeaponData.Slot.BASIC or cast.step == 2
+	var stop := HITSTOP_MAX if cast.slot == WeaponData.Slot.ULTIMATE else 0.038 if heavy else 0.03
 	visual.freeze(stop)
 	if is_instance_valid(last_arc):
 		last_arc.freeze(stop)
 	if is_local():
 		if _hitstop_left <= 0.0:
 			_hitstop_left = stop
-		CameraShake.kick(self, Vector2.from_angle(params.rotation) * (5.0 if stop > 0.05 else 2.5))
-		CameraShake.shake(self, 0.10 + stop * 2.5)
+		CameraShake.kick(self, Vector2.from_angle(params.rotation) * (5.0 if heavy else 2.5))
+		CameraShake.shake(self, clampf(0.08 + params.damage / 220.0, 0.1, 0.55))
+
+
+## Dueño: un crítico propio pesa más que un golpe normal.
+func crit_stop() -> void:
+	if _hitstop_left <= 0.0:
+		_hitstop_left = HITSTOP_MAX
+	visual.freeze(HITSTOP_MAX)
+	Settings.buzz(18)
 
 
 ## Servidor: la llaman los enemigos al recibir un golpe de este jugador.
@@ -731,6 +749,7 @@ func _show_hurt(amount: float, absorbed: float, origin: Vector2) -> void:
 	Sfx.play(&"hit", -3.0, global_position, 0.7)
 	if is_local():
 		RunTally.hurt += amount
+		Settings.buzz(clampi(int(amount * 1.5), 25, 70))
 		CameraShake.kick(self, away * 7.0)
 		CameraShake.shake(self, clampf(amount / 50.0, 0.25, 0.7))
 		FloatingText.spawn(self, at - Vector2(0, 16), "-%d" % ceili(amount), FloatingText.Style.HURT)
@@ -851,6 +870,33 @@ func _handle_interact(delta: float) -> void:
 		if interact_progress >= 1.0:
 			interact_progress = 0.0
 			interactable.use(self)
+
+
+# --- Marcas para el escuadrón -----------------------------------------------------------------------
+
+## Dueño: marca un punto; si hay un enemigo debajo del dedo, lo marca a él.
+func ping_at(at: Vector2) -> void:
+	if _ping_left > 0.0:
+		return
+	_ping_left = PING_PAUSE
+	var on := ""
+	var closest := 34.0
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		if node is Enemy and node.is_alive():
+			var gap: float = node.body_center().distance_to(at) - node.data.radius
+			if gap < closest:
+				closest = gap
+				on = node.name
+	_ping.rpc(at, on)
+
+
+@rpc("authority", "call_local", "reliable")
+func _ping(at: Vector2, on: String) -> void:
+	var target: Node2D = null
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		if on != "" and node.name == on:
+			target = node
+	PingMark.place(self, peer_id, at, target)
 
 
 func play_emote(id: StringName) -> void:
@@ -1029,6 +1075,7 @@ func _update_visuals(delta: float) -> void:
 	if shield <= 0.0 and is_instance_valid(_shield_fx):
 		_shield_fx.queue_free()
 		Fx.debris(self, global_position, &"ice", 12, Vector2.ZERO, 1.2, 22.0)
+	_show_eyes()
 	_ghost_left -= delta
 	if is_dashing and _ghost_left <= 0.0:
 		_ghost_left = ghost_interval
@@ -1076,6 +1123,21 @@ func _show_nexus(rarity: int) -> void:
 		_nexus_glow.scale = Vector2.ONE * 0.3
 		add_child(_nexus_glow)
 	_nexus_glow.modulate = Color(ItemDB.RARITY_COLORS[rarity], 0.5)
+
+
+## Los ojos del Noctálido brillan, sobre todo de noche. De espaldas no se ven.
+func _show_eyes() -> void:
+	var on := race.id == &"noctalid" and life_state == LifeState.ALIVE and visual.facing.normalized().y > -0.45
+	if on and not is_instance_valid(_eyes):
+		_eyes = Sprite2D.new()
+		_eyes.texture = Fx.GLOW
+		_eyes.material = Fx.GLOW_MATERIAL
+		_eyes.scale = Vector2(0.24, 0.13)
+		visual.add_child(_eyes)
+	if is_instance_valid(_eyes):
+		_eyes.visible = on
+		_eyes.position = Vector2(visual.facing.normalized().x * 5.0, -31.0 - visual.lift)
+		_eyes.modulate = Color(Color("#b48cff"), 0.45 + 0.45 * DayCycle.night())
 
 
 func _show_pet() -> void:

@@ -15,6 +15,7 @@ const BUTTONS: Dictionary[StringName, Array] = {
 	&"use_consumable_2": [Vector2(284, 252), 13.0, false], &"interact": [Vector2(338, 212), 18.0, false],
 	&"inventory": [Vector2(18, 70), 12.0, false], &"talents": [Vector2(46, 70), 12.0, false],
 	&"emote_wheel": [Vector2(74, 70), 12.0, false], &"pause": [Vector2(102, 70), 12.0, false],
+	&"ping": [Vector2(254, 252), 11.0, true],
 }
 const SKILLS: Dictionary[StringName, WeaponData.Slot] = {
 	&"attack": WeaponData.Slot.BASIC, &"skill_1": WeaponData.Slot.SKILL_1, &"skill_2": WeaponData.Slot.SKILL_2,
@@ -37,6 +38,8 @@ var _taps: Dictionary[StringName, float] = {}
 var _manual: Vector2 = Vector2.ZERO
 var _manual_left: float = 0.0
 var _last_way: Vector2 = Vector2.DOWN
+var _tap_time: int = 0
+var _tap_at: Vector2
 
 
 static func detect() -> void:
@@ -95,6 +98,9 @@ func _place(id: StringName) -> Vector2:
 
 
 func _press(finger: int, at: Vector2) -> void:
+	if ui.wheel.sticky:
+		ui.wheel.tap(ui.player, at)
+		return
 	var best: StringName = &""
 	var closest := INF
 	for id: StringName in BUTTONS:
@@ -107,6 +113,13 @@ func _press(finger: int, at: Vector2) -> void:
 			_stick_finger = finger
 			_stick_from = at
 			_stick = Vector2.ZERO
+		# Doble toque en el mundo: marca ese punto para el escuadrón.
+		var now := Time.get_ticks_msec()
+		if now - _tap_time < 320 and at.distance_to(_tap_at) < 24.0:
+			ui.player.ping_at(get_viewport().get_canvas_transform().affine_inverse() * at)
+			now = 0
+		_tap_time = now
+		_tap_at = at
 		return
 	_fingers[finger] = { "action": best, "at": at, "drag": Vector2.ZERO }
 	if best in MENUS:
@@ -153,6 +166,7 @@ func _release_all() -> void:
 
 func _process(delta: float) -> void:
 	visible = active and not ui.busy()
+	modulate.a = Settings.controls
 	# Dentro de las ventanas el dedo hace de ratón; en combate no, o cada toque atacaría.
 	var blocked := ui.busy() or ui.dialog_open()
 	Input.emulate_mouse_from_touch = blocked or not active
@@ -196,6 +210,9 @@ func _aim() -> Vector2:
 		if SKILLS.has(info.action) and (info.drag as Vector2).length() > 10.0:
 			_last_way = (info.drag as Vector2).normalized()
 			return player.global_position + (info.drag as Vector2) * 3.2
+	for finger in _fingers:
+		if _fingers[finger].action == &"ping" and (_fingers[finger].drag as Vector2).length() > 10.0:
+			return player.global_position + (_fingers[finger].drag as Vector2) * 3.2
 	if _manual_left > 0.0:
 		return player.global_position + _manual * 3.2
 	var best := Vector2.INF
@@ -267,7 +284,16 @@ func _draw_button(id: StringName, down: bool) -> void:
 		&"dash":
 			icon = ItemDB.icon(&"dash", true)
 			cooling = 1.0 - player.dash_ratio()
-		&"swap_weapon": icon = ItemDB.icon(player.weapons[1 - player.weapon_index].basic_attack.icon, true)
+		&"swap_weapon":
+			var other := 1 - player.weapon_index
+			icon = ItemDB.icon(player.weapons[other].basic_attack.icon, true)
+			edge = player.weapons[other].color
+			# La habilidad del arma guardada sigue enfriándose: aquí se ve cuándo compensa cambiar.
+			var wait := player.weapon_cooldown(other)
+			cooling = float(wait.left) / float(wait.total)
+			text = str(ceili(wait.left)) if wait.left > 0.0 else ""
+		&"ping":
+			edge = Color("#8ff5e4")
 		&"use_consumable_1", &"use_consumable_2":
 			var kind: StringName = &"potion" if id == &"use_consumable_1" else &"ether"
 			icon = ItemDB.icon(kind, true)
@@ -287,10 +313,21 @@ func _draw_button(id: StringName, down: bool) -> void:
 	if icon != null:
 		var span := icon.get_size() if radius > 11.0 else icon.get_size() * 0.8
 		draw_texture_rect(icon, Rect2((at - span * 0.5).round(), span), false, Color(1, 1, 1, 0.35 if off or cooling > 0.02 else 1.0))
+	if id == &"ping":
+		PingMark.draw_icon(self, at, edge, false)
 	if cooling > 0.02:
+		_shade(at, radius - 1.0, clampf(cooling, 0.0, 1.0))
 		draw_arc(at, radius - 1.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - clampf(cooling, 0.0, 1.0)), 28, UiKit.GOLD, 2.0)
 	if text != "":
 		var width := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
 		var from := (at + (Vector2(radius * 0.5, radius * 0.8) if id.begins_with("use") else Vector2(0, 4)) - Vector2(width * 0.5, 0)).round()
 		draw_string_outline(UiKit.FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, UiKit.INK)
 		draw_string(UiKit.FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.TEXT)
+
+
+## Sector oscuro que se va cerrando como un reloj: lo que falta de enfriamiento.
+func _shade(at: Vector2, radius: float, ratio: float) -> void:
+	var points := PackedVector2Array([at])
+	for i in 25:
+		points.append(at + Vector2.from_angle(-PI / 2.0 + TAU * (1.0 - ratio) + TAU * ratio * i / 24.0) * radius)
+	draw_colored_polygon(points, Color(0.05, 0.03, 0.1, 0.6))

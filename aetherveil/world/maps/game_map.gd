@@ -16,6 +16,8 @@ var _tall: Array[Node2D] = []
 var _soft: Array[WorldProp] = []
 var _ground: Image
 var _brush_left: float = 0.0
+var _gust: float = 0.0
+var _sun_left: float = 0.0
 
 
 func _ready() -> void:
@@ -58,7 +60,14 @@ func _process(delta: float) -> void:
 	if _brush_left <= 0.0:
 		_brush_left = 0.06
 		_brush()
+	_gust += delta * (1.1 + absf(WeatherManager.wind) * 5.0)
 	WorldProp.SWAY.set_shader_parameter(&"wind", WeatherManager.wind)
+	WorldProp.SWAY.set_shader_parameter(&"clock", _gust)
+	# El sol se mueve despacio: basta repintar las sombras de vez en cuando.
+	_sun_left -= delta
+	if _sun_left <= 0.0:
+		_sun_left = 5.0
+		get_tree().call_group(WorldProp.SHADED_GROUP, &"queue_redraw")
 	var focus := _local_player_position()
 	for prop: Node2D in _tall:
 		if not is_instance_valid(prop):

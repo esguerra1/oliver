@@ -11,12 +11,18 @@ static func show_on(target: Node2D, height: float, amount: float, crit: bool, el
 	var mine: bool = source == target.multiplayer.get_unique_id()
 	var text := str(maxi(1, roundi(amount)))
 	var at := target.global_position - Vector2(0, height)
-	if crit:
+	if element == &"reaction":
+		FloatingText.spawn(target, at - Vector2(0, 8), "* %s *" % text, FloatingText.Style.REACTION, Color("#d884ff") if not crit else Color("#ffd93d"))
+	elif crit:
 		FloatingText.spawn(target, at, text + "!", FloatingText.Style.CRIT)
 		Fx.pulse(target, PulseFx.Kind.DOTTED_RING, at + Vector2(0, 14), 30.0, Color("#ffd93d"), 0.3)
 		Fx.debris(target, target.global_position, &"spark", 8, Vector2.ZERO, 1.3, 16.0)
 		if mine:
-			CameraShake.shake(target, 0.18)
+			# Proporcional a lo que ha quitado.
+			CameraShake.shake(target, clampf(0.12 + amount / 400.0, 0.12, 0.45))
+			var player := PlayerController.local(target)
+			if player != null:
+				player.crit_stop()
 			SaveManager.profile.track(&"crit")
 	else:
 		var tint := Color.WHITE if element in [&"", &"earth"] else (Fx.ELEMENT_COLORS[element] as Color).lightened(0.35)

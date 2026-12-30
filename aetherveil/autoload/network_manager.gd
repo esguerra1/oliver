@@ -74,6 +74,15 @@ func is_away(id: int) -> bool:
 	return _heard.has(id) and _now() - _heard[id] > AWAY_AFTER
 
 
+## La peor conexión de la sala, en ms; -1 si se juega a solas o aún no se sabe.
+func worst_ping() -> int:
+	var worst := -1
+	for id in multiplayer.get_peers():
+		if not is_away(id):
+			worst = maxi(worst, ping(id))
+	return worst
+
+
 ## Ida y vuelta en ms hasta ese jugador; -1 si aún no se sabe.
 func ping(id: int) -> int:
 	return roundi(_rtt[id]) if _rtt.has(id) else -1
@@ -133,7 +142,7 @@ func join(address: String) -> Error:
 
 
 func _connect(address: String) -> Error:
-	_address = address.to_upper() if uses_rooms() else address
+	_address = WebRoom.tidy(address) if uses_rooms() else address
 	_farewell = false
 	if uses_rooms():
 		return _join_room(_address)

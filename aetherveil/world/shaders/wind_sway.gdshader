@@ -3,6 +3,8 @@ shader_type canvas_item;
 
 uniform float wind = 0.1;
 uniform float amplitude = 2.5;
+// Avanza más deprisa con viento. Se acumula fuera: multiplicar TIME haría saltar las plantas al cambiar el clima.
+uniform float clock = 0.0;
 varying float phase;
 varying vec4 tint;
 
@@ -13,7 +15,7 @@ void vertex() {
 
 void fragment() {
 	float height = 1.0 - UV.y;
-	float gust = sin(TIME * (1.1 + wind * 2.0) + phase) * 0.7 + sin(TIME * 2.7 + phase * 2.3) * 0.3;
-	float shift = round((gust + wind * 0.8) * height * height * amplitude * (0.35 + wind));
+	float gust = sin(clock + phase) * 0.7 + sin(clock * 2.3 + phase * 2.3) * 0.3;
+	float shift = round((gust + wind * 0.8) * height * height * amplitude * (0.35 + wind * 1.5));
 	COLOR = texture(TEXTURE, UV - vec2(shift * TEXTURE_PIXEL_SIZE.x, 0.0)) * tint;
 }
