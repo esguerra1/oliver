@@ -1,5 +1,6 @@
 extends Node
-## Autoload "Sfx": sonidos cortos con tono variable y música con fundido. Los nombres son archivos de assets/sfx.
+## Autoload "Sfx": sonidos cortos con tono variable y música con fundido. Un nombre es una receta de SoundFx (sonido
+## fabricado) o un archivo de assets/sfx.
 
 const VOICES: int = 16
 const MUSIC_DB: float = -4.0
@@ -7,7 +8,7 @@ const MUSIC_DB: float = -4.0
 const GROUPS: Dictionary[StringName, Array] = {
 	&"swing": [&"swing_1", &"swing_2", &"swing_3"], &"hit": [&"hit_1", &"hit_2"], &"coin": [&"coin", &"coin_2"],
 	&"slime": [&"slime", &"slime_2"], &"stone": [&"stone", &"stone_2"], &"spell": [&"spell", &"spell_2"],
-	&"fire": [&"fire", &"fire_2"], &"forge": [&"forge", &"forge_2"], &"gem": [&"gem", &"gem_2"],
+	&"fire": [&"fire", &"fire_2"], &"forge": [&"forge", &"forge_2"], &"gem": [&"gem", &"gem_2"], &"ui": [&"click"],
 }
 
 var _voices: Array[AudioStreamPlayer] = []
@@ -44,15 +45,26 @@ func play(sound: StringName, volume_db: float = 0.0, at: Vector2 = Vector2.INF, 
 		if distance > 420.0:
 			return
 		volume_db -= distance / 24.0
+	# En plena batalla no hay sitio para todo: lo más flojo se calla antes de pisar lo importante.
+	if volume_db < -8.0 and _busy_voices() > VOICES - 4:
+		return
 	var file: StringName = GROUPS[sound].pick_random() if GROUPS.has(sound) else sound
 	if not _streams.has(file):
-		_streams[file] = load("res://assets/sfx/%s.ogg" % file)
+		_streams[file] = SoundFx.stream(file) if SoundFx.has(file) else load("res://assets/sfx/%s.ogg" % file)
 	var voice := _voices[_next]
 	_next = (_next + 1) % VOICES
 	voice.stream = _streams[file]
 	voice.volume_db = volume_db - 5.0
 	voice.pitch_scale = pitch * randf_range(0.93, 1.07)
 	voice.play()
+
+
+func _busy_voices() -> int:
+	var busy := 0
+	for voice in _voices:
+		if voice.playing:
+			busy += 1
+	return busy
 
 
 func music(track: StringName) -> void:

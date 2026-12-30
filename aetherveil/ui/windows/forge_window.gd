@@ -262,7 +262,7 @@ func _craft(slot: ItemData.Slot, cost: Dictionary, fine: bool) -> void:
 
 
 func _forged(color: Color) -> void:
-	Sfx.play(&"forge", 0.0)
+	Sfx.play(&"anvil", 0.0)
 	ui.sparkle(get_global_mouse_position(), color)
 	ui.sparkle(get_global_mouse_position(), Color("#ff9a3d"))
 	ui.shake_window(self)

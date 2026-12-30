@@ -51,6 +51,14 @@ func build() -> void:
 	flashes.name = "Flashes"
 	right.add_child(_graphics())
 	right.add_child(flashes)
+	if not TouchControls.active:
+		var hold := UiKit.button("", func() -> void: pass)
+		var show_hold := func() -> void: hold.text = "Mantener para apuntar: %s" % ("sí" if Settings.hold_to_aim else "no")
+		hold.pressed.connect(func() -> void:
+			Settings.set_hold_to_aim(not Settings.hold_to_aim)
+			show_hold.call())
+		show_hold.call()
+		right.add_child(hold)
 	if TouchControls.active:
 		var buzz := UiKit.button("", func() -> void: pass)
 		var show_buzz := func() -> void: buzz.text = "Vibración: %s" % ("sí" if Settings.haptics else "no")
@@ -60,7 +68,7 @@ func build() -> void:
 			show_buzz.call())
 		show_buzz.call()
 		right.add_child(buzz)
-	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú\nToca la cara: gestos\nDoble toque: marcar un punto", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos · G marcar", UiKit.DIM))
+	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú (X cancela)\nToca la cara: gestos\nDoble toque: marcar un punto", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos · G marcar", UiKit.DIM))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 16)
 	body.add_child(left)

@@ -383,7 +383,19 @@ def boreal_trident(R, J, y):
             R.ell(add(add(g, u, 17 + (15 if s == 0 else 12) * t), v, side), [1.9 * (1 - t) + .8] * 3, y, 202, 'cyan' if t < .5 else 'ice', 1.2)
 
 
-WEAPONS = dict(aether_scythe=aether_scythe, seismic_axe=seismic_axe, prismatic_staff=prismatic_staff,
+def plasma_gauntlets(R, J, y):
+    """Puños acorazados con el núcleo de plasma en el dorso: siguen a las dos manos."""
+    g, u, v = J['weapon']
+    left = J['arm'][0][2]
+    for hand in (g, left):
+        R.ell(hand, (6.0, 5.6, 6.0), y, 201, 'steel', 1.)
+        R.ell(add(hand, (0, -5, 0)), (5.0, 2.6, 5.0), y, 204, 'gold', .8)
+        R.ell(add(hand, (0, 1.6, 3.8)), (3.0, 3.0, 3.0), y, 202, 'cyan', 2.2)
+        for s in (-1, 0, 1):
+            R.ell(add(hand, (s * 3.5, 4.8, 1.8)), (1.7, 2.0, 1.7), y, 203, 'ice', 1.6)
+
+
+WEAPONS = dict(plasma_gauntlets=plasma_gauntlets, aether_scythe=aether_scythe, seismic_axe=seismic_axe, prismatic_staff=prismatic_staff,
                germinal_crook=germinal_crook, forge_maul=forge_maul, twin_fangs=twin_fangs, boreal_trident=boreal_trident)
 
 
@@ -474,7 +486,7 @@ def build(name):
         save('characters', name, sheet(race_cell(wear, color)))
     else:
         save('weapons', name, sheet(weapon_cell(WEAPONS[name])))
-        if name in ('germinal_crook', 'forge_maul', 'twin_fangs', 'boreal_trident'):
+        if name in ('germinal_crook', 'forge_maul', 'twin_fangs', 'boreal_trident', 'plasma_gauntlets'):
             icon(name)
 
 

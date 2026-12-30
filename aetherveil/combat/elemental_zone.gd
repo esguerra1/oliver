@@ -1,6 +1,6 @@
 class_name ElementalZone
 extends Node2D
-## Terreno elemental: agua (Gálido), fuego (Cinderforged) o esporas (Micélido).
+## Terreno elemental: agua (Gálido), fuego (Cinderforged), esporas (Micélido) o carga eléctrica (Guanteletes).
 ## Existe en todos los peers; efectos y reacciones los decide el servidor.
 ##   agua + fuego = Nube de Vapor (ciega 3 s)      esporas + fuego = Explosión en Cadena (daño en área)
 
@@ -33,7 +33,7 @@ static func create(context: Node, p_element: StringName, at: Vector2, p_radius: 
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	var style: StringName = { &"water": &"frost", &"fire": &"fire", &"spore": &"spore" }.get(element, &"")
+	var style: StringName = { &"water": &"frost", &"fire": &"fire", &"spore": &"spore", &"electric": &"volt" }.get(element, &"")
 	if not quiet:
 		Fx.impact(self, style, global_position, radius)
 	if multiplayer.is_server() and not quiet:
@@ -68,7 +68,7 @@ func _physics_process(delta: float) -> void:
 	_tick -= delta
 	if _tick <= 0.0:
 		_tick = TICK
-		Fx.debris(self, global_position + Vector2.from_angle(randf() * TAU) * randf() * radius, { &"water": &"frost", &"fire": &"ember", &"spore": &"spore" }[element], 3, Vector2.ZERO, 0.6, 2.0)
+		Fx.debris(self, global_position + Vector2.from_angle(randf() * TAU) * randf() * radius, { &"water": &"frost", &"fire": &"ember", &"spore": &"spore", &"electric": &"spark" }[element], 3, Vector2.ZERO, 0.6, 2.0)
 		if multiplayer.is_server():
 			_apply()
 	queue_redraw()
@@ -87,11 +87,12 @@ func _apply() -> void:
 			continue
 		if element == &"water" and enemy.has_method(&"slow"):
 			enemy.call(&"slow", 0.55, 0.8)
-		elif element == &"fire":
+		elif element in [&"fire", &"electric"]:
 			var hit := HitInfo.new()
 			hit.damage = 5.0
+			hit.stun = 0.15 if element == &"electric" else 0.0
 			hit.type = HitInfo.DamageType.ELEMENTAL
-			hit.element = &"fire"
+			hit.element = element
 			hit.origin = global_position
 			hit.source_peer = source_peer
 			enemy.call(&"receive_hit", hit)

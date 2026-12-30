@@ -8,6 +8,7 @@ const BODY: float = 9.0
 
 var _grid: AStarGrid2D
 var _space: PhysicsDirectSpaceState2D
+var _inside: Dictionary[Vector2i, bool] = {}
 
 
 static func of(context: Node) -> NavGrid:
@@ -19,7 +20,8 @@ func _ready() -> void:
 
 
 ## Llamar cuando la física del mapa ya existe (un par de fotogramas después de cargarlo).
-func build(bounds: Rect2) -> void:
+## `home` es un punto desde el que se llega andando a todo lo jugable.
+func build(bounds: Rect2, home: Vector2 = Vector2.ZERO) -> void:
 	_space = get_world_2d().direct_space_state
 	_grid = AStarGrid2D.new()
 	_grid.region = Rect2i(Vector2i((bounds.position / CELL).floor()), Vector2i((bounds.size / CELL).ceil()))
@@ -37,6 +39,35 @@ func build(bounds: Rect2) -> void:
 			query.transform = Transform2D(0.0, (Vector2(x, y) + Vector2(0.5, 0.5)) * CELL)
 			if not _space.intersect_shape(query, 1).is_empty():
 				_grid.set_point_solid(Vector2i(x, y))
+	_flood(home)
+
+
+## Marca todo lo que se alcanza andando desde `home`.
+func _flood(home: Vector2) -> void:
+	_inside.clear()
+	var todo: Array[Vector2i] = [_nearest_open(home)]
+	if todo[0] == Vector2i.MAX:
+		return
+	_inside[todo[0]] = true
+	while not todo.is_empty():
+		var cell: Vector2i = todo.pop_back()
+		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+			var next := cell + step
+			if not _inside.has(next) and _grid.is_in_boundsv(next) and not _grid.is_point_solid(next):
+				_inside[next] = true
+				todo.append(next)
+
+
+## ¿Está dentro de la zona jugable, o pegado a ella? Con margen: rincones y puertas estrechas no cuentan como fuera.
+func is_inside(at: Vector2) -> bool:
+	if _inside.is_empty():
+		return true
+	var cell := Vector2i((at / CELL).floor())
+	for y in range(-2, 3):
+		for x in range(-2, 3):
+			if _inside.has(cell + Vector2i(x, y)):
+				return true
+	return false
 
 
 ## El mapa cambió: hasta el próximo build() no vale ningún camino.

@@ -1,0 +1,181 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://combat/weapons/weapon_data.gd" id="w"]
+[ext_resource type="Script" path="res://combat/skills/area_skill.gd" id="s"]
+[ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="t"]
+
+[sub_resource type="Resource" id="c0"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.93, 1, 1)
+shape = 2
+windup = 0.05
+show_area = false
+radius = 40.0
+angle_degrees = 80.0
+knockback = 20.0
+damage = 7.5
+fx = &"jab"
+
+[sub_resource type="Resource" id="c1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.93, 1, 1)
+shape = 2
+windup = 0.05
+show_area = false
+radius = 40.0
+angle_degrees = 80.0
+knockback = 20.0
+damage = 7.5
+fx = &"jab"
+
+[sub_resource type="Resource" id="c2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.93, 1, 1)
+shape = 2
+windup = 0.05
+show_area = false
+radius = 42.0
+angle_degrees = 95.0
+knockback = 35.0
+damage = 8.0
+fx = &"jab"
+
+[sub_resource type="Resource" id="c3"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.93, 1, 1)
+shape = 2
+windup = 0.05
+show_area = false
+radius = 52.0
+angle_degrees = 130.0
+knockback = 190.0
+damage = 13.0
+element = &"electric"
+fx = &"volt"
+
+[sub_resource type="Resource" id="basic"]
+script = ExtResource("s")
+id = &"gauntlets_basic"
+display_name = "Puños de Plasma"
+icon = &"plasma_gauntlets"
+cooldown = 0.17
+lock_time = 0.07
+slash = true
+step_force = 150.0
+action_speed = 1.7
+sound = &"punch"
+combo_clips = Array[StringName]([&"thrust", &"attack_b", &"thrust", &"attack_c"])
+combo = Array[ExtResource("t")]([SubResource("c0"), SubResource("c1"), SubResource("c2"), SubResource("c3")])
+
+[sub_resource type="Resource" id="t1"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.93, 1, 1)
+shape = 1
+element = &"electric"
+damage_type = 1
+fx = &"volt_line"
+show_area = false
+length = 120.0
+width = 34.0
+windup = 0.16
+damage = 30.0
+knockback = 240.0
+stun = 0.7
+
+[sub_resource type="Resource" id="s1"]
+script = ExtResource("s")
+id = &"volt_impact"
+display_name = "Impacto Voltio"
+icon = &"gauntlets_1"
+description = "Embistes con el puño por delante: empuja y aturde a todo lo que cruzas."
+cooldown = 6.0
+motion = 2
+action = &"thrust"
+sound = &"thunder"
+action_speed = 0.8
+lock_time = 0.2
+cast_range = 120.0
+telegraph = SubResource("t1")
+
+[sub_resource type="Resource" id="t2"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.93, 1, 1)
+shape = 1
+element = &"electric"
+damage_type = 1
+fx = &"volt_line"
+show_area = false
+length = 170.0
+width = 44.0
+windup = 0.2
+damage = 46.0
+knockback = 300.0
+stun = 1.1
+interrupts = true
+
+[sub_resource type="Resource" id="s2"]
+script = ExtResource("s")
+id = &"thunderbolt"
+display_name = "Relámpago Vivo"
+icon = &"gauntlets_3"
+description = "Con Foco: la embestida es un rayo que interrumpe y deja el suelo cargado."
+cooldown = 6.0
+motion = 2
+action = &"thrust"
+sound = &"thunder"
+action_speed = 0.7
+lock_time = 0.24
+cast_range = 170.0
+zone_element = &"electric"
+zone_time = 2.6
+zone_radius = 30.0
+trail_zones = 3
+telegraph = SubResource("t2")
+
+[sub_resource type="Resource" id="t3"]
+script = ExtResource("t")
+target_mask = 4
+color = Color(0.45, 0.93, 1, 1)
+radius = 58.0
+windup = 0.06
+damage = 9.0
+knockback = -30.0
+element = &"electric"
+damage_type = 1
+fx = &"jab"
+show_area = false
+
+[sub_resource type="Resource" id="s3"]
+script = ExtResource("s")
+id = &"fist_storm"
+display_name = "Tormenta de Puños"
+icon = &"gauntlets_2"
+description = "Diez golpes a tu alrededor sin dejar de moverte. Si aciertas, carga un 15% extra de Ultimate."
+cooldown = 9.0
+lock_time = 0.75
+action = &"spin"
+slash = true
+repeats = 10
+interval = 0.075
+grow = 0.03
+follows_caster = true
+ultimate_gain = 15.0
+sound = &"punch"
+telegraph = SubResource("t3")
+
+[resource]
+script = ExtResource("w")
+id = &"plasma_gauntlets"
+display_name = "Guanteletes de Plasma"
+color = Color(0.45, 0.93, 1, 1)
+sheet_path = "res://assets/weapons/plasma_gauntlets.png"
+basic_attack = SubResource("basic")
+skill_1 = SubResource("s1")
+focus_skill = SubResource("s2")
+skill_2 = SubResource("s3")

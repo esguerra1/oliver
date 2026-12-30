@@ -141,8 +141,8 @@ func _apply_map(id: StringName, difficulty: int = 0) -> void:
 		map.limit_camera(player.camera)
 		player.camera.reset_smoothing()
 	map_changed.emit(map)
-	if multiplayer.is_server():
-		await get_tree().physics_frame
-		await get_tree().physics_frame
-		if is_inside_tree() and map.map_id == id:
-			nav.build(map.bounds)
+	# En todos los peers: el servidor busca caminos con ella y cada uno vigila con ella que su jugador no se salga.
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if is_inside_tree() and map.map_id == id:
+		nav.build(map.bounds, map.landmarks.get(&"camp", Vector2.ZERO))

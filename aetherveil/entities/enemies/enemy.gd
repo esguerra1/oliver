@@ -423,7 +423,10 @@ func _move(delta: float) -> void:
 		# Las arenas movedizas también tiran de ellos: se les puede llevar a una.
 		velocity += GameMap.undertow(self, global_position) * 0.8
 	var before := velocity
+	var from := global_position
 	move_and_slide()
+	if Fence.hold(self, from):
+		_impulse = Vector2.ZERO
 	if _impulse.length() > 120.0:
 		for i in get_slide_collision_count():
 			_crash(get_slide_collision(i), before)

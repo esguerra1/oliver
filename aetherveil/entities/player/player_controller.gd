@@ -40,6 +40,7 @@ const PERFECT_DODGE_WINDOW: float = 0.17
 const FOCUS_TIME: float = 2.5
 const HITSTOP_MAX: float = 0.045
 const PING_PAUSE: float = 1.0
+const MAX_DAZE: float = 0.7
 const EMOTES: Dictionary[StringName, StringName] = {
 	&"wave": &"wave", &"heart": &"cheer", &"skull": &"sit", &"help": &"shout", &"laugh": &"cheer", &"star": &"cheer", &"go": &"shout", &"wait": &"sit",
 }
@@ -86,7 +87,11 @@ var loadout: Dictionary = {}:
 		loadout = value
 		_apply_loadout()
 var aim_direction: Vector2 = Vector2.RIGHT
-var is_dashing: bool = false
+var is_dashing: bool = false:
+	set(value):
+		if value and not is_dashing and is_inside_tree():
+			Sfx.play(&"dash", -5.0, global_position)
+		is_dashing = value
 var is_moving: bool = false
 var is_reviving: bool = false
 var weapon_index: int = 0:
@@ -95,6 +100,8 @@ var weapon_index: int = 0:
 			return
 		weapon_index = value
 		weapon_swapped.emit(weapon_index, current_weapon())
+		if is_inside_tree():
+			Sfx.play(&"swap", -8.0, global_position)
 
 # --- Replicado por ServerSync (autoridad: servidor).
 var health: float = 100.0:
@@ -169,6 +176,15 @@ var _dash_cooldown_left: float = 0.0
 var _iframes_left: float = 0.0
 var _ground: StringName = &""
 var _burn_left: float = 0.0
+## Vigilancia de los límites del mapa (véase _stay_inside).
+var _check_left: float = 0.0
+var _safe_at: Vector2 = Vector2.INF
+## Aturdido un instante por una descarga: ni camina ni ataca, pero sí puede esquivar.
+var _dazed_left: float = 0.0
+var _hasten: float = 0.0
+var _previewing: StringName = &""
+var _indicator: AimIndicator
+var _hasten_left: float = 0.0
 var _dash_direction: Vector2 = Vector2.RIGHT
 var _knockback: Vector2 = Vector2.ZERO
 var _lock_left: float = 0.0
@@ -340,6 +356,8 @@ func _tick_timers(delta: float) -> void:
 	_slow_left = maxf(0.0, _slow_left - delta)
 	_consume_left = maxf(0.0, _consume_left - delta)
 	_ping_left = maxf(0.0, _ping_left - delta)
+	_dazed_left = maxf(0.0, _dazed_left - delta)
+	_hasten_left = maxf(0.0, _hasten_left - delta)
 	_dash_age += delta
 	for key: Vector2i in _cooldowns:
 		_cooldowns[key] = maxf(0.0, _cooldowns[key] - delta)
@@ -402,8 +420,13 @@ func _move(delta: float) -> void:
 	else:
 		is_dashing = false
 		var target := input * base_speed * race.speed_multiplier * (1.25 if is_veiled() else 1.0) * (1.0 + stat(&"speed")) * WeatherManager.speed_multiplier(race.id)
+		target *= 1.0 + (_hasten if _hasten_left > 0.0 else 0.0)
 		if _ground == &"quicksand":
 			target *= 0.55
+		elif _ground == &"water":
+			target *= race.water_speed
+		if _dazed_left > 0.0:
+			target = Vector2.ZERO
 		if not target.is_zero_approx():
 			target += WeatherManager.push()
 		if _slow_left > 0.0:
@@ -419,7 +442,12 @@ func _move(delta: float) -> void:
 	velocity += _knockback
 	if _dash_left <= 0.0 and _forced_left <= 0.0:
 		velocity += GameMap.undertow(self, global_position)
+	var before := global_position
 	move_and_slide()
+	if Fence.hold(self, before):
+		_knockback = Vector2.ZERO
+		_forced_left = 0.0
+	_stay_inside(delta)
 	_feel_ground(delta)
 	# El empuje no se queda en la velocidad propia, salvo que una pared la haya frenado.
 	velocity = own_velocity if get_slide_collision_count() == 0 or _knockback.is_zero_approx() else velocity - _knockback
@@ -435,6 +463,24 @@ func _move(delta: float) -> void:
 
 	is_moving = not input.is_zero_approx()
 	net_position = global_position
+
+
+## Última red: si aun así alguien acaba donde no se puede llegar andando, vuelve al último sitio bueno.
+func _stay_inside(delta: float) -> void:
+	_check_left -= delta
+	var nav := NavGrid.of(self)
+	if _check_left > 0.0 or nav == null or not nav.is_ready():
+		return
+	_check_left = 0.4
+	if nav.is_inside(global_position):
+		_safe_at = global_position
+	elif _safe_at != Vector2.INF:
+		global_position = _safe_at
+		velocity = Vector2.ZERO
+		_knockback = Vector2.ZERO
+		_forced_left = 0.0
+		camera.reset_smoothing()
+		Fx.arrive(self, trail_color)
 
 
 func _try_dash(input: Vector2) -> void:
@@ -484,6 +530,9 @@ func _feel_ground(delta: float) -> void:
 		_server_apply_damage.rpc_id(SERVER_ID, burn, HitInfo.DamageType.ELEMENTAL, "", global_position)
 		Fx.debris(self, global_position, &"ember", 10, Vector2.ZERO, 1.0, 4.0)
 		Sfx.play(&"fire", -8.0, global_position, 1.3)
+	elif _ground == &"water" and _burn_left <= 0.0 and is_moving:
+		_burn_left = 0.14
+		Fx.debris(self, global_position, &"water", 3, -velocity.normalized(), 0.6, 2.0)
 	elif _ground == &"quicksand" and _burn_left <= 0.0 and is_moving:
 		_burn_left = 0.16
 		Fx.debris(self, global_position, &"sand", 3, Vector2.ZERO, 0.6, 2.0)
@@ -518,6 +567,8 @@ func _teleport(at: Vector2) -> void:
 	velocity = Vector2.ZERO
 	_knockback = Vector2.ZERO
 	_forced_left = 0.0
+	_safe_at = Vector2.INF
+	_dazed_left = 0.0
 	if is_local():
 		camera.reset_smoothing()
 	Fx.arrive(self, trail_color)
@@ -529,11 +580,45 @@ func _teleport(at: Vector2) -> void:
 
 func _buffer_input() -> void:
 	if not input_enabled:
+		_previewing = &""
 		return
 	for action: StringName in ACTIONS:
-		if Input.is_action_just_pressed(action) and not (action == &"skill_1" and _interact_latch):
-			_buffered = action
-			_buffer_left = INPUT_BUFFER
+		if not Input.is_action_just_pressed(action) or (action == &"skill_1" and _interact_latch):
+			continue
+		if action != &"attack" and _aims_on_hold():
+			_previewing = action
+			continue
+		_buffered = action
+		_buffer_left = INPUT_BUFFER
+	_preview()
+
+
+## Con teclado, y si se elige en Ajustes: mantener la tecla enseña el alcance, soltarla lanza y el clic derecho cancela.
+func _aims_on_hold() -> bool:
+	return Settings.hold_to_aim and not TouchControls.active
+
+
+func _preview() -> void:
+	if _previewing == &"":
+		return
+	if Input.is_action_just_pressed(&"dash") or Input.is_action_just_pressed(&"swap_weapon"):
+		_previewing = &""
+	elif Input.is_action_just_released(_previewing):
+		_buffered = _previewing
+		_buffer_left = INPUT_BUFFER
+		_previewing = &""
+	var slot: WeaponData.Slot = ACTIONS.get(_previewing, WeaponData.Slot.BASIC)
+	show_aim(AimSystem.shape(self, slot, aim_point()) if _previewing != &"" else null)
+
+
+## Dueño: dibuja (o esconde, con null) la forma de lo que está apuntando.
+func show_aim(shape: AimSystem.Shape, cancelled: bool = false) -> void:
+	if shape == null and not is_instance_valid(_indicator):
+		return
+	if not is_instance_valid(_indicator):
+		_indicator = AimIndicator.new()
+		Fx.under(self).add_child(_indicator)
+	_indicator.aim(shape, cancelled)
 
 
 func _handle_combat_input() -> void:
@@ -565,7 +650,7 @@ func swap_weapon() -> void:
 func get_skill(weapon: WeaponData, slot: WeaponData.Slot, focused: bool = false) -> SkillData:
 	match slot:
 		WeaponData.Slot.RACE: return race.active_skill
-		WeaponData.Slot.SKILL_2: return race.skill_2
+		WeaponData.Slot.SKILL_2: return weapon.skill_2 if weapon != null and weapon.skill_2 != null else race.skill_2
 		WeaponData.Slot.ULTIMATE: return race.ultimate
 	if weapon == null:
 		return null
@@ -576,7 +661,8 @@ func get_skill(weapon: WeaponData, slot: WeaponData.Slot, focused: bool = false)
 
 ## Lo de la raza se enfría una sola vez; lo del arma, en cada arma.
 func _cooldown_key(slot: WeaponData.Slot) -> Vector2i:
-	return Vector2i(weapon_index if slot in [WeaponData.Slot.BASIC, WeaponData.Slot.SKILL_1] else -1, slot)
+	var own := slot in [WeaponData.Slot.BASIC, WeaponData.Slot.SKILL_1] or (slot == WeaponData.Slot.SKILL_2 and current_weapon().skill_2 != null)
+	return Vector2i(weapon_index if own else -1, slot)
 
 
 func cooldown_left(slot: WeaponData.Slot) -> float:
@@ -601,7 +687,7 @@ func try_use_skill(slot: WeaponData.Slot) -> bool:
 	var weapon := current_weapon()
 	var skill := get_skill(weapon, slot, is_focused())
 	var key := _cooldown_key(slot)
-	if skill == null or _lock_left > 0.0 or _dash_left > 0.0 or _forced_left > 0.0 or _cooldowns.get(key, 0.0) > 0.0:
+	if skill == null or _dazed_left > 0.0 or _lock_left > 0.0 or _dash_left > 0.0 or _forced_left > 0.0 or _cooldowns.get(key, 0.0) > 0.0:
 		return false
 	var step := 0
 	var cooldown := skill.cooldown
@@ -609,10 +695,10 @@ func try_use_skill(slot: WeaponData.Slot) -> bool:
 		step = _combo_step if _combo_left > 0.0 else 0
 		# Atacar justo al salir de la esquiva da el remate directamente.
 		if _dash_age < dash_time + 0.14:
-			step = 2
-		_combo_step = (step + 1) % 3
+			step = skill.steps() - 1
+		_combo_step = (step + 1) % skill.steps()
 		_combo_left = COMBO_WINDOW + cooldown
-		cooldown *= (1.0 - stat(&"haste") * 0.5) * (1.45 if step == 2 else 1.0)
+		cooldown *= (1.0 - stat(&"haste") * 0.5) * (1.45 if step == skill.steps() - 1 else 1.0)
 	else:
 		cooldown *= 1.0 - stat(&"haste")
 	_cooldowns[key] = cooldown
@@ -642,6 +728,7 @@ func _execute_skill(weapon: int, slot: WeaponData.Slot, origin: Vector2, target:
 	cast.slot = slot
 	cast.weapon = weapons[weapon]
 	cast.step = step
+	cast.finisher = slot == WeaponData.Slot.BASIC and step == skill.steps() - 1
 	cast.focused = focused or is_veiled()
 	cast.tint = weapons[weapon].color if slot in [WeaponData.Slot.BASIC, WeaponData.Slot.SKILL_1] else race.color
 	# Atacar rompe la invisibilidad.
@@ -681,7 +768,7 @@ func on_attack_landed(targets: Array[Node2D], params: TelegraphParams, cast: Ski
 	if targets.is_empty():
 		return
 	# Entre 30 y 45 ms: se nota el golpe sin que el juego parezca atascado.
-	var heavy := cast.slot != WeaponData.Slot.BASIC or cast.step == 2
+	var heavy := cast.slot != WeaponData.Slot.BASIC or cast.finisher
 	var stop := HITSTOP_MAX if cast.slot == WeaponData.Slot.ULTIMATE else 0.038 if heavy else 0.03
 	visual.freeze(stop)
 	if is_instance_valid(last_arc):
@@ -747,6 +834,10 @@ func receive_hit(hit: HitInfo) -> void:
 		return
 	_knockback = hit.knockback_vector(global_position)
 	_iframes_left = 0.35
+	if hit.stun > 0.0:
+		_dazed_left = minf(hit.stun, MAX_DAZE)
+		_iframes_left = maxf(_iframes_left, _dazed_left + 0.15)
+		_show_daze.rpc(_dazed_left)
 	_server_apply_damage.rpc_id(SERVER_ID, hit.damage, hit.type, hit.source_enemy, hit.origin)
 
 
@@ -822,6 +913,29 @@ func _show_perfect_dodge() -> void:
 func _show_slip() -> void:
 	Fx.debris(self, global_position, &"water", 10, Vector2.ZERO, 1.0)
 	FloatingText.spawn(self, global_position - Vector2(0, 46), "Fluidez", FloatingText.Style.INFO, Color("#8ff5e4"))
+
+
+@rpc("authority", "call_local", "unreliable")
+func _show_daze(seconds: float) -> void:
+	Fx.sheet(self, &"magic", global_position - Vector2(0, 18), 0.7, Color("#fff9b0"), 90.0)
+	Fx.debris(self, global_position, &"spark", 10, Vector2.ZERO, 1.0, 18.0)
+	FloatingText.spawn(self, global_position - Vector2(0, 50), "¡Aturdido!", FloatingText.Style.INFO, Color("#fff27a"))
+	visual.shake(minf(seconds, MAX_DAZE))
+
+
+## Servidor: marea a favor (conjunto Sal Abisal). Corre más quien recibe la curación.
+func server_hasten(amount: float, seconds: float) -> void:
+	if multiplayer.is_server():
+		_receive_haste.rpc(amount, seconds)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _receive_haste(amount: float, seconds: float) -> void:
+	if multiplayer.get_remote_sender_id() != SERVER_ID:
+		return
+	_hasten = clampf(amount, 0.0, 0.4)
+	_hasten_left = clampf(seconds, 0.0, 8.0)
+	Fx.pulse(self, PulseFx.Kind.SWIRL, global_position, 24.0, Color("#7fe6f5"), 0.7, self, true)
 
 
 ## Servidor. Cura a un jugador en pie; a uno caído hay que reanimarlo.

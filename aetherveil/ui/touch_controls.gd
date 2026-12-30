@@ -22,6 +22,13 @@ const SKILLS: Dictionary[StringName, WeaponData.Slot] = {
 	&"attack": WeaponData.Slot.BASIC, &"skill_1": WeaponData.Slot.SKILL_1, &"skill_2": WeaponData.Slot.SKILL_2,
 	&"race_skill": WeaponData.Slot.RACE, &"ultimate": WeaponData.Slot.ULTIMATE,
 }
+## A partir de aquí (px de pantalla) el arrastre cuenta como apuntar a mano.
+const AIM_FROM: float = 10.0
+## Recorrido del dedo que equivale al alcance máximo de la habilidad.
+const AIM_REACH: float = 46.0
+## Soltar sobre la X roja, o volver al centro del botón, cancela sin gastar nada.
+const CANCEL_AT := Vector2(396, 116)
+const CANCEL_RADIUS: float = 15.0
 const MENUS: Array[StringName] = [&"inventory", &"talents", &"pause", &"social", &"chat"]
 
 static var active: bool = false
@@ -90,7 +97,13 @@ func _input(event: InputEvent) -> void:
 			# El dedo que se aleja arrastra la base: nunca se queda sin recorrido.
 			_stick_from = drag.position - _stick * STICK_REACH if (drag.position - _stick_from).length() > STICK_REACH * 1.6 else _stick_from
 		elif _fingers.has(drag.index):
-			_fingers[drag.index].drag = drag.position - _fingers[drag.index].at
+			var info := _fingers[drag.index]
+			info.drag = drag.position - info.at
+			var was: bool = info.cancel
+			info.aimed = info.aimed or (info.drag as Vector2).length() > AIM_FROM
+			info.cancel = info.aimed and ((info.drag as Vector2).length() <= AIM_FROM or drag.position.distance_to(_cancel_spot()) < CANCEL_RADIUS + 6.0)
+			if info.cancel and not was and SKILLS.has(info.action):
+				Settings.buzz(12)
 		get_viewport().set_input_as_handled()
 
 
@@ -126,7 +139,7 @@ func _press(finger: int, at: Vector2) -> void:
 		_tap_time = now
 		_tap_at = at
 		return
-	_fingers[finger] = { "action": best, "at": at, "drag": Vector2.ZERO }
+	_fingers[finger] = { "action": best, "at": at, "drag": Vector2.ZERO, "aimed": false, "cancel": false }
 	if best in MENUS:
 		_fingers.erase(finger)
 		ui.toggle(best)
@@ -149,9 +162,9 @@ func _lift(finger: int, cancelled: bool) -> void:
 	if info.action == &"interact":
 		Input.action_release(&"revive")
 	if BUTTONS[info.action][2]:
-		if not cancelled:
-			if (info.drag as Vector2).length() > 10.0:
-				_manual = info.drag
+		if not cancelled and not info.cancel:
+			if info.aimed:
+				_manual = _point(info)
 				_manual_left = 0.3
 			_taps[info.action] = 0.07
 			Input.action_press(info.action)
@@ -179,6 +192,7 @@ func _process(delta: float) -> void:
 		ui.player.aim_at = _aim() if active else Vector2.INF
 	if not active:
 		return
+	_show_aim()
 	if blocked and (_stick_finger >= 0 or not _fingers.is_empty()):
 		_release_all()
 	_manual_left -= delta
@@ -212,14 +226,14 @@ func _aim() -> Vector2:
 	var player := ui.player
 	for finger in _fingers:
 		var info := _fingers[finger]
-		if SKILLS.has(info.action) and (info.drag as Vector2).length() > 10.0:
+		if SKILLS.has(info.action) and info.aimed and not info.cancel:
 			_last_way = (info.drag as Vector2).normalized()
-			return player.global_position + (info.drag as Vector2) * 3.2
+			return player.global_position + _point(info)
 	for finger in _fingers:
 		if _fingers[finger].action == &"ping" and (_fingers[finger].drag as Vector2).length() > 10.0:
 			return player.global_position + (_fingers[finger].drag as Vector2) * 3.2
 	if _manual_left > 0.0:
-		return player.global_position + _manual * 3.2
+		return player.global_position + _manual
 	var best := Vector2.INF
 	var closest := AUTO_AIM
 	for node in get_tree().get_nodes_in_group(&"enemies"):
@@ -236,6 +250,35 @@ func _aim() -> Vector2:
 	if _stick.length() > 0.2:
 		_last_way = _stick.normalized()
 	return player.global_position + _last_way * 70.0
+
+
+## Del arrastre al suelo, respecto del jugador: en el borde del recorrido se llega al alcance máximo.
+func _point(info: Dictionary) -> Vector2:
+	var drag: Vector2 = info.drag
+	if not SKILLS.has(info.action):
+		return drag * 3.2
+	var player := ui.player
+	var skill := player.get_skill(player.current_weapon(), SKILLS[info.action], player.is_focused())
+	return drag.normalized() * clampf(drag.length() / AIM_REACH, 0.12, 1.0) * AimSystem.reach_of(skill)
+
+
+func _cancel_spot() -> Vector2:
+	return CANCEL_AT + Vector2(size.x - 480.0, 0)
+
+
+## La habilidad que se está apuntando a mano, o null.
+func _aiming() -> Variant:
+	for finger in _fingers:
+		if SKILLS.has(_fingers[finger].action) and _fingers[finger].aimed:
+			return _fingers[finger]
+	return null
+
+
+func _show_aim() -> void:
+	if not is_instance_valid(ui.player):
+		return
+	var info: Variant = _aiming()
+	ui.player.show_aim(AimSystem.shape(ui.player, SKILLS[info.action], ui.player.global_position + _point(info)) if info != null else null, info != null and info.cancel)
 
 
 func _shown(id: StringName) -> bool:
@@ -258,9 +301,28 @@ func _draw() -> void:
 			_draw_button(id, id in held)
 	for finger in _fingers:
 		var info := _fingers[finger]
-		if SKILLS.has(info.action) and (info.drag as Vector2).length() > 10.0:
-			var from := _place(info.action)
-			draw_line(from, from + info.drag, Color("#8ff5e4", 0.8), 2.0)
+		if SKILLS.has(info.action) and info.aimed:
+			_draw_aim_stick(info)
+
+
+## Mientras se apunta, el botón es un joystick; arriba aparece la X para arrepentirse.
+func _draw_aim_stick(info: Dictionary) -> void:
+	var from := _place(info.action)
+	var color := UiKit.GOLD if info.action == &"ultimate" else Color("#8ff5e4")
+	if info.cancel:
+		color = Color("#ff3a52")
+	draw_arc(from, AIM_REACH, 0, TAU, 40, Color(color, 0.35), 1.5)
+	draw_line(from, from + (info.drag as Vector2).limit_length(AIM_REACH), Color(color, 0.7), 2.0)
+	draw_circle(from + (info.drag as Vector2).limit_length(AIM_REACH), 7.0, Color(color, 0.9))
+	if not BUTTONS[info.action][2]:
+		return
+	var at := _cancel_spot()
+	var radius := CANCEL_RADIUS + (3.0 if info.cancel else 0.0)
+	draw_circle(at, radius + 2.0, Color(UiKit.INK, 0.8))
+	draw_circle(at, radius, Color("#ff3a52") if info.cancel else Color("#7a1f33", 0.85))
+	draw_arc(at, radius, 0, TAU, 28, Color("#ff8a9a"), 1.5)
+	for side: float in [-1.0, 1.0]:
+		draw_line(at + Vector2(-5 * side, -5), at + Vector2(5 * side, 5), Color.WHITE, 2.5)
 
 
 func _draw_button(id: StringName, down: bool) -> void:

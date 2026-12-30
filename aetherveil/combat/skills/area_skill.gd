@@ -13,6 +13,8 @@ enum Motion { NONE, LEAP, DASH }
 ## Clip de CharacterVisual. En un combo se elige según el paso.
 @export var action: StringName = &"cast"
 @export var action_speed: float = 1.0
+## Clips propios para cada paso del combo. Vacío = los tajos de siempre.
+@export var combo_clips: Array[StringName] = []
 ## Un tajo en media luna acompaña al golpe.
 @export var slash: bool = false
 ## Un proyectil vuela hasta el objetivo durante el aviso.
@@ -54,6 +56,9 @@ enum Motion { NONE, LEAP, DASH }
 ## Aparece a la espalda del enemigo más cercano al punto elegido.
 @export var seek: bool = false
 
+## Carga de Ultimate de regalo si el primer golpe acierta a alguien.
+@export var ultimate_gain: float = 0.0
+
 @export_group("Terreno")
 @export var zone_element: StringName = &""
 @export var zone_time: float = 0.0
@@ -62,6 +67,10 @@ enum Motion { NONE, LEAP, DASH }
 @export var trail_zones: int = 0
 
 const COMBO_ACTIONS: Array[StringName] = [&"attack", &"attack_b", &"attack_c"]
+
+
+func steps() -> int:
+	return maxi(3, combo.size())
 
 
 func pick_target(caster: PlayerController, target: Vector2) -> Vector2:
@@ -89,7 +98,7 @@ func execute(caster: PlayerController, origin: Vector2, target: Vector2, cast: S
 	elif motion == Motion.DASH:
 		caster.begin_charge(target, maxf(base.windup, 0.08))
 	elif step_force > 0.0:
-		caster.push(Vector2.from_angle(angle) * step_force * (1.6 if cast.step == 2 else 1.0))
+		caster.push(Vector2.from_angle(angle) * step_force * (1.6 if cast.finisher else 1.0))
 	# La misma semilla en todos los peers: las agujas caen en el mismo sitio en todas las pantallas.
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([origin.round(), target.round(), id])
@@ -108,7 +117,7 @@ func execute(caster: PlayerController, origin: Vector2, target: Vector2, cast: S
 	for i in sprouts:
 		var spot := (target if cast_range > 0.0 else origin) + Vector2.from_angle(angle + PI * 0.5 + TAU * i / sprouts) * (22.0 if cast_range > 0.0 else 60.0)
 		_later(caster, base.windup + i * 0.08, func() -> void: Sprout.plant(caster, spot, _scaled(caster, base, cast)))
-	if cast.slot == WeaponData.Slot.BASIC and cast.step == 2 and caster.race.finisher_zone != &"":
+	if cast.finisher and caster.race.finisher_zone != &"":
 		_later(caster, base.windup, func() -> void:
 			var spot := target if cast_range > 0.0 else caster.global_position + Vector2.from_angle(angle) * base.radius * 0.6
 			ElementalZone.create(caster, caster.race.finisher_zone, spot, 28.0, 2.2, caster.peer_id, true))
@@ -117,7 +126,9 @@ func execute(caster: PlayerController, origin: Vector2, target: Vector2, cast: S
 
 
 func _animate(caster: PlayerController, base: TelegraphParams, angle: float, origin: Vector2, target: Vector2, cast: SkillCast) -> void:
-	var clip := action if combo.is_empty() else COMBO_ACTIONS[cast.step % COMBO_ACTIONS.size()]
+	var clip := action if combo.is_empty() else COMBO_ACTIONS[2 if cast.finisher else cast.step % 2]
+	if not combo_clips.is_empty():
+		clip = combo_clips[cast.step % combo_clips.size()]
 	var thrust := not combo.is_empty() and base.shape == TelegraphParams.Shape.LINE
 	if thrust:
 		clip = &"thrust"
@@ -127,8 +138,8 @@ func _animate(caster: PlayerController, base: TelegraphParams, angle: float, ori
 		Sfx.play(sound, -6.0, caster.global_position, 1.25)
 		Fx.thrust(caster, angle, base.length * (1.0 + caster.stat(&"area")), cast.color())
 	elif slash:
-		var heavy := cast.step == 2 or cast.slot != WeaponData.Slot.BASIC
-		var side := -1.0 if cast.step == 1 else 1.0
+		var heavy := cast.finisher or cast.slot != WeaponData.Slot.BASIC
+		var side := -1.0 if cast.step % 2 == 1 else 1.0
 		var degrees := base.angle_degrees + 30.0 if base.shape == TelegraphParams.Shape.CONE else 330.0 if cast_range <= 0.0 else 150.0
 		var reach := base.radius + (18.0 if cast_range > 0.0 else 0.0)
 		for i in repeats:
@@ -145,7 +156,7 @@ func _animate(caster: PlayerController, base: TelegraphParams, angle: float, ori
 				var ray := Vector2.from_angle(angle + deg_to_rad(fan) * (i - (repeats - 1) * 0.5))
 				Fx.bolt(caster, origin + ray * 14.0, origin + ray * base.length, base.windup + 0.08, cast.color(), 2.0, 0.0, bolt_material)
 		else:
-			Fx.bolt(caster, origin + way * 14.0, target, base.windup, cast.color(), 5.0 if cast.step == 2 else 3.0, bolt_arch, bolt_material)
+			Fx.bolt(caster, origin + way * 14.0, target, base.windup, cast.color(), 5.0 if cast.finisher else 3.0, bolt_arch, bolt_material)
 		Fx.light(caster, origin + way * 16.0 - Vector2(0, 16), cast.color(), 0.6, 0.15)
 
 
@@ -161,7 +172,10 @@ func _strike(caster: PlayerController, base: TelegraphParams, at: Vector2, angle
 		attack.follow = caster
 	attack.impacted.connect(func(targets: Array[Node2D]) -> void:
 		if is_instance_valid(caster):
-			caster.on_attack_landed(targets, params, cast))
+			caster.on_attack_landed(targets, params, cast)
+			if ultimate_gain > 0.0 and not cast.rewarded and not targets.is_empty():
+				cast.rewarded = true
+				caster.add_ultimate_charge(ultimate_gain))
 
 
 ## Copia del golpe con las bonificaciones del lanzador.
@@ -173,7 +187,7 @@ func _scaled(caster: PlayerController, base: TelegraphParams, cast: SkillCast) -
 		params.damage *= 1.0 + caster.stat(&"element")
 	params.radius *= 1.0 + caster.stat(&"area")
 	params.width *= 1.0 + caster.stat(&"area")
-	params.crit_chance = 1.0 if cast.focused or sure_crit or (cast.slot == WeaponData.Slot.BASIC and cast.step == 2 and caster.race.finisher_crit) else caster.stat(&"crit")
+	params.crit_chance = 1.0 if cast.focused or sure_crit or (cast.finisher and caster.race.finisher_crit) else caster.stat(&"crit")
 	params.crit_bonus = 0.5 + caster.stat(&"crit_damage")
 	params.backstab = caster.race.backstab_crit_bonus
 	params.execute = caster.stat(&"execute")
@@ -213,6 +227,8 @@ func _support(caster: PlayerController, at: Vector2, origin: Vector2) -> void:
 		if caster.multiplayer.is_server():
 			if heal > 0.0:
 				ally.heal(heal * (1.0 + caster.stat(&"healing")))
+				if caster.stat(&"tide") > 0.0:
+					ally.server_hasten(caster.stat(&"tide"), 4.0)
 			if shield > 0.0:
 				ally.add_shield(shield * (1.0 + caster.stat(&"health")), shield_time)
 	if taunt_time > 0.0 and caster.multiplayer.is_server():

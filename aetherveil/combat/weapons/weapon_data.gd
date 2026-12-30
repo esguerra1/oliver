@@ -1,7 +1,7 @@
 class_name WeaponData
 extends Resource
 ## Un arma: ataque básico y habilidad 1. Con el Foco de una esquiva perfecta, la 1 sale en su versión mayor.
-## La habilidad 2, la activa y la Ultimate son de la raza (RaceData).
+## La activa y la Ultimate son de la raza (RaceData); la habilidad 2 también, salvo que el arma traiga la suya.
 
 enum Slot { BASIC, SKILL_1, SKILL_2, ULTIMATE, RACE }
 
@@ -18,3 +18,5 @@ var sheet: Texture2D:
 @export var skill_1: SkillData
 ## Versión con Foco de la habilidad 1.
 @export var focus_skill: SkillData
+## Vacía = la de la raza.
+@export var skill_2: SkillData

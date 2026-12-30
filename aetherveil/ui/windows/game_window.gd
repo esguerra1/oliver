@@ -72,7 +72,7 @@ func _pay(cost: Dictionary) -> bool:
 		ui.notice("No te alcanza")
 		Sfx.play(&"lock", -4.0)
 		return false
-	Sfx.play(&"coin", -2.0)
+	Sfx.play(&"money", -2.0)
 	ui.sparkle(get_global_mouse_position(), Color("#ffc84a"))
 	return true
 

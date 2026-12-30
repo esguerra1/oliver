@@ -24,6 +24,8 @@ var density: float:
 ## Opacidad de los controles táctiles.
 var controls: float = 1.0
 var haptics: bool = true
+## Con teclado: mantener una habilidad enseña su alcance y soltarla la lanza.
+var hold_to_aim: bool = false
 
 var _slow_time: float = 0.0
 
@@ -51,6 +53,7 @@ func _enter_tree() -> void:
 	set_quality(StringName(str(file.get_value("video", "quality", "auto"))), false)
 	controls = clampf(file.get_value("touch", "opacity", 1.0), 0.2, 1.0)
 	haptics = file.get_value("touch", "haptics", true)
+	hold_to_aim = file.get_value("access", "hold_to_aim", false)
 
 
 func set_music(value: float, store: bool = true) -> void:
@@ -83,6 +86,11 @@ func set_controls(value: float) -> void:
 
 func set_haptics(value: bool) -> void:
 	haptics = value
+	_store(true)
+
+
+func set_hold_to_aim(value: bool) -> void:
+	hold_to_aim = value
 	_store(true)
 
 
@@ -156,6 +164,7 @@ func _store(really: bool) -> void:
 	file.set_value("video", "learned", _learned)
 	file.set_value("touch", "opacity", controls)
 	file.set_value("touch", "haptics", haptics)
+	file.set_value("access", "hold_to_aim", hold_to_aim)
 	file.set_value("access", "shake", CameraShake.strength)
 	file.set_value("access", "flashes", CharacterVisual.flashes)
 	file.save(PATH)

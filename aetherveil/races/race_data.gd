@@ -20,6 +20,8 @@ extends Resource
 @export_range(0.5, 2.0, 0.01) var speed_multiplier: float = 1.0
 @export_range(0.0, 2.0, 0.01) var physical_damage_taken: float = 1.0
 @export_range(0.0, 2.0, 0.01) var elemental_damage_taken: float = 1.0
+## Velocidad en charcos y agua poco profunda.
+@export_range(0.5, 1.5, 0.05) var water_speed: float = 0.9
 ## Probabilidad de crítico extra al golpear por la espalda (ver Damage).
 @export_range(0.0, 1.0, 0.01) var backstab_crit_bonus: float = 0.0
 

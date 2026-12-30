@@ -146,6 +146,7 @@ static func hit(context: Node, at: Vector2, direction: Vector2, element: StringN
 	if crit:
 		pulse(context, PulseFx.Kind.DOTTED_RING, at, 30.0 * strength, Color("#ffd93d"), 0.3)
 	Sfx.play(&"hit", -2.0 if crit else -7.0, at, 0.85 if crit else 1.1)
+	Sfx.play(&"punch", -9.0, at, 0.8 if strength > 1.1 else 1.0) # cuerpo grave: el golpe pesa
 
 
 ## Impacto de una habilidad en el suelo, por estilo.
@@ -336,6 +337,57 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			debris(context, at, &"dust", 18, Vector2.ZERO, 2.8, 4.0)
 			CameraShake.shake(context, 0.45, at, 440.0)
 			Sfx.play(&"stone_2", 3.0, at, 0.7)
+		&"jab":
+			var spot := at + Vector2.from_angle(angle) * radius * 0.72 - Vector2(0, 14)
+			pulse(context, PulseFx.Kind.IMPACT_STAR, spot, 11.0, Color("#bff6ff"), 0.12)
+			debris(context, spot + Vector2(0, 14), &"spark", 4, Vector2.from_angle(angle), 0.9, 14.0)
+		&"volt":
+			var spot := at + Vector2.from_angle(angle) * radius * 0.5
+			for i in 5:
+				ArcFx.strike(context, spot - Vector2(0, 10), spot + Vector2.from_angle(TAU * i / 5.0 + randf()) * radius * 0.8, Color("#7fe9ff"), 0.24)
+			pulse(context, PulseFx.Kind.RING, spot, radius * 0.9, Color("#bff6ff"), 0.3, null, true)
+			debris(context, spot, &"spark", 16, Vector2.ZERO, 1.4, 10.0)
+			light(context, spot, Color("#7fe9ff"), radius / 30.0, 0.3)
+			CameraShake.shake(context, 0.22, spot, 320.0)
+			Sfx.play(&"thunder", -4.0, spot, 1.3)
+		&"volt_line":
+			var way := Vector2.from_angle(angle)
+			for i in 3:
+				ArcFx.strike(context, at - Vector2(0, 12), at + way * length + Vector2(0, -12 + (i - 1) * 9), Color("#7fe9ff"), 0.3, 2.5)
+			for i in 5:
+				debris(context, at + way * length * (i + 0.5) / 5.0, &"spark", 5, way, 1.3, 10.0)
+			pulse(context, PulseFx.Kind.IMPACT_STAR, at + way * length - Vector2(0, 14), 26.0, Color.WHITE, 0.2)
+			pulse(context, PulseFx.Kind.RING, at + way * length, 34.0, Color("#bff6ff"), 0.3, null, true)
+			light(context, at + way * length * 0.7, Color("#7fe9ff"), 2.4, 0.35)
+			CameraShake.shake(context, 0.35, at, 420.0)
+			Sfx.play(&"thunder", 0.0, at)
+		&"splash":
+			pulse(context, PulseFx.Kind.SPLASH, at, radius, Color("#9fe9ff"), 0.45)
+			debris(context, at, &"water", clampi(int(radius * 0.45), 8, 34), Vector2.ZERO, 1.7, 4.0)
+			debris(context, at, &"steam", 4, Vector2.ZERO, 0.8, 4.0)
+			light(context, at, Color("#5ad8e8"), radius / 44.0, 0.25)
+			Sfx.play(&"splash", -3.0, at, randf_range(0.85, 1.1))
+		&"water_line":
+			var way := Vector2.from_angle(angle)
+			for i in 6:
+				var spot := at + way * length * (i + 0.5) / 6.0
+				context.get_tree().create_timer(i * 0.025).timeout.connect(func() -> void:
+					if is_instance_valid(context) and context.is_inside_tree():
+						pulse(context, PulseFx.Kind.SPLASH, spot, 18.0, Color("#9fe9ff"), 0.35)
+						debris(context, spot, &"water", 8, way, 1.5, 4.0))
+			CameraShake.shake(context, 0.18, at, 360.0)
+			Sfx.play(&"splash", -2.0, at, 0.8)
+		&"column":
+			var water := pulse(context, PulseFx.Kind.BEAM, at, 0.0, Color("#bff6ff"), 0.5)
+			if water != null:
+				water.tip = Vector2(0, -110)
+			for i in 4:
+				debris(context, at, &"water", 12, Vector2.ZERO, 1.2, 20.0 + i * 24.0)
+			pulse(context, PulseFx.Kind.SPLASH, at, radius * 1.2, Color("#d8fbff"), 0.6)
+			pulse(context, PulseFx.Kind.RING, at, radius * 1.3, Color("#7fe6f5"), 0.4, null, true)
+			light(context, at, Color("#5ad8e8"), radius / 26.0, 0.4)
+			CameraShake.shake(context, 0.28, at, 380.0)
+			Sfx.play(&"splash", 2.0, at, 0.7)
 		&"steam":
 			debris(context, at, &"steam", 46, Vector2.ZERO, 2.2)
 			pulse(context, PulseFx.Kind.RING, at, radius, Color.WHITE, 0.5, null, true)
