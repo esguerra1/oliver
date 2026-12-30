@@ -15,7 +15,9 @@
 [ext_resource type="Script" path="res://world/map_events.gd" id="26"]
 [ext_resource type="Script" path="res://world/critters.gd" id="27"]
 
-[node name="Arena" type="Node2D"]
+[ext_resource type="Script" path="res://world/home_link.gd" id="28"]
+
+[node name="Arena" type="Node2D" groups=["arena"]]
 script = ExtResource("1")
 
 [node name="FxLayer" type="Node2D" parent="." groups=["fx_layer"]]
@@ -64,6 +66,9 @@ script = ExtResource("26")
 
 [node name="Critters" type="Node2D" parent="."]
 script = ExtResource("27")
+
+[node name="Home" type="Node" parent="."]
+script = ExtResource("28")
 
 [node name="Trades" type="Node" parent="."]
 script = ExtResource("24")

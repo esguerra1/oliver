@@ -60,7 +60,7 @@ var _bits: Array[Bit] = []
 
 
 static func of(context: Node) -> DebrisField:
-	return context.get_tree().get_first_node_in_group(GROUP) as DebrisField
+	return context.get_tree().get_first_node_in_group(GROUP) as DebrisField if context.is_inside_tree() else null
 
 
 func _ready() -> void:

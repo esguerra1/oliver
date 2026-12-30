@@ -66,7 +66,7 @@ func _draw() -> void:
 			wide += 12.0 + UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 3.0
 	var x := floorf((size.x - wide) * 0.5) + 1.0
 	for part in parts:
-		draw_texture_rect(ItemDB.icon(EconomyManager.INFO[part[0]].icon, true), Rect2(x, size.y - 14, 11, 11), false)
+		draw_texture_rect(ItemDB.icon(EconomyManager.info(part[0]).icon, true), Rect2(x, size.y - 14, 11, 11), false)
 		var enough: bool = EconomyManager.amount(part[0]) >= int(cost[part[0]])
-		draw_string(UiKit.FONT, Vector2(x + 12, size.y - 5), part[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, EconomyManager.INFO[part[0]].color if enough else Color("#ff6b6b"))
+		draw_string(UiKit.FONT, Vector2(x + 12, size.y - 5), part[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, EconomyManager.info(part[0]).color if enough else Color("#ff6b6b"))
 		x += 15.0 + UiKit.FONT.get_string_size(part[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x

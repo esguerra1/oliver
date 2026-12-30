@@ -12,8 +12,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-W, H, OX, OY = 860, 720, 430, 340                  # tamaño y dónde cae el (0, 0): delante del Portal
-RX, RY, DROP = 330, 262, 58                        # radios del tronco y alto de la corteza visible
+W, H, OX, OY = 1040, 840, 520, 410                  # tamaño y dónde cae el (0, 0): delante del Portal
+RX, RY, DROP = 420, 330, 60                        # radios del tronco y alto de la corteza visible
 hx = lambda s: np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in s.split()], np.uint8)
 VOID = hx('#0b0a1a #100f26 #171634 #211f47 #2e2b5e')
 WOOD = hx('#33243a #46323f #594147 #6b5150 #806459')
@@ -39,7 +39,7 @@ N6, N14, N34, N80 = noise(6, 1), noise(14, 2), noise(34, 3), noise(80, 4)
 ang = np.arctan2(Y / RY, X / RX)
 lobes = 1 + .030 * np.sin(ang * 7 + 1) + .022 * np.sin(ang * 13 + 2) + .015 * np.sin(ang * 23)      # borde del tronco
 k = np.hypot(X / RX, Y / RY) / lobes
-R = k * 290
+R = k * 368
 
 # --- vacío: bandas de nubes de éter y estrellas
 v = N80 * .9 + N34 * .45 + (Y / H) * .7
@@ -61,7 +61,7 @@ xs = np.arange(W)
 hang = DROP + 16 * np.sin(xs / 17.) + 12 * np.sin(xs / 7.3 + 1) + 26 * np.maximum(0, np.sin(xs / 31. + .7)) ** 3
 side = (column[None, :] >= 0) & (fall > 0) & (fall < hang[None, :]) & (np.abs(X) < RX * .97)
 ridge = np.sin(X / 5.2 + 1.6 * N14) + .5 * np.sin(X / 2.3 + N6)
-tone = np.clip(2 + (ridge > .7).astype(int) - (ridge < -.6) - (fall > DROP * .55) - (X > 120) + (fall < 3) * 2, 0, 4)
+tone = np.clip(2 + (ridge > .7).astype(int) - (ridge < -.6) - (fall > DROP * .55) - (X > 150) + (fall < 3) * 2, 0, 4)
 img[side] = BARK[tone][side]
 drip = side & (fall < 9 + 7 * N14 + 5 * np.sin(X / 6))
 img[drip] = MOSS[np.clip(3 - (fall / 5).astype(int), 0, 4)][drip]
@@ -97,34 +97,82 @@ def segment(ax, ay, bx, by):
     return np.hypot(X - ax - u * (bx - ax), Y - ay - u * (by - ay))
 
 
-PATHS = ((0, 30, -200, 22), (0, 30, 196, 22), (0, 30, 0, -150), (0, 30, 0, 152), (0, 30, 150, -120), (0, 30, -158, -106))
-path = np.minimum.reduce([segment(*q) for q in PATHS]) + 3 * N14
+# Cada puesto: centro de su explanada, radio y el emblema pintado en el suelo, a medio camino desde la plaza.
+STATIONS = {'portal': (0, -214, 74, 'portal'), 'forge': (-268, -92, 62, 'hammer'), 'tavern': (-262, 118, 62, 'dish'), 'bazaar': (268, -92, 62, 'stall'),
+            'garden': (268, 122, 70, 'dummy'), 'chronicle': (-104, -206, 0, 'quest'), 'dock': (0, 250, 40, 'island')}
+SQUARE = (0, 14, 96)
+ends = [(0, -150), (-222, -72), (-218, 98), (222, -72), (216, 100), (-104, -176), (0, 296)]
+path = np.minimum.reduce([segment(0, 14, *q) for q in ends]) + 2 * N14
 i, off = np.floor(Y / 11).astype(int), (np.floor(Y / 11).astype(int) % 2) * 9
 j = np.floor((X + off) / 18).astype(int)
 u, w = (X + off) - j * 18, Y - i * 11
 key = (i * 7919 + j * 104729) % 9973
-stone = (path < 15) & ((key % 97) / 97 > .10 + np.clip((path - 8) / 14, 0, 1) * .6) & floor
-st = np.where((u < 1.2) | (w < 1.2), 0, np.where(key % 6 == 0, 1, 2) + (w < 2.3))
+WIDE = 21
+stone = (path < WIDE) & ((key % 97) / 97 > np.clip((path - 14) / 9, 0, 1) * .55) & floor
+st = np.where((u < 1.2) | (w < 1.2), 0, np.where(key % 6 == 0, 1, 2) + (w < 2.3) + (path < 7))
 img[stone] = SLAB[np.clip(st, 0, 4)][stone]
-d = np.hypot(X, (Y - 6) * 1.25)                                                                       # estrado del Portal
-a = np.arctan2((Y - 6) * 1.25, X)
-i = np.floor(d / 14).astype(int)
-n = np.maximum(5, np.round(6.283 * (i + .5) * 14 / 22)).astype(int)
-f = (a / 6.2832 + .5) * n + (i % 2) * .5
-key = (i * 7919 + (np.floor(f).astype(int) % n) * 104729) % 9973
-u, w = (f - np.floor(f)) * 6.283 * np.maximum(d, 1) / n, d - i * 14
-dais = d < 70 + 2 * N14
-st = np.where((u < 1.2) | (w < 1.2), 0, np.where(key % 5 == 0, 1, 2) + (key % 7 == 0))
-img[dais] = SLAB[np.clip(st, 0, 4)][dais]
-for r0, q in ((46, 1), (49, 0), (64, 1)):
-    m = (np.abs(d - r0) < .9) & (N6 > -.7)
-    img[m] = AETHER[2 + q]
-runes = (np.abs(((a * 12 / 6.2832) % 1) - .5) * 6.283 * d / 12 < 1.2) & (d > 50) & (d < 62)
-img[runes] = AETHER[3]
-for (cx, cy, r) in ((-214, 14, 62), (214, 14, 64), (0, 168, 60)):                                      # suelos de cada zona
-    e = np.abs(np.hypot(X - cx, (Y - cy) * 1.3) - r + 2 * N14)
-    img[floor & (e < 1.3) & ~stone] = WOOD[4]
-    img[floor & (e >= 1.3) & (e < 2.6) & ~stone] = WOOD[0]
+kerb = floor & (np.abs(path - WIDE - 1) < 1.3)                                                        # bordillo: el camino se lee de lejos
+img[kerb] = WOOD[4]
+img[floor & (np.abs(path - WIDE - 3) < 1)] = WOOD[0]
+
+
+def pavement(cx, cy, r, tilt=1.35):
+    """Losas en anillos concéntricos."""
+    d = np.hypot(X - cx, (Y - cy) * tilt)
+    a = np.arctan2((Y - cy) * tilt, X - cx)
+    i = np.floor(d / 14).astype(int)
+    n = np.maximum(5, np.round(6.283 * (i + .5) * 14 / 22)).astype(int)
+    f = (a / 6.2832 + .5) * n + (i % 2) * .5
+    key = (i * 7919 + (np.floor(f).astype(int) % n) * 104729) % 9973
+    u, w = (f - np.floor(f)) * 6.283 * np.maximum(d, 1) / n, d - i * 14
+    on = floor & (d < r + 1.5 * N14)
+    st = np.where((u < 1.2) | (w < 1.2), 0, np.where(key % 5 == 0, 1, 2) + (key % 7 == 0))
+    img[on] = SLAB[np.clip(st, 0, 4)][on]
+    img[floor & (np.abs(d - r) < 1.4)] = SLAB[4]
+    img[floor & (np.abs(d - r - 2.4) < 1.1)] = WOOD[0]
+    return d, a
+
+
+for name, (cx, cy, r, _) in STATIONS.items():
+    if r:
+        pavement(cx, cy, r)
+d, a = pavement(*SQUARE)
+petal = floor & (d < 92) & (d > 52) & (np.abs(((a * 8 / 6.2832) % 1) - .5) * 6.283 * d / 8 < 5.5 - np.abs(d - 72) * .27)   # rosa de los vientos
+img[petal] = AETHER[1]
+img[petal & (np.abs(((a * 8 / 6.2832) % 1) - .5) * 6.283 * d / 8 < 1.4)] = AETHER[2]
+for (cx, cy, r0, c) in ((0, 14, 48, 2), (0, 14, 94, 2), (0, -214, 52, 3), (0, -214, 66, 2)):
+    m = floor & (np.abs(np.hypot(X - cx, (Y - cy) * 1.35) - r0) < 1) & (N6 > -.7)
+    img[m] = AETHER[c]
+d, a = np.hypot(X, (Y + 214) * 1.35), np.arctan2((Y + 214) * 1.35, X)
+img[(np.abs(((a * 12 / 6.2832) % 1) - .5) * 6.283 * d / 12 < 1.3) & (d > 54) & (d < 64)] = AETHER[3]
+# arena del Jardín de Pruebas
+d = np.hypot(X - 268, (Y - 122) * 1.35)
+sand = floor & (d < 52 + 2 * N14)
+img[sand] = hx('#5a4048 #7a5a50 #9a7a5e #b8987a')[np.where(np.abs(d - 40) < 1, 3, np.where(N14 + .5 * N6 > .4, 2, 1))][sand]
+
+
+def emblem(icon, cx, cy, plate=22):
+    """Letrero en el suelo: medallón de piedra con el icono del puesto incrustado."""
+    d = np.hypot(X - cx, (Y - cy) * 1.25)
+    img[d < plate] = SLAB[1]
+    img[np.abs(d - plate) < 1.2] = AETHER[3]
+    img[np.abs(d - plate + 3) < 1] = SLAB[0]
+    art = np.array(Image.open(os.path.join(ROOT, 'assets', 'icons', icon + '.png')).convert('RGBA'))
+    h, w = art.shape[:2]
+    y0, x0 = int(cy + OY - h / 2), int(cx + OX - w / 2)
+    spot = img[y0:y0 + h, x0:x0 + w]
+    on = art[..., 3] > 128
+    spot[on] = (art[..., :3][on] * .72 + SLAB[1] * .28).astype(np.uint8)
+
+
+for name, x, y in (('hammer', -148, -40), ('dish', -146, 66), ('stall', 148, -40), ('dummy', 146, 66), ('portal', 0, -104), ('quest', -66, -104), ('island', 0, 146)):
+    emblem(name, x, y)
+# muelle de tablas al sur
+dock = (np.abs(X) < 19) & (Y > 292) & (Y < 372)
+pl = hx('#3e2830 #6a4440 #8f6450 #b88a68')
+img[dock] = pl[np.where((Y.astype(int) % 7) == 0, 0, np.where((Y.astype(int) // 7) % 3 == 0, 3, 2))][dock]
+img[(np.abs(np.abs(X) - 19) < 1.2) & (Y > 292) & (Y < 374)] = pl[0]
+img[(np.abs(X) < 19) & (Y >= 372) & (Y < 378)] = pl[1]
 
 os.makedirs(os.path.join(ROOT, 'assets', 'world'), exist_ok=True)
 Image.fromarray(img).save(os.path.join(ROOT, 'assets', 'world', 'hub_ground.png'), optimize=True)
@@ -134,26 +182,41 @@ pts = []
 for q in range(96):
     b = q / 96 * 6.28318
     r = .955 * (1 + .030 * math.sin(b * 7 + 1) + .022 * math.sin(b * 13 + 2) + .015 * math.sin(b * 23))
-    pts.append((RX * r * math.cos(b), RY * r * math.sin(b)))
+    x, y = RX * r * math.cos(b), RY * r * math.sin(b)
+    pts.append((x, 352.0 if abs(x) < 18 and y > 0 else y))                 # el muelle sobresale
 segs = [c for p, q in zip(pts, pts[1:] + pts[:1]) for c in (*p, *q)]
 with open(os.path.join(ROOT, 'world', 'maps', 'hub_walls.tres'), 'w') as f:
     f.write('[gd_resource type="ConcavePolygonShape2D" format=3]\n\n[resource]\nsegments = PackedVector2Array(%s)\n' % ', '.join('%.1f' % c for c in segs))
 
-PROPS = (('portal', 0, -14), ('furnace', -246, -34), ('anvil', -196, -6), ('crate', -292, 6), ('crate', -276, 18), ('barrel', -160, -44), ('lantern', -150, 48),
-         ('board', 0, -186), ('lantern', -50, -170), ('lantern', 46, -170, True), ('crystal_aether', -84, -176), ('bush_violet', 74, -204),
-         ('table', -52, 172), ('table', 54, 178), ('barrel', -98, 200), ('barrel', -80, 210), ('barrel', 100, 196), ('campfire', 0, 196), ('log', -20, 226), ('lantern', 34, 128),
-         ('stall', 164, -132), ('stall', -172, -132), ('crystal', -214, -122), ('lantern', -136, -96), ('crate', 218, -124), ('barrel', 112, -150), ('lantern', 132, -92),
-         ('lantern', 150, 48, True), ('crate', 296, -34), ('rock_b', 292, 52), ('root_arch', -118, -206), ('root_arch', 190, 158, True),
-         ('mushroom_big', -190, 130), ('mushroom_small', -216, 112), ('mushroom_small', -160, 150), ('fern', -120, 92), ('fern', 250, 120), ('bush_flower', -250, 84), ('bush', 262, 96),
-         ('bush_flower', 116, -206), ('bush', -262, -96), ('fern', -224, -118), ('tree_coral', -286, -70), ('tree_a', 300, 70), ('crystal', 268, -92), ('mushroom_small', 92, 96))
-NPCS = (('brasa', 'Brasa, forjadora', 'cinderforged', 'forge', -222, 8), ('hifa', 'Mira, tabernera', 'mycelid', 'tavern', 0, 168), ('ocaso', 'Ocaso, contratista', 'noctalid', 'contracts', 26, -164),
-        ('nacar', 'Nácar, mercader', 'galid', 'shop', 164, -112), ('velia', 'Velia, del Bazar', 'noctalid', 'bazaar', -172, -112))
+PROPS = (('nexus_heart', 0, 16), ('portal', 0, -226), ('lantern', -64, -196), ('lantern', 64, -196, True), ('crystal_aether', -84, -250), ('crystal_aether', 84, -250), ('root_arch', 172, -236, True),
+         ('board', -110, -216), ('bookshelf', -150, -214), ('lantern', -166, -188), ('bush_violet', 130, -210),
+         ('furnace', -300, -136), ('anvil', -262, -98), ('barrel', -326, -96), ('crate', -232, -138), ('crate', -218, -126), ('lantern', -206, -110),
+         ('table', -304, 128), ('table', -232, 146), ('barrel', -336, 96), ('barrel', -320, 86), ('campfire', -268, 160), ('log', -270, 188), ('stall', -262, 82), ('lantern', -204, 78),
+         ('stall', 244, -122), ('stall', 304, -110), ('crate', 336, -78), ('barrel', 206, -116), ('crystal', 330, -128), ('lantern', 206, -56, True), ('bush_flower', 268, -160),
+         ('fence', 214, 84), ('fence', 320, 84), ('fence', 268, 196), ('lantern', 200, 100, True), ('crate', 336, 150), ('log', 210, 178),
+         ('boat', 92, 344), ('lantern', -26, 286), ('lantern', 26, 286, True), ('barrel', -44, 268), ('crate', -58, 256), ('crate', 48, 262),
+         ('lantern', -96, 40), ('lantern', 96, 40, True), ('lantern', -70, -44), ('lantern', 70, -44, True), ('bush_flower', -112, -6), ('bush_flower', 112, -6), ('fern', -92, 84), ('fern', 92, 84),
+         ('tree_coral', -366, -20), ('tree_a', 366, 20), ('tree_a', -196, -206), ('tree_coral', 214, -204), ('mushroom_big', -352, 40), ('mushroom_small', -330, 54), ('mushroom_small', 350, 60),
+         ('tree_violet', -150, 220), ('tree_violet', 150, 226), ('bush', -190, 212), ('bush', 196, 220), ('rock_b', 372, -30), ('rock_b', -374, 10), ('fern', -160, 10), ('fern', 164, 16), ('mushroom_big', 118, 262), ('bush_violet', -112, 258))
+NPCS = (('kaelen', 'Kaelen', 'Herrero', 'cinderforged', 'forge', 'hammer', -268, -64), ('mira', 'Mira', 'Tabernera', 'mycelid', 'tavern', 'dish', -262, 112),
+        ('vespera', 'Vespera', 'Mercader del Velo', 'noctalid', 'bazaar', 'stall', 274, -78), ('lyra', 'Lyra', 'Cronista', 'galid', 'contracts', 'quest', -110, -188),
+        ('tork', 'Tork', 'Maestro de Guerra', 'cinderforged', 'training', 'dummy', 222, 128), ('bram', 'Bram', 'Guardamuelle', 'galid', 'travel', 'island', -20, 318))
 with open(os.path.join(ROOT, 'world', 'maps', 'hub_props.tscn'), 'w') as f:
     f.write('[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]\n[ext_resource type="PackedScene" path="res://entities/npc/npc.tscn" id="2"]\n'
             '[ext_resource type="Script" path="res://world/interactable.gd" id="3"]\n\n[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')
     for i, (kind, x, y, *flip) in enumerate(PROPS):
         f.write('\n[node name="%s_%d" parent="." instance=ExtResource("1")]\nposition = Vector2(%d, %d)\nkind = &"%s"\n%s' % (kind, i, x, y, kind, 'flip = true\n' if flip else ''))
-    for name, label, race, service, x, y in NPCS:
-        f.write('\n[node name="%s" parent="." instance=ExtResource("2")]\nposition = Vector2(%d, %d)\ndisplay_name = "%s"\nrace_id = &"%s"\nservice = &"%s"\n' % (name, x, y, label, race, service))
-    f.write('\n[node name="PortalUse" type="Node2D" parent="."]\nposition = Vector2(0, 14)\nscript = ExtResource("3")\nservice = &"portal"\nprompt = "Cruzar el Velo"\nreach = 46.0\n')
+    for name, label, title, race, service, icon, x, y in NPCS:
+        f.write('\n[node name="%s" parent="." instance=ExtResource("2")]\nposition = Vector2(%d, %d)\ndisplay_name = "%s"\ntitle = "%s"\nicon = &"%s"\nrace_id = &"%s"\nservice = &"%s"\n' % (name, x, y, label, title, icon, race, service))
+    f.write('\n[node name="PortalUse" type="Node2D" parent="."]\nposition = Vector2(0, -198)\nscript = ExtResource("3")\nservice = &"portal"\nprompt = "Cruzar el Velo"\nreach = 46.0\n')
+
+# medidas en la escena del mapa
+import re
+path = os.path.join(ROOT, 'world', 'maps', 'hub.tscn')
+scene = open(path).read()
+scene = re.sub(r'Rect2\(-?\d+, -?\d+, \d+, \d+\)', 'Rect2(%d, %d, %d, %d)' % (-OX, -OY, W, H), scene)
+scene = re.sub(r'position = Vector2\(-?\d+, -?\d+\)(\ntexture = ExtResource\("2"\))', 'position = Vector2(%d, %d)\\1' % (-OX, -OY), scene)
+scene = re.sub(r'&"camp": Vector2\([^)]*\)', '&"camp": Vector2(0, 96)', scene)
+scene = re.sub(r'&"dummy": Vector2\([^)]*\)', '&"dummy": Vector2(268, 108)', scene)
+open(path, 'w').write(scene)
 print('hub', W, H)

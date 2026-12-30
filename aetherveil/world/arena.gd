@@ -9,7 +9,7 @@ signal travel_started(map_id: StringName)
 ## Escena del mapa; la de sus objetos se llama igual con «_props». Se cargan al viajar: en un celular no caben todos a la vez.
 const MAPS: Dictionary[StringName, String] = {
 	&"hub": "res://world/maps/hub", &"grove": "res://world/maps/whispering_grove", &"cinder": "res://world/maps/cinder_moor", &"dunes": "res://world/maps/lost_dunes",
-	&"sunken": "res://world/maps/sunken_sanctuary",
+	&"sunken": "res://world/maps/sunken_sanctuary", &"island": "res://world/maps/island",
 }
 const TRAVEL_TIME: float = 2.2
 
@@ -18,8 +18,12 @@ static var start_map: StringName = &"grove"
 
 var map: GameMap
 ## Lo que el líder tiene marcado en el Portal: { map, difficulty }. Lo ve todo el escuadrón.
-var choice: Dictionary = { "map": &"grove", "difficulty": 0 }
+## Número del viaje en curso; el servidor lo sube en cada uno.
+var _trip: int = 0
+var choice: Dictionary = { "map": &"grove", "difficulty": 0, "mods": [] as Array[StringName] }
 signal choice_changed
+## Alguien del grupo pide ir a una isla: { from, owner }. Solo lo oye el líder.
+signal island_asked(from: int, owner: int)
 var props: Node2D
 var _traveling: bool = false
 
@@ -30,6 +34,7 @@ var _traveling: bool = false
 @onready var nav: NavGrid = $NavGrid
 @onready var trades: TradeManager = $Trades
 @onready var events: MapEvents = $Events
+@onready var home: HomeLink = $Home
 
 
 func _ready() -> void:
@@ -38,6 +43,10 @@ func _ready() -> void:
 		player.camera.reset_smoothing())
 	run.finished.connect(func(victory: bool) -> void:
 		if not victory:
+			travel(&"hub"))
+	# Si el dueño de la isla se va de la sala, las visitas vuelven a casa.
+	multiplayer.peer_disconnected.connect(func(id: int) -> void:
+		if multiplayer.is_server() and id == home.owner_peer:
 			travel(&"hub"))
 	_apply_map(start_map)
 	if not multiplayer.is_server():
@@ -49,16 +58,20 @@ func in_hub() -> bool:
 
 
 ## Servidor: cuenta atrás visible, y todo el grupo cruza a la vez.
-func travel(id: StringName, difficulty: int = 0) -> void:
+## extra: { mods } de una Grieta o { owner } de una isla.
+func travel(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> void:
 	if _traveling or not multiplayer.is_server() or not MAPS.has(id):
 		return
 	_traveling = true
-	_announce.rpc(id, difficulty)
+	extra = extra.duplicate()
+	_announce.rpc(id, difficulty, extra)
 	await get_tree().create_timer(TRAVEL_TIME).timeout
 	if not is_inside_tree():
 		return
 	enemies.clear()
-	_load_map.rpc(id, difficulty)
+	_trip += 1
+	extra.trip = _trip
+	_load_map.rpc(id, difficulty, extra)
 	var index := 0
 	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
 		var at := spawn_point(index)
@@ -73,27 +86,41 @@ func spawn_point(index: int) -> Vector2:
 
 ## Solo el líder (el anfitrión) abre el Portal del Velo.
 @rpc("any_peer", "call_local", "reliable")
-func request_travel(id: StringName, difficulty: int) -> void:
+func request_travel(id: StringName, difficulty: int, mods: Array = []) -> void:
 	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == 1:
-		travel(id, difficulty)
+		travel(id, difficulty, { "mods": mods } if not mods.is_empty() else {})
+
+
+## Bram: ir a la isla de alguien del grupo. El líder zarpa; los demás se lo piden.
+func sail(owner: int) -> void:
+	if multiplayer.is_server():
+		travel(&"island", 0, { "owner": owner })
+	else:
+		_ask_island.rpc_id(1, owner)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _ask_island(owner: int) -> void:
+	if multiplayer.is_server() and map.peaceful and PlayerController.find(self, owner) != null:
+		island_asked.emit(multiplayer.get_remote_sender_id(), owner)
 
 
 ## El líder cambia de incursión o dificultad: todos lo ven en su Portal antes de cruzar.
-func choose(id: StringName, difficulty: int) -> void:
+func choose(id: StringName, difficulty: int, mods: Array = []) -> void:
 	if multiplayer.is_server():
-		_show_choice.rpc(id, difficulty)
+		_show_choice.rpc(id, difficulty, mods)
 
 
 @rpc("authority", "call_local", "reliable")
-func _show_choice(id: StringName, difficulty: int) -> void:
+func _show_choice(id: StringName, difficulty: int, mods: Array = []) -> void:
 	if Biomes.ALL.has(id):
-		choice = { "map": id, "difficulty": clampi(difficulty, 0, Biomes.DIFFICULTIES.size() - 1) }
+		choice = { "map": id, "difficulty": clampi(difficulty, 0, Biomes.DIFFICULTIES.size() - 1), "mods": Rifts.read_mods(mods) }
 		choice_changed.emit()
 
 
 @rpc("authority", "call_local", "reliable")
-func _announce(id: StringName, difficulty: int) -> void:
-	_show_choice(id, difficulty)
+func _announce(id: StringName, difficulty: int, extra: Dictionary) -> void:
+	_show_choice(id, difficulty, extra.get("mods", []))
 	travel_started.emit(id)
 	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
 		Fx.pulse(player, PulseFx.Kind.GLYPH, player.global_position, 34.0, Color("#b9a4ff"), TRAVEL_TIME, player, true)
@@ -105,18 +132,22 @@ func _announce(id: StringName, difficulty: int) -> void:
 func _request_map() -> void:
 	if multiplayer.is_server():
 		var peer := multiplayer.get_remote_sender_id()
-		_load_map.rpc_id(peer, map.map_id, run.difficulty)
-		_show_choice.rpc_id(peer, choice.map, choice.difficulty)
+		_load_map.rpc_id(peer, map.map_id, run.difficulty, { "mods": run.mods, "owner": home.owner_peer, "trip": _trip })
+		_show_choice.rpc_id(peer, choice.map, choice.difficulty, choice.mods)
+		home.send_to(peer)
 		run.send_to(peer)
 
 
 @rpc("authority", "call_local", "reliable")
-func _load_map(id: StringName, difficulty: int) -> void:
-	if MAPS.has(id) and (map == null or map.map_id != id or multiplayer.is_server()):
-		_apply_map(id, difficulty)
+func _load_map(id: StringName, difficulty: int, extra: Dictionary) -> void:
+	# Quien entra justo durante un viaje lo recibe dos veces: solo cuenta la primera.
+	var trip := int(extra.get("trip", 0))
+	if MAPS.has(id) and (map == null or map.map_id != id or trip != _trip or multiplayer.is_server()):
+		_trip = trip
+		_apply_map(id, difficulty, extra)
 
 
-func _apply_map(id: StringName, difficulty: int = 0) -> void:
+func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> void:
 	if map != null:
 		map.queue_free()
 		props.queue_free()
@@ -133,11 +164,12 @@ func _apply_map(id: StringName, difficulty: int = 0) -> void:
 	add_child(map)
 	move_child(map, 0)
 	$Entities.add_child(props)
-	$Entities/Dummy.position = map.landmarks.get(&"dummy", Vector2(120, 6))
+	$Entities/Dummy.position = map.landmarks.get(&"dummy", Vector2(120, 6) if not map.peaceful else Vector2(9000, 9000))
 	$Entities/Dummy2.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(-34, 40)
 	$Entities/Dummy3.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(34, 40)
 	nav.clear()
-	run.setup(map, difficulty)
+	run.setup(map, difficulty, Rifts.read_mods(extra.get("mods", [])))
+	home.enter(int(extra.get("owner", 0)) if id == &"island" else 0)
 	events.reset()
 	$Critters.setup(id)
 	var player := PlayerController.local(self)

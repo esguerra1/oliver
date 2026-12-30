@@ -10,6 +10,9 @@ extends Node2D
 @export_range(0.0, 1.0, 0.05) var flash_strength: float = 0.6
 @export var flash_time: float = 0.1
 
+## Luz de la cabaña por dentro: tenue y cálida, para que manden la chimenea y las velas.
+const INDOORS := Color(0.86, 0.76, 0.74)
+
 @onready var tint: CanvasModulate = $Tint
 @onready var emitters: Node2D = $Emitters
 @onready var rain: GPUParticles2D = $Emitters/Rain
@@ -45,6 +48,9 @@ func _process(_delta: float) -> void:
 	tint.color = WeatherManager.tint * WeatherManager.ambient_tint
 	var view_center := _view_center()
 	emitters.global_position = view_center.round()
+	emitters.visible = not WeatherManager.indoors
+	if WeatherManager.indoors:
+		tint.color = INDOORS
 
 	_set_density(rain, WeatherManager.rain)
 	_set_density(splashes, WeatherManager.rain)
@@ -54,7 +60,7 @@ func _process(_delta: float) -> void:
 	_set_density(embers, WeatherManager.ash)
 	_set_density(spores, WeatherManager.spores)
 
-	fog.visible = WeatherManager.fog_density > 0.005
+	fog.visible = WeatherManager.fog_density > 0.005 and not WeatherManager.indoors
 	if fog.visible:
 		var material := fog.material as ShaderMaterial
 		material.set_shader_parameter(&"density", WeatherManager.fog_density)

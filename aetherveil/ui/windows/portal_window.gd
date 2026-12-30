@@ -5,12 +5,15 @@ extends GameWindow
 
 const CARD := Vector2(100, 92)
 
+var _tabs: HBoxContainer
 var _cards: HBoxContainer
 var _info: VBoxContainer
 var _bottom: HBoxContainer
 
 
 func build() -> void:
+	_tabs = HBoxContainer.new()
+	content.add_child(_tabs)
 	_cards = HBoxContainer.new()
 	content.add_child(_cards)
 	_info = VBoxContainer.new()
@@ -28,7 +31,22 @@ func on_close() -> void:
 func refresh() -> void:
 	var choice := ui.arena.choice
 	var leader := multiplayer.is_server()
+	var rift: bool = not choice.mods.is_empty()
+	UiKit.clear(_tabs)
+	var tabs := UiKit.tabs(["Incursiones", "Grietas Fracturadas"], 1 if rift else 0, func(i: int) -> void:
+		if not leader:
+			ui.notice("El líder elige")
+		elif i == 0:
+			ui.arena.choose(choice.map, choice.difficulty)
+		elif not Rifts.unlocked(profile):
+			ui.notice("Vence al menos dos incursiones para abrir las Grietas")
+		else:
+			_roll())
+	_tabs.add_child(tabs)
 	UiKit.clear(_cards)
+	if rift:
+		_show_rift(choice, leader)
+		return
 	for id: StringName in Biomes.ALL:
 		_cards.add_child(_card(id, id == choice.map, leader))
 	var info: Dictionary = Biomes.ALL[choice.map]
@@ -38,10 +56,14 @@ func refresh() -> void:
 	var best: int = profile.cleared.get(choice.map, 0)
 	_info.add_child(UiKit.row([UiKit.label("Conjunto: " + ItemDB.SETS[info.set].name, Color("#8ff5e4")), UiKit.space(),
 			UiKit.label("Mejor victoria: " + Biomes.DIFFICULTIES[best - 1].name if best > 0 else "Sin vencer", UiKit.DIM)]))
+	_show_bottom(choice, leader, "Cruzar con todo el escuadrón")
+
+
+func _show_bottom(choice: Dictionary, leader: bool, action: String) -> void:
 	UiKit.clear(_bottom)
 	for i in Biomes.DIFFICULTIES.size():
 		var hard := Biomes.DIFFICULTIES[i]
-		var button := UiKit.button("%s x%s" % [hard.name, String.num(hard.loot, 1).trim_suffix(".0")], func() -> void: ui.arena.choose(choice.map, i))
+		var button := UiKit.button("%s x%s" % [hard.name, String.num(hard.loot, 1).trim_suffix(".0")], func() -> void: ui.arena.choose(choice.map, i, choice.mods))
 		button.disabled = not leader and i != choice.difficulty
 		button.add_theme_color_override(&"font_color", hard.color if i == choice.difficulty else UiKit.DIM)
 		if i == choice.difficulty:
@@ -49,13 +71,41 @@ func refresh() -> void:
 		_bottom.add_child(button)
 	_bottom.add_child(UiKit.space())
 	if leader:
-		var go := UiKit.button("Cruzar con todo el escuadrón", func() -> void:
-			ui.arena.request_travel.rpc_id(1, choice.map, choice.difficulty)
+		var go := UiKit.button(action, func() -> void:
+			ui.arena.request_travel.rpc_id(1, choice.map, choice.difficulty, choice.mods)
 			close_requested.emit())
 		go.disabled = not Biomes.unlocked(choice.map, profile)
 		_bottom.add_child(go)
 	else:
 		_bottom.add_child(UiKit.label("El líder elige y abre el Portal", Color("#ffb35c")))
+
+
+## Otra Grieta al azar: sitio y dos reglas rotas.
+func _roll() -> void:
+	var next := Rifts.roll(profile)
+	ui.arena.choose(next.map, ui.arena.choice.difficulty, next.mods)
+
+
+func _show_rift(choice: Dictionary, leader: bool) -> void:
+	_cards.add_child(_card(choice.map, true, false))
+	for id: StringName in choice.mods:
+		var info: Dictionary = Rifts.MODS[id]
+		var box := PanelContainer.new()
+		box.add_theme_stylebox_override(&"panel", UiKit.box("box", 4, 6))
+		var column := VBoxContainer.new()
+		column.custom_minimum_size = Vector2(134, 78)
+		column.add_child(UiKit.row([UiKit.icon(&"rift"), UiKit.label(info.name, info.color)]))
+		column.add_child(UiKit.paragraph(info.text, 132, UiKit.TEXT))
+		box.add_child(column)
+		_cards.add_child(box)
+	UiKit.clear(_info)
+	var best: float = profile.rift_best.get(choice.difficulty, 0.0)
+	_info.add_child(UiKit.row([UiKit.label("Contra el reloj, con dos reglas rotas", Color("#ff9ad0")), UiKit.space(), UiKit.label("Tu marca: %s" % (RunTally.clock(best) if best > 0.0 else "ninguna"), UiKit.GOLD)]))
+	var line := UiKit.row([UiKit.label("Premio extra al cerrarla:", UiKit.DIM), UiKit.price(Rifts.REWARD[choice.difficulty]), UiKit.space()])
+	if leader:
+		line.add_child(UiKit.button("Buscar otra", _roll))
+	_info.add_child(line)
+	_show_bottom(choice, leader, "Entrar en la Grieta")
 
 
 func _card(id: StringName, chosen: bool, leader: bool) -> Button:

@@ -176,6 +176,12 @@ class Block:
 	var shown: bool = true
 
 
+## Tras añadir o quitar objetos con el mapa ya puesto (los edificios de la isla).
+func recollect() -> void:
+	_shown.clear()
+	_collect()
+
+
 func _collect() -> void:
 	var table: Dictionary[Vector2i, Block] = {}
 	for prop: WorldProp in get_tree().get_nodes_in_group(WorldProp.GROUP):

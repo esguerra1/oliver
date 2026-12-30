@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://world/maps/game_map.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/world/island_ground.png" id="2"]
+[ext_resource type="Shape2D" path="res://world/maps/island_walls.tres" id="5"]
+[ext_resource type="Material" path="res://world/shaders/glow.tres" id="6"]
+[ext_resource type="Texture2D" path="res://assets/world/mote.png" id="7"]
+
+[sub_resource type="Curve" id="curve"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="fade"]
+curve = SubResource("curve")
+
+[sub_resource type="ParticleProcessMaterial" id="m0"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(400, 320, 1)
+direction = Vector3(0, -1, 0)
+spread = 40.0
+initial_velocity_min = 4.0
+initial_velocity_max = 14.0
+gravity = Vector3(0, -2, 0)
+color = Color(0.75, 1, 0.8, 0.8)
+alpha_curve = SubResource("fade")
+
+[node name="NexusIsland" type="Node2D"]
+script = ExtResource("1")
+bounds = Rect2(-480, -360, 960, 760)
+map_id = &"island"
+music = &"hub"
+peaceful = true
+landmarks = Dictionary[StringName, Vector2]({
+&"camp": Vector2(0, 170)
+})
+
+[node name="Ground" type="Sprite2D" parent="."]
+position = Vector2(-480, -360)
+texture = ExtResource("2")
+centered = false
+
+[node name="Walls" type="StaticBody2D" parent="."]
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Walls"]
+shape = ExtResource("5")
+
+[node name="Motes" type="GPUParticles2D" parent="."]
+z_index = 2
+material = ExtResource("6")
+amount = 80
+texture = ExtResource("7")
+lifetime = 7.0
+preprocess = 7.0
+visibility_rect = Rect2(-480, -360, 960, 760)
+process_material = SubResource("m0")

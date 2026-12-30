@@ -10,6 +10,8 @@ var ui: GameUi
 var profile: PlayerProfile
 var content: VBoxContainer
 var title: String = ""
+## Con qué servicio se abrió (GameUi.SERVICES).
+var service: StringName = &""
 var _details: VBoxContainer
 
 
@@ -75,6 +77,16 @@ func _pay(cost: Dictionary) -> bool:
 	Sfx.play(&"money", -2.0)
 	ui.sparkle(get_global_mouse_position(), Color("#ffc84a"))
 	return true
+
+
+## Lo que llevas de cada material, en una fila.
+func purse(ids: Array) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.add_child(UiKit.label("Tienes:", UiKit.DIM))
+	for id: StringName in ids:
+		line.add_child(UiKit.icon(EconomyManager.info(id).icon))
+		line.add_child(UiKit.label(str(EconomyManager.amount(id)), EconomyManager.info(id).color))
+	return line
 
 
 # --- Panel de detalles ------------------------------------------------------------------------------

@@ -24,6 +24,8 @@ func _ready() -> void:
 	await _tavern()
 	await _bazaar()
 	await _pets()
+	await _island()
+	await _story()
 	await _save()
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -193,11 +195,78 @@ func _pets() -> void:
 	check(calm == 0.0 and main.ui.hud._alarm > 0.0, "Sombra Alada avisa solo de lo fuerte")
 
 
+func _island() -> void:
+	var home := profile.home
+	main.arena.sail(1)
+	await until(func() -> bool: return main.arena.map.map_id == &"island" and main.arena.home.is_mine(), "zarpar a la isla propia")
+	await wait(0.4)
+	rich()
+	for id in EconomyManager.MATERIALS:
+		profile.materials[id] = 0
+	await open(&"build_cabin")
+	await press("Construir")
+	check(home.levels[&"cabin"] == 0, "sin materiales no se construye")
+	profile.materials[&"wood"] = 200; profile.materials[&"ore"] = 200; profile.materials[&"fiber"] = 200
+	await open(&"build_cabin")
+	check(await press("Construir") and home.levels[&"cabin"] == 1 and profile.materials[&"wood"] == 192, "la cabaña cuesta sus materiales")
+	await wait(1.0)
+	for service: StringName in [&"build_farm", &"build_craft", &"build_pen"]:
+		await open(service)
+		await press("Construir")
+	check(home.levels.values().all(func(level: int) -> bool: return level == 1), "las cuatro parcelas en pie")
+	await wait(1.0)
+	await open(&"home_farm")
+	check(await press("Todos") and home.beds.filter(func(bed: Dictionary) -> bool: return not bed.is_empty()).size() == 4, "planta los 4 bancales")
+	check(home.harvest(0).is_empty(), "lo verde no se cosecha")
+	home.beds[0].planted -= 301
+	check(home.harvest(0) == { "crop": &"wheat", "amount": 3 }, "pasados 5 minutos da 3 de trigo")
+	home.beds[1].planted += 999999
+	check(home.left(1) == 300, "un reloj adelantado no bloquea el bancal")
+	var piece := ItemInstance.create(&"nexus_prism", ItemDB.Rarity.RARE, 3)
+	profile.add_item(piece)
+	var window := await open(&"home_chest") as ChestWindow
+	(window._bag.get_child(profile.bag.find(piece)) as ItemSlot).clicked.emit(1)
+	check(home.chest == [piece] and piece not in profile.bag, "el cofre guarda la pieza")
+	var price: int = piece.upgrade_cost()
+	var forge := await open(&"forge") as ForgeWindow
+	check(forge._priced({ EconomyManager.AMBER: price })[EconomyManager.AMBER] == ceili(price * 0.9), "la mini-forja descuenta un 10%")
+	home.pen_since -= 7200 * 40
+	check(home.gifts(3) == HomeState.GIFT_CAP and home.gifts(0) == 0, "los regalos del corral tienen tope")
+	main.ui.close()
+	# La casa por dentro.
+	var ground: HomeGround = main.arena.props.find_children("*", "HomeGround", true, false)[0]
+	ground._walk(me, true)
+	await wait(0.6)
+	check(me.global_position.distance_to(HomeGround.ROOM_AT) < 120.0 and WeatherManager.indoors, "la puerta lleva al interior")
+	ground._walk(me, false)
+	await wait(0.6)
+	check(me.global_position.distance_to(HomeState.PLOTS[&"cabin"].at) < 60.0 and not WeatherManager.indoors, "y se vuelve a salir")
+	main.arena.travel(&"hub")
+	await until(func() -> bool: return main.arena.in_hub() and main.arena.home.owner_peer == 0, "de vuelta a la plaza")
+
+
+func _story() -> void:
+	profile.chapter = 0
+	profile.chapter_count = 0
+	profile.track(&"kill", 9)
+	check(not Story.is_done(profile), "un encargo a medias no se cobra")
+	profile.track(&"kill")
+	var amber: int = profile.currencies[EconomyManager.AMBER]
+	Story.claim(profile)
+	check(profile.chapter == 1 and profile.currencies[EconomyManager.AMBER] == amber + 80, "cobrar da el premio y pasa de capítulo")
+	profile.rift_best.clear()
+	check(profile.record_rift(1, 300.0) and not profile.record_rift(1, 320.0) and profile.record_rift(1, 280.0) and profile.rift_best[1] == 280.0, "solo cuenta la mejor marca de Grieta")
+
+
 func _save() -> void:
 	var copy := PlayerProfile.new()
 	copy.load_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
 	check(copy.pets == profile.pets and copy.pet == profile.pet and copy.look == profile.look and copy.treats == profile.treats, "mascotas y apariencia se guardan")
 	check(copy.gear[&"weapon_1"].upgrade == 5 and copy.runes == profile.runes and copy.cosmetics == profile.cosmetics, "mejoras, runas y armario también")
+	check(copy.home.levels == profile.home.levels and copy.home.beds == profile.home.beds and copy.home.chest.size() == 1 and copy.materials == profile.materials, "la isla entera se guarda")
+	check(copy.chapter == profile.chapter and copy.rift_best == profile.rift_best, "historia y marcas también")
+	copy.load_dict({ "version": 2, "home": { "levels": { "cabin": 99, "x": 3 }, "beds": [{ "crop": "oro" }, 7], "chest": ["malo"] }, "materials": { "wood": -5, "raro": 4 }, "chapter": 900, "rift_best": "no" })
+	check(copy.home.levels[&"cabin"] == 3 and copy.home.beds[0].is_empty() and copy.home.chest.is_empty() and copy.materials[&"wood"] == 0 and not copy.materials.has(&"raro") and copy.chapter <= Story.STEPS.size() and copy.rift_best.is_empty(), "una partida estropeada no rompe nada")
 
 
 func wait(seconds: float) -> void:

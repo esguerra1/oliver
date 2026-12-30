@@ -90,6 +90,26 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"monolith_sun": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#ffb84a"), "at": Vector2(0, -52), "size": 1.3 },
 	&"monolith_moon": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#3fd0c9"), "at": Vector2(0, -52), "size": 1.3 },
 	&"tent_sand": { "radius": 19.0, "shadow": 28.0 },
+	&"home_bed": { "radius": 10.0, "length": 12.0, "shadow": 0.0 },
+	&"fireplace": { "radius": 8.0, "length": 24.0, "shadow": 0.0, "glow": Color("#ff9a3d"), "at": Vector2(0, -14), "size": 1.9 },
+	&"bookshelf": { "radius": 7.0, "length": 16.0, "shadow": 0.0 },
+	&"coffer": { "radius": 7.0, "length": 14.0, "shadow": 18.0 },
+	&"plant": { "radius": 6.0, "shadow": 10.0 },
+	&"stand": { "radius": 9.0, "shadow": 16.0 },
+	&"trophy_grove": { "radius": 8.0, "shadow": 11.0, "glow": Color("#8df0a0"), "at": Vector2(0, -26), "size": 0.5 },
+	&"trophy_cinder": { "radius": 8.0, "shadow": 11.0, "glow": Color("#ff7a2e"), "at": Vector2(0, -26), "size": 0.5 },
+	&"trophy_dunes": { "radius": 8.0, "shadow": 11.0, "glow": Color("#ffd98a"), "at": Vector2(0, -26), "size": 0.5 },
+	&"trophy_sunken": { "radius": 8.0, "shadow": 11.0, "glow": Color("#7fe6f5"), "at": Vector2(0, -26), "size": 0.5 },
+	&"cabin_1": { "radius": 14.0, "length": 44.0, "shadow": 0.0, "tall": true, "glow": Color("#f0953e"), "at": Vector2(16, -22), "size": 1.0 },
+	&"cabin_2": { "radius": 14.0, "length": 66.0, "shadow": 0.0, "tall": true, "glow": Color("#f0953e"), "at": Vector2(0, -22), "size": 1.6 },
+	&"cabin_3": { "radius": 14.0, "length": 104.0, "shadow": 0.0, "tall": true, "glow": Color("#8ff5e4"), "at": Vector2(-49, -104), "size": 1.5 },
+	&"mill": { "radius": 19.0, "shadow": 28.0, "tall": true },
+	&"bed": {},
+	&"fence": { "radius": 4.0, "length": 36.0, "shadow": 0.0 },
+	&"alembic": { "radius": 9.0, "length": 30.0, "shadow": 0.0, "glow": Color("#3fd0c9"), "at": Vector2(-9, -24), "size": 0.9 },
+	&"sign": { "radius": 4.0, "shadow": 9.0 },
+	&"boat": { "radius": 12.0, "length": 80.0, "shadow": 0.0, "tall": true, "glow": Color("#8d63e8"), "at": Vector2(0, -60), "size": 1.6 },
+	&"nexus_heart": { "radius": 26.0, "shadow": 42.0, "tall": true, "glow": Color("#8d63e8"), "at": Vector2(0, -56), "size": 2.2 },
 	&"coral_red": { "radius": 7.0, "shadow": 12.0, "tall": true },
 	&"coral_gold": { "radius": 7.0, "shadow": 12.0, "glow": Color("#f0953e"), "at": Vector2(0, -18), "size": 0.6 },
 	&"coral_violet": { "radius": 7.0, "shadow": 13.0, "tall": true, "glow": Color("#8d63e8"), "at": Vector2(0, -22), "size": 0.8 },
@@ -260,7 +280,7 @@ func _setup_glow(data: Dictionary) -> void:
 	_glow.modulate = data["glow"]
 	_glow.z_index = 1
 	add_child(_glow)
-	_flicker = 0.10 if kind in [&"campfire", &"lantern", &"furnace", &"brazier", &"great_forge"] else 0.0
+	_flicker = 0.10 if kind in [&"campfire", &"lantern", &"fireplace", &"furnace", &"brazier", &"great_forge"] else 0.0
 
 
 func _process(delta: float) -> void:

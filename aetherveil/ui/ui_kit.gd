@@ -167,12 +167,12 @@ static func icon(id: StringName, small: bool = true) -> TextureRect:
 ## Precio con iconos: { moneda: cantidad }. En rojo lo que no alcanza.
 static func price(cost: Dictionary) -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.add_theme_constant_override(&"separation", 1)
+	row.add_theme_constant_override(&"separation", 3)
 	for id: StringName in cost:
 		if int(cost[id]) <= 0:
 			continue
-		row.add_child(icon(EconomyManager.INFO[id].icon))
-		row.add_child(label(str(cost[id]), EconomyManager.INFO[id].color if EconomyManager.amount(id) >= int(cost[id]) else Color("#ff6b6b")))
+		row.add_child(icon(EconomyManager.info(id).icon))
+		row.add_child(label(str(cost[id]), EconomyManager.info(id).color if EconomyManager.amount(id) >= int(cost[id]) else Color("#ff6b6b")))
 	return row
 
 

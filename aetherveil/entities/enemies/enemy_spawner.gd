@@ -40,9 +40,13 @@ func spawn_enemy(kind: StringName, at: Vector2, elite: bool = false, appear: flo
 			level += float(player.level) / players.size()
 	var scale := (1.0 + HEALTH_PER_PLAYER * maxi(0, players.size() - 1)) * (1.0 + 0.11 * (level - 1.0)) * (1.0 + 0.12 * echo_level)
 	var hard := Biomes.DIFFICULTIES[difficulty]
+	var run := RunDirector.of(self)
+	if run != null and run.has_mod(&"thick"):
+		scale *= Rifts.THICK
 	_next += 1
 	return spawn({
 		"id": _next, "kind": String(kind), "at": at, "elite": elite, "level": roundi(level), "echo": echo_level, "appear": Boss.INTRO_TIME if data.tier >= 3 else appear,
+		"rush": Rifts.FRENZY if run != null and run.has_mod(&"frenzy") else 1.0,
 		"affix": String(Enemy.AFFIXES.keys().pick_random()) if elite and data.tier < 3 else "",
 		"health": roundf(data.health * (TOUGHNESS if data.tier < 3 else 1.0) * scale * float(hard.health) * (2.4 if elite else 1.0)),
 		"damage": (1.0 + 0.05 * (level - 1.0)) * (1.0 + 0.10 * echo_level) * (1.25 if elite else 1.0) * float(hard.damage),

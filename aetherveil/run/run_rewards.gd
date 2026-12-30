@@ -17,6 +17,8 @@ static func enemy_defeated(enemy: Enemy) -> void:
 	var profile := SaveManager.profile
 	var data := enemy.data
 	profile.track(&"kill")
+	if enemy.elite:
+		profile.track(&"elite")
 	profile.track(StringName("kill_" + data.id))
 	RunTally.kills += 1
 	var worth := WORTH if data.tier < 3 else 1.0
@@ -26,6 +28,9 @@ static func enemy_defeated(enemy: Enemy) -> void:
 	if field != null:
 		field.gather(player, enemy.global_position, &"ether", 6, 14.0)
 	var tier := mini(3, data.tier + (1 if enemy.elite and data.tier == 0 else 0))
+	var run := RunDirector.of(enemy)
+	if run != null and run.has_mod(&"thick"):
+		worth *= 1.35
 	drop_loot(enemy, enemy.global_position, tier, int(data.amber * worth * (2.5 if enemy.elite else 1.0)), enemy.enemy_level, enemy.echo_level)
 	if tier >= 3:
 		tears(enemy, enemy.global_position, 24, enemy.echo_level)

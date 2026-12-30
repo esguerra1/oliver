@@ -80,6 +80,16 @@ func _items(columns: int, filter: Callable, on_pick: Callable, marked: Callable,
 		_area.add_child(UiKit.paragraph("No tienes nada para esto. El botín de las incursiones te lo dará.", 200, UiKit.DIM))
 
 
+## En el taller de tu isla todo cuesta un poco menos.
+func _priced(cost: Dictionary) -> Dictionary:
+	if not (ui.arena.home.is_mine() and profile.home.levels[&"craft"] > 0):
+		return cost
+	var out := {}
+	for id: StringName in cost:
+		out[id] = ceili(int(cost[id]) * (1.0 - HomeState.FORGE_OFF))
+	return out
+
+
 func _pick(item: ItemInstance) -> void:
 	_picked = item
 	describe_item(item)
@@ -104,7 +114,7 @@ func _show_upgrade() -> void:
 	var after := ItemInstance.from_dict(_picked.to_dict())
 	after.upgrade += 1
 	describe_item(after, _picked)
-	var cost := { EconomyManager.AMBER: _picked.upgrade_cost(), EconomyManager.TEARS: _picked.upgrade_tears() }
+	var cost := _priced({ EconomyManager.AMBER: _picked.upgrade_cost(), EconomyManager.TEARS: _picked.upgrade_tears() })
 	_action.add_child(UiKit.row([UiKit.label(pips, UiKit.GOLD), UiKit.space(), UiKit.price(cost)]))
 	_action.add_child(UiKit.big_button("Templar a +%d" % after.upgrade, func() -> void:
 		if not _pay(cost):
@@ -234,8 +244,8 @@ func _show_craft() -> void:
 	for entry: Array in [["Arma", ItemData.Slot.WEAPON, &"scythe"], ["Coraza", ItemData.Slot.CHEST, &"chest_bark"], ["Capa", ItemData.Slot.CAPE, &"cape_ash"], ["Nexo", ItemData.Slot.NEXUS, &"nexus_prism"]]:
 		var name_label := UiKit.label(entry[0])
 		name_label.custom_minimum_size.x = 34
-		var cheap := { EconomyManager.AMBER: _craft_price(0) }
-		var fine := { EconomyManager.AMBER: _craft_price(1), EconomyManager.TEARS: 4 }
+		var cheap := _priced({ EconomyManager.AMBER: _craft_price(0) })
+		var fine := _priced({ EconomyManager.AMBER: _craft_price(1), EconomyManager.TEARS: 4 })
 		_area.add_child(UiKit.row([UiKit.icon(entry[2]), name_label, UiKit.button("Normal", _craft.bind(entry[1], cheap, false)), UiKit.price(cheap),
 				UiKit.button("Fina", _craft.bind(entry[1], fine, true)), UiKit.price(fine)]))
 

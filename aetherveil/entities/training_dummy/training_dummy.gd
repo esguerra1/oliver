@@ -3,6 +3,15 @@ extends StaticBody2D
 ## Muñeco de paja. Autoridad: servidor. Cumple el contrato de todo objetivo: receive_hit() en el servidor y
 ## preview_hit() en cada pantalla. Se balancea con el golpe como un péndulo.
 
+## Los que ofrece Tork: vida, reducción de daño y si se mueve.
+const KINDS: Array[Dictionary] = [
+	{ "name": "Paja", "text": "Daño puro", "icon": &"dummy", "color": Color("#e6c878"), "health": 300.0, "armor": 0.0, "moves": false, "straw": Color("#e6c878"), "band": Color("#b98a45") },
+	{ "name": "Acorazado", "text": "Aguanta un 40%", "icon": &"t_armor", "color": Color("#8a96a5"), "health": 900.0, "armor": 0.4, "moves": false, "straw": Color("#8a96a5"), "band": Color("#535d75") },
+	{ "name": "Escurridizo", "text": "Se mueve", "icon": &"t_dash", "color": Color("#8ff5e4"), "health": 300.0, "armor": 0.0, "moves": true, "straw": Color("#7dcfc4"), "band": Color("#3b7a86") },
+	{ "name": "Malherido", "text": "Siempre al 25%", "icon": &"t_execute", "color": Color("#ff6b6b"), "health": 300.0, "armor": 0.0, "moves": false, "hurt": true, "straw": Color("#d98a7a"), "band": Color("#8f4a4a") },
+]
+static var current: int = 0
+
 @export var max_health: float = 300.0
 @export var ultimate_per_hit: float = 8.0
 
@@ -14,6 +23,9 @@ var health: float = 300.0:
 		queue_redraw()
 
 var _flash: float = 0.0
+var _kind: Dictionary = KINDS[0]
+var _sway: float = 0.0
+var _offset: float = 0.0
 ## Péndulo: inclinación (px en la cabeza) y su velocidad.
 var _lean: Vector2 = Vector2.ZERO
 var _lean_speed: Vector2 = Vector2.ZERO
@@ -21,9 +33,38 @@ var _lean_speed: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	add_to_group(&"enemies")
+	add_to_group(&"dummies")
+	_apply(0)
+
+
+## Servidor: Tork cambia los muñecos para todos.
+func change(kind: int) -> void:
+	if multiplayer.is_server():
+		_show_kind.rpc(kind)
+
+
+@rpc("authority", "call_local", "reliable")
+func _show_kind(kind: int) -> void:
+	_apply(clampi(kind, 0, KINDS.size() - 1))
+	Fx.debris(self, global_position, &"straw", 14, Vector2.ZERO, 1.2, 14.0)
+	Sfx.play(&"wood", -4.0, global_position)
+
+
+func _apply(kind: int) -> void:
+	current = kind
+	_kind = KINDS[kind]
+	max_health = _kind.health
+	health = max_health * (0.25 if _kind.has("hurt") else 1.0)
+	_sway = 0.0
 
 
 func _process(delta: float) -> void:
+	# Todos los peers lo mueven igual: sale del reloj de la partida, no de la red.
+	if _kind.moves:
+		_sway += delta
+		var step := sin(_sway * 1.7) * 26.0
+		position.x += step - _offset
+		_offset = step
 	_flash -= delta
 	_lean_speed += -_lean * 260.0 * delta
 	_lean_speed *= exp(-4.0 * delta)
@@ -42,8 +83,9 @@ func preview_hit(hit: HitInfo) -> void:
 ## Solo se llama en el servidor (ver TelegraphedAttack).
 func receive_hit(hit: HitInfo) -> void:
 	var result := Damage.resolve(hit, global_position, health / max_health)
-	var damage: float = result.amount
-	health = health - damage if health > damage else max_health
+	var damage: float = result.amount * (1.0 - float(_kind.armor))
+	if not _kind.has("hurt"):
+		health = health - damage if health > damage else max_health
 	_show_damage.rpc(damage, result.crit, hit.element, hit.source_peer)
 	Damage.credit(self, hit, damage, ultimate_per_hit)
 	Damage.try_echo(self, hit)
@@ -55,8 +97,8 @@ func _show_damage(amount: float, crit: bool, element: StringName, source: int) -
 
 
 func _draw() -> void:
-	var straw := Color.WHITE if _flash > 0.0 else Color("#e6c878")
-	var dark := Color.WHITE if _flash > 0.0 else Color("#b98a45")
+	var straw := Color.WHITE if _flash > 0.0 else (_kind.straw as Color)
+	var dark := Color.WHITE if _flash > 0.0 else (_kind.band as Color)
 	var outline := Color("#2a1d2e")
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1, 0.45))
 	draw_circle(Vector2.ZERO, 12.0, Color(0, 0, 0, 0.3))

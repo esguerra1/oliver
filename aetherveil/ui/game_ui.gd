@@ -3,8 +3,10 @@ extends Control
 ## Une HUD, rueda de gestos, ventanas, avisos y chispas de interfaz. También mantiene al jugador al día con su perfil.
 
 static var SERVICES: Dictionary[StringName, Array] = {
-	&"forge": [ForgeWindow, "Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "Taberna de Mira"], &"bazaar": [BazaarWindow, "Bazar del Velo"],
-	&"contracts": [ContractsWindow, "Tablón de Contratos"], &"portal": [PortalWindow, "Portal del Velo"],
+	&"forge": [ForgeWindow, "La Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "La Taberna del Nexo"], &"bazaar": [BazaarWindow, "El Bazar del Velo"],
+	&"contracts": [ContractsWindow, "Crónicas de Lyra"], &"travel": [TravelWindow, "La barca de Bram"], &"training": [TrainingWindow, "Jardín de Pruebas"],
+	&"build_cabin": [BuildWindow, "Cabaña"], &"build_farm": [BuildWindow, "Huerta"], &"build_craft": [BuildWindow, "Taller"], &"build_pen": [BuildWindow, "Corral de Mascotas"],
+	&"home_farm": [FarmWindow, "Huerta"], &"home_craft": [CraftWindow, "Taller personal"], &"home_chest": [ChestWindow, "Cofre personal"], &"home_pen": [PenWindow, "Corral de Mascotas"], &"portal": [PortalWindow, "Portal del Velo"],
 	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
 	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"results": [ResultsWindow, "Incursión"],
 	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
@@ -17,6 +19,7 @@ var wheel: EmoteWheel
 var touch: TouchControls
 var cinema: BossCinema
 var social: SocialBar
+var quick: QuickTravel
 
 var _window: GameWindow
 var _window_id: StringName = &""
@@ -41,6 +44,10 @@ func _ready() -> void:
 	social = SocialBar.new()
 	social.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
 	add_child(social)
+	quick = QuickTravel.new()
+	quick.ui = self
+	quick.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
+	add_child(quick)
 	wheel = EmoteWheel.new()
 	add_child(wheel)
 	touch = TouchControls.new()
@@ -83,6 +90,9 @@ func _ready() -> void:
 		if by_itself:
 			notice("Gráficos en %s para ir más fluido" % ["Bajo", "Medio", "Alto"][tier]))
 	profile.leveled_up.connect(_on_level_up)
+	profile.story_ready.connect(func(step: Dictionary) -> void:
+		notice("Historia: «%s» cumplido. Habla con Lyra." % step.title, UiKit.GOLD)
+		Sfx.play(&"fanfare", -4.0))
 	profile.contract_done.connect(func(contract: Dictionary) -> void:
 		notice("Contrato cumplido: %s" % (contract.text % contract.count), Color("#8df0a0"))
 		Sfx.play(&"gem_2", 0.0))
@@ -114,6 +124,7 @@ func bind_arena(p_arena: Arena) -> void:
 		if _window_id == &"trade":
 			close()
 		notice(message))
+	arena.island_asked.connect(_on_island_asked)
 	_arrive(arena.map)
 
 
@@ -177,6 +188,7 @@ func open_service(service: StringName, node: Node2D) -> void:
 	close()
 	_window = SERVICES[service][0].new(SERVICES[service][1])
 	_window.ui = self
+	_window.service = service
 	_window.profile = SaveManager.profile
 	_window_id = service
 	_window_origin = node
@@ -297,17 +309,38 @@ func banner(text: String, plain: bool = true) -> void:
 	tween.tween_property(_banner, ^"modulate:a", 0.0, 0.5)
 
 
+## Cruzar una puerta: telón, el cambio y vuelta.
+func pass_through(action: Callable) -> void:
+	var tween := create_tween()
+	tween.tween_property(_curtain, ^"modulate:a", 1.0, 0.16)
+	tween.tween_callback(action)
+	tween.tween_interval(0.08)
+	tween.tween_property(_curtain, ^"modulate:a", 0.0, 0.24)
+
+
+func _on_island_asked(from: int, owner: int) -> void:
+	var who := PlayerController.find(self, from)
+	var host := PlayerController.find(self, owner)
+	if who == null or host == null:
+		return
+	_ask_card("%s propone ir a %s" % [who.display_name, "su isla" if from == owner else "la isla de %s" % host.display_name], "Zarpar", func() -> void: arena.sail(owner))
+
+
 func _on_trade_requested(from: int) -> void:
 	var other := PlayerController.find(self, from)
 	if other == null:
 		return
+	_ask_card("%s quiere comerciar contigo" % other.display_name, "Aceptar", func() -> void: arena.trades.accept(from))
+
+
+func _ask_card(text: String, yes: String, action: Callable) -> void:
 	var card := PanelContainer.new()
 	card.position = Vector2(size.x * 0.5 - 90, 100)
 	var column := VBoxContainer.new()
 	card.add_child(column)
-	column.add_child(UiKit.label("%s quiere comerciar contigo" % other.display_name))
-	column.add_child(UiKit.row([UiKit.button("Aceptar", func() -> void:
-		arena.trades.accept(from)
+	column.add_child(UiKit.label(text))
+	column.add_child(UiKit.row([UiKit.button(yes, func() -> void:
+		action.call()
 		card.queue_free()), UiKit.button("Ahora no", card.queue_free)]))
 	_layer.add_child(card)
 	card.create_tween().tween_callback(card.queue_free).set_delay(15.0)

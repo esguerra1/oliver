@@ -489,6 +489,10 @@ func _try_dash(input: Vector2) -> void:
 	_dash_direction = aim_direction if input.is_zero_approx() else input.normalized()
 	_dash_left = dash_time
 	_dash_cooldown_left = dash_cooldown * (1.0 - stat(&"dash"))
+	var run := RunDirector.of(self)
+	if run != null and run.has_mod(&"blood_dash"):
+		_dash_cooldown_left = dash_time + Rifts.DASH_WAIT
+		_server_pay_dash.rpc_id(SERVER_ID)
 	_iframes_left = maxf(_iframes_left, dash_iframes)
 	_dash_age = 0.0
 	# La esquiva corta la recuperación del ataque y el combo sigue vivo.
@@ -496,6 +500,14 @@ func _try_dash(input: Vector2) -> void:
 	_slow_left = 0.0
 	is_dashing = true
 	dash_used.emit(_dash_cooldown_left)
+
+
+## Grieta «Sangre veloz»: la esquiva se paga con vida, pero nunca mata.
+@rpc("any_peer", "call_local", "reliable")
+func _server_pay_dash() -> void:
+	var run := RunDirector.of(self)
+	if _is_server_call_from_owner() and life_state == LifeState.ALIVE and run != null and run.has_mod(&"blood_dash"):
+		health = maxf(minf(health, 1.0), health - max_health() * Rifts.DASH_COST)
 
 
 ## Empujón propio: el paso adelante de un golpe.
@@ -560,6 +572,22 @@ func _force_to(target: Vector2, seconds: float) -> void:
 ## Servidor: mueve a un jugador (portal, reaparición).
 func server_teleport(at: Vector2) -> void:
 	_teleport.rpc(at)
+
+
+## El dueño cruza una puerta (la cabaña): se mueve él, y los demás lo ven aparecer allí.
+func step_through(at: Vector2) -> void:
+	_cross.rpc(at)
+
+
+@rpc("authority", "call_local", "reliable")
+func _cross(at: Vector2) -> void:
+	global_position = at
+	net_position = at
+	velocity = Vector2.ZERO
+	_knockback = Vector2.ZERO
+	_safe_at = Vector2.INF
+	if is_local():
+		camera.reset_smoothing()
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -831,6 +859,7 @@ func receive_hit(hit: HitInfo) -> void:
 			_dash_cooldown_left = 0.0
 			_show_perfect_dodge.rpc()
 			RunTally.dodges += 1
+			SaveManager.profile.track(&"perfect")
 			perfect_dodged.emit()
 		return
 	# Fluidez (Gálido): corriendo a buen ritmo, los proyectiles pequeños le resbalan.
@@ -851,6 +880,9 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType, enemy: String
 	if not _is_server_call_from_owner() or life_state != LifeState.ALIVE:
 		return
 	var final := maxf(0.0, amount) * race.damage_multiplier(type) * (1.0 - stat(&"armor"))
+	var run := RunDirector.of(self)
+	if run != null and run.has_mod(&"glass"):
+		final *= 1.0 + Rifts.GLASS
 	if enemy != "" and stat(&"thorns") > 0.0:
 		for node in get_tree().get_nodes_in_group(&"enemies"):
 			if node.name == enemy:

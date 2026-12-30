@@ -44,6 +44,7 @@ func refresh() -> void:
 	_side.add_child(UiKit.big_button("Ya lo has comido" if eaten else "Cambiar de plato" if profile.food != &"" else "Servir", func() -> void:
 		if _pay(_cost(_picked)):
 			profile.food = _picked
+			profile.track(&"eat")
 			profile.changed.emit()
 			Sfx.play(&"slime", -4.0, Vector2.INF, 1.6)
 			ui.eat_effect(), not eaten))

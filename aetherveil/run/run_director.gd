@@ -37,6 +37,10 @@ var wave: int = 0
 var gate_open: bool = false
 var boss: Boss
 var won: bool = false
+## Reglas rotas de la Grieta en curso (Rifts.MODS); vacío en una incursión normal.
+var mods: Array[StringName] = []
+## Lo que se puede recoger: [x, y, tipo]. Lo coloca el servidor.
+var nodes: Array = []
 
 ## Las pruebas lo apagan para que nada ataque.
 var spawning: bool = true
@@ -53,6 +57,7 @@ var _wipe_left: float = -1.0
 var _gate: StaticBody2D
 var _monolith_nodes: Array[Interactable] = []
 var _exit: Interactable
+var _nodes_built: bool = false
 
 
 static func of(context: Node) -> RunDirector:
@@ -64,14 +69,17 @@ func _ready() -> void:
 
 
 ## Todos los peers, al cargar un mapa.
-func setup(map: GameMap, p_difficulty: int = 0) -> void:
+func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) -> void:
 	active = not map.peaceful
+	mods = p_mods if active else ([] as Array[StringName])
+	nodes = []
+	_nodes_built = false
 	difficulty = clampi(p_difficulty, 0, Biomes.DIFFICULTIES.size() - 1) if active else 0
 	if active:
 		biome_id = map.map_id
 		biome = Biomes.ALL[biome_id]
 	WeatherManager.set_pool(biome.weather if active else {})
-	echo = 0.0
+	echo = Rifts.ECHO_START if has_mod(&"echo") else 0.0
 	purified = []
 	channeling = &""
 	wave = 0
@@ -83,6 +91,7 @@ func setup(map: GameMap, p_difficulty: int = 0) -> void:
 	_wave_queue.clear()
 	_dead_time.clear()
 	SaveManager.profile.boons.clear()
+	SaveManager.profile.trial = Rifts.stats(mods)
 	SaveManager.profile.changed.emit()
 	if active:
 		RunTally.reset()
@@ -108,6 +117,14 @@ func setup(map: GameMap, p_difficulty: int = 0) -> void:
 	changed.emit()
 
 
+func is_rift() -> bool:
+	return not mods.is_empty()
+
+
+func has_mod(id: StringName) -> bool:
+	return id in mods
+
+
 ## Cuánto botín da esta dificultad.
 func loot_scale() -> float:
 	return Biomes.DIFFICULTIES[difficulty].loot if active else 1.0
@@ -119,11 +136,11 @@ func echo_level() -> int:
 
 func objective() -> String:
 	if not active:
-		return "Cruza el Portal del Velo para empezar una incursión"
+		return "Tu hogar en el Velo" if (get_parent() as Arena).map.map_id == &"island" else "Cruza el Portal del Velo"
 	if won:
 		return "¡%s ha caído! Vuelve por el portal" % biome.boss_name.get_slice(",", 0)
 	if is_instance_valid(boss) and boss.is_alive():
-		return ("Derrota a %s" % biome.boss_name.get_slice(",", 0)).replace("a Coloso", "al Coloso")
+		return ("Derrota a %s" % biome.boss_name.get_slice(",", 0)).replace("a Coloso", "al Coloso").replace("a Leviatán", "al Leviatán")
 	if channeling != &"":
 		return "Defiende el %s: oleada %d de 3" % [biome.monoliths[channeling].name, wave]
 	if gate_open:
@@ -142,9 +159,11 @@ func _physics_process(delta: float) -> void:
 	if players.is_empty():
 		return
 	_check_fallen(players, delta)
+	if nodes.is_empty() and NavGrid.of(self).is_ready():
+		_place_nodes()
 	if won or not spawning:
 		return
-	var rate := WeatherManager.ether_echo_rate() * (2.0 if is_instance_valid(boss) and boss.phase == 3 else 1.0)
+	var rate := WeatherManager.ether_echo_rate() * (2.0 if has_mod(&"echo") else 1.0) * (2.0 if is_instance_valid(boss) and boss.phase == 3 else 1.0)
 	echo = minf(100.0, echo + ECHO_PER_SECOND * rate * delta)
 	EnemySpawner.of(self).echo_level = echo_level()
 	EnemySpawner.of(self).difficulty = difficulty
@@ -158,6 +177,33 @@ func _physics_process(delta: float) -> void:
 	_sync_left -= delta
 	if _sync_left <= 0.0:
 		_send()
+
+
+## Cerca de los grupos y de los cofres, nunca en mitad del camino.
+func _place_nodes() -> void:
+	var nav := NavGrid.of(self)
+	var spots: Array = biome.camps.map(func(camp: Array) -> Vector2: return camp[0])
+	spots.append_array(biome.chests)
+	spots.shuffle()
+	var kinds: Array = [biome.gather, biome.gather, biome.gather, &"wood", &"ore", &"fiber"]
+	for i in kinds.size():
+		var center: Vector2 = spots[i % spots.size()]
+		var best := nav.random_open(center, 40.0, 110.0)
+		for tries in 6:
+			var at := nav.random_open(center, 40.0, 110.0)
+			if GameMap.hazard_at(self, at) == &"" and nodes.all(func(other: Array) -> bool: return at.distance_to(Vector2(other[0], other[1])) > 60.0):
+				best = at
+				break
+		nodes.append([best.x, best.y, String(kinds[i])])
+	_send()
+
+
+func _build_nodes() -> void:
+	if _nodes_built or nodes.is_empty():
+		return
+	_nodes_built = true
+	for entry: Array in nodes:
+		add_child(HarvestNode.create(StringName(entry[2]), Vector2(entry[0], entry[1])))
 
 
 func _wake_camps(players: Array[Node]) -> void:
@@ -316,7 +362,7 @@ func _check_fallen(players: Array[Node], delta: float) -> void:
 # ====================================================================================================
 
 func _state() -> Dictionary:
-	return { "echo": echo, "purified": purified, "channel": channeling, "wave": wave, "gate": gate_open, "won": won,
+	return { "echo": echo, "purified": purified, "channel": channeling, "wave": wave, "gate": gate_open, "won": won, "nodes": nodes,
 			"boss": String(boss.name) if is_instance_valid(boss) else "" }
 
 
@@ -342,6 +388,9 @@ func _sync(state: Dictionary) -> void:
 			for node in get_tree().get_nodes_in_group(&"enemies"):
 				if node.name == state.boss:
 					boss = node as Boss
+	if active and state.get("nodes") is Array and not _nodes_built:
+		nodes = state.nodes
+		_build_nodes()
 	if state.gate:
 		open_gate()
 	for node in _monolith_nodes:
@@ -468,6 +517,10 @@ func _victory_fx() -> void:
 	SaveManager.profile.cleared[biome_id] = maxi(SaveManager.profile.cleared.get(biome_id, 0), difficulty + 1)
 	SaveManager.profile.track(&"boss")
 	RunTally.finish(true)
+	if is_rift():
+		RunTally.record = SaveManager.profile.record_rift(difficulty, RunTally.seconds)
+		RunTally.rift = true
+		SaveManager.profile.track(&"rift")
 	finished.emit(true)
 	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
 		if player.life_state == PlayerController.LifeState.ALIVE:

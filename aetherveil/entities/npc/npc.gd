@@ -3,11 +3,19 @@ extends Interactable
 ## Habitante del hub: respira, mira a quien se acerca y ofrece un servicio.
 
 @export var display_name: String = ""
+## Oficio, bajo el nombre, e icono que flota encima.
+@export var title: String = ""
+@export var icon: StringName = &""
 @export var race_id: StringName = &"mycelid"
 ## Clip de reposo: &"idle", &"sit"...
 @export var pose: StringName = &"idle"
 
 var _greeted: bool = false
+var _fidget: float = 5.0
+## Gestos de cada oficio mientras nadie le habla.
+const HABITS: Dictionary[StringName, Array] = {
+	&"forge": [&"use", &"use", &"shout"], &"tavern": [&"use", &"drink"], &"bazaar": [&"use", &"spin"], &"contracts": [&"use", &"pickup"], &"training": [&"shout", &"spin"], &"travel": [&"use", &"drink"],
+}
 
 @onready var visual: CharacterVisual = $Visual
 
@@ -16,10 +24,24 @@ func _ready() -> void:
 	super()
 	visual.set_body_sheet(RaceDB.get_race(race_id).sheet)
 	visual.set_state(pose)
-	prompt = display_name
+	prompt = "Hablar con %s" % display_name
+	var plate := NpcPlate.new()
+	plate.title = display_name
+	plate.role = title
+	plate.icon = icon
+	add_child(plate)
+	_fidget = randf_range(3.0, 9.0)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_fidget -= delta
+	if _fidget <= 0.0:
+		_fidget = randf_range(4.0, 10.0)
+		var habit: StringName = HABITS.get(service, [&"use"]).pick_random()
+		if not _greeted and visual.CLIPS.has(habit):
+			visual.play_action(habit)
+			if service == &"forge":
+				Fx.debris(self, global_position + Vector2(8, -12), &"spark", 6, Vector2.RIGHT, 0.7, 10.0)
 	var player := PlayerController.local(self)
 	var near := player != null and player.global_position.distance_to(global_position) < 80.0
 	visual.facing = global_position.direction_to(player.global_position) if near else Vector2.DOWN

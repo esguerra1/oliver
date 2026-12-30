@@ -16,9 +16,24 @@ const INFO: Dictionary[StringName, Dictionary] = {
 	FRAGMENTS: { "name": "Fragmentos cromáticos", "icon": &"fragments", "color": Color("#f4d6ff") },
 }
 
+## Lo que se recoge en incursiones (madera, mineral, fibra) y lo que da la huerta. Se gastan como las monedas.
+const MATERIALS: Dictionary[StringName, Dictionary] = {
+	&"wood": { "name": "Madera de Éter", "icon": &"mat_wood", "color": Color("#d0a578") },
+	&"ore": { "name": "Mineral de Ceniza", "icon": &"mat_ore", "color": Color("#ff9a5e") },
+	&"fiber": { "name": "Fibra de Espora", "icon": &"mat_fiber", "color": Color("#f29bc8") },
+	&"wheat": { "name": "Trigo de Éter", "icon": &"crop_wheat", "color": Color("#ffd98a") },
+	&"salt": { "name": "Hierba de Sal", "icon": &"crop_salt", "color": Color("#bff6ff") },
+	&"glow": { "name": "Hongo Luminoso", "icon": &"crop_glow", "color": Color("#8ff5e4") },
+}
+
+
+## Nombre, icono y color de una moneda o un material.
+func info(id: StringName) -> Dictionary:
+	return INFO[id] if INFO.has(id) else MATERIALS[id]
+
 
 func amount(id: StringName) -> int:
-	return SaveManager.profile.currencies[id]
+	return SaveManager.profile.materials.get(id, 0) if MATERIALS.has(id) else SaveManager.profile.currencies[id]
 
 
 func add(id: StringName, value: int) -> void:
@@ -41,7 +56,10 @@ func spend(cost: Dictionary) -> bool:
 	if not can_afford(cost):
 		return false
 	for id: StringName in cost:
-		if int(cost[id]) > 0:
+		if int(cost[id]) > 0 and MATERIALS.has(id):
+			SaveManager.profile.materials[id] -= int(cost[id])
+			SaveManager.profile.changed.emit()
+		elif int(cost[id]) > 0:
 			SaveManager.profile.currencies[id] -= int(cost[id])
 			currency_changed.emit(id, amount(id), -int(cost[id]))
 	SaveManager.mark_dirty()

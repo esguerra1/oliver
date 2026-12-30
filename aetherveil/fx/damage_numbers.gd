@@ -4,6 +4,7 @@ extends RefCounted
 
 const DPS_WINDOW: float = 5.0
 
+static var best_dps: float = 0.0
 static var _log: Array[Vector2] = [] # (segundo, daño)
 
 
@@ -12,6 +13,8 @@ static func show_on(target: Node2D, height: float, amount: float, crit: bool, el
 	var text := str(maxi(1, roundi(amount)))
 	var at := target.global_position - Vector2(0, height)
 	if element == &"reaction":
+		if mine:
+			SaveManager.profile.track(&"reaction")
 		FloatingText.spawn(target, at - Vector2(0, 8), "* %s *" % text, FloatingText.Style.REACTION, Color("#d884ff") if not crit else Color("#ffd93d"))
 	elif crit:
 		FloatingText.spawn(target, at, text + "!", FloatingText.Style.CRIT)
@@ -42,4 +45,10 @@ static func dps() -> float:
 	var total := 0.0
 	for entry in _log:
 		total += entry.y
+	best_dps = maxf(best_dps, total / DPS_WINDOW)
 	return total / DPS_WINDOW
+
+
+static func reset_dps() -> void:
+	_log.clear()
+	best_dps = 0.0

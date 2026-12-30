@@ -32,6 +32,7 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     lava='#c22a18 #f25a1e #ffa536 #ffeb94 #74161a', charred='#1d1620 #30242b #4a3636 #70524a #120d16', obsid='#2a1b4a #45307a #7a5cc0 #d6c2ff #180f30', brass='#6a3b22 #a4642d #d99a45 #ffdf8c #42231c',
     sandst='#8f5f3a #bb8a50 #dfb673 #f7dfa4 #5f3d2a', darksand='#6d4430 #935f3c #bb8550 #dcae72 #472c24', dune='#a8743f #cf9d57 #ecc57e #fbe6b0 #7d5133', cactus='#2a5a3e #3f8050 #62a860 #a5d57c #1b3d34',
     palm='#2f6a3a #4c9444 #7fc058 #c3e682 #1f4632', bone='#a08a72 #cbb798 #ebdcc0 #fffaec #6f5c50', gold='#8a5a1c #c98f2c #f3c64e #fff1a8 #573716', rug='#7a2440 #b23a50 #e0685c #f7ab84 #4c1833',
+    plank='#5a3a34 #82584a #a87a5a #d0a578 #3e2830', tile='#5a2a52 #8a4468 #b8667a #e39a94 #3c1c40', soil='#3a2630 #55383a #74504a #967060 #281a26',
     sea='#1d5a68 #2f8088 #57aca4 #a2dccb #123e50', darksea='#163c50 #225a68 #3a7f86 #6fb0a8 #0f2a3c', kelp='#2a6a3c #4f9a48 #8cc65c #d0ea90 #1b4a34', shell='#b06a86 #dc98a6 #f6c8c4 #fff0e6 #7c4668', pearl='#7fb4d6 #bfe2f2 #f2fcff #ffffff #5a86b4',
     grass='#1d5150 #2b6f62 #429078 #7fc096 #173e44').items()})
 F.NAMES[:] = list(F.MAT)
@@ -47,11 +48,12 @@ class Scene:
     def __init__(self, size, foot=None, seed=1):
         F.FOOT = foot if foot is not None else size - 14
         self.foot, self.R, self.rng = F.FOOT, F.Raster(size), random.Random(seed)
+        self.lift = 0                                                         # sube lo que va delante de un sillar (z alta) hasta su sitio
 
     def ball(self, x, y, z, r, mat, part=1, bias=0., dark=0., keep=None):
         r = r if isinstance(r, (tuple, list)) else (r, r, r)
         mat = SWAP.get(mat, mat) if isinstance(mat, str) else tuple(SWAP.get(m, m) if isinstance(m, str) else m for m in mat)
-        self.R.ell((x, y / F.COS, z), r, Y0, part, mat, bias, keep=keep, dark=dark)
+        self.R.ell((x, (y + self.lift) / F.COS, z), r, Y0, part, mat, bias, keep=keep, dark=dark)
 
     def rod(self, a, b, ra, rb, mat, part=1, bias=0., n=16, dark=0.):
         for i in range(n + 1):
@@ -669,8 +671,324 @@ def dry_bush():
 ASH = dict(stone='basalt', darkstone='darkbasalt', mossy='ash')
 SAND = dict(stone='sandst', darkstone='darksand', mossy='dune')
 ROCK_A, ROCK_B = ((0, 0, 16, 20), (15, 6, 8, 9)), ((0, 0, 9, 10),)
+def roof(s, cx, y0, y1, wide, mat, part=30, ridge=.62, over=5):
+    """Tejado a dos aguas pintado como los sillares: hileras de teja solapadas que se estrechan hasta la cumbrera."""
+    R = s.R
+    mid, m, gold = R.n // 2 + cx, F.NAMES.index(SWAP.get(mat, mat)), F.NAMES.index('gold')
+    top, bottom = int(s.foot - y1), int(s.foot - y0)
+    for Y in range(top, bottom + 3):
+        u = (bottom + 3 - Y) / (bottom + 3 - top)
+        half = (wide + over) * (1 - u * (1 - ridge))
+        line, inside = divmod(bottom + 2 - Y, 5)
+        for X in range(int(mid - half), int(mid + half) + 1):
+            if not 0 <= X < R.n:
+                continue
+            k = (X + (4 if line % 2 else 0)) % 8
+            if Y >= bottom + 1 and k in (0, 7):                              # borde de tejas redondeadas
+                continue
+            tone = .55 - .5 * (X - mid + half) / (2 * half) + .25 * (inside >= 3) - .5 * (inside == 0) - .35 * (k == 0) + .12 * ((X // 8 * 7 + line * 5) % 3)
+            R.z[Y, X], R.part[Y, X], R.mat[Y, X], R.tone[Y, X] = 60, part, m, tone
+        for X in (int(mid - half), int(mid + half)):
+            R.tone[Y, X] = .8 if X < mid else -.2
+    for Y in range(top - 3, top + 2):                                         # cumbrera
+        for X in range(int(mid - wide * ridge - 4), int(mid + wide * ridge + 5)):
+            R.z[Y, X], R.part[Y, X], R.mat[Y, X], R.tone[Y, X] = 61, part + 1, gold if abs(X - mid) < 4 else m, .9 if Y < top - 1 else .2
+
+
+def cabin(level):
+    """Cabaña del Nexo: de choza de madera a casa de dos plantas con torre de éter."""
+    def f():
+        s = Scene(230)
+        wide, tall = (30, 26) if level == 1 else (42, 30) if level == 2 else (48, 34)
+        block(s, -wide, wide, 0, 6, 26, 'stone', 1, 3)
+        block(s, -wide + 2, wide - 2, 6, 6 + tall, 24, 'plank', 2, 5)
+        for x in range(-wide + 2, wide - 1, 11):                                       # vigas
+            block(s, x, x + 3, 6, 6 + tall, 4, 'trunk', 3, x)
+        block(s, -7, 8, 6, 26, 2, 'trunk', 4)
+        block(s, -5, 6, 6, 24, 2, 'charred', 5)
+        for x in ((-wide // 2 - 6, wide // 2 + 2) if level > 1 else (14,)):            # ventanas con luz
+            block(s, x - 2, x + 8, 15, 26, 2, 'trunk', 6)
+            block(s, x, x + 6, 17, 24, 2, 'warm', 7)
+        roof(s, 0, 4 + tall, 4 + tall + (24, 28, 30)[level - 1], wide, 'tile')
+        if level > 1:                                                                  # chimenea y farol
+            block(s, wide - 20, wide - 11, 46, 74, 8, 'stone', 60, 2)
+            s.ball(13, 30, 16, 3.4, 'warm', 61, 2)
+        if level > 2:                                                                  # torre con cristal
+            block(s, -62, -36, 0, 74, 18, 'stone', 40, 9)
+            block(s, -54, -44, 44, 58, 2, 'glow', 41)
+            roof2 = [(74 + i * 4, 17 - i * 2.2) for i in range(8)]
+            for y, r in roof2:
+                s.ball(-49, y, 2, (r, 3.4, r * .8), 'tile', 42 + int(y) % 2)
+            s.rod((-49, 104, 2), (-49, 122, 2), 4.4, 1.2, 'glow', 50, 1.5)
+            block(s, 44, 66, 0, 24, 18, 'plank', 20, 4)
+            roof(s, 56, 22, 38, 13, 'tile', 35, .8, 3)
+        for x in (-wide - 6, wide + 5):
+            s.crown((x, 5, 12), (9, 6, 6), 'leaf', 3.4, 34, part=70 + int(x > 0), bright=.1)
+        return s.image()
+    return f
+
+
+def mill():
+    """Molino de Éter, sin aspas: las pone y las gira HomePlot."""
+    s = Scene(170)
+    for i in range(27):
+        u = i / 26
+        s.ball(0, 2 + u * 62, 0, (24 - 9 * u, 4, 20 - 8 * u), ('stone' if i < 6 else 'bone', lambda p, q, r: np.abs(np.sin(p * 9)) < .14, 'trunk'), 1 + i // 5 % 2, .05 * (i % 2))
+    for i in range(8):
+        s.ball(0, 66 + i * 3.2, 0, (19 - i * 2.2, 3.4, 16 - i * 2), 'tile', 20 + i % 2)
+    block(s, -6, 7, 0, 20, 20, 'trunk', 30)
+    block(s, -4, 5, 0, 18, 20, 'charred', 31)
+    s.ball(0, 62, 18, 4.6, 'gold', 40, 1)
+    for x in (-30, 31):
+        s.ball(x, 5, 6, (7, 7, 6), 'cloth', 50, .3)
+        s.ball(x, 12, 6, (3, 2, 3), 'warm', 51, .5)
+    return s.image()
+
+
+def bed():
+    """Bancal: marco de tablas y surcos de tierra, visto desde arriba."""
+    s = Scene(76)
+    R = s.R
+    cx, foot, plank, soil = R.n // 2, int(s.foot), F.NAMES.index('plank'), F.NAMES.index('soil')
+    for Y in range(foot - 26, foot + 5):
+        for X in range(cx - 25, cx + 25):
+            rim = X < cx - 22 or X >= cx + 22 or Y < foot - 23 or Y >= foot - 1
+            wave = math.sin((Y + .8 * math.sin(X * .7)) * 1.05)
+            tone = (.9 if Y < foot - 23 or Y == foot - 1 or X == cx - 25 else .1 if Y > foot else .45) if rim else .15 + .5 * wave + (.3 if (X * 7 + Y * 13) % 29 == 0 else 0)
+            R.z[Y, X], R.part[Y, X], R.mat[Y, X], R.tone[Y, X] = 50, 1 if rim else 2, plank if rim else soil, tone
+    return s.image()
+
+
+def crop(kind, stage):
+    """Cultivos: brote, a medias y listo."""
+    def f():
+        s = Scene(70, seed=stage)
+        for i, (x, z) in enumerate(((-12, 2), (-4, 8), (4, 0), (12, 7), (-8, 12), (7, 13))):
+            if kind == 'wheat':
+                h = (4, 13, 21)[stage]
+                s.rod((x, 0, z), (x + 1, h, z), 1.3, 1.1, 'grass' if stage < 2 else 'gold', 10 + i, n=22)
+                if stage:
+                    for k in range(2 + stage * 2):
+                        s.ball(x + 1 + (1.8 if k % 2 else -1.4), h - 3 + k * 1.7, z, (1.7, 1.8, 1.4), 'glow' if stage == 2 and k > 3 else 'warm', 20 + i, .5)
+            elif kind == 'glow':
+                h = (2, 6, 10)[stage]
+                s.rod((x, 0, z), (x, h, z), 1.4, 1.2, 'stem', 10 + i, n=12)
+                s.ball(x, h + 1.4, z, ((2.2, 1.8, 2), (4, 3, 3.6), (5.6, 4, 5))[stage], 'glow' if stage == 2 else 'cap', 20 + i, 1.2 * (stage == 2))
+            else:
+                h = (3, 8, 13)[stage]
+                for k in (-1, 0, 1):
+                    s.rod((x, 0, z), (x + k * h * .38, h - abs(k) * 2, z), 1.2, .6, 'frostleaf', 10 + i, .3, n=7)
+                if stage == 2:
+                    s.ball(x, h + 1, z, 2.1, 'pearl', 20 + i, 2)
+        return s.image()
+    return f
+
+
+def node_wood():
+    """Tronco de éter caído: la savia brilla."""
+    s = Scene(86)
+    s.rod((-22, 8, -2), (20, 8, 4), 8.6, 7.4, 'trunk', 1, n=22)
+    for x in (-12, 2, 13):
+        s.rod((x, 13, 4), (x + 5, 11, 8), 1.6, 1.0, 'glow', 5, 1.6, n=8)
+    s.ball(21, 8, 6, (3, 6.4, 6), ('stem', lambda p, q, r: np.abs(np.sin(np.hypot(q, r) * 8)) < .4, 'trunk'), 6, .6)
+    s.rod((-6, 14, 0), (-11, 25, -2), 2.6, 1.4, 'trunk', 7, n=8)
+    s.crown((-12, 26, -2), (7, 5, 5), 'leaf2', 3, 26, part=8, bright=.15)
+    return s.image()
+
+
+def node_ore():
+    s = Scene(80)
+    for x, y, z, r in ((0, 9, 0, 14), (-13, 5, 6, 8), (13, 6, 5, 9)):
+        s.ball(x, y, z, (r, r * .85, r * .8), 'basalt', 1 + (x > 0))
+    for x, y, z, tx, ty in ((-3, 17, 8, -7, 27), (5, 16, 9, 9, 28), (0, 12, 13, 1, 20), (13, 11, 10, 18, 18), (-13, 9, 11, -17, 16)):
+        s.rod((x, y, z), (tx, ty, z), 3.2, .8, 'lava', 10 + x % 5, .8, n=8)
+    return s.image()
+
+
+def node_fiber():
+    s = Scene(80)
+    s.rod((0, 1, 0), (2, 20, 0), 4.4, 3.4, 'stem', 1)
+    s.ball(2, 25, 0, (17, 9, 13), 'cap', 2, .2, keep=lambda p, q, r: q > -.35)
+    for i in range(9):                                                                 # fibras que cuelgan
+        x = -12 + i * 3.4
+        s.rod((x, 21, 7), (x + 1.5 * math.sin(i * 2), 5 + 4 * (i % 3), 8), 1.0, .7, 'glow' if i % 3 == 0 else 'cloth', 10 + i, .8, n=9)
+    for x, z in ((-13, 5), (14, 6)):
+        s.ball(x, 4, z, (5, 4, 4), 'cap', 30, .3)
+    return s.image()
+
+
+def fence():
+    s = Scene(64)
+    for x in (-18, 0, 18):
+        s.rod((x, 0, 0), (x, 15, 0), 2.4, 2.2, 'plank', 2, .2)
+        s.ball(x, 16, 0, 2.6, 'plank', 3, .5)
+    for y in (6, 11):
+        s.rod((-23, y, 1), (23, y, 1), 1.6, 1.6, 'plank', 1)
+    return s.image()
+
+
+def alembic():
+    """Alambique: retorta de cristal sobre un hornillo."""
+    s = Scene(110)
+    block(s, -24, 24, 0, 14, 16, 'plank', 1, 4)
+    s.ball(-9, 26, 4, (9.5, 9.5, 8), 'glow', 3, .6)
+    s.rod((-9, 34, 4), (-9, 42, 4), 3.2, 2.6, 'glow', 3, .6)
+    s.rod((-9, 42, 4), (13, 31, 4), 2.4, 1.6, 'brass', 4, .4)
+    s.ball(14, 22, 4, (6, 7, 5.4), 'aether', 5, .7)
+    s.rod((14, 28, 4), (14, 33, 4), 2.2, 2.6, 'brass', 6, .4)
+    s.ball(-9, 16, 8, (6, 3, 4), 'lava', 7, 1.2)
+    for x in (2, 21):
+        s.ball(x, 17, 8, (2.6, 3.6, 2.4), 'coral', 8, .5)
+    return s.image()
+
+
+def sign():
+    """Cartel de parcela libre."""
+    s = Scene(70)
+    s.rod((0, 0, 0), (0, 20, 0), 2.6, 2.4, 'trunk', 1)
+    block(s, -17, 17, 14, 31, 3, 'plank', 2, 6)
+    s.ball(0, 23, 6, 4.4, 'gold', 5, 1)
+    return s.image()
+
+
+# ---------------------------------------------------------------- muebles de la cabaña
+def home_bed():
+    s = Scene(90)
+    block(s, -17, 17, 0, 10, 4, 'plank', 1, 2)
+    block(s, -17, 17, 24, 44, 5, 'plank', 2, 4)
+    block(s, -15, 15, 6, 11, 40, 'aether', 3, 1)
+    block(s, -13, 13, 27, 33, 16, 'pearl', 4)
+    s.lift = 27
+    for x in (-16, 16):
+        s.ball(x, 46, 62, 3.4, 'gold', 5, 1)
+    return s.image()
+
+
+def fireplace():
+    """Chimenea de piedra con fuego encendido."""
+    s = Scene(110)
+    block(s, -26, 26, 0, 44, 16, 'stone', 1, 3)
+    block(s, -30, 30, 42, 48, 20, 'plank', 2, 1)
+    block(s, -15, 15, 0, 27, 0, 'charred', 3)
+    s.lift = 29
+    for x in (-8, 2, 9):
+        s.rod((x - 5, 3, 64), (x + 5, 5, 64), 2.4, 2.2, 'trunk', 4, .2, n=8)
+    for x, h in ((-8, 13), (-2, 20), (5, 16), (10, 10)):
+        s.rod((x, 5, 66), (x + 1, 5 + h, 66), 3.8, .8, 'lava', 5, 1.4, n=10)
+    s.rod((-18, 53, 62), (-18, 60, 62), 2.6, 2, 'glow', 6, 1, n=5)
+    s.ball(16, 55, 62, (5, 4, 4), 'mossy', 7, .3)
+    return s.image()
+
+
+def bookshelf():
+    s = Scene(100)
+    block(s, -20, 20, 0, 50, 10, 'plank', 1, 6)
+    rng = random.Random(4)
+    for y in (5, 20, 35):
+        block(s, -17, 17, y, y + 12, 0, 'charred', 2)
+        x = -16
+        while x < 14:
+            w = rng.choice((3, 3, 4))
+            block(s, x, x + w, y, y + rng.randrange(7, 12), 0, rng.choice(('coral', 'aether', 'glow', 'warm', 'cloth', 'mossy')), 3 + x % 5)
+            x += w + (rng.random() < .2) * 3
+    return s.image()
+
+
+def coffer():
+    """Cofre personal, ancho y con herrajes."""
+    s = Scene(72)
+    block(s, -18, 18, 0, 14, 0, 'plank', 1, 3)
+    block(s, -19, 19, 13, 21, 18, 'tile', 2, 5)
+    for x in (-13, 9):
+        block(s, x, x + 4, 0, 22, 18, 'gold', 3)
+    block(s, -3, 4, 9, 16, 0, 'gold', 4)
+    return s.image()
+
+
+def plant():
+    s = Scene(72)
+    block(s, -8, 8, 0, 10, 8, 'tile', 1, 2)
+    s.lift = 27
+    s.crown((0, 20, 60), (11, 9, 9), 'leaf2', 4, 40, part=2, bright=.15)
+    return s.image()
+
+
+def stand():
+    """Peana del maniquí."""
+    s = Scene(60)
+    s.ball(0, 3, 0, (17, 5, 12), 'stone', 1)
+    s.ball(0, 7, 0, (14, 3, 10), 'aether', 2, .3)
+    return s.image()
+
+
+def trophy(kind):
+    """Recuerdo de un jefe vencido sobre su pedestal."""
+    def f():
+        s = Scene(80)
+        block(s, -10, 10, 0, 14, 12, 'stone', 1, 2)
+        block(s, -5, 5, 5, 9, 0, 'gold', 2)
+        z, s.lift = 60, 25
+        if kind == 'grove':
+            s.crown((0, 27, z), (9, 8, 8), 'mossy', 4, 30, part=3, bright=.1)
+            for x in (-4, 4):
+                s.ball(x, 27, z + 12, 2, 'glow', 4, 2)
+        elif kind == 'cinder':
+            for x in (-1, 1):
+                s.rod((x * 5, 26, z), (x * 13, 38, z), 3.6, 1, 'obsid', 3, .4)
+            s.ball(0, 25, z, (8, 8, 7), 'basalt', 4)
+            for x in (-3, 3):
+                s.ball(x, 26, z + 9, 1.9, 'lava', 5, 2)
+        elif kind == 'dunes':
+            for i in range(9):
+                t = i / 8 * 5.6
+                s.ball(math.cos(t) * 7, 27 + math.sin(t) * 7, z, 4.4 - i * .28, 'gold' if i % 2 else 'bone', 3 + i % 2, .3)
+        else:
+            s.rod((0, 18, z), (0, 40, z), 3, 1.4, 'pearl', 3, .3)
+            for x in (-1, 1):
+                s.rod((0, 24, z), (x * 10, 35, z), 2.6, 1, 'glow', 4, .5)
+            s.ball(0, 23, z, (6, 4, 5), 'sea', 5, .4)
+        return s.image()
+    return f
+
+
+def boat():
+    """Barca voladora de Bram: casco de madera y vela de éter."""
+    s = Scene(190)
+    for i in range(41):
+        u = i / 40 * 2 - 1
+        dip = 11 * (1 - u * u)
+        for k in range(4):
+            s.ball(u * 54, 26 - dip + k * 3.4 + 5 * abs(u) ** 3, 8 - k * 3, (4.6, 2.8, 9 * math.sqrt(1.02 - u * u)), 'plank' if k % 2 else 'trunk', 1 + k)
+    s.rod((0, 28, 0), (0, 108, 0), 3.2, 2.4, 'trunk', 20, n=40)
+    for i in range(24):
+        v = i / 23
+        s.rod((3, 44 + v * 56, 2), (3 + 40 * (1 - v) ** .8 + 3, 44 + v * 52, 4 + 7 * math.sin(v * 3)), 2.2, 2.0, 'aether' if i % 6 else 'glow', 21, .3, n=12)
+    s.ball(0, 111, 0, 4, 'glow', 22, 2)
+    s.rod((54, 34, 0), (66, 46, 0), 3.4, 1.6, 'gold', 23, .5)
+    s.ball(-46, 40, 4, 4, 'warm', 24, 2)
+    return s.image()
+
+
+def nexus_heart():
+    """Centro de la plaza: cristal del Nexo sobre una fuente de raíces."""
+    s = Scene(150)
+    s.ball(0, 4, 0, (38, 8, 30), 'stone', 1)
+    s.ball(0, 9, 2, (31, 5, 23), 'glow', 2, .8)
+    for i in range(7):
+        t = i / 7 * 6.283 + .3
+        s.rod((math.cos(t) * 30, 4, math.sin(t) * 22), (math.cos(t) * 8, 36, math.sin(t) * 6), 5, 2.4, 'trunk', 3, n=18)
+    for (x, y, tx, ty, r) in ((0, 34, 0, 88, 9), (-7, 34, -17, 66, 5), (8, 34, 18, 60, 5)):
+        for k in range(26):
+            u = k / 25
+            s.ball(x + (tx - x) * u, y + (ty - y) * u, 6, r * (1 - abs(u - .35) * 1.15) + .8, 'aether', 10 + (x > 0) + 2 * (x < 0), .7)
+    return s.image()
+
+
 SEA = dict(stone='sea', darkstone='darksea', mossy='kelp', basalt='sea')
 PROPS = dict(
+    home_bed=home_bed, fireplace=fireplace, bookshelf=bookshelf, coffer=coffer, plant=plant, stand=stand, **{'trophy_' + k: trophy(k) for k in ('grove', 'cinder', 'dunes', 'sunken')},
+    cabin_1=cabin(1), cabin_2=cabin(2), cabin_3=cabin(3), mill=mill, bed=bed, fence=fence, alembic=alembic, sign=sign, boat=boat, nexus_heart=nexus_heart, node_wood=node_wood, node_ore=node_ore, node_fiber=node_fiber,
+    **{'crop_%s_%d' % (k, i): crop(k, i) for k in ('wheat', 'glow', 'salt') for i in range(3)},
     coral_red=coral_fan('coral', 3), coral_gold=coral_fan('warm', 8, 26), coral_violet=coral_fan('aether', 12, 34), brain_coral=brain_coral('shell', 1), kelp=kelp(4), kelp_b=kelp(9), pearl_lamp=pearl_lamp, great_shell=great_shell,
     rock_sea=dressed(rock(ROCK_A, 72, 2), **SEA), rock_sea_b=dressed(rock(ROCK_B, 44, 5), **SEA), rock_sea_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **SEA),
     pillar_sea=dressed(pillar(56, False), **SEA), pillar_sea_broken=dressed(pillar(30, True), **SEA), wall_sea=dressed(wall_piece, **SEA), monolith_tide=dressed(monolith('glow'), **SEA), monolith_pearl=dressed(monolith('pearl'), **SEA),

@@ -7,6 +7,9 @@ extends Node
 ## - Los modificadores de juego cambian al instante con el clima; el resto del juego los consulta
 ##   (speed_multiplier(), healing_multiplier()...) o escucha weather_changed.
 
+## Este jugador está bajo techo: ni lluvia ni niebla en su pantalla.
+var indoors: bool = false
+
 signal weather_changed(new_weather: WeatherType)
 
 enum WeatherType { CLEAR, RAIN, SNOW, SPORE_FOG, STORM, SANDSTORM, ASHFALL }

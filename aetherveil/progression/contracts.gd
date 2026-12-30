@@ -10,11 +10,16 @@ const DAILY: Array[Dictionary] = [
 	{ "goal": &"purify", "text": "Purifica %d monolitos", "count": 2, "amber": 150, "fragments": 8 },
 	{ "goal": &"crit", "text": "Asesta %d golpes críticos", "count": 60, "amber": 110, "fragments": 5 },
 	{ "goal": &"reaction", "text": "Provoca %d reacciones elementales", "count": 5, "amber": 150, "fragments": 8 },
+	{ "goal": &"gather", "text": "Recoge %d materiales en las incursiones", "count": 12, "amber": 110, "fragments": 6 },
+	{ "goal": &"perfect", "text": "Haz %d esquivas perfectas", "count": 8, "amber": 130, "fragments": 7 },
+	{ "goal": &"elite", "text": "Vence a %d élites", "count": 4, "amber": 140, "fragments": 7 },
 	{ "goal": &"upgrade", "text": "Mejora equipo %d veces en la Forja", "count": 2, "amber": 90, "fragments": 5 },
 ]
 const WEEKLY: Array[Dictionary] = [
 	{ "goal": &"boss", "text": "Derriba a %d jefes de incursión", "count": 3, "amber": 500, "fragments": 40 },
 	{ "goal": &"kill", "text": "Derrota a %d enemigos esta semana", "count": 180, "amber": 450, "fragments": 35 },
+	{ "goal": &"rift", "text": "Cierra %d Grietas Fracturadas", "count": 3, "amber": 600, "fragments": 45 },
+	{ "goal": &"gather", "text": "Recoge %d materiales esta semana", "count": 70, "amber": 450, "fragments": 35 },
 ]
 
 

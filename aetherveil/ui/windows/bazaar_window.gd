@@ -44,6 +44,8 @@ func refresh() -> void:
 			_picked = {}
 		refresh()))
 	_tabs.add_child(UiKit.label("  Género nuevo en %d h %02d min" % [left / 3600, left / 60 % 60], UiKit.DIM))
+	_tabs.add_child(UiKit.space())
+	_tabs.add_child(UiKit.button("Equipo y pociones", func() -> void: service_wanted.emit(&"shop")))
 	if _page == 0:
 		_show_today()
 	else:

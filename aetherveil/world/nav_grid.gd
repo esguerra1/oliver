@@ -8,6 +8,8 @@ const BODY: float = 9.0
 
 var _grid: AStarGrid2D
 var _space: PhysicsDirectSpaceState2D
+## Habitaciones fuera del terreno (el interior de la cabaña): también son sitio bueno.
+var rooms: Array[Rect2] = []
 var _inside: Dictionary[Vector2i, bool] = {}
 
 
@@ -60,7 +62,7 @@ func _flood(home: Vector2) -> void:
 
 ## ¿Está dentro de la zona jugable, o pegado a ella? Con margen: rincones y puertas estrechas no cuentan como fuera.
 func is_inside(at: Vector2) -> bool:
-	if _inside.is_empty():
+	if _inside.is_empty() or rooms.any(func(room: Rect2) -> bool: return room.has_point(at)):
 		return true
 	var cell := Vector2i((at / CELL).floor())
 	for y in range(-2, 3):
@@ -73,6 +75,7 @@ func is_inside(at: Vector2) -> bool:
 ## El mapa cambió: hasta el próximo build() no vale ningún camino.
 func clear() -> void:
 	_grid = null
+	rooms.clear()
 
 
 func is_ready() -> bool:

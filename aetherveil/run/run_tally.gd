@@ -11,6 +11,9 @@ static var dodges: int = 0
 static var seconds: float = 0.0
 ## "" en curso, "win" o "lose" al terminar y hasta que se enseña.
 static var result: String = ""
+## Era una Grieta Fracturada, y si se batió la marca.
+static var rift: bool = false
+static var record: bool = false
 
 
 static func reset() -> void:
@@ -21,6 +24,8 @@ static func reset() -> void:
 	falls = 0
 	dodges = 0
 	result = ""
+	rift = false
+	record = false
 
 
 static func finish(victory: bool) -> void:

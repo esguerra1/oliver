@@ -38,7 +38,7 @@ static func read_card(raw: Dictionary) -> Dictionary:
 		look[String(kind)] = String(Cosmetics.valid(kind, worn.get(String(kind), "")))
 	var pet := StringName(str(raw.get("p", "")))
 	return { "n": PlayerProfile.clean_name(str(raw.get("n", ""))), "r": String(RaceDB.get_race(StringName(str(raw.get("r", "")))).id), "l": clampi(int(raw.get("l", 1)), 1, PlayerProfile.MAX_LEVEL),
-			"p": String(pet) if PetDB.ALL.has(pet) else "", "pl": clampi(int(raw.get("pl", 1)), 1, PetDB.MAX_LEVEL), "w": weapons, "k": look }
+			"p": String(pet) if PetDB.ALL.has(pet) else "", "pl": clampi(int(raw.get("pl", 1)), 1, PetDB.MAX_LEVEL), "w": weapons, "k": look, "g": clampf(float(raw.get("g", 0.0)) if raw.get("g") is float or raw.get("g") is int else 0.0, 0.0, 36000.0) }
 
 
 static func card_of(player: PlayerController) -> Dictionary:

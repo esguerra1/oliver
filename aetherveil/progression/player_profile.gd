@@ -6,6 +6,8 @@ signal changed
 signal xp_changed(current: int, needed: int)
 signal leveled_up(level: int)
 signal contract_done(contract: Dictionary)
+## Encargo de la historia cumplido, a falta de cobrarlo.
+signal story_ready(step: Dictionary)
 
 const MAX_LEVEL: int = 30
 const BAG_SIZE: int = 30
@@ -28,6 +30,15 @@ var talents: Dictionary = {}
 var bag: Array[ItemInstance] = []
 var gear: Dictionary[StringName, ItemInstance] = {}
 var runes: Dictionary[StringName, int] = {}
+## Lo recogido en las incursiones y en la huerta (EconomyManager.MATERIALS).
+var materials: Dictionary[StringName, int] = {}
+var home: HomeState = HomeState.new()
+## Grietas Fracturadas: dificultad -> mejor tiempo en segundos, y cuántas se han cerrado.
+var rift_best: Dictionary[int, float] = {}
+var rifts_won: int = 0
+## Historia: capítulo en curso y su avance (véase Story).
+var chapter: int = 0
+var chapter_count: int = 0
 var consumables: Dictionary[StringName, int] = { &"potion": 3, &"ether": 1 }
 var currencies: Dictionary[StringName, int] = { &"ambar_savia": 60, &"lagrimas_eter": 0, &"fragmentos_cromaticos": 0 }
 ## clave de contrato -> progreso; -1 cuando ya se cobró.
@@ -52,9 +63,12 @@ var cleared: Dictionary[StringName, int] = {}
 var best_time: float = 0.0
 ## Bendiciones de la incursión en curso; no se guardan.
 var boons: Array[StringName] = []
+## Lo que cambia una Grieta en el propio jugador; tampoco se guarda.
+var trial: Dictionary = {}
 
 
 func _init() -> void:
+	home.changed.connect(func() -> void: changed.emit())
 	gear = {
 		&"weapon_1": ItemInstance.create(ItemDB.LINEAGE), &"weapon_2": ItemInstance.create(&"axe"),
 		&"chest": null, &"cape": null, &"nexus": null,
@@ -216,6 +230,7 @@ func total_stats() -> Dictionary:
 		Stats.add(total, { &"crit": PetDB.crit(pet_level(pet)) })
 	for id in boons:
 		Stats.add(total, Boons.ALL[id].stats)
+	Stats.add(total, trial)
 	return total
 
 
@@ -292,6 +307,7 @@ func feed_pet(id: StringName) -> bool:
 # --- Contratos --------------------------------------------------------------------------------------
 
 func track(goal: StringName, amount: int = 1) -> void:
+	_advance_story(goal, amount)
 	for contract in Contracts.current():
 		if contract.goal != goal:
 			continue
@@ -301,6 +317,39 @@ func track(goal: StringName, amount: int = 1) -> void:
 		contracts[contract.key] = mini(contract.count, before + amount)
 		if contracts[contract.key] >= contract.count:
 			contract_done.emit(contract)
+
+
+## Historia: un encargo tras otro. Los que miran un logro ya hecho se cumplen solos.
+func _advance_story(goal: StringName, amount: int) -> void:
+	var step := Story.current(self)
+	if step.is_empty() or step.goal != goal or chapter_count >= int(step.count):
+		return
+	chapter_count = mini(int(step.count), chapter_count + amount)
+	if chapter_count >= int(step.count):
+		story_ready.emit(step)
+	changed.emit()
+
+
+## Da por cerrado el capítulo; la recompensa la entrega Story.claim.
+func next_chapter() -> void:
+	chapter += 1
+	chapter_count = 0
+	changed.emit()
+
+
+func add_material(id: StringName, amount: int) -> void:
+	materials[id] = materials.get(id, 0) + amount
+	changed.emit()
+
+
+## Guarda la marca de una Grieta; devuelve true si es récord.
+func record_rift(level: int, seconds: float) -> bool:
+	rifts_won += 1
+	var record: bool = not rift_best.has(level) or seconds < rift_best[level]
+	if record:
+		rift_best[level] = seconds
+	changed.emit()
+	return record
 
 
 # --- Disco ------------------------------------------------------------------------------------------
@@ -314,6 +363,7 @@ func to_dict() -> Dictionary:
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
 		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "cleared": cleared, "best_time": best_time,
+		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "chapter": chapter, "chapter_count": chapter_count,
 	}
 
 
@@ -392,6 +442,17 @@ func load_dict(raw: Dictionary) -> void:
 	if runs_won > 0 and cleared.is_empty():
 		cleared[&"grove"] = 1 # partidas de cuando solo existía la Arboleda
 	best_time = maxf(0.0, float(raw.get("best_time", 0.0)))
+	materials.clear()
+	_load_counts(_dictionary(raw, "materials"), materials, EconomyManager.MATERIALS.keys())
+	home.load_dict(_dictionary(raw, "home"))
+	rift_best.clear()
+	var marks := _dictionary(raw, "rift_best")
+	for i in Biomes.DIFFICULTIES.size():
+		if float(marks.get(str(i), 0.0)) > 1.0:
+			rift_best[i] = float(marks[str(i)])
+	rifts_won = maxi(0, int(raw.get("rifts_won", 0)))
+	chapter = clampi(int(raw.get("chapter", 0)), 0, Story.STEPS.size())
+	chapter_count = maxi(0, int(raw.get("chapter_count", 0)))
 	changed.emit()
 
 

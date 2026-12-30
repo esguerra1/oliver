@@ -29,7 +29,7 @@ func _physics_process(delta: float) -> void:
 	_left -= delta
 	if _left > 0.0:
 		return
-	_left = randf_range(EVERY.x, EVERY.y) * (1.0 - 0.08 * _run.echo_level())
+	_left = randf_range(EVERY.x, EVERY.y) * (1.0 - 0.08 * _run.echo_level()) * (0.5 if _run.has_mod(&"unrest") else 1.0)
 	var players := get_tree().get_nodes_in_group(&"players").filter(func(player: PlayerController) -> bool: return player.life_state == PlayerController.LifeState.ALIVE)
 	if not players.is_empty():
 		play(_run.biome.get("event", &"bloom"), (players.pick_random() as Node2D).global_position)

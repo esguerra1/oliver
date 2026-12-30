@@ -16,13 +16,13 @@ const ELEMENT_DEBRIS: Dictionary[StringName, StringName] = {
 }
 
 
-## Capa por debajo de los personajes (suelo) y por encima.
+## Capa por debajo de los personajes (suelo) y por encima. null si quien la pide ya no está en escena (cambio de mapa).
 static func under(context: Node) -> Node2D:
-	return context.get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP) as Node2D
+	return context.get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP) as Node2D if context.is_inside_tree() else null
 
 
 static func over(context: Node) -> Node2D:
-	return context.get_tree().get_first_node_in_group(OVER_GROUP) as Node2D
+	return context.get_tree().get_first_node_in_group(OVER_GROUP) as Node2D if context.is_inside_tree() else null
 
 
 static func debris(context: Node, at: Vector2, material: StringName, amount: int, direction: Vector2 = Vector2.ZERO, force: float = 1.0, height: float = 12.0) -> void:

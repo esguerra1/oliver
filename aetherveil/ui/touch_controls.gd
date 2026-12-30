@@ -84,7 +84,7 @@ func _input(event: InputEvent) -> void:
 	var touch := event as InputEventScreenTouch
 	var drag := event as InputEventScreenDrag
 	if touch != null:
-		if touch.pressed and SocialToasts.covers(touch.position):
+		if touch.pressed and (SocialToasts.covers(touch.position) or ui.quick.covers(touch.position)):
 			return
 		if touch.pressed:
 			_press(touch.index, touch.position)

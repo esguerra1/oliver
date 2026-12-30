@@ -305,7 +305,8 @@ func _draw_purse() -> void:
 		_skill(Vector2(x, 240), ItemDB.CONSUMABLES[entry[0]].icon, 0.0, 0.0, entry[1], pop, amount == 0)
 		_text(Vector2(x + 2, 249), str(amount), UiKit.TEXT if amount > 0 else Color("#ff6b6b"))
 		x += 26.0
-	var y := 234.0 if not TouchControls.active else 64.0
+	# En el celular van arriba, bajo el encargo de la plaza si lo hay.
+	var y := 234.0 if not TouchControls.active else 72.0
 	for id: StringName in [EconomyManager.TEARS, EconomyManager.AMBER]:
 		var info: Dictionary = EconomyManager.INFO[id]
 		var lift := roundf(_money_pop.get(id, 0.0) * 3.0)
@@ -323,6 +324,10 @@ func _draw_run() -> void:
 	_text(Vector2(size.x - 6, 12), ui.arena.map.title(), UiKit.GOLD, 1.0)
 	_text(Vector2(size.x - 6, 22), "%s · %s" % [WeatherManager.profile.display_name, DayCycle.label()], UiKit.DIM, 1.0)
 	_text(Vector2(size.x - 6, 33), run.objective(), UiKit.TEXT, 1.0)
+	if not run.active:
+		_draw_story()
+	elif run.is_rift():
+		_draw_rift(run)
 	var host_away := not multiplayer.is_server() and NetworkManager.is_away(1)
 	if host_away:
 		_text(Vector2(size.x * 0.5, 62), "Esperando al anfitrión…", Color("#ffb35c") if fmod(_time, 1.0) < 0.6 else UiKit.DIM, 0.5, true)
@@ -333,7 +338,7 @@ func _draw_run() -> void:
 	if not run.active:
 		var dps := DamageNumbers.dps()
 		if dps > 0.0:
-			_text(Vector2(size.x - 6, 84 if TouchControls.active else 48), "%d DPS" % roundi(dps), Color("#ff9a3d"), 1.0, true)
+			_text(Vector2(size.x - 6, 100 if TouchControls.active else 62), "%d DPS" % roundi(dps), Color("#ff9a3d"), 1.0, true)
 		return
 	# Eco de Éter: color, nombre y muescas; no depende solo del color.
 	var color := ECHO_COLORS[run.echo_level()]
@@ -345,6 +350,27 @@ func _draw_run() -> void:
 	_text(Vector2(size.x * 0.5, 24), "Eco: %s" % RunDirector.ECHO_NAMES[run.echo_level()], color, 0.5)
 	if is_instance_valid(run.boss) and run.boss.is_alive() and not ui.cinema.playing:
 		_draw_boss(run.boss, run.biome.boss_name)
+
+
+## Encargo de la historia en curso, bajo el objetivo.
+func _draw_story() -> void:
+	var step := Story.current(SaveManager.profile)
+	if step.is_empty():
+		return
+	var done := Story.is_done(SaveManager.profile)
+	var text: String = "¡Listo! Habla con Lyra" if done else step.task + ("" if int(step.count) == 1 else " (%d/%d)" % [SaveManager.profile.chapter_count, step.count])
+	_text(Vector2(size.x - 6, 44), text, Color("#8df0a0") if done else Color("#8ff5e4"), 1.0)
+
+
+## Grieta: el reloj contra tu marca y las dos reglas rotas.
+func _draw_rift(run: RunDirector) -> void:
+	var seconds := RunTally.seconds if run.won else Time.get_ticks_msec() / 1000.0 - RunTally.started
+	var best: float = SaveManager.profile.rift_best.get(run.difficulty, 0.0)
+	var ahead := best <= 0.0 or seconds <= best
+	_text(Vector2(size.x * 0.5, 38), "%s%s" % [RunTally.clock(seconds), " / " + RunTally.clock(best) if best > 0.0 else ""], UiKit.GOLD if ahead else Color("#ff9a8a"), 0.5, true)
+	for i in run.mods.size():
+		var info: Dictionary = Rifts.MODS[run.mods[i]]
+		_text(Vector2(size.x - 6, (66.0 if not TouchControls.active else 92.0) + i * 10.0), info.name, info.color, 1.0)
 
 
 ## Barra grande de jefe: abajo en PC, arriba en el móvil para no quedar bajo los pulgares.

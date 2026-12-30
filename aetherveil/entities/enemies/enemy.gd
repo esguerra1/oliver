@@ -60,6 +60,7 @@ var camped: bool = false
 var pack: Array[Enemy] = []
 var _back_off: float = 0.0
 var _speed_scale: float = 1.0
+var _pace: float = 1.0
 var _state_left: float = 0.55
 var _cooldowns: Array[float] = []
 var _attack: EnemyAttack
@@ -103,7 +104,8 @@ func setup(info: Dictionary) -> void:
 	affix = StringName(info.get("affix", ""))
 	appear_time = info.get("appear", 0.55)
 	_state_left = appear_time
-	_speed_scale = 1.35 if affix == &"swift" else 1.0
+	_pace = info.get("rush", 1.0)
+	_speed_scale = (1.35 if affix == &"swift" else 1.0) * _pace
 	poise = 1.0
 
 
@@ -199,7 +201,7 @@ func _tick(delta: float) -> void:
 	_blind_left -= delta
 	_slow_left -= delta
 	for i in _cooldowns.size():
-		_cooldowns[i] -= delta * (1.4 if affix == &"swift" else 1.0)
+		_cooldowns[i] -= delta * (1.4 if affix == &"swift" else 1.0) * _pace
 	_back_off -= delta
 	if state != State.STUN:
 		poise = minf(1.0, poise + POISE_RECOVERY * delta / data.poise)
@@ -598,8 +600,13 @@ func _die(push: Vector2) -> void:
 	_cancel_attack()
 	state = State.DEAD
 	died.emit(self)
-	if affix == &"volatile" or data.explodes > 0.0:
+	var run := RunDirector.of(self)
+	if affix == &"volatile" or data.explodes > 0.0 or (run != null and run.has_mod(&"blast") and data.tier < 3):
 		_explode()
+	if run != null and run.has_mod(&"thirst"):
+		for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
+			# La propia Sed recorta las curas a la mitad: se pide el doble.
+			player.heal(player.max_health() * Rifts.THIRST_HEAL * 2.0)
 	_death.rpc(push)
 	get_tree().create_timer(1.6).timeout.connect(queue_free)
 

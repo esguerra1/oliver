@@ -20,6 +20,8 @@ func build() -> void:
 		lines.add_child(UiKit.row([UiKit.label(entry[0], UiKit.DIM), UiKit.space(), UiKit.label(entry[1])]))
 	content.add_child(UiKit.row([grade, lines]))
 	if win:
+		if RunTally.rift:
+			_rift_reward()
 		var record := profile.best_time <= 0.0 or RunTally.seconds < profile.best_time
 		if record:
 			profile.best_time = RunTally.seconds
@@ -29,4 +31,14 @@ func build() -> void:
 	else:
 		content.add_child(UiKit.paragraph("Lo que recogiste es tuyo. Prueba a mejorar tu equipo en la Forja o a comer algo en la Taberna.", 210, UiKit.DIM))
 	RunTally.result = ""
+	RunTally.rift = false
 	content.add_child(UiKit.button("Seguir", func() -> void: close_requested.emit()))
+
+
+## Grieta cerrada: su marca aparte y un premio que no da ninguna otra incursión.
+func _rift_reward() -> void:
+	var level := ui.arena.choice.difficulty as int
+	var prize := Rifts.REWARD[level]
+	for id: StringName in prize:
+		EconomyManager.add(id, prize[id])
+	content.add_child(UiKit.row([UiKit.icon(&"rift"), UiKit.label("Grieta cerrada" + (": ¡nueva marca!" if RunTally.record else ". Marca: %s" % RunTally.clock(profile.rift_best.get(level, 0.0))), Color("#ff9ad0")), UiKit.space(), UiKit.price(prize)]))
