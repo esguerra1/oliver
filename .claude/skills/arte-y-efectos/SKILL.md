@@ -9,6 +9,9 @@ description: "Arte pixel, animaciones, partículas, luz, clima, sonido e interfa
 Emoción de la zona · formas (redondas para lo amable, puntas para el peligro) · paleta con papeles (jugador, amenaza, suelo, acento) ·
 **un detalle propio** que no tenga ninguna otra zona.
 
+Paleta corta, un tamaño para cada cosa y de dónde viene la luz. Con un estilo nuevo, termina primero **una sola escena** (luz, agua y personaje):
+ese es el nivel que debe tener todo lo demás. Las referencias orientan; no se copian personajes ni diseños.
+
 ## Leerse de un vistazo
 - Jugador y peligros, lo más claro o lo más oscuro; el fondo, en una franja de tonos más estrecha. El detalle va en caras, bordes y lo
   importante, no detrás de la acción.
@@ -18,6 +21,13 @@ Emoción de la zona · formas (redondas para lo amable, puntas para el peligro) 
 - El rojo de aviso es solo para peligro. Lo que se dice con color se dice también con forma o icono.
 - Nunca emojis ni símbolos de letra como dibujo.
 - Todo texto pasa por `CrispText` (letra, tamaño justo y borde) o `UiKit`; los avisos cortos, por `GameUi.notice`.
+
+## Revisar el dibujo antes de enseñarlo
+Míralo ampliado **y** dentro del juego, y busca por su nombre lo que suele fallar:
+- Formas pegadas (cilindros, cajas): rehaz el volumen, irregular; cambiar el color no lo arregla.
+- Partes que se atraviesan, algo que debía ser redondo y se ve plano, una escalera que no se sabe si baja.
+- Muro y suelo que se confunden: falta contraste. Cortes o líneas entre piezas: funde los bordes.
+- El personaje sale encima de un muro que debería taparlo: revisa qué va delante.
 
 ## Animar
 - Anticipación, acción y remate; el cuerpo se estira al salir y se aplasta al caer. Tela, pelo y armas llegan un poco después.

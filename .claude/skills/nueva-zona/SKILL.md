@@ -27,6 +27,9 @@ lista de `maps` y `biomes` en `run.sh`.
 - Pasa `tools/test/balance.gd` y compara su vida, golpe y recompensa con los de su mismo rango.
 
 ## El jefe
+- En tres pasos, sin saltarse ninguno: **diseño** (enséñale dos o tres versiones junto al jugador, a tamaño real, y espera a que elija),
+  **animación** (de uno en uno) y **pelea**. Animar un diseño que no gusta es trabajo perdido.
+- Todos los golpes se pueden esquivar.
 - Entrada cinemática corta, nombre y epíteto, y barra grande abajo.
 - Dos o tres fases que cambian lo que hay que hacer, no solo la velocidad. Cada fase enseña su ataque nuevo una vez con más aviso.
 - Que se pueda ganar a solas y siga siendo reto con cuatro.
@@ -36,3 +39,5 @@ lista de `maps` y `biomes` en `run.sh`.
 
 ## Arte ajeno
 Solo con licencia que lo permita; anota autoría y licencia junto a los créditos. Lo visto como referencia de pose no se copia.
+CC0 se usa libremente; con CC-BY hay que nombrar al autor **dentro del juego**. Dónde buscar: OpenGameArt, itch.io (licencia según autor),
+Kenney (CC0) y Lospec (paletas). Para música nueva, ofrece tres opciones con enlace y licencia y deja elegir.

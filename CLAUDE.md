@@ -13,6 +13,8 @@ tools/test/run.sh                        # todas las pruebas, cerca de un minuto
 Al trabajar en el juego usa las skills del proyecto: `mejorar-juego` (empieza por ella), `combate`, `progresion`, `arte-y-efectos`, `nueva-zona`, `revisar-balance`, `probar-online`,
 `rendimiento` y `publicar`.
 
+`TODO.md` lleva lo que falta y las ideas apuntadas.
+
 ## Reglas
 - Limpio, modular y sin romper lo que funciona. Tipado estático; señales hacia arriba, llamadas hacia abajo.
 - Los números del juego viven en los datos (`.tres`, `EnemyData`, `ItemDB`, `Biomes`), no sueltos en el código.

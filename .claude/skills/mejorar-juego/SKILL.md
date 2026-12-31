@@ -15,6 +15,10 @@ partes se entrega entera; si algo queda fuera, se dice.
 - Si es un error: reprodúcelo primero. Sin verlo fallar no se sabe si se arregló.
 - Antes de programar, da la lista breve de módulos que vas a tocar.
 
+- Si pide mucho a la vez, di qué parte merece la pena primero y qué recortarías. Lee `TODO.md`.
+- Una idea que salga a mitad del trabajo se apunta en `TODO.md` y se sigue con lo que se estaba haciendo.
+- Si la queja es vaga («se ve raro»), mira la captura o el video y di tú qué falla en concreto antes de cambiarlo.
+
 ## 2. Construir
 - Reglas primero (datos y servidor), luego cómo se ve y suena, al final la interfaz.
 - Cada acción se nota: anticipación, golpe, partículas, sonido y número. Nada aparece de golpe ni termina en seco.
@@ -28,5 +32,10 @@ partes se entrega entera; si algo queda fuera, se dice.
 - Míralo: `tools/test/capture.sh`, con y sin `--touch`, y abre las imágenes. Que las pruebas pasen no dice si se ve bien.
 - Si toca red, salas o amigos: `probar-online`. Si toca partículas, mapas o muchos nodos: `rendimiento`.
 
+- Haz también el recorrido de quien entra **por primera vez**, sin partida guardada: ahí se atascan los amigos invitados.
+- Si un arreglo rompe otra cosa, vuelve a la última versión buena y prueba de otra manera; no pongas parches encima.
+- Tres intentos y sigue igual: para, explica por qué falla y propone dos caminos distintos.
+
 ## 4. Entregar
-Sigue `publicar`. Resume en español, breve: qué hay nuevo, qué no se pudo comprobar y qué debería probar la persona en su celular.
+Sigue `publicar`. Resume en español, breve: qué hay nuevo, qué no se pudo comprobar y qué debería probar la persona en su celular. Di **qué probar y en qué fijarse**.
+Pon al día `TODO.md`: lo hecho sale, lo que falta entra. Si pregunta «¿qué falta?», la respuesta está ahí.
