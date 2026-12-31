@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Prepara la página de revisar dibujos (../revisar): la lista, las cabezas y las muestras de suelo.
+Las imágenes no se copian: la página lee las de aetherveil/assets, así siempre enseña las últimas.
+    python3 tools/review/build_review.py --godot "$GODOT"
+Se queja si aparece un dibujo sin nombre: se le pone en NAMES."""
+import argparse, json, pathlib, subprocess, tempfile
+from PIL import Image, ImageStat
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+ASSETS = ROOT / "assets"
+OUT = ROOT.parent / "revisar"
+# No son dibujos: sombras, brillos, recortes y mapas de peligro.
+SKIP = {"world/glow", "world/shadow", "world/mote", "ui/portrait_mask", "ui/fill", "weather/snow", "world/whispering_grove_water"}
+
+BODY = {"run": "Correr", "idle": "Quieto", "attack": "Golpe 1", "attack_b": "Golpe 2", "attack_c": "Remate", "thrust": "Estocada", "cast": "Conjurar",
+    "spin": "Giro", "leap": "Salto", "shout": "Grito", "dash": "Esquivar", "hurt": "Recibir daño", "downed": "Derribado", "revive": "Reanimar",
+    "dead": "Caído", "get_up": "Levantarse", "swap": "Cambiar arma", "drink": "Beber", "fall": "Caer", "cheer": "Celebrar", "wave": "Saludar",
+    "use": "Usar", "pickup": "Recoger", "sit": "Sentado"}
+FOE = {"walk": "Andar", "idle": "Quieto", "windup": "Aviso", "strike": "Golpe", "hurt": "Recibir daño", "death": "Morir", "roar": "Rugir"}
+FX = {"hit": "Impacto", "magic": "Magia", "fire": "Fuego", "frost": "Escarcha", "spore": "Esporas", "casting": "Conjuro", "nebula": "Nebulosa",
+    "phantom": "Fantasma", "circle": "Círculo", "flame": "Llama", "vortex": "Vórtice", "midnight": "Medianoche"}
+LANDS = {"whispering_grove": "Arboleda", "cinder_moor": "Páramo de ceniza", "lost_dunes": "Dunas", "sunken_sanctuary": "Santuario hundido",
+    "crystal_desert": "Desierto de cristal", "hub": "Plaza", "island": "Isla"}
+TAILS = {"_ash": " de ceniza", "_quartz": " de cuarzo", "_sand": " de arena", "_sea": " del mar", "_ash_big": " grande de ceniza",
+    "_quartz_big": " grande de cuarzo", "_sand_big": " grande de arena", "_sea_big": " grande del mar", "_ash_b": " pequeña de ceniza",
+    "_quartz_b": " pequeña de cuarzo", "_sand_b": " pequeña de arena", "_sea_b": " pequeña del mar", "_ash_broken": " roto de ceniza",
+    "_quartz_broken": " roto de cuarzo", "_sand_broken": " roto de arena", "_sea_broken": " roto del mar", "_broken": " roto",
+    "_ember": " de brasa", "_frost": " helado", "_moon": " lunar", "_obsidian": " de obsidiana", "_pearl": " de perla", "_prism": " de prisma",
+    "_spore": " de esporas", "_sun": " solar", "_tide": " de marea", "_zenith": " del cénit", "_aether": " de éter", "_cyan": " celeste",
+    "_solar": " solar", "_violet": " violeta", "_gold": " dorado", "_red": " rojo", "_0": ", recién plantado", "_1": ", creciendo", "_2": ", maduro",
+    "_cinder": " de la fragua", "_dunes": " de las dunas", "_grove": " de la arboleda", "_sunken": " del santuario"}
+STEMS = {"rock": "Roca", "pillar": "Pilar", "wall": "Muro", "monolith": "Monolito", "crystal": "Cristal", "spire": "Aguja", "coral": "Coral", "tent": "Tienda",
+    "trophy": "Trofeo", "crop_cactus": "Cactus solar", "crop_ember": "Pimiento de brasa", "crop_glow": "Hongo luminoso", "crop_salt": "Coral de sal",
+    "crop_wheat": "Trigo de éter", "run": "Viñeta: mazmorra", "tree": "Árbol"}
+NAMES = {
+    # Escenario
+    "alembic": "Alambique", "anvil": "Yunque", "barrel": "Barril", "bed": "Huerto", "board": "Tablón", "boat": "Barco", "bones": "Costillas",
+    "bookshelf": "Estantería", "brain_coral": "Coral cerebro", "brazier": "Brasero", "bush": "Arbusto", "bush_flower": "Arbusto con flores",
+    "bush_frost": "Arbusto helado", "bush_violet": "Arbusto violeta", "cabin_1": "Cabaña 1", "cabin_2": "Cabaña 2", "cabin_3": "Cabaña 3", "cactus": "Cactus",
+    "campfire": "Hoguera", "coffer": "Cofre", "crate": "Caja", "dry_bush": "Matojo seco", "fence": "Valla", "fern": "Helecho", "fireplace": "Chimenea",
+    "furnace": "Horno", "great_forge": "Gran Fragua", "great_idol": "Gran ídolo", "great_prism": "Gran prisma", "great_shell": "Gran concha",
+    "great_tree": "Gran árbol", "home_bed": "Cama", "kelp": "Alga 1", "kelp_b": "Alga 2", "lantern": "Farol", "log": "Tronco", "mill": "Molino",
+    "mushroom_big": "Seta grande", "mushroom_small": "Seta pequeña", "nexus_heart": "Corazón del Nexo", "node_fiber": "Recurso: fibra", "node_ore": "Recurso: mineral",
+    "node_solar": "Recurso: cristal solar", "node_wood": "Recurso: madera", "palm": "Palmera 1", "palm_b": "Palmera 2", "pearl_lamp": "Lámpara de perla",
+    "pine": "Pino", "pine_frost": "Pino helado", "plant": "Maceta", "portal": "Portal", "prism_lamp": "Lámpara de prisma", "reeds": "Juncos",
+    "rock_a": "Roca mediana", "rock_b": "Roca pequeña", "rock_big": "Roca grande", "root_arch": "Arco de raíz", "sign": "Cartel", "stall": "Puesto",
+    "stand": "Pedestal", "table": "Mesa", "tent": "Tienda de campaña", "tree_a": "Árbol 1", "tree_b": "Árbol 2", "tree_burnt": "Árbol quemado 1",
+    "tree_burnt_b": "Árbol quemado 2", "tree_coral": "Árbol coral", "urn": "Urna",
+    # Iconos que no son un objeto de la bolsa
+    "alchemy": "Alquimia", "amber": "Ámbar", "axe_1": "Hacha: habilidad 1", "axe_2": "Hacha: habilidad 2", "axe_ult": "Hacha: definitiva",
+    "basic_axe": "Hacha: golpe", "basic_scythe": "Guadaña: golpe", "basic_staff": "Báculo: golpe", "book": "Libro", "boreal_trident": "Tridente Boreal",
+    "germinal_crook": "Cayado Germinal",
+    "chest": "Cofre", "chest_gold": "Cofre dorado", "coin": "Moneda", "compass": "Brújula", "dash": "Esquivar", "dish": "Plato", "dummy": "Muñeco de práctica",
+    "egg_drop": "Huevo de Gotita", "egg_ember": "Huevo de Brasita", "egg_shade": "Huevo de Sombra", "egg_spore": "Huevo de Honguito", "food_fish": "Pescado",
+    "forge_maul": "Martillo de Fragua", "fragments": "Fragmentos", "gauntlets_1": "Guanteletes: habilidad 1", "gauntlets_2": "Guanteletes: habilidad 2",
+    "gauntlets_3": "Guanteletes: habilidad 3", "gift": "Regalo", "hammer": "Martillo", "home": "Casa", "island": "Isla", "key": "Llave", "kitchen": "Cocina",
+    "look_aura": "Aura", "look_cape": "Capa", "look_skin": "Tinte", "look_trail": "Estela", "mannequin": "Maniquí", "map": "Mapa", "orb": "Orbe", "paw": "Huella",
+    "quest": "Misión", "race_cinderforged": "Raza Cinderforged", "race_galid": "Raza Gálido", "race_mycelid": "Raza Micélido", "race_noctalid": "Raza Noctálido",
+    "record": "Récord", "relic": "Reliquia", "relic_aegis": "Reliquia: escudo", "relic_breath": "Reliquia: aliento", "relic_flame": "Reliquia: llama",
+    "relic_ghost": "Reliquia: fantasma", "relic_giant": "Reliquia: gigante", "relic_glass": "Reliquia: cristal", "relic_storm": "Reliquia: tormenta",
+    "relic_thorns": "Reliquia: espinas", "relic_vital": "Reliquia: vida", "rest": "Descanso", "rift": "Grieta", "rod": "Caña", "rune": "Runa", "scroll": "Pergamino",
+    "scythe_1": "Guadaña: habilidad 1", "scythe_2": "Guadaña: habilidad 2", "scythe_ult": "Guadaña: definitiva", "shield": "Escudo", "staff_1": "Báculo: habilidad 1",
+    "staff_2": "Báculo: habilidad 2", "staff_ult": "Báculo: definitiva", "stun": "Aturdir", "tab_armor": "Pestaña: armadura",
+    "tab_material": "Pestaña: materiales", "tab_use": "Pestaña: consumibles", "tab_weapon": "Pestaña: armas", "tears": "Lágrimas", "twin_fangs": "Colmillos Gemelos",
+    "volt": "Rayo", "water": "Agua", "wave": "Ola", "worker": "Trabajador",
+    # Interfaz y clima
+    "bar": "Barra", "box": "Caja", "button": "Botón", "button_disabled": "Botón apagado", "button_hover": "Botón resaltado", "button_pressed": "Botón pulsado",
+    "cursor": "Puntero", "emote_chat": "Gesto: hablar", "emote_friends": "Gesto: amigos", "emote_go": "Gesto: vamos", "emote_heart": "Gesto: corazón",
+    "emote_help": "Gesto: ayuda", "emote_laugh": "Gesto: risa", "emote_skull": "Gesto: calavera", "emote_star": "Gesto: estrella", "emote_wait": "Gesto: espera",
+    "emote_wave": "Gesto: saludo", "panel": "Panel", "portrait": "Marco del retrato", "ring": "Anillo", "slot": "Hueco de la bolsa", "drop": "Gota",
+    "glint": "Destello", "shard": "Esquirla", "splash": "Salpicadura", "spore": "Espora",
+    "house_1": "Interior de la casa 1", "house_2": "Interior de la casa 2", "house_3": "Interior de la casa 3",
+}
+
+
+def spanish(key: str) -> str:
+    if key in NAMES:
+        return NAMES[key]
+    for stem in sorted(STEMS, key=len, reverse=True):
+        if key.startswith(stem) and key[len(stem):] in TAILS:
+            return STEMS[stem] + TAILS[key[len(stem):]]
+    return STEMS.get(key, "")
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--godot", required=True)
+    godot = parser.parse_args().godot
+    (OUT / "cabezas").mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as folder:
+        listing = pathlib.Path(folder) / "juego.json"
+        subprocess.run([godot, "--headless", "--path", str(ROOT), "--script", "res://tools/review/export.gd", "--", str(listing), str(OUT / "cabezas")],
+            check=True, timeout=120, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        game = json.loads(listing.read_text())
+    groups: dict[str, list] = {}
+    nameless: list[str] = []
+
+    def add(group: str, file: str, name: str, **more) -> None:
+        if not name:
+            nameless.append(file)
+        groups.setdefault(group, []).append({"id": file, "name": name, **more})
+
+    def clips(names: dict, source: dict) -> list:
+        return [[label, *source[key]] for key, label in names.items()]
+
+    def still(group: str, folder: str, names: dict | None = None) -> None:
+        for path in sorted((ASSETS / folder).glob("*.png")):
+            file = f"{folder}/{path.stem}"
+            if file not in SKIP and not path.stem.endswith("_hazard"):
+                add(group, file, NAMES.get(path.stem) or (names or {}).get(path.stem) or spanish(path.stem))
+
+    foe = clips(FOE, game["enemy_clips"])
+    # Todo dibujo de criatura entra por su archivo, también uno que aún no esté en el bestiario.
+    for path in sorted((ASSETS / "enemies").glob("*.png")):
+        key = path.stem
+        group = "Jefes" if key in game["bosses"] else "Mascotas" if key.startswith("pet_") else "Enemigos"
+        add(group, f"enemies/{key}", game["bosses"].get(key) or game["pets"].get(key) or game["enemies"].get(key, ""), kind="foe")
+    for key, name in game["races"].items():
+        add("Personajes", f"characters/{key}", name, kind="body", race=key)
+    for key, name in game["weapons"].items():
+        add("Armas", f"weapons/{key}", name, kind="body", race="galid", weapon=True)
+    for key, (columns, rows, frames) in game["sheets"].items():
+        add("Efectos", f"vfx/fx_{key}", FX.get(key, ""), kind="fx", grid=[columns, rows, frames, 30])
+    add("Efectos", "vfx/lightning_strike", "Rayo", kind="fx", grid=[8, 6, 46, 18])
+    still("Escenario", "world/props")
+    still("Mapas", "world", {f"{key}_ground": f"Suelo: {name}" for key, name in LANDS.items()})
+    still("Iconos", "icons", game["icons"])
+    still("Interfaz", "ui")
+    still("Interfaz", "weather")
+    if nameless:
+        raise SystemExit("Sin nombre: " + ", ".join(nameless))
+
+    # Un trozo de suelo de cada zona, para ver cada dibujo donde de verdad va a estar.
+    size = 160
+    strip = Image.new("RGB", (size * len(LANDS), size))
+    for i, land in enumerate(LANDS):
+        ground = Image.open(ASSETS / f"world/{land}_ground.png").convert("RGB")
+        # El trozo más liso: sin muros ni caminos cortados.
+        spots = [ground.crop((x, y, x + size, y + size)) for x in range(200, ground.width - 200 - size, 40) for y in range(200, ground.height - 200 - size, 40)]
+        strip.paste(min(spots, key=lambda spot: ImageStat.Stat(spot.convert("L")).stddev[0]), (size * i, 0))
+    strip.save(OUT / "suelos.png", optimize=True)
+
+    data = {"version": game["version"], "groups": [[name, groups[name]] for name in ("Enemigos", "Jefes", "Personajes", "Armas", "Mascotas", "Efectos", "Escenario",
+        "Mapas", "Iconos", "Interfaz")], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "eyes": game["eyes"], "grounds": list(LANDS.values())}
+    (OUT / "dibujos.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    print("revisar:", sum(map(len, groups.values())), "dibujos")
+
+
+main()

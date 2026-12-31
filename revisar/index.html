@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Revisar dibujos: Velo de Éter</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#17122b">
+<style>
+/* La lista de dibujos y las cabezas las prepara aetherveil/tools/review/build_review.py. Las imágenes son las del juego. */
+@font-face{font-family:Pixelify;src:url(../aetherveil/assets/fonts/pixelify.ttf);font-display:swap}
+:root{color-scheme:dark;--noche:#17122b;--panel:#241d40;--alto:#342a5a;--linea:#463a73;--texto:#f3ecff;--suave:#b9add8;--oro:#ffd35a;--mal:#ff7a6b;
+ --l:max(12px,env(safe-area-inset-left));--r:max(12px,env(safe-area-inset-right));--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--noche);color:var(--texto);font:16px/1.4 system-ui,sans-serif;padding-bottom:calc(76px + var(--b))}
+h1,h2{font-family:Pixelify,system-ui,sans-serif;font-weight:400;line-height:1.1;margin:0;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 14px;border:0;border-radius:6px;background:var(--alto);cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--oro);outline-offset:2px}
+input,textarea{width:100%;font-size:16px;padding:10px 12px;border:1px solid var(--linea);border-radius:6px;background:#100c20}
+textarea{display:block;resize:vertical;min-height:72px}
+::placeholder{color:#9a8dbd;opacity:1}
+canvas{display:block;width:100%;image-rendering:pixelated}
+header{padding:calc(16px + env(safe-area-inset-top)) var(--r) 12px var(--l);max-width:1200px;margin:auto}
+h1{font-size:28px}header p{margin:6px 0 0;color:var(--suave);max-width:60ch}
+#mandos{position:sticky;top:0;z-index:2;background:var(--noche);border-bottom:1px solid var(--linea);padding:env(safe-area-inset-top) 0 8px}
+.tira{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px var(--r) 0 var(--l)}.tira::-webkit-scrollbar{display:none}
+.tira button{flex:none}
+[aria-pressed=true]{background:var(--texto);color:var(--noche)}
+#busca{padding:8px var(--r) 0 var(--l)}
+.suelos button{width:44px;padding:0;border:2px solid var(--linea);background-size:auto 100%;image-rendering:pixelated}
+.suelos button[aria-pressed=true]{border-color:var(--oro);box-shadow:inset 0 0 0 2px var(--noche)}
+#rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;padding:12px var(--r) 12px var(--l);max-width:1200px;margin:auto;align-items:start}
+.ficha{background:var(--panel);border-radius:8px;overflow:hidden;border:2px solid transparent}
+.ficha.mal{border-color:var(--mal)}
+.ver{display:block;width:100%;padding:0;border-radius:0;background:none;text-align:left}
+.ver:focus-visible{outline-offset:-3px}
+.ver canvas{height:140px}.ver span{display:block;padding:8px 10px 4px;font-weight:600;line-height:1.25;min-height:52px}
+.ficha>div{padding:4px 8px 8px;display:grid;gap:8px}
+.marca[aria-pressed=true]{background:var(--mal);color:#2b0907;font-weight:600}
+#vacio{padding:40px var(--r) 40px var(--l);text-align:center;color:var(--suave)}
+#barra{position:fixed;z-index:3;inset:auto 0 0;display:flex;gap:8px;padding:8px var(--r) calc(8px + var(--b)) var(--l);background:var(--panel);border-top:1px solid var(--linea);justify-content:center}
+#barra button{flex:1;max-width:300px;min-height:48px;font-variant-numeric:tabular-nums}
+.oro{background:var(--oro)!important;color:#2b1c00!important;font-weight:600}
+dialog{padding:0;border:0;color:inherit;background:var(--panel)}dialog::backdrop{background:#0009}
+#detalle{width:100%;max-width:720px;height:100%;max-height:100%;margin:auto;overflow:auto;overscroll-behavior:contain}
+#detalle .cab{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;background:var(--panel);padding:calc(8px + env(safe-area-inset-top)) var(--r) 8px var(--l)}
+#detalle h2{flex:1;font-size:21px}#antes,#luego{font-size:26px;line-height:1}
+#lienzo{height:min(44vh,400px);touch-action:pan-y}
+.fila{display:flex;gap:6px;padding:8px var(--r) 0 var(--l)}.fila button{flex:1;padding:0 4px}
+.pie{padding:12px var(--r) calc(20px + var(--b)) var(--l);display:grid;gap:8px}
+#momento{color:var(--suave);padding:8px var(--r) 0 var(--l);font-variant-numeric:tabular-nums;min-height:30px}
+#lista{width:min(560px,calc(100% - 24px));border-radius:10px;padding:16px}#lista h2{font-size:22px}#lista p{color:var(--suave);margin:8px 0}
+#lista textarea{height:40vh}#lista .fila{padding:10px 0 0;flex-wrap:wrap}
+#aviso{position:fixed;z-index:9;left:50%;bottom:calc(84px + var(--b));translate:-50%;width:max-content;max-width:calc(100% - 32px);padding:10px 16px;border-radius:6px;background:var(--texto);color:var(--noche);border:0;margin:0;inset-block-start:auto}
+#aviso:empty{display:none}
+</style></head><body>
+<header><h1>Revisar dibujos</h1>
+<p>Toca un dibujo para verlo grande. Marca los que no te gusten, escribe qué les pasa y copia la lista para pegármela en el chat.</p></header>
+<div id="mandos">
+ <div id="busca"><input type="search" placeholder="Buscar un dibujo" aria-label="Buscar un dibujo" autocomplete="off"></div>
+ <div class="tira" id="grupos" role="group" aria-label="Tipo de dibujo"></div>
+ <div class="tira suelos" id="suelos" role="group" aria-label="Fondo"></div>
+</div>
+<main><div id="rejilla"></div><p id="vacio" hidden></p></main>
+<div id="barra"><button id="solo" aria-pressed="false">Ver marcados (0)</button><button id="copiar" class="oro">Copiar lista</button></div>
+
+<dialog id="detalle" aria-labelledby="nombre">
+ <div class="cab"><h2 id="nombre"></h2><button id="antes" aria-label="Dibujo anterior">‹</button><button id="luego" aria-label="Dibujo siguiente">›</button><button id="cerrar">Cerrar</button></div>
+ <canvas id="lienzo"></canvas>
+ <div class="tira suelos" id="suelos2" role="group" aria-label="Fondo"></div>
+ <div class="tira" id="clips" role="group" aria-label="Animación"></div>
+ <div class="tira" id="lados" role="group" aria-label="Hacia dónde mira"></div>
+ <div id="momento"></div>
+ <div class="fila" id="pasos"><button id="atras">Atrás</button><button id="pausa">Pausar</button><button id="adelante">Adelante</button></div>
+ <div class="fila"><button id="menos">Alejar</button><button id="mas">Acercar</button></div>
+ <div class="pie"><textarea id="nota" aria-label="Qué le pasa" placeholder="Qué le pasa: «las piernas atraviesan la capa»"></textarea>
+ <button id="apuntar">Apuntar este momento en la nota</button><button id="marcar" class="marca" aria-pressed="false">Marcar para arreglar</button></div>
+</dialog>
+<dialog id="lista" aria-labelledby="tlista"><h2 id="tlista">Tu lista</h2><p id="plista"></p><textarea readonly aria-label="Lista de dibujos marcados"></textarea>
+ <div class="fila"><button id="borrar">Quitar todas las marcas</button><button id="listo" class="oro">Cerrar</button></div></dialog>
+<div id="aviso" popover="manual" role="status"></div>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const ART = '../aetherveil/assets/', KEY = 'velo.revisar.1';
+const SIDES = ['De frente', 'Diagonal abajo', 'De lado', 'Diagonal arriba', 'De espaldas'];
+const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let data, all = [], shown = [], notes = {}, group = '', only = false, ground = 0, groundArt = [];
+
+// --- Lo marcado: { archivo: { m: marcado, n: nota } }, en este navegador -------------------------------
+try { notes = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { notes = {}; }
+const noteOf = (item) => notes[item.id] || { m: false, n: '' };
+function save(item, change) {
+	notes[item.id] = { ...noteOf(item), ...change };
+	if (!notes[item.id].m && !notes[item.id].n) delete notes[item.id];
+	try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) { tell('Este navegador no guarda las notas: copia la lista antes de salir.'); }
+	count();
+}
+const marked = () => all.filter((item) => noteOf(item).m);
+function count() {
+	const n = marked().length;
+	$('solo').textContent = `Ver marcados (${n})`;
+	$('copiar').disabled = n === 0;
+}
+let hush;
+function tell(text) {
+	const box = $('aviso');
+	box.textContent = text;
+	if (box.showPopover) { if (box.matches(':popover-open')) box.hidePopover(); box.showPopover(); }
+	clearTimeout(hush);
+	hush = setTimeout(() => { if (box.hidePopover && box.matches(':popover-open')) box.hidePopover(); box.textContent = ''; }, 3200);
+}
+
+// --- Imágenes: pocas a la vez, que en un celular las hojas grandes llenan la memoria --------------------
+const queue = [];
+let busy = 0;
+function load(file) {
+	return new Promise((done, fail) => { queue.push([file, done, fail]); pump(); });
+}
+function pump() {
+	while (busy < 3 && queue.length) {
+		const [file, done, fail] = queue.shift(), image = new Image();
+		busy++;
+		image.onload = () => { busy--; done(image); pump(); };
+		image.onerror = () => { busy--; fail(new Error(file)); pump(); };
+		image.src = file;
+	}
+}
+
+const clipsOf = (item) => item.kind === 'foe' ? data.foe : item.kind === 'body' ? data.body : item.kind === 'fx' ? [['Efecto', 0, item.grid[2], item.grid[3], true]] : [['', 0, 1, 1, true]];
+
+// Hojas de un dibujo, de abajo arriba. Las armas se enseñan en la mano de alguien.
+async function sheets(item) {
+	if (item.kind !== 'body') return [await load(`${ART}${item.id}.png`)];
+	const files = [`${ART}characters/${item.race}.png`, `cabezas/${item.race}.png`];
+	if (item.weapon) files.push(`${ART}${item.id}.png`);
+	return Promise.all(files.map(load));
+}
+
+// Recorta una animación a una tira pequeña, sin los márgenes vacíos: es lo único que se queda en memoria.
+function cut(item, art, clip, row) {
+	const [, first, count] = clip, sheet = art[0];
+	const w = item.kind === 'foe' ? sheet.width / 28 : item.kind === 'body' ? 80 : item.kind === 'fx' ? sheet.width / item.grid[0] : sheet.width;
+	const h = item.kind === 'foe' ? sheet.height / 5 : item.kind === 'body' ? 80 : item.kind === 'fx' ? sheet.height / item.grid[1] : sheet.height;
+	const wrap = Math.min(count, Math.max(1, Math.floor(4000 / w)));
+	const strip = document.createElement('canvas');
+	strip.width = w * wrap; strip.height = h * Math.ceil(count / wrap);
+	const pen = strip.getContext('2d', { willReadFrequently: true });
+	for (let i = 0; i < count; i++) {
+		const x = (i % wrap) * w, y = Math.floor(i / wrap) * h;
+		if (item.kind === 'fx') { pen.drawImage(sheet, (i % item.grid[0]) * w, Math.floor(i / item.grid[0]) * h, w, h, x, y, w, h); continue; }
+		pen.drawImage(sheet, (first + i) * w, row * h, w, h, x, y, w, h);
+		if (item.kind === 'body') {
+			const at = row * 72 + first + i;
+			pen.drawImage(art[1], data.eyes[item.race][at] * 48, row * 48, 48, 48, x + data.at[at * 2] - 24, y + data.at[at * 2 + 1] - 30, 48, 48);
+			if (art[2]) pen.drawImage(art[2], (first + i) * w, row * h, w, h, x, y, w, h);
+		}
+	}
+	const box = { x: 0, y: 0, w, h };
+	if (item.kind) {
+		const px = pen.getImageData(0, 0, strip.width, strip.height).data;
+		let x0 = w, y0 = h, x1 = -1, y1 = -1;
+		for (let i = 3, n = 0; i < px.length; i += 4, n++) if (px[i] > 20) {
+			const x = (n % strip.width) % w, y = Math.floor(n / strip.width) % h;
+			if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+		}
+		if (x1 >= 0) Object.assign(box, { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 });
+	}
+	return { strip, box, w, h, wrap, count, fps: clip[2 + 1], loop: clip[4] };
+}
+
+// --- Dibujar -------------------------------------------------------------------------------------------
+function fit(canvas) {
+	const r = Math.min(3, devicePixelRatio || 1), w = Math.round(canvas.clientWidth * r), h = Math.round(canvas.clientHeight * r);
+	if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+	return w > 0 && h > 0;
+}
+const zoomFor = (canvas, box) => {
+	const z = Math.min((canvas.width - 16) / box.w, (canvas.height - 16) / box.h);
+	return z >= 1 ? Math.min(Math.floor(z), 12) : z;
+};
+function floor(pen, w, h, z) {
+	const art = groundArt[ground];
+	if (typeof art === 'string') { pen.fillStyle = art; pen.fillRect(0, 0, w, h); return; }
+	const paint = pen.createPattern(art, 'repeat');
+	paint.setTransform(new DOMMatrix().translate(w / 2, h / 2).scale(Math.max(1, z)));
+	pen.fillStyle = paint; pen.fillRect(0, 0, w, h);
+}
+function draw(canvas, cutting, frame, zoom) {
+	if (!fit(canvas)) return;
+	const pen = canvas.getContext('2d'), W = canvas.width, H = canvas.height;
+	pen.imageSmoothingEnabled = false;
+	const z = cutting ? zoom || zoomFor(canvas, cutting.box) : 4;
+	floor(pen, W, H, z);
+	if (!cutting) return;
+	const { strip, box, w, h, wrap } = cutting;
+	pen.imageSmoothingEnabled = z < 1;
+	pen.drawImage(strip, (frame % wrap) * w + box.x, Math.floor(frame / wrap) * h + box.y, box.w, box.h,
+		Math.round((W - box.w * z) / 2), Math.round((H - box.h * z) / 2), box.w * z, box.h * z);
+}
+// Las de una sola pasada esperan un poco antes de repetirse, como en el juego.
+function frameAt(cutting, seconds) {
+	const step = Math.floor(seconds * cutting.fps);
+	return cutting.loop ? step % cutting.count : Math.min(step % (cutting.count + Math.ceil(cutting.fps * 0.5)), cutting.count - 1);
+}
+
+// --- Rejilla -------------------------------------------------------------------------------------------
+const cards = new Map(), live = new Set();
+const watcher = new IntersectionObserver((entries) => {
+	for (const entry of entries) {
+		const card = cards.get(entry.target);
+		if (!card) continue;
+		if (entry.isIntersecting) { live.add(card); card.still = -1; wake(card); }
+		else { live.delete(card); if (card.cutting) card.cutting.strip.width = 0; card.cutting = null; card.canvas.width = 0; }
+	}
+}, { rootMargin: '150px' });
+async function wake(card) {
+	if (card.cutting || card.waiting) return;
+	card.waiting = true;
+	try {
+		const art = await sheets(card.item);
+		if (live.has(card)) card.cutting = cut(card.item, art, clipsOf(card.item)[0], card.item.weapon ? 2 : 0);
+	} catch (e) { card.label.textContent = `${card.item.name} (no cargó)`; }
+	card.waiting = false;
+	card.still = -1;
+}
+function make(item) {
+	const box = document.createElement('article'), view = document.createElement('button'), canvas = document.createElement('canvas'), label = document.createElement('span');
+	const more = document.createElement('div'), mark = document.createElement('button'), note = document.createElement('textarea');
+	box.className = 'ficha'; view.className = 'ver'; mark.className = 'marca';
+	label.textContent = item.name;
+	note.placeholder = 'Qué le pasa'; note.setAttribute('aria-label', `Qué le pasa a ${item.name}`);
+	view.append(canvas, label); more.append(mark, note); box.append(view, more);
+	const card = { item, box, canvas, label, cutting: null, still: -1 };
+	card.sync = () => {
+		const now = noteOf(item);
+		box.classList.toggle('mal', now.m);
+		mark.setAttribute('aria-pressed', now.m); mark.textContent = now.m ? 'Marcado' : 'Marcar';
+		note.hidden = !now.m; if (note.value !== now.n) note.value = now.n;
+	};
+	view.onclick = () => open(item);
+	mark.onclick = () => { save(item, { m: !noteOf(item).m }); card.sync(); };
+	note.oninput = () => save(item, { n: note.value });
+	card.sync();
+	cards.set(box, card);
+	watcher.observe(box);
+	return box;
+}
+const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function list() {
+	const wanted = plain(document.querySelector('#busca input').value.trim());
+	shown = all.filter((item) => only ? noteOf(item).m : wanted || item.group === group).filter((item) => !wanted || plain(item.name + ' ' + item.id).includes(wanted));
+	watcher.disconnect(); cards.clear(); live.clear(); queue.length = 0;
+	$('rejilla').replaceChildren(...shown.map(make));
+	$('vacio').hidden = shown.length > 0;
+	$('vacio').textContent = only && !wanted ? 'Aún no has marcado ningún dibujo.' : 'Ningún dibujo se llama así.';
+	for (const button of $('grupos').children) button.setAttribute('aria-pressed', !only && !wanted && button.textContent === group);
+	$('solo').setAttribute('aria-pressed', only);
+}
+function rewind() { const top = $('mandos').offsetTop; if (scrollY > top) scrollTo(0, top); }
+
+// --- Un dibujo en grande -------------------------------------------------------------------------------
+const big = { item: null, art: null, cutting: null, clip: 0, row: 0, time: 0, frame: 0, paused: false, zoom: 0 };
+async function open(item) {
+	Object.assign(big, { item, art: null, cutting: null, clip: 0, row: item.weapon ? 2 : 0, time: 0, frame: 0, paused: false, zoom: 0 });
+	$('nombre').textContent = item.name;
+	$('nota').value = noteOf(item).n;
+	const at = shown.indexOf(item);
+	$('antes').disabled = at <= 0; $('luego').disabled = at < 0 || at >= shown.length - 1;
+	const moves = clipsOf(item), turns = item.kind === 'foe' || item.kind === 'body';
+	chips($('clips'), moves.map((clip) => clip[0]), () => big.clip, (i) => { big.clip = i; recut(); });
+	chips($('lados'), SIDES, () => big.row, (i) => { big.row = i; recut(); });
+	$('clips').hidden = moves.length < 2; $('lados').hidden = !turns;
+	$('pasos').hidden = $('momento').hidden = $('apuntar').hidden = !item.kind;
+	syncBig();
+	if (!$('detalle').open) $('detalle').showModal();
+	$('detalle').scrollTop = 0;
+	try {
+		const art = await sheets(item);
+		if (big.item === item) { big.art = art; recut(); }
+	} catch (e) { if (big.item === item) tell('No cargó este dibujo. Revisa tu conexión y vuelve a abrirlo.'); }
+}
+function chips(box, names, now, pick) {
+	const sync = () => [...box.children].forEach((b, i) => b.setAttribute('aria-pressed', i === now()));
+	box.replaceChildren(...names.map((name, i) => { const b = document.createElement('button'); b.textContent = name; b.onclick = () => { pick(i); sync(); }; return b; }));
+	box.scrollLeft = 0;
+	sync();
+}
+function recut() {
+	if (!big.art) return;
+	big.cutting = cut(big.item, big.art, clipsOf(big.item)[big.clip], big.row);
+	big.time = 0; big.frame = 0;
+}
+const moment = () => [clipsOf(big.item).length > 1 && clipsOf(big.item)[big.clip][0], !$('lados').hidden && SIDES[big.row].toLowerCase(), `dibujo ${big.frame + 1}`].filter(Boolean).join(', ');
+function syncBig() {
+	const on = noteOf(big.item).m;
+	$('marcar').setAttribute('aria-pressed', on); $('marcar').textContent = on ? 'Marcado para arreglar' : 'Marcar para arreglar';
+	$('pausa').textContent = big.paused ? 'Seguir' : 'Pausar';
+}
+function step(by) {
+	if (!big.cutting) return;
+	if (!big.paused) { big.paused = true; syncBig(); }
+	big.frame = (big.frame + by + big.cutting.count) % big.cutting.count;
+	big.time = big.frame / big.cutting.fps + 0.0001;
+}
+function zoom(by) {
+	if (!big.cutting) return;
+	const now = big.zoom || zoomFor($('lienzo'), big.cutting.box);
+	big.zoom = by > 0 ? Math.min(24, now < 1 ? 1 : now + Math.max(1, Math.round(now / 4))) : Math.max(0.25, now <= 1 ? now / 1.5 : now - Math.max(1, Math.round(now / 4)));
+}
+$('atras').onclick = () => step(-1);
+$('adelante').onclick = () => step(1);
+$('pausa').onclick = () => { big.paused = !big.paused; syncBig(); };
+$('mas').onclick = () => zoom(1);
+$('menos').onclick = () => zoom(-1);
+$('antes').onclick = () => open(shown[shown.indexOf(big.item) - 1]);
+$('luego').onclick = () => open(shown[shown.indexOf(big.item) + 1]);
+$('marcar').onclick = () => { save(big.item, { m: !noteOf(big.item).m }); syncBig(); };
+// Escribir algo ya es marcarlo.
+$('nota').oninput = () => { save(big.item, { n: $('nota').value, m: noteOf(big.item).m || $('nota').value.trim() !== '' }); syncBig(); };
+$('apuntar').onclick = () => {
+	const was = $('nota').value.trimEnd();
+	$('nota').value = `${was}${was ? '\n' : ''}[${moment()}] `;
+	$('nota').oninput();
+	big.paused = true; syncBig();
+	$('nota').focus();
+	$('nota').setSelectionRange(9999, 9999);
+};
+$('cerrar').onclick = () => $('detalle').close();
+$('detalle').onclose = () => { big.item = big.art = big.cutting = null; if (only) list(); else for (const card of cards.values()) { card.sync(); card.still = -1; } };
+
+// --- Copiar --------------------------------------------------------------------------------------------
+function summary() {
+	const lines = marked().map((item, i) => `${i + 1}. ${item.name} (${item.id}): ${noteOf(item).n.trim().replace(/\s*\n\s*/g, ' / ') || 'no me gusta, sin nota'}`);
+	return `Arregla estos dibujos de Velo de Éter (versión ${data.version}):\n${lines.join('\n')}`;
+}
+$('copiar').onclick = async () => {
+	const text = summary(), n = marked().length;
+	let copied = true;
+	try { await navigator.clipboard.writeText(text); } catch (e) { copied = false; }
+	const area = $('lista').querySelector('textarea');
+	area.value = text;
+	$('plista').textContent = copied ? `Copiada: ${n} ${n === 1 ? 'dibujo' : 'dibujos'}. Pégala en el chat con Claude.` : 'No se pudo copiar sola. Mantén pulsado el texto, elige «Seleccionar todo» y «Copiar».';
+	$('lista').showModal();
+	if (!copied) area.select();
+};
+$('listo').onclick = () => $('lista').close();
+$('borrar').onclick = () => {
+	if (!confirm('¿Quitar todas las marcas y notas?')) return;
+	notes = {}; try { localStorage.removeItem(KEY); } catch (e) { /* sin memoria no hay nada que borrar */ }
+	only = false; count(); list(); $('lista').close();
+};
+
+// --- Arranque ------------------------------------------------------------------------------------------
+$('solo').onclick = () => { only = !only; list(); rewind(); };
+document.querySelector('#busca input').oninput = () => { only = false; list(); rewind(); };
+document.addEventListener('visibilitychange', () => { last = performance.now(); });
+addEventListener('resize', () => live.forEach((card) => { card.still = -1; }));
+let last = performance.now(), clock = 0;
+function tick(now) {
+	requestAnimationFrame(tick);
+	const delta = Math.min(0.1, (now - last) / 1000);
+	last = now;
+	if (big.item) {
+		if (big.cutting && !big.paused) { big.time += delta; big.frame = frameAt(big.cutting, big.time); }
+		draw($('lienzo'), big.cutting, big.frame, big.zoom);
+		const text = big.cutting && big.item.kind ? `${moment()} de ${big.cutting.count}` : '';
+		if ($('momento').textContent !== text) $('momento').textContent = text;
+		return;
+	}
+	clock += delta;
+	for (const card of live) {
+		const frame = card.cutting && !CALM ? frameAt(card.cutting, clock) : 0;
+		if (frame === card.still) continue;
+		card.still = frame;
+		draw(card.canvas, card.cutting, frame);
+	}
+}
+async function start() {
+	data = await (await fetch('dibujos.json', { cache: 'no-cache' })).json();
+	for (const [name, items] of data.groups) for (const item of items) all.push({ ...item, group: name });
+	group = data.groups[0][0];
+	const floors = await load('suelos.png'), size = floors.height;
+	// Cada muestra se refleja en espejo para repetirse sin corte.
+	groundArt = data.grounds.map((_, i) => {
+		const tile = document.createElement('canvas'), pen = tile.getContext('2d');
+		tile.width = tile.height = size * 2;
+		for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { pen.setTransform(sx, 0, 0, sy, size, size); pen.drawImage(floors, i * size, 0, size, size, 0, 0, size, size); }
+		return tile;
+	});
+	groundArt.push('#17122b', '#f1ecdf', '#3fbf5f');
+	const names = [...data.grounds, 'Oscuro', 'Claro', 'Verde liso'];
+	for (const id of ['suelos', 'suelos2']) $(id).replaceChildren(...names.map((name, i) => {
+		const b = document.createElement('button');
+		b.title = name; b.setAttribute('aria-label', `Fondo: ${name}`); b.setAttribute('aria-pressed', i === 0);
+		if (i < data.grounds.length) { b.style.backgroundImage = 'url(suelos.png)'; b.style.backgroundPosition = `${i / (data.grounds.length - 1) * 100}% 0`; } else b.style.background = groundArt[i];
+		b.onclick = () => {
+			ground = i;
+			for (const other of ['suelos', 'suelos2']) [...$(other).children].forEach((x, n) => x.setAttribute('aria-pressed', n === i));
+			for (const card of live) card.still = -1;
+		};
+		return b;
+	}));
+	$('grupos').replaceChildren(...data.groups.map(([name]) => {
+		const b = document.createElement('button');
+		b.textContent = name;
+		b.onclick = () => { group = name; only = false; document.querySelector('#busca input').value = ''; list(); rewind(); };
+		return b;
+	}));
+	count(); list();
+	requestAnimationFrame(tick);
+}
+start().catch(() => { $('vacio').hidden = false; $('vacio').textContent = 'No se pudieron cargar los dibujos. Revisa tu conexión y vuelve a abrir la página.'; });
+</script></body></html>

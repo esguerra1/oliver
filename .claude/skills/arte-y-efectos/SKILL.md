@@ -29,6 +29,9 @@ Míralo ampliado **y** dentro del juego, y busca por su nombre lo que suele fall
 - Muro y suelo que se confunden: falta contraste. Cortes o líneas entre piezas: funde los bordes.
 - El personaje sale encima de un muro que debería taparlo: revisa qué va delante.
 
+La persona revisa en https://esguerra1.github.io/oliver/revisar/ y pega una lista: `nombre (carpeta/archivo): [animación, lado, dibujo n] nota`.
+La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuelve la lista con lo hecho en cada punto.
+
 ## Animar
 - Anticipación, acción y remate; el cuerpo se estira al salir y se aplasta al caer. Tela, pelo y armas llegan un poco después.
 - Más dibujos donde se decide algo (aviso, golpe); menos en los trayectos.

@@ -11,6 +11,5 @@ Lo que falta y las ideas para después. Al terminar algo se quita de aquí; al o
 - ¿Un jefe «Coloso de Arena», además del Oráculo de Cristal?
 
 ## Ideas
-- Página para revisar todos los dibujos: marcar los que fallan, escribir qué les pasa y copiar la lista.
 - Menú de pruebas: ir a cualquier zona, ser invencible y pelear con cualquier jefe. Solo a solas, nunca en una sala con más gente.
 - Pantalla de créditos dentro del juego.

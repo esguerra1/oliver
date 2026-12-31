@@ -1,7 +1,7 @@
 # Velo de Éter (Aetherveil)
 
 El juego está en `aetherveil/` (Godot 4.4.1, GDScript). `velo/` es su versión web compilada, que GitHub Pages sirve desde `main`:
-https://esguerra1.github.io/oliver/velo/. No edites `velo/` a mano. `aetherveil/README.md` explica carpetas, controles y red.
+https://esguerra1.github.io/oliver/velo/. No edites `velo/` a mano. `revisar/` es la página para revisar los dibujos (`aetherveil/tools/review`). `aetherveil/README.md` explica carpetas, controles y red.
 
 Habla en **español**, breve y sin tecnicismos. Se juega sobre todo en el **celular**.
 
