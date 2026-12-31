@@ -143,7 +143,7 @@ def sun_beetle(R, y, clip, u):
     a = u * TAU
     cr, hit, fall, st = d['crouch'], d['hit'], d['fall'], d['step']
     if cr > .6 or hit:                                                              # hecho bola
-        turn = 5.2 * hit + 2 * cr
+        turn = a if clip == 'strike' else 2 * cr
         c = (0, 15 + 3 * hit, 3 * hit)
         seams = lambda p, q, r: (np.abs(np.sin(np.arctan2(q, r) * 3 + turn)) < .26) | (np.abs(p) < .09)
         R.ell(c, (14, 15, 15), y, 3, ('chitin', seams, 'gold'), .4)

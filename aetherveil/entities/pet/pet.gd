@@ -7,6 +7,9 @@ extends Node2D
 const STIFFNESS: float = 26.0
 const DAMPING: float = 7.2
 const HEAVY_WINDUP: float = 0.75
+## Dibujos de su hoja: andar y reposo.
+const WALK: int = 8
+const REST: int = 4
 
 var id: StringName
 var level: int = 1
@@ -33,12 +36,17 @@ static func create(player: PlayerController, pet_id: StringName, pet_level: int)
 	return pet
 
 
+## Dibujo de su hoja: andando o en reposo, y hacia dónde mira.
+static func pose(time: float, moving: bool, octant: int) -> Vector2i:
+	return Vector2i(int(time * 13.0) % WALK if moving else WALK + int(time * 5.0) % REST, CharacterVisual.OCTANT_ROW[octant])
+
+
 ## Solo el dibujo, para el bazar y el inventario.
 static func portrait(pet_id: StringName) -> Sprite2D:
 	var info: Dictionary = PetDB.ALL[pet_id]
 	var sprite := Sprite2D.new()
 	sprite.texture = load("res://assets/enemies/%s.png" % pet_id)
-	sprite.hframes = 28
+	sprite.hframes = WALK + REST
 	sprite.vframes = 5
 	sprite.offset = Vector2(0, info.cell * 0.5 - info.feet)
 	return sprite
@@ -87,7 +95,7 @@ func _process(delta: float) -> void:
 	_lift = height + sin(_time * 3.4) * (2.4 if height > 0.0 else 0.0) + (absf(sin(_time * 11.0)) * minf(speed * 0.03, 4.0) if height <= 0.0 and moving else 0.0) + sin(_hop * PI) * 9.0
 	var look := _velocity if moving else owner_player.aim_direction
 	var octant := posmod(roundi(look.angle() / (PI / 4.0)), 8)
-	_sprite.frame_coords = Vector2i(int(_time * 13.0) % 8 if moving else 8 + int(_time * 5.0) % 4, CharacterVisual.OCTANT_ROW[octant])
+	_sprite.frame_coords = pose(_time, moving, octant)
 	_sprite.flip_h = octant in [3, 4, 5]
 	_sprite.position.y = -_lift
 	_sprite.rotation = clampf(_velocity.x * 0.0012, -0.22, 0.22)

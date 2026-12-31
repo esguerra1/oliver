@@ -18,8 +18,14 @@ func _run() -> void:
 	var out := {
 		"version": ProjectSettings.get_setting("application/config/version"),
 		"enemies": {}, "pets": {}, "bosses": {}, "races": {}, "weapons": {}, "icons": {},
-		"enemy_clips": visual.CLIPS, "sheets": load("res://fx/sheet_fx.gd").SHEETS, "body_clips": {}, "at": Array(anchors.AT), "eyes": {},
+		"enemy_clips": {}, "sheets": load("res://fx/sheet_fx.gd").SHEETS, "body_clips": {}, "at": Array(anchors.AT), "eyes": {},
 	}
+	var foes: GDScript = load("res://entities/enemies/enemy_frames.gd")
+	for id: StringName in visual.SPEEDS:
+		out.enemy_clips[id] = foes.CLIPS[visual.SAME.get(id, id)] + visual.SPEEDS[id]
+	out.enemy_frames = { "count": foes.COUNT, "at": {} }
+	for id: StringName in foes.PACKED:
+		out.enemy_frames.at[id] = [db.DB[id].cell, db.DB[id].foot] + Array(foes.of(id))
 	# Los jefes tienen hoja propia, recortada, y cinco ataques con nombre.
 	var frames: GDScript = load("res://entities/enemies/boss_frames.gd")
 	var pace: Dictionary = load("res://entities/enemies/boss_visual.gd").PACE

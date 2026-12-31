@@ -605,7 +605,7 @@ class PenPet extends Node2D:
 			_hop = 1.0
 			Fx.debris(self, global_position, &"spark", 3, Vector2.ZERO, 0.5, 20.0)
 		var octant := posmod(roundi(gap.angle() / (PI / 4.0)), 8) if moving else 2
-		_sprite.frame_coords = Vector2i(int(_time * 9.0) % 8 if moving else 8 + int(_time * 4.0) % 4, CharacterVisual.OCTANT_ROW[octant])
+		_sprite.frame_coords = Pet.pose(_time * 0.7, moving, octant)
 		_sprite.flip_h = octant in [3, 4, 5]
 		_sprite.position.y = -float(PetDB.ALL[_id].float) - sin(_time * 3.0) * (2.0 if PetDB.ALL[_id].float > 0.0 else 0.0) - sin(_hop * PI) * 9.0
 

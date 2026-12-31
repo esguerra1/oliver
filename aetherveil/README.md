@@ -58,6 +58,9 @@ En cada incursión aparece una **Cámara de Ritual** (`RitualArena`): 30 segundo
 enemigos dan orbes y, al subir de nivel, se elige una **reliquia** (`Relics`, `RelicSystem`) que dura toda la incursión. En el muelle de
 la isla y en los charcos del Santuario se **pesca** (`FishDB`, `FishingGame`). El **aspecto** de cada raza se elige en el creador (`Appearance`).
 
+**Enemigos** (`Enemy`, `EnemyData`): su dibujo es `EnemyVisual` + `EnemyFrames` (170 dibujos en una hoja recortada, de `tools/characters/build_enemies.py`) y lo
+que distingue a cada especie al avisar, golpear, pisar y morir está en `EnemyFlair`.
+
 **Jefes** (`Boss`, `BossMove`, `BossRules`, `BossMind`): cinco ataques propios con enfriamiento (`_moveset()`), dos fases (al 50% de vida se enciende, va
 más rápido y sus ataques crecen) y refuerzos si el duelo se alarga. Su dibujo es `BossVisual` + `BossFrames` (hojas de `tools/characters/build_bosses.py`) y su
 entrada, `BossCinema.play_boss_intro(BossIntro)`, con los datos de `"intro"` en `Biomes`. Para probar uno a solas y sin guardar: `velo/?jefe=coloso`

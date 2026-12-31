@@ -3,8 +3,6 @@ extends EnemyVisual
 ## Dibuja un jefe: hoja propia con los dibujos recortados (BossFrames) y cinco ataques distintos (a–e), cada uno con
 ## preparación, golpe y recuperación. En la segunda fase cambia de color el núcleo y los ojos.
 
-## Al llegar un pie al suelo (andando).
-signal stepped
 ## Empieza un ataque (a–e).
 signal acted(clip: StringName)
 
@@ -19,9 +17,8 @@ const REST_FPS: float = 2.6
 const READY_IN: float = 0.36
 ## El brazo ya baja un instante antes de que caiga el golpe.
 const LEAD: float = 0.09
-const RECOIL: float = 3.0
 
-## Segunda fase: rampa de tonos del núcleo y de los ojos -> con qué se encienden (véase MATERIALS en build_enemies.py).
+## Segunda fase: rampa de tonos del núcleo y de los ojos -> con qué se encienden (véase la paleta de creature.py).
 const TOXIC := ["#5f7a1c", "#93b52a", "#cbe04a", "#f6ff9c", "#39480f"]
 const GLOW := ["#ffb23d", "#ffd05a", "#ffe88a", "#fffbe0", "#c0561c"]
 const LAVA := ["#d8361c", "#ff6a24", "#ffb13d", "#fff0a0", "#7d1a1c"]
@@ -43,21 +40,11 @@ var _id: StringName
 var _part: Part = Part.READY
 var _seconds: float = 1.0
 var _hung: bool = false
-var _recoil: Vector2 = Vector2.ZERO
-var _foot: int = -1
 
 
 func setup(data: EnemyData, big: float) -> void:
 	_id = data.id
-	sprite.texture = load("res://assets/enemies/%s.png" % _id)
-	small = load("res://assets/enemies/shatter/%s.png" % _id)
-	sprite.region_enabled = true
-	sprite.centered = false
-	scale = Vector2.ONE * big
-	_shadow = data.radius * 1.35
-	var shader := ShaderMaterial.new()
-	shader.shader = CharacterVisual.FLASH_SHADER
-	sprite.material = shader
+	_dress(data, big, BossFrames.AT[_id], BossFrames.COUNT, BossFrames.CELL, BossFrames.FOOT)
 
 
 ## ¿Es uno de los cinco ataques?
@@ -100,8 +87,12 @@ func settle() -> void:
 		_time = 0.0
 
 
-func recoil(way: Vector2) -> void:
-	_recoil = way * RECOIL
+func readying() -> bool:
+	return is_act(_clip) and _part == Part.READY and not _hung
+
+
+func striking() -> bool:
+	return is_act(_clip) and (_hung or _part == Part.HIT)
 
 
 ## La furia enciende el núcleo y los ojos: cambia tonos exactos de la hoja por otros.
@@ -118,11 +109,6 @@ func burn() -> void:
 	shader.set_shader_parameter(&"dyed", true)
 	shader.set_shader_parameter(&"dye_from", from)
 	shader.set_shader_parameter(&"dye_to", to)
-
-
-func _process(delta: float) -> void:
-	_recoil = _recoil.lerp(Vector2.ZERO, 1.0 - exp(-14.0 * delta))
-	super(delta)
 
 
 func _advance() -> int:
@@ -165,21 +151,5 @@ func _advance_act() -> int:
 	return first + BossFrames.READY + BossFrames.HIT + int(_time * REST_FPS) % BossFrames.REST
 
 
-func _tense(_step: int) -> bool:
-	return is_act(_clip) and _part == Part.READY and _time > READY_IN and not _hung
-
-
-func _show(frame: int) -> void:
-	var table: PackedInt32Array = BossFrames.AT[_id]
-	var at := (CharacterVisual.OCTANT_ROW[_octant] * BossFrames.COUNT + frame) * 6
-	var wide := table[at + 2]
-	sprite.region_rect = Rect2(table[at], table[at + 1], wide, table[at + 3])
-	var flip := mirrored()
-	sprite.flip_h = flip
-	sprite.offset = Vector2(-table[at + 4] - wide if flip else table[at + 4], table[at + 5]) + _recoil.round()
-
-
-func shatter(field: DebrisField, direction: Vector2, force: float, step: int) -> void:
-	var side := BossFrames.CELL
-	field.shatter(global_position + sprite.position, small, Rect2i(0, CharacterVisual.OCTANT_ROW[_octant] * side / DebrisField.SHATTER_STEP, side, side),
-			Vector2(-side * 0.5, -BossFrames.FOOT), mirrored(), direction, force, step)
+func _tense() -> bool:
+	return readying() and _time > READY_IN

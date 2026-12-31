@@ -1,13 +1,12 @@
 """Genera las hojas de los jefes. Requiere: pip install pillow numpy
 
-  python3 tools/characters/build_bosses.py [nombre ...] [--out CARPETA]
+  python3 tools/characters/build_bosses.py [nombre ...]
 
 Cada jefe es una función que coloca sus piezas según una postura (P) y una tabla de posturas clave: con ellas salen solos los
 dibujos intermedios de cada animación. Todos tienen las mismas columnas (ver COLUMNS), así el juego los trata igual.
 Los dibujos se recortan a su silueta y se empaquetan juntos: caben casi tres veces más en poca más memoria.
 Salen: assets/enemies/<jefe>.png, su última postura a la mitad (shatter, para romperse) y entities/enemies/boss_frames.gd.
 """
-import json
 import math
 import os
 import re
@@ -18,12 +17,12 @@ import numpy as np
 from PIL import Image
 
 import build_characters as B
+from atlas import halves, pack, trim
 import creature as E
 import figure as F
 
 TAU, sin, cos, pi = math.tau, math.sin, math.cos, math.pi
 Raster, shard = E.Raster, E.shard
-OUT = ''                                    # con --out, los dibujos y sus sitios (jefes.json) van ahí y el juego no cambia
 ROOT = os.path.normpath(os.path.join(B.ASSETS, '..'))
 CELL, FOOT = 288, 216                       # lienzo de trabajo: sobra sitio para saltos y brazos en alto
 WIDE = 2048                                 # ancho de la hoja
@@ -551,52 +550,10 @@ def row(job):
         o = R.draw()[0]
         if gone:
             E.dissolve(o, gone, 7)
-        solid = o[..., 3] > 0
-        ys, xs = np.where(solid)
-        cut |= xs.min() == 0 or ys.min() == 0 or xs.max() == CELL - 1 or ys.max() == CELL - 1
-        x0, y0 = xs.min() & ~1, ys.min() & ~1
-        out.append((o[y0:ys.max() + 1, x0:xs.max() + 1], x0 - CELL // 2, y0 - FOOT))
+        piece, edge = trim(o, FOOT)
+        out.append(piece)
+        cut |= edge
     return out, cut
-
-
-def pack(images):
-    """Cada dibujo, en el hueco más bajo donde quepa. Los iguales se guardan una vez."""
-    spots, seen = {}, {}
-    line = [[0, 0, WIDE]]                                                              # perfil: x, alto, ancho
-    for i in sorted(range(len(images)), key=lambda i: (-images[i].shape[0], -images[i].shape[1])):
-        h, w = images[i].shape[:2]
-        mark = (h, w, images[i].tobytes())
-        if mark in seen:
-            spots[i] = spots[seen[mark]]
-            continue
-        seen[mark] = i
-        wide, high = w + (w & 1) + 2, h + (h & 1) + 2
-        best = None
-        for k, (x, _, _) in enumerate(line):
-            if x + wide > WIDE:
-                break
-            top, left, n = 0, wide, k
-            while left > 0:
-                top, left, n = max(top, line[n][1]), left - line[n][2], n + 1
-            if best is None or (top, x) < best[:2]:
-                best = (top, x)
-        top, x = best
-        spots[i] = (x, top)
-        fresh = []
-        for lx, ly, lw in line:                                                        # el dibujo tapa ese trozo del perfil
-            if lx < x:
-                fresh.append([lx, ly, min(lw, x - lx)])
-            if lx + lw > x + wide:
-                start = max(lx, x + wide)
-                fresh.append([start, ly, lx + lw - start])
-        fresh.append([x, top + high, wide])
-        line = sorted(fresh)
-    tall = max(ly for _, ly, _ in line)
-    sheet = np.zeros((tall, WIDE, 4), np.uint8)
-    for i, (x, y) in spots.items():
-        h, w = images[i].shape[:2]
-        sheet[y:y + h, x:x + w] = images[i]
-    return sheet, spots
 
 
 def side(boss, r, i):
@@ -610,18 +567,12 @@ def side(boss, r, i):
 
 def save(name, rows):
     cells = [rows[side(BOSSES[name], r, i)][0][i] for r in range(5) for i in range(TOTAL)]
-    sheet, spots = pack([c[0] for c in cells])
-    Image.fromarray(sheet).save(os.path.join(OUT or os.path.join(ROOT, 'assets', 'enemies'), name + '.png'), optimize=True)
+    sheet, spots = pack([c[0] for c in cells], WIDE)
+    Image.fromarray(sheet).save(os.path.join(ROOT, 'assets', 'enemies', name + '.png'), optimize=True)
     # Lo que se rompe en pedazos al final: el último dibujo entero de cada lado, a la mitad y uno bajo otro.
     last = COLUMNS['death'][0] + 6
-    small = np.zeros((CELL // 2 * 5, CELL // 2, 4), np.uint8)
-    for r in range(5):
-        o, ox, oy = cells[r * TOTAL + last]
-        full = np.zeros((CELL, CELL, 4), np.uint8)
-        full[oy + FOOT:oy + FOOT + o.shape[0], ox + CELL // 2:ox + CELL // 2 + o.shape[1]] = o
-        small[r * CELL // 2:(r + 1) * CELL // 2] = full[::2, ::2]
-    if not OUT:
-        Image.fromarray(small).save(os.path.join(ROOT, 'assets', 'enemies', 'shatter', name + '.png'), optimize=True)
+    small = halves([cells[r * TOTAL + last] for r in range(5)], CELL, FOOT)
+    Image.fromarray(small).save(os.path.join(ROOT, 'assets', 'enemies', 'shatter', name + '.png'), optimize=True)
     flat = []
     for i, (o, ox, oy) in enumerate(cells):
         flat += [*spots[i], o.shape[1], o.shape[0], int(ox), int(oy)]
@@ -631,9 +582,6 @@ def save(name, rows):
 
 def write(tables):
     """boss_frames.gd: dónde está cada dibujo. Conserva los jefes que no se han vuelto a generar."""
-    if OUT:
-        json.dump(tables, open(os.path.join(OUT, 'jefes.json'), 'w'), separators=(',', ':'))
-        return
     path = os.path.join(ROOT, 'entities', 'enemies', 'boss_frames.gd')
     old = open(path).read() if os.path.exists(path) else ''
     lines = {n: m.group(1) for n in BOSSES if (m := re.search(r'&"%s": PackedInt32Array\(\[([\d,\- ]+)\]' % n, old))}
@@ -667,12 +615,7 @@ static var AT: Dictionary[StringName, PackedInt32Array] = {{
 
 
 if __name__ == '__main__':
-    args = sys.argv[1:]
-    if '--out' in args:
-        i = args.index('--out')
-        OUT = args[i + 1]
-        del args[i:i + 2]
-    names = args or list(BOSSES)
+    names = sys.argv[1:] or list(BOSSES)
     with ProcessPoolExecutor() as pool:
         rows = {n: [pool.submit(row, (n, r)) for r in range(5)] for n in names}
         write({n: save(n, [q.result() for q in rows[n]]) for n in names})

@@ -72,6 +72,19 @@ def ease(u):
     return u * u * (3 - 2 * u)
 
 
+# Dibujos por animación: 34 por lado y 170 por enemigo. Se gastan en las poses que se leen (aviso, golpe, daño, muerte);
+# lo de en medio (temblor, aplastar, retroceso, estela) lo pone EnemyVisual.gd.
+CLIPS = (('walk', 8), ('idle', 4), ('windup', 4), ('strike', 5), ('hurt', 2), ('death', 6), ('roar', 3), ('cast', 2))
+# Una cifra por dibujo.
+CURVES = dict(
+    windup=dict(crouch=(.45, .85, 1.14, 1.04)),                                         # se encoge, se pasa un poco y aguanta
+    strike=dict(hit=(1.18, 1.04, .78, .4, .1)),                                         # sale de golpe y vuelve despacio
+    hurt=dict(hurt=(1., .45)),
+    death=dict(fall=(.18, .5, .85, 1.03, .93, 1.), hurt=(.9, .5, 0, 0, 0, 0)),          # cae, rebota y se queda
+    roar=dict(roar=(.45, .9, 1.14)),                                                    # se abre del todo
+    cast=dict(roar=(1.15, .6), hit=(.6, .2)))                                           # suelta el conjuro con los brazos en alto
+
+
 def drive(clip, u):
     """Curvas comunes: b = fase del paso, crouch = anticipación, hit = golpe, fall = caída."""
     d = dict(step=0., crouch=0., hit=0., fall=0., breath=0., hurt=0., roar=0.)
@@ -79,16 +92,8 @@ def drive(clip, u):
         d['step'] = 1.
     elif clip == 'idle':
         d['breath'] = sin(u * TAU)
-    elif clip == 'windup':
-        d['crouch'] = (.45, .85, 1.)[round(u * 2.99 - .49)] if u < 1 else 1.
-    elif clip == 'strike':
-        d['hit'] = (1., .8, .35)[min(2, int(u * 3))]
-    elif clip == 'hurt':
-        d['hurt'] = 1.
-    elif clip == 'death':
-        d['fall'] = ease((int(u * 5) + 1) / 5)
-    elif clip == 'roar':
-        d['roar'] = (.4, 1., .9, .6)[min(3, int(u * 4))]
+    for name, line in CURVES.get(clip, {}).items():
+        d[name] = line[min(len(line) - 1, round(u * len(line)))]
     return d
 
 

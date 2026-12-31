@@ -16,7 +16,7 @@ BODY = {"run": "Correr", "idle": "Quieto", "attack": "Golpe 1", "attack_b": "Gol
     "spin": "Giro", "leap": "Salto", "shout": "Grito", "dash": "Esquivar", "hurt": "Recibir daño", "downed": "Derribado", "revive": "Reanimar",
     "dead": "Caído", "get_up": "Levantarse", "swap": "Cambiar arma", "drink": "Beber", "fall": "Caer", "cheer": "Celebrar", "wave": "Saludar",
     "use": "Usar", "pickup": "Recoger", "sit": "Sentado"}
-FOE = {"walk": "Andar", "idle": "Quieto", "windup": "Aviso", "strike": "Golpe", "hurt": "Recibir daño", "death": "Morir", "roar": "Rugir"}
+FOE = {"walk": "Andar", "idle": "Quieto", "windup": "Aviso", "strike": "Golpe", "hurt": "Recibir daño", "death": "Morir", "roar": "Rugir", "cast": "Conjurar"}
 BOSS = {"idle": "Quieto", "walk": "Andar", "wake": "Despertar", "roar": "Rugir", "stun": "Aturdido", "phase": "Cambio de fase", "death": "Morir"}
 FX = {"hit": "Impacto", "magic": "Magia", "fire": "Fuego", "frost": "Escarcha", "spore": "Esporas", "casting": "Conjuro", "nebula": "Nebulosa",
     "phantom": "Fantasma", "circle": "Círculo", "flame": "Llama", "vortex": "Vórtice", "midnight": "Medianoche"}
@@ -119,15 +119,12 @@ def main() -> None:
         return {"kind": "boss", "clips": common[:2] + acts + common[2:]}
 
     foe = clips(FOE, game["enemy_clips"])
+    pet = [["Andar", 0, 8, 13, True], ["Quieto", 8, 4, 5, True]]
     # Todo dibujo de criatura entra por su archivo, también uno que aún no esté en el bestiario.
     for path in sorted((ASSETS / "enemies").glob("*.png")):
         key = path.stem
         group = "Jefes" if key in game["bosses"] else "Mascotas" if key.startswith("pet_") else "Enemigos"
-        add(group, f"enemies/{key}", game["bosses"].get(key) or game["pets"].get(key) or game["enemies"].get(key, ""), **(boss(key) if key in game["bosses"] else {"kind": "foe"}))
-    # Dibujos por aprobar: build_enemies.py y build_bosses.py --out ../revisar/propuesta. Sin carpeta, no hay grupo.
-    for path in sorted((OUT / "propuesta").glob("*.png")):
-        key = path.stem
-        add("Propuestas", f"propuesta/{key}", game["bosses"].get(key) or game["enemies"].get(key, ""), **(boss(key) if key in game["bosses"] else {"kind": "foe"}))
+        add(group, f"enemies/{key}", game["bosses"].get(key) or game["pets"].get(key) or game["enemies"].get(key, ""), **(boss(key) if key in game["bosses"] else {"kind": "pet", "clips": pet} if key in game["pets"] else {"kind": "foe"}))
     for key, name in game["races"].items():
         add("Personajes", f"characters/{key}", name, kind="body", race=key)
     for key, name in game["weapons"].items():
@@ -153,8 +150,8 @@ def main() -> None:
         strip.paste(min(spots, key=lambda spot: ImageStat.Stat(spot.convert("L")).stddev[0]), (size * i, 0))
     strip.save(OUT / "suelos.png", optimize=True)
 
-    data = {"version": game["version"], "groups": [[name, groups[name]] for name in ("Propuestas", "Enemigos", "Jefes", "Personajes", "Armas", "Mascotas", "Efectos", "Escenario",
-        "Mapas", "Iconos", "Interfaz") if name in groups], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "cells": {key: cells[key] for key in ("count", "cell", "foot", "at")}, "eyes": game["eyes"], "grounds": list(LANDS.values())}
+    data = {"version": game["version"], "groups": [[name, groups[name]] for name in ("Enemigos", "Jefes", "Personajes", "Armas", "Mascotas", "Efectos", "Escenario",
+        "Mapas", "Iconos", "Interfaz")], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "foes": game["enemy_frames"], "cells": {key: cells[key] for key in ("count", "cell", "foot", "at")}, "eyes": game["eyes"], "grounds": list(LANDS.values())}
     (OUT / "dibujos.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print("revisar:", sum(map(len, groups.values())), "dibujos")
 

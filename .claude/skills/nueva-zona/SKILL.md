@@ -21,7 +21,9 @@ Comprueba con `tools/test/run.sh maps biomes` que no haya bordes abiertos ni cof
 lista de `maps` y `biomes` en `run.sh`.
 
 ## El enemigo
-- Entrada en `EnemyData.DB` y hoja en `assets/enemies` (`tools/characters/build_enemies.py`).
+- Entrada en `EnemyData.DB` y su dibujo: una función en `tools/characters/foes_<zona>.py` (mira las vecinas) y su línea en `build_enemies.py`, que hace
+  la hoja recortada. 34 dibujos por lado: se gastan en aviso, golpe, daño y muerte; temblor, aplastar, retroceso y estela los pone `EnemyVisual`.
+- Su línea en `EnemyFlair.LOOKS`: dónde junta la luz al avisar, qué se le cae, cómo pisa y cómo se deshace.
 - Silueta reconocible en pequeño. Clips completos: reposo, andar, aviso, golpe, recuperación, daño, aturdido y muerte.
 - **Todo ataque avisa** con zona visible y pose. Referencia actual: 0,42–0,6 s los rápidos, 0,85–1,1 s los fuertes. Más daño, más aviso.
 - Tras golpear queda un hueco para castigarlo. Peso (`mass`) y guardia (`poise`) acordes a su tamaño.

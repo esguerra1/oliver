@@ -90,6 +90,9 @@ var _bar_time: float = 0.0
 var _bar_lag: float = 1.0
 var _trail_left: float = 0.0
 
+## Efectos propios de su especie; null en los jefes, que tienen los suyos.
+var _flair: EnemyFlair
+
 @onready var visual: EnemyVisual = $Visual
 
 
@@ -116,6 +119,7 @@ func _ready() -> void:
 	add_to_group(&"enemies")
 	var big := 1.2 if elite else 1.0
 	visual.setup(data, big)
+	_flair = EnemyFlair.attach(visual, data)
 	var circle := CircleShape2D.new()
 	circle.radius = data.radius * big
 	$Shape.shape = circle
@@ -136,15 +140,20 @@ func _ready() -> void:
 
 ## Portal por el que sale. Los jefes tienen su propia entrada.
 func _arrive() -> void:
-	Fx.debris.call_deferred(self, global_position, &"shadow", 14, Vector2.ZERO, 1.3)
-	Fx.pulse.call_deferred(self, PulseFx.Kind.SWIRL, global_position, data.radius * 3.0, Color("#8d63e8"), maxf(0.5, appear_time), null, true)
+	_open_portal.call_deferred()
 	if appear_time > 0.7:
 		# Primero se abre el portal; el enemigo sale cuando ya se ha podido ver dónde.
-		Fx.pulse.call_deferred(self, PulseFx.Kind.GLYPH, global_position, data.radius * 2.6, Color("#8d63e8"), appear_time, null, true)
 		visual.hide()
 		get_tree().create_timer(appear_time - 0.35).timeout.connect(func() -> void:
 			if is_instance_valid(visual) and state != State.DEAD:
 				visual.reappear())
+
+
+func _open_portal() -> void:
+	Fx.debris(self, global_position, &"shadow", 14, Vector2.ZERO, 1.3)
+	Fx.pulse(self, PulseFx.Kind.SWIRL, global_position, data.radius * 3.0, Color("#8d63e8"), maxf(0.5, appear_time), null, true)
+	if appear_time > 0.7:
+		Fx.pulse(self, PulseFx.Kind.GLYPH, global_position, data.radius * 2.6, Color("#8d63e8"), appear_time, null, true)
 
 
 func is_alive() -> bool:
@@ -455,8 +464,8 @@ var _roll_left: float = 0.0
 func _release() -> void:
 	state = State.RECOVER
 	_state_left = data.recover + _roll_beat * _roll.size()
+	_strike.rpc(data.attacks.find(_attack))
 	_attack = null
-	_strike.rpc()
 	if not _roll.is_empty():
 		_roll_left = _roll_beat
 		_act.rpc(&"strike", _roll_beat * _roll.size())
@@ -579,6 +588,7 @@ func preview_hit(hit: HitInfo) -> void:
 		return
 	var away := hit.push_direction(global_position)
 	var heavy := absf(hit.knockback) >= 180.0 or hit.stun >= 0.3
+	visual.recoil(away * (1.6 if heavy else 0.8))
 	visual.flash(0.1 if heavy else 0.07)
 	visual.shake(0.16 if heavy else 0.09)
 	visual.freeze(0.09 if heavy else 0.05)
@@ -747,13 +757,18 @@ func _on_state_changed() -> void:
 @rpc("authority", "call_local", "reliable")
 func _act(clip: StringName, seconds: float) -> void:
 	visual.play(clip, seconds)
+	if _flair != null and visual.readying():
+		_flair.charge(seconds)
 	if data.tier > 0 or clip == &"roar":
 		Sfx.play(data.cry, -5.0, global_position, 0.85)
 
 
 @rpc("authority", "call_local", "reliable")
-func _strike() -> void:
-	visual.play(&"strike")
+func _strike(which: int) -> void:
+	var attack := data.attacks[which] if which >= 0 and which < data.attacks.size() else null
+	visual.play(attack.release if attack != null else &"strike")
+	if _flair != null:
+		_flair.release(attack)
 	Sfx.play(&"swing_heavy", -6.0, global_position)
 
 
@@ -833,8 +848,10 @@ func _death(push: Vector2) -> void:
 	if field != null:
 		visual.shatter(field, push.normalized(), clampf(push.length() / 260.0, 0.5, 1.3), 4 if data.cell > 100 else 3)
 	Fx.debris(self, global_position, data.material, 14, push.normalized(), 1.2)
-	Fx.debris(self, global_position, &"ether", 10, Vector2.ZERO, 1.0)
+	Fx.debris(self, global_position, &"ether", 6, Vector2.ZERO, 1.0)
 	Fx.pulse(self, PulseFx.Kind.RING, global_position, data.radius * 4.0, Color("#d9ccff"), 0.3, null, true)
+	if _flair != null:
+		_flair.farewell(push)
 	visual.hide()
 
 

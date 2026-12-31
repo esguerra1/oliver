@@ -116,7 +116,7 @@ func gather(target: Node2D, from: Vector2, material: StringName, amount: int, sp
 		_push(bit)
 
 
-## Rompe un dibujo en sus propios píxeles: la muerte del enemigo. `small` es su hoja reducida (tools/characters/build_shatter.py
+## Rompe un dibujo en sus propios píxeles: la muerte del enemigo. `small` es su hoja reducida (tools/characters/build_enemies.py
 ## y build_bosses.py): leer la grande desde la tarjeta gráfica daba tirones y llenaba la memoria. `cut`: esquina en la hoja
 ## reducida y tamaño real del dibujo. `offset`: de los pies a su esquina.
 func shatter(ground: Vector2, small: Image, cut: Rect2i, offset: Vector2, flip: bool, direction: Vector2, force: float = 1.0, step: int = 3) -> void:

@@ -70,6 +70,32 @@ func _profile() -> void:
 	check(counts[0] > counts.get(1, 0) and counts.get(1, 0) > counts.get(2, 0) and counts.get(4, 0) < 120, "rarezas de botín %s" % counts)
 
 
+## Cada enemigo tiene sus dibujos y sus efectos; avisa, golpea y vuelve a estar quieto.
+func _bestiary() -> void:
+	var bare: Array[StringName] = []
+	for id: StringName in EnemyData.DB:
+		if EnemyData.DB[id].tier < 3 and not (EnemyFlair.LOOKS.has(id) and EnemyFrames.of(id).size() == EnemyFrames.COUNT * 5 * 6 and DebrisField.MATERIALS.has(EnemyFlair.LOOKS[id].bits)):
+			bare.append(id)
+	check(bare.is_empty(), "cada enemigo tiene sus 34 dibujos por lado y sus efectos %s" % [bare])
+	var foe := spawn(&"frost_golem", Vector2(60, 0))
+	foe.set_physics_process(false)
+	await wait(0.8)
+	var seen: Array[StringName] = []
+	for attack in 2:
+		foe._act(foe.data.attacks[attack].clip, 0.3)
+		await wait(0.25)
+		seen.append(foe.visual.current())
+		foe._strike(attack)
+		await wait(0.05)
+		seen.append(foe.visual.current())
+		await wait(0.6)
+	check(str(seen) == str([&"windup", &"strike", &"roar", &"cast"]), "dos ataques con aviso y golpe distintos %s" % [seen])
+	check(foe.visual.current() in [&"idle", &"walk"], "y al acabar vuelve a su reposo")
+	foe._strike(99)
+	check(foe.visual.current() == &"strike", "un ataque desconocido que llega por la red no rompe nada")
+	foe.queue_free()
+
+
 func _same(a: Dictionary, b: Dictionary) -> bool:
 	for key: StringName in a.merged(b):
 		if absf(float(a.get(key, 0.0)) - float(b.get(key, 0.0))) > 0.0001:
@@ -94,6 +120,7 @@ func _combat() -> void:
 	check(DebrisField.of(self).count() > 0, "cada golpe levanta partículas (%d)" % DebrisField.of(self).count())
 	check(me.ultimate_charge > 0.0, "golpear carga la Ultimate")
 	foe.queue_free()
+	await _bestiary()
 	# Cada habilidad de cada arma, raza y Ultimate, sin errores y con daño.
 	for id: StringName in ItemDB.WEAPONS:
 		me.weapons = [ItemDB.WEAPONS[id], me.weapons[1]]

@@ -1,6 +1,6 @@
 """Mide el arte del juego y deja una lámina para mirarlo:   python3 .claude/skills/identidad-visual/medir_arte.py SALIDA.png
 Solo lee assets/. La lámina trae cada criatura en color, en gris y en negro (los jefes se miran en revisar/)."""
-import colorsys, itertools, os, re, sys
+import base64, colorsys, itertools, os, re, sys
 from glob import glob
 import numpy as np
 from PIL import Image
@@ -15,11 +15,16 @@ light = lambda c: (np.asarray(c, float) @ [.2126, .7152, .0722]) / 255
 RACES = ('mycelid', 'cinderforged', 'noctalid', 'galid')          # el orden de Appearance.RACE_ORDER
 TRAIT = dict(zip(RACES, ('7a1f3d b0304a dd5250 ff8f6b 4d1430', 'd8431f f4752a ffab3d ffe27a 8a2018', '5b2a86 8a3fc0 b968ec e6a8ff 38195a', '1c8fa8 2fc6d2 7ff2ea e0fffa 125a78')))
 HEAD = [int(v) for v in re.search(r'AT[^(]*\(\[(\d+), (\d+)', open(ROOT + 'entities/player/head_anchors.gd').read()).groups()]
+PACKED = dict(re.findall(r'&"(\w+)": "([\w+/=]+)"', open(ROOT + 'entities/enemies/enemy_frames.gd').read()))
 
 
 def first(f):
     """el primer dibujo, de frente. A las razas les pone su cabeza de siempre (sombrero, llamas, orejas o corona), sin ojos"""
-    im = Image.open(f).convert('RGBA'); k = im.height // 5; im = im.crop((0, 0, k, k))
+    im = Image.open(f).convert('RGBA')
+    if name(f) in PACKED:
+        x, y, w, h = np.frombuffer(base64.b64decode(PACKED[name(f)]), '<i2')[8 * 6:8 * 6 + 4].tolist()              # hoja recortada: el primero en reposo
+        return im.crop((x, y, x + w, y + h))
+    k = im.height // 5; im = im.crop((0, 0, k, k))
     if name(f) in RACES:
         x = RACES.index(name(f)) * 9 * 48
         hat = np.array(Image.open(ROOT + 'assets/characters/appearance.png').convert('RGBA').crop((x, 0, x + 48, 48)))
@@ -60,7 +65,7 @@ for f in sorted(glob(ROOT + 'assets/world/*_ground.png')):
     print(f'  {name(f)[:-7]:18} medio {mid:.2f}  ancho {hi - lo:.2f}{" <<" if hi - lo > .35 else ""}  color {((mx - a.min(1)) / mx).mean():.2f}')
 
 print('\nRAMPAS: el color casi no gira de la sombra a la luz (menos de 12 grados en total)')
-src = ''.join(open(f).read() for f in glob(ROOT + 'tools/characters/build_*.py') + glob(ROOT + 'tools/world/build_*.py') + [ROOT + 'tools/characters/figure.py'])
+src = ''.join(open(f).read() for f in glob(ROOT + 'tools/characters/build_*.py') + glob(ROOT + 'tools/characters/creature.py') + glob(ROOT + 'tools/world/build_*.py') + [ROOT + 'tools/characters/figure.py'])
 flat = {}
 for k, v in re.findall(r"(\w+)='((?:#[0-9a-f]{6} ?){5})'", src):
     h = [colorsys.rgb_to_hsv(*(int(c[i:i + 2], 16) / 255 for i in (1, 3, 5))) for c in v.split()[:4]]

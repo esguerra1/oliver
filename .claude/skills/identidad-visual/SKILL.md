@@ -36,22 +36,22 @@ La persona decide: si cambia uno, cámbialo aquí. No los presentes como elegido
 - Un sitio recordable tiene una pieza principal grande que se ve desde lejos, hecha con la historia de esa zona. Lo raro no se repite en pantalla; lo
   que se repite es simple.
 
+- De frente y en reposo, una criatura es simétrica sobre su eje: el oeste es el espejo del este. Nada grande tapa la cara, los ojos ni el núcleo.
+
 ## Medir antes de opinar
 `python3 .claude/skills/identidad-visual/medir_arte.py lamina.png` compara siluetas, contraste de los suelos y rampas de color, y deja una lámina en color, gris
 y negro. Mírala siempre: los números señalan, el ojo decide. Las razas salen con su cabeza de siempre y sin arma.
 
-## Qué pulir primero (medido en la 6.2.0, sin tocar todavía)
+## Qué pulir primero (medido en la 6.2.0; los enemigos ya se rehicieron en la 6.3.0)
 De más a menos ganancia. Al terminar uno, vuelve a medir y bórralo de aquí.
-1. **Los 17 enemigos y los 5 jefes tienen propuesta en `revisar/propuesta/`**, a la espera de que la persona los apruebe. Al aprobarlos: generar sin `--out`,
-   `build_shatter.py`, revisar `bar_height`, y borrar la carpeta. De frente y en reposo, simétricos sobre su eje: el oeste es el espejo del este.
-2. **Las razas comparten cuerpo**: la cabeza las separa (seta, llama, orejas), pero de cuello para abajo son iguales; Gálido y Noctálido llegan a 0,89 y la
+1. **Las razas comparten cuerpo**: la cabeza las separa (seta, llama, orejas), pero de cuello para abajo son iguales; Gálido y Noctálido llegan a 0,89 y la
    corona de hielo es la que menos se lee. Hombros de roca, capa con puntas, falda de hielo ancha, hombreras de seta: una exageración por cuerpo.
-3. **Desierto de Cristal**: su suelo tiene el contraste más alto (0,53) y usa los colores del éter. Oscurecer y juntar tonos en el cristal del suelo; que
+2. **Desierto de Cristal**: su suelo tiene el contraste más alto (0,53) y usa los colores del éter. Oscurecer y juntar tonos en el cristal del suelo; que
    brille solo lo que importa.
-4. **La isla** se ve de otro juego: manchas lisas, sin textura, bordes ni motivos. Hierba con densidad que cambia, orillas y raíces.
-5. **Los diez monolitos** son la misma torre en otro color, y lo mismo pasa con pilares, muros y rocas. Una coronación propia para cada zona.
-6. **Las cinco mazmorras comparten plano**: escalinata centrada y anillo. Variar al menos la llegada a la arena.
-7. **Segmentos como bolas en fila** en el escenario (arcos, palmeras). En las criaturas ya se funden solos (`melt.py`, `tube` y `skin` en `creature.py`).
-8. Rampas sin giro de color (las lista el guion): sombra más fría, luz más cálida. Barato y se nota en todo.
+3. **La isla** se ve de otro juego: manchas lisas, sin textura, bordes ni motivos. Hierba con densidad que cambia, orillas y raíces.
+4. **Los diez monolitos** son la misma torre en otro color, y lo mismo pasa con pilares, muros y rocas. Una coronación propia para cada zona.
+5. **Las cinco mazmorras comparten plano**: escalinata centrada y anillo. Variar al menos la llegada a la arena.
+6. **Segmentos como bolas en fila** en el escenario (arcos, palmeras). En las criaturas ya se funden solos (`melt.py`, `tube` y `skin` en `creature.py`).
+7. Rampas sin giro de color (las lista el guion): sombra más fría, luz más cálida. Barato y se nota en todo.
 
 De uno en uno. Para personajes y jefes, enseña dos o tres diseños en negro y a color junto al jugador **antes** de animar: animar cuesta mucho más.

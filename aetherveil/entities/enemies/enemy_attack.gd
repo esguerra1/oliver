@@ -25,6 +25,10 @@ var bounces: int = 0
 var beat: float = 0.16
 ## Clip que se ve durante el aviso.
 var clip: StringName = &"windup"
+## Y al soltarlo: lo que se conjura no se da con el puño.
+var release: StringName:
+	get:
+		return &"cast" if clip == &"roar" and lunge <= 0.0 else &"strike"
 
 
 static func make(shape: TelegraphParams.Shape, windup: float, damage: float, options: Dictionary = {}) -> EnemyAttack:
