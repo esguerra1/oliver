@@ -14,15 +14,15 @@ func refresh() -> void:
 	var info := HomeState.PLOTS[_plot]
 	var level: int = profile.home.levels[_plot]
 	var body := HBoxContainer.new()
-	body.add_theme_constant_override(&"separation", 10)
+	body.add_theme_constant_override(&"separation", 3)
 	for i in info.levels.size():
 		var step: Dictionary = info.levels[i]
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override(&"panel", UiKit.box("button_hover" if i == level else "box", 4, 6))
+		card.add_theme_stylebox_override(&"panel", UiKit.box("button_hover" if i == level else "box", 4, 4))
 		var column := VBoxContainer.new()
-		column.custom_minimum_size = Vector2(124, 104)
+		column.custom_minimum_size = Vector2(112, 104)
 		column.add_child(UiKit.label("%s %s" % [info.name, ["I", "II", "III"][i]] if info.levels.size() > 1 else info.name, UiKit.GOLD if i <= level else UiKit.DIM, true))
-		var text := UiKit.paragraph(step.text, 122, UiKit.TEXT if i <= level else UiKit.DIM)
+		var text := UiKit.paragraph(step.text, 110, UiKit.TEXT if i <= level else UiKit.DIM)
 		text.size_flags_vertical = SIZE_EXPAND_FILL
 		column.add_child(text)
 		if i < level:

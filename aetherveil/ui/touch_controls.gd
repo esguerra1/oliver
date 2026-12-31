@@ -43,6 +43,9 @@ var _manual_left: float = 0.0
 var _last_way: Vector2 = Vector2.DOWN
 var _tap_time: int = 0
 var _tap_at: Vector2
+## Dedos sobre la pantalla, también con una ventana delante.
+var _down: Dictionary[int, Vector2] = {}
+var _was_blocked: bool = false
 
 
 static func detect() -> void:
@@ -68,7 +71,26 @@ func _exit_tree() -> void:
 	Input.emulate_mouse_from_touch = true
 
 
+## El teléfono puede quitar el foco sin avisar de que el dedo se levantó: se da por levantado.
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT:
+		return
+	for finger in _down:
+		var up := InputEventScreenTouch.new()
+		up.index = finger
+		up.position = _down[finger]
+		up.canceled = true
+		Input.parse_input_event(up)
+	_down.clear()
+	_release_all()
+
+
 func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_down[event.index] = event.position
+		else:
+			_down.erase(event.index)
 	if event is InputEventScreenTouch and not active:
 		set_active(true)
 	elif event is InputEventKey and active and not DisplayServer.is_touchscreen_available() and not "--touch" in OS.get_cmdline_user_args():
@@ -198,7 +220,12 @@ func _process(delta: float) -> void:
 	modulate.a = Settings.controls
 	# Dentro de las ventanas el dedo hace de ratón; en combate no, o cada toque atacaría.
 	var blocked := ui.busy() or ui.dialog_open()
-	Input.emulate_mouse_from_touch = blocked or not active
+	# Se deja de hacer de ratón solo cuando el dedo ya se levantó: si no, el motor lo cree puesto para siempre y, como en
+	# iPhone cada toque lleva un número nuevo, ninguna ventana volvía a responder.
+	Input.emulate_mouse_from_touch = blocked or not active or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+	if _was_blocked and not blocked:
+		Input.action_release(&"attack")
+	_was_blocked = blocked
 	if is_instance_valid(ui.player):
 		ui.player.aim_at = _aim() if active else Vector2.INF
 	if not active:

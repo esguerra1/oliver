@@ -103,7 +103,7 @@ body {
 	const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 	const touch = navigator.maxTouchPoints > 0;
 	// Los pone build_web.py: { archivo: huella }.
-	const STAMPS = {"index.js": "b856584b28", "index.pck": "8148490322", "index.wasm": "84b45cdf6d"};
+	const STAMPS = {"index.js": "b856584b28", "index.pck": "abbc266dd2", "index.wasm": "84b45cdf6d"};
 	const load = window.fetch.bind(window);
 	window.fetch = (what, options) => load(STAMPS[what] ? what + '?v=' + STAMPS[what] : what, options);
 	const Velo = window.Velo = { playing: false, back: null, hide: null, last: '', keepWindowed: false };
@@ -210,7 +210,7 @@ body {
 		if (event.data === 'velo.version' && event.ports[0]) { event.ports[0].postMessage('ok'); refresh(); }
 	});
 	// La música suena en un <audio> que lee a trozos: descomprimida dentro del motor ocupaba 25 MB por pista.
-	let audio = null, element = null, gain = null, volume = 1, track = '', swap = 0, heard = '';
+	let audio = null, element = null, gain = null, volume = 1, track = '', swap = 0, heard = '', turning = false;
 	// Por dónde iba cada pista: al acabar un combate la exploración sigue donde estaba. Las de jefe empiezan siempre de cero.
 	const spots = {};
 	const sound = () => {
@@ -227,11 +227,14 @@ body {
 			audio = new AudioContext({ latencyHint: 'playback' });
 			element = new Audio();
 			element.loop = true;
+			// La nueva sube cuando de verdad empieza a sonar, con la anterior ya en silencio.
+			element.addEventListener('playing', () => { if (!turning || heard !== track) return; turning = false; fade(volume, 0.8); });
 			gain = audio.createGain();
 			gain.gain.value = 0;
 			audio.createMediaElementSource(element).connect(gain).connect(audio.destination);
 		}
-		fade(0, 0.35);
+		turning = true;
+		fade(0, 0.4);
 		clearTimeout(swap);
 		swap = setTimeout(() => {
 			element.pause();
@@ -242,10 +245,9 @@ body {
 			element.src = 'index.' + track + '.mp3';
 			if (from > 0) element.addEventListener('loadedmetadata', () => { if (heard === name) element.currentTime = from; }, { once: true });
 			sound();
-			fade(volume, 0.7);
-		}, first ? 0 : 380);
+		}, first ? 0 : 450);
 	};
-	Velo.musicVolume = (value) => { volume = value * 0.8; if (audio) fade(volume, 0.1); };
+	Velo.musicVolume = (value) => { volume = value * 0.8; if (audio && !turning) fade(volume, 0.1); };
 	for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, () => { if (audio && element.src) sound(); }, true);
 	document.addEventListener('visibilitychange', () => { if (!audio || !element.src) return; if (document.visibilityState === 'hidden') element.pause(); else sound(); });
 
@@ -491,7 +493,7 @@ if (typeof module !== 'undefined') module.exports = { CloudSaveManager };
 
 		<script src="index.js?v=b856584b28"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9728288,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":9729856,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
