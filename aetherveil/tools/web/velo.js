@@ -122,6 +122,8 @@
 	let audio = null, element = null, gain = null, volume = 1, track = '', swap = 0, heard = '', turning = false;
 	// Por dónde iba cada pista: al acabar un combate la exploración sigue donde estaba. Las de jefe empiezan siempre de cero.
 	const spots = {};
+	// iPhone: con el interruptor de silencio, Safari callaba los efectos y dejaba la música. Así van juntos.
+	try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* navegador sin esta opción */ }
 	const sound = () => {
 		if (!track || document.visibilityState === 'hidden') return;
 		if (audio.state !== 'running') audio.resume().catch(() => {});
@@ -156,7 +158,7 @@
 			sound();
 		}, first ? 0 : 450);
 	};
-	Velo.musicVolume = (value) => { volume = value * 0.8; if (audio && !turning) fade(volume, 0.1); };
+	Velo.musicVolume = (value) => { volume = value * 0.65; if (audio && !turning) fade(volume, 0.1); };
 	for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, () => { if (audio && element.src) sound(); }, true);
 	document.addEventListener('visibilitychange', () => { if (!audio || !element.src) return; if (document.visibilityState === 'hidden') element.pause(); else sound(); });
 

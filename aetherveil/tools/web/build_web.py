@@ -39,6 +39,8 @@ engine = OUT / "index.js"
 code = engine.read_text()
 code = swap(code, "getAudioBuffer(){return this._duplicateAudioBuffer()}", "getAudioBuffer(){return this._audioBuffer}")
 code = swap(code, "if(this.isCanceled){return}this._source.connect(this.getPositionWorklet());if(start)", "if(this.isCanceled){return}if(start)")
+# Un compresor a la salida: lo flojo se oye en el parlante del celular y una pelea llena no satura.
+code = swap(code, "if(this.getId()==0){this.getOutputNode().connect(GodotAudio.ctx.destination)", "if(this.getId()==0){const press=GodotAudio.ctx.createDynamicsCompressor();press.threshold.value=-20;press.knee.value=12;press.ratio.value=3;press.attack.value=.004;press.release.value=.15;this.getOutputNode().connect(press).connect(GodotAudio.ctx.destination)")
 # Cada sonido descomprimido se quedaba en memoria para siempre. Con tope: al pasarlo se sueltan los que hace más que no suenan;
 # si vuelven a hacer falta, el motor ve que no están y los prepara otra vez.
 code = swap(code, "GodotAudio.samples.set(params.id,sample);return sample}", """GodotAudio.samples.set(params.id,sample);const all=GodotAudio.samples;let total=0;for(const one of all.values())total+=one._audioBuffer?one._audioBuffer.length*8:0;if(total>48e6){const used=new Set;for(const node of GodotAudio.sampleNodes.values())used.add(node.streamObjectId);for(const [id,one] of [...all]){if(total<=36e6)break;if(id===params.id||used.has(id))continue;total-=one._audioBuffer?one._audioBuffer.length*8:0;all.delete(id)}}return sample}""")

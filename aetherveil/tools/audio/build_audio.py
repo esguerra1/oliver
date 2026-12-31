@@ -67,6 +67,28 @@ def trim(a: np.ndarray, longest: float) -> np.ndarray:
     return a
 
 
+def carry(a: np.ndarray, db: float, lost: float) -> np.ndarray:
+    """Deja el sonido a `db` cuidando que el parlante de un celular, sordo por debajo de 500 Hz, lo dé como mucho `lost` dB más bajo.
+
+    Primero realza lo que ya tiene ahí; si no alcanza, añade armónicos de sus graves: el oído reconstruye el golpe a partir de ellos."""
+    freq = np.fft.rfftfreq(len(a), 1 / RATE)[:, None]
+    high = 1 / np.sqrt(1 + (500 / np.maximum(freq, 1)) ** 8)
+    phone = lambda x: np.fft.irfft(np.fft.rfft(x, axis=0) * high, len(x), axis=0)
+    a = level(a, db, loud(a).max())
+    clear, rough = phone(a), phone(np.tanh(a / (np.abs(a).max() + 1e-9) * 6) * np.abs(a))
+    for _ in range(3):
+        need = db - lost - loud(phone(a)).max()
+        if need <= 0.3:
+            break
+        boost = min(need, 9.0)
+        a = a + clear * (10 ** (boost / 20) - 1)
+        need = db - lost - loud(phone(a)).max()
+        if need > 0.3:
+            a = a + rough * (10 ** ((db - lost) / 20) - 10 ** (loud(phone(a)).max() / 20)) / 10 ** (loud(rough).max() / 20)
+        a = level(a, db, loud(a).max())
+    return a
+
+
 def join(a: np.ndarray, seconds: float) -> np.ndarray:
     """Funde el final con el principio: al repetirse no hay corte."""
     n = int(seconds * RATE)
@@ -77,7 +99,7 @@ def join(a: np.ndarray, seconds: float) -> np.ndarray:
 
 def sound(name: str, raw: Path, file: str, seconds: float, db: float) -> None:
     a = trim(read(raw), seconds + 0.6)
-    write(level(a, db, loud(a).max()), ROOT / f"assets/sfx/{file}.ogg", "-c:a", "libvorbis", "-q:a", "2")
+    write(carry(a, db, 5.0), ROOT / f"assets/sfx/{file}.ogg", "-c:a", "libvorbis", "-q:a", "2")
 
 
 def ambience(name: str, raw: Path) -> None:
@@ -91,7 +113,11 @@ def voice(name: str, who: str, raw: Path) -> None:
     if hall:
         effect += ",apad=pad_dur=1.2,bass=g=5:f=130,aecho=0.85:0.8:70|140|260|420:0.35|0.26|0.18|0.1"
     a = trim(read(raw, 1, effect), 14.0)
-    write(level(a, -12.0 if hall else -15.0, loud(a).max()), ROOT / f"assets/voice/{name}.ogg", "-c:a", "libvorbis", "-q:a", "1.5")
+    # Compresión: las sílabas flojas también se entienden con la batalla de fondo.
+    size = int(RATE * 0.03)
+    flow = np.convolve(np.abs(a[:, 0]), np.ones(size) / size, "same") + 1e-4
+    a *= (np.maximum(flow / flow.max(), 0.05) ** -0.45)[:, None]
+    write(carry(a, -9.0, 4.0), ROOT / f"assets/voice/{name}.ogg", "-c:a", "libvorbis", "-q:a", "2")
 
 
 def song(name: str, raw: Path) -> None:

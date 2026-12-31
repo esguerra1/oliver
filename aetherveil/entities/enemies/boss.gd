@@ -224,7 +224,7 @@ func _introduce() -> void:
 	visual.show()
 	visual.play(&"roar", 1.4)
 	_shout()
-	if await _beat(0.9):
+	if await _beat(1.3):
 		_speak("intro")
 
 

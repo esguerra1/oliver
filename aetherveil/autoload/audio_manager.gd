@@ -5,7 +5,10 @@ extends Node
 const VOICES: int = 16
 const MUSIC_DB: float = -4.0
 ## Lo que baja la música mientras alguien habla.
-const DUCK: float = 0.45
+const DUCK: float = 0.3
+## Y lo que bajan los golpes, para que la frase se entienda.
+const DUCK_DB: float = -6.0
+const EFFECTS_DB: float = -3.0
 const EARSHOT: float = 420.0
 const MAX_TAKES: int = 6
 ## Lo que suena en cualquier pelea: se prepara durante la presentación y así no da tirones.
@@ -79,7 +82,7 @@ func play(sound: StringName, volume_db: float = 0.0, at: Vector2 = Vector2.INF, 
 	_next = (_next + 1) % VOICES
 	voice.stream = _stream(takes.pick_random())
 	voice.stop()
-	voice.volume_db = volume_db - 5.0
+	voice.volume_db = volume_db + EFFECTS_DB + (DUCK_DB if _duck_left > 0.0 else 0.0)
 	voice.pitch_scale = pitch * randf_range(0.93, 1.07)
 	voice.play()
 

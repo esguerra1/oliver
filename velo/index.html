@@ -109,7 +109,7 @@ body {
 		Object.defineProperty(window, 'devicePixelRatio', { configurable: true, enumerable: true, get: () => Math.min(real.get.call(window) || 1, 2) });
 	}
 	// Los pone build_web.py: { archivo: huella }.
-	const STAMPS = {"index.js": "f4e3a12fe9", "index.pck": "228c1826e9", "index.wasm": "84b45cdf6d"};
+	const STAMPS = {"index.js": "a19fd9e65f", "index.pck": "5fcad3cb39", "index.wasm": "84b45cdf6d"};
 	const load = window.fetch.bind(window);
 	window.fetch = (what, options) => load(STAMPS[what] ? what + '?v=' + STAMPS[what] : what, options);
 	const Velo = window.Velo = { playing: false, back: null, hide: null, last: '', keepWindowed: false };
@@ -219,6 +219,8 @@ body {
 	let audio = null, element = null, gain = null, volume = 1, track = '', swap = 0, heard = '', turning = false;
 	// Por dónde iba cada pista: al acabar un combate la exploración sigue donde estaba. Las de jefe empiezan siempre de cero.
 	const spots = {};
+	// iPhone: con el interruptor de silencio, Safari callaba los efectos y dejaba la música. Así van juntos.
+	try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* navegador sin esta opción */ }
 	const sound = () => {
 		if (!track || document.visibilityState === 'hidden') return;
 		if (audio.state !== 'running') audio.resume().catch(() => {});
@@ -253,7 +255,7 @@ body {
 			sound();
 		}, first ? 0 : 450);
 	};
-	Velo.musicVolume = (value) => { volume = value * 0.8; if (audio && !turning) fade(volume, 0.1); };
+	Velo.musicVolume = (value) => { volume = value * 0.65; if (audio && !turning) fade(volume, 0.1); };
 	for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, () => { if (audio && element.src) sound(); }, true);
 	document.addEventListener('visibilitychange', () => { if (!audio || !element.src) return; if (document.visibilityState === 'hidden') element.pause(); else sound(); });
 
@@ -497,9 +499,9 @@ if (typeof module !== 'undefined') module.exports = { CloudSaveManager };
 			<div id="status-notice"></div>
 		</div>
 
-		<script src="index.js?v=f4e3a12fe9"></script>
+		<script src="index.js?v=a19fd9e65f"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":13984224,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":14181632,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
