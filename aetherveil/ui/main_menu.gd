@@ -63,17 +63,19 @@ func _ready() -> void:
 	motes.name = "Motes"
 	add_child(motes)
 
-	var title := UiKit.label("VELO DE ÉTER", Color("#e9dcff"), true)
-	title.add_theme_font_size_override(&"font_size", 40)
+	var title := UiKit.label("VELO\nDE ÉTER", Color("#e9dcff"), true)
+	title.add_theme_font_size_override(&"font_size", CrispText.TITLE_SIZE * 2)
+	title.add_theme_constant_override(&"line_spacing", -14)
 	title.add_theme_color_override(&"font_outline_color", UiKit.INK)
 	title.add_theme_constant_override(&"outline_size", 8)
-	title.position = Vector2(4, 14)
-	title.size = Vector2(230, 40)
+	title.position = Vector2(4, -4)
+	title.size = Vector2(230, 60)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
 
 	var panel := PanelContainer.new()
-	panel.position = Vector2(238, 6)
+	panel.position = Vector2(236, 4)
+	panel.size = Vector2(240, 262)
 	add_child(panel)
 	var column := VBoxContainer.new()
 	column.custom_minimum_size.x = 218
@@ -93,11 +95,19 @@ func _ready() -> void:
 	column.add_child(races)
 	_race_title = UiKit.label("", UiKit.GOLD)
 	column.add_child(_race_title)
-	_race_text = UiKit.paragraph("", 218)
-	column.add_child(_race_text)
+	# La ficha de la raza se desliza: el nombre, «Jugar» y el código de sala no se mueven de su sitio.
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	column.add_child(scroll)
+	var sheet := VBoxContainer.new()
+	sheet.mouse_filter = MOUSE_FILTER_PASS
+	scroll.add_child(sheet)
+	_race_text = UiKit.paragraph("", 208)
+	sheet.add_child(_race_text)
 	_race_skills = VBoxContainer.new()
 	_race_skills.add_theme_constant_override(&"separation", 1)
-	column.add_child(_race_skills)
+	sheet.add_child(_race_skills)
 	var recent := WebShell.recent_room()
 	if not recent.is_empty():
 		column.add_child(UiKit.button("Volver a la sala %s" % recent.code, func() -> void:
@@ -141,22 +151,22 @@ func _ready() -> void:
 	var style := UiKit.big_button("Crear personaje", func() -> void:
 		_store_name()
 		open_window(&"creator"))
-	style.position = Vector2(82, 226)
-	style.size = Vector2(90, 22)
+	style.position = Vector2(80, 226)
+	style.size = Vector2(100, 22)
 	add_child(style)
 	var version := UiKit.label("Versión %s" % ProjectSettings.get_setting("application/config/version", "1"), UiKit.DIM)
-	version.position = Vector2(78, 256)
+	version.position = Vector2(98, 255)
 	add_child(version)
 	_social = UiKit.big_button("Amigos", func() -> void:
 		_store()
 		Social.set_state(&"menu")
 		open_window(&"social"))
-	_social.position = Vector2(8, 236)
+	_social.position = Vector2(8, 226)
 	_social.size = Vector2(64, 22)
 	add_child(_social)
 	if CloudSave.available():
 		_account = UiKit.button("", func() -> void: open_window(&"account"), &"key")
-		_account.position = Vector2(8, 212)
+		_account.position = Vector2(8, 204)
 		add_child(_account)
 		CloudSave.state_changed.connect(_show_account)
 		CloudSave.notice.connect(show_status)
@@ -265,7 +275,7 @@ func _pick_race(id: StringName) -> void:
 
 
 func _race_line(icon: StringName, title: String, text: String) -> void:
-	_race_skills.add_child(UiKit.row([UiKit.icon(icon), UiKit.paragraph("%s: %s" % [title, text], 196, UiKit.TEXT)]))
+	_race_skills.add_child(UiKit.row([UiKit.icon(icon), UiKit.paragraph("%s: %s" % [title, text], 182, UiKit.TEXT)]))
 
 
 func _store_name() -> void:

@@ -88,4 +88,4 @@ func _draw() -> void:
 		x += font.get_string_size(letter, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
 	var small := "presenta"
 	var end := clampf((_time - 1.15) / 0.2, 0.0, 1.0)
-	draw_string(UiKit.FONT, Vector2(roundf(size.x * 0.5 - UiKit.FONT.get_string_size(small, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x * 0.5), center.y + 98.0), small, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color("#8d7bd8", end))
+	CrispText.draw(self, Vector2(roundf(size.x * 0.5 - CrispText.width(small) * 0.5), center.y + 98.0), small, Color("#8d7bd8", end))

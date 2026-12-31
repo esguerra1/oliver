@@ -14,7 +14,7 @@ func refresh() -> void:
 		_picked = profile.pets.keys()[0]
 	var line := HBoxContainer.new()
 	for id: StringName in profile.pets:
-		var card := GoodsCard.create(null, PetDB.ALL[id].name, PetDB.ALL[id].color, Vector2(68, 62))
+		var card := GoodsCard.create(null, PetDB.ALL[id].name, PetDB.ALL[id].color, Vector2(80, 78))
 		var face := Pet.portrait(id)
 		face.frame_coords = Vector2i(8, 0)
 		face.position = Vector2(34, 32)

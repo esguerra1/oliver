@@ -93,7 +93,7 @@ func refresh() -> void:
 func _show_worn() -> void:
 	UiKit.clear(_gear)
 	for gear_slot in PlayerProfile.GEAR:
-		var slot := ItemSlot.create(28)
+		var slot := ItemSlot.create()
 		var item: ItemInstance = profile.gear[gear_slot]
 		slot.ghost = ItemDB.icon(GHOSTS[gear_slot], true)
 		slot.show_item(item)
@@ -133,7 +133,7 @@ func _show_bag(filter: Callable, empty: String) -> void:
 	for item: ItemInstance in found:
 		var slot := ItemSlot.create().show_item(item)
 		slot.dimmed = _rune != &"" and item.runes.is_empty()
-		var wear := func() -> void: _click_item(item, func() -> bool: return profile.equip(item))
+		var wear := func() -> void: _click_item(item, func() -> bool: return _wear(item))
 		slot.hovered.connect(func(inside: bool) -> void:
 			if inside:
 				compare_item(item)
@@ -141,6 +141,13 @@ func _show_bag(filter: Callable, empty: String) -> void:
 		slot.clicked.connect(func(_button: int) -> void: wear.call())
 		grid.add_child(slot)
 	_middle.add_child(grid)
+
+
+func _wear(item: ItemInstance) -> bool:
+	if not profile.equip(item):
+		return false
+	ui.notice("Equipaste %s" % item.title(), item.color(), item.data().icon)
+	return true
 
 
 func _offer(text: String, action: Callable) -> void:
@@ -191,7 +198,7 @@ func _show_runes() -> void:
 		var owned: int = profile.runes.get(id, 0)
 		if ItemDB.rune_rank(id) > 1 and owned <= 0:
 			continue
-		var slot := ItemSlot.create(25).show_icon(ItemDB.RUNES[id].icon, owned, ItemDB.RUNES[id].color)
+		var slot := ItemSlot.create().show_entry(ItemCatalog.get_item(ItemCatalog.RUNE, id), owned)
 		slot.direct = true
 		slot.dimmed = owned <= 0
 		var describe := func() -> void: describe_text(ItemDB.RUNES[id].display_name, ItemDB.RUNES[id].description, ItemDB.RUNES[id].color)
@@ -236,7 +243,7 @@ func _show_consumables() -> void:
 	for id in ItemDB.CONSUMABLES:
 		var info := ItemDB.CONSUMABLES[id]
 		var owned: int = profile.consumables.get(id, 0)
-		var slot := ItemSlot.create().show_icon(info.icon, owned)
+		var slot := ItemSlot.create().show_entry(info, owned)
 		slot.direct = true
 		slot.dimmed = owned <= 0
 		var show_it := func() -> void:
@@ -251,7 +258,7 @@ func _show_consumables() -> void:
 	_middle.add_child(UiKit.label("Atajos en combate", UiKit.GOLD))
 	var bar := HBoxContainer.new()
 	for i in profile.quick.size():
-		var slot := ItemSlot.create(30).show_icon(ItemDB.CONSUMABLES[profile.quick[i]].icon, profile.consumables.get(profile.quick[i], 0), UiKit.GOLD)
+		var slot := ItemSlot.create().show_icon(ItemDB.CONSUMABLES[profile.quick[i]].iconKey, profile.consumables.get(profile.quick[i], 0), UiKit.GOLD)
 		slot.direct = true
 		slot.clicked.connect(func(_button: int) -> void:
 			describe_text("Atajo %d: %s" % [i + 1, ItemDB.CONSUMABLES[profile.quick[i]].name], ItemDB.CONSUMABLES[profile.quick[i]].text))
@@ -285,7 +292,7 @@ func _show_materials() -> void:
 	for id: StringName in EconomyManager.MATERIALS:
 		var info := EconomyManager.info(id)
 		var owned := EconomyManager.amount(id)
-		var slot := ItemSlot.create(25).show_icon(info.icon, owned, info.color if owned > 0 else Color.WHITE)
+		var slot := ItemSlot.create().show_entry(info, owned)
 		slot.direct = true
 		slot.dimmed = owned <= 0
 		slot.mouse_filter = MOUSE_FILTER_PASS

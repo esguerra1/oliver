@@ -127,7 +127,7 @@ func _card(id: StringName, chosen: bool, leader: bool) -> Button:
 	card.add_child(picture)
 	var needs: StringName = info.get("needs", &"")
 	var state := "Próximamente" if info.get("soon", false) else "Elegida" if chosen else "Disponible" if open else "Vence en %s" % String(Biomes.ALL[needs].name).get_slice(" ", 0)
-	for line: Array in [[info.name, 65.0, info.color if open or chosen else UiKit.DIM], [state, 76.0, UiKit.GOLD if chosen else UiKit.DIM]]:
+	for line: Array in [[String(info.name).get_slice(" ", 0), 65.0, info.color if open or chosen else UiKit.DIM], [state, 77.0, UiKit.GOLD if chosen else UiKit.DIM]]:
 		var label := UiKit.label(line[0], line[2])
 		label.clip_text = true
 		label.position = Vector2(2, line[1])

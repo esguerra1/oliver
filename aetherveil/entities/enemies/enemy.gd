@@ -847,10 +847,9 @@ func _draw() -> void:
 	var at := Vector2(-wide * 0.5, -data.bar_height * (1.2 if elite else 1.0) - 4.0).round()
 	if AFFIXES.has(affix):
 		var text: String = AFFIXES[affix][0]
-		var width := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		var width := CrispText.width(text)
 		var from := Vector2(-roundf(width * 0.5), at.y - 3.0)
-		draw_string_outline(UiKit.FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color("#17101f"))
-		draw_string(UiKit.FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, AFFIXES[affix][1])
+		CrispText.draw(self, from, text, AFFIXES[affix][1])
 	draw_rect(Rect2(at - Vector2.ONE, Vector2(wide + 2.0, 5.0)), Color("#17101f"))
 	draw_rect(Rect2(at, Vector2(roundf(wide * _bar_lag), 3.0)), Color("#fff2c8"))
 	draw_rect(Rect2(at, Vector2(roundf(wide * health / max_health), 3.0)), Color("#ffb347") if elite else Color("#ff4d5e"))

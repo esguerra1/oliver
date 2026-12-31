@@ -15,7 +15,7 @@ func build() -> void:
 		NetworkManager.leave("")))
 	if CloudSave.available():
 		left.add_child(UiKit.label("Cuenta: Vinculado" if CloudSave.linked() else "Cuenta: Invitado", Color("#8df0a0") if CloudSave.linked() else Color("#ffb35c")))
-		left.add_child(UiKit.button("Ver cuenta" if CloudSave.linked() else "¡Crea una cuenta para no perder tu progreso!", func() -> void: service_wanted.emit(&"account")))
+		left.add_child(UiKit.button("Ver cuenta" if CloudSave.linked() else "Crear cuenta (no pierdas tu progreso)", func() -> void: service_wanted.emit(&"account")))
 	left.add_child(UiKit.label("Comerciar con", UiKit.GOLD))
 	var anyone := false
 	for player: PlayerController in ui.get_tree().get_nodes_in_group(&"players"):
@@ -39,6 +39,8 @@ func build() -> void:
 	if OS.has_feature("web"):
 		left.add_child(UiKit.button("Pantalla completa", WebShell.fullscreen))
 	var right := VBoxContainer.new()
+	var switches := GridContainer.new()
+	switches.columns = 2
 	right.add_child(UiKit.label("Ajustes", UiKit.GOLD))
 	right.add_child(_slider("Música", Settings.music, func(value: float) -> void: Settings.set_music(value)))
 	right.add_child(_slider("Efectos", Settings.effects, func(value: float) -> void: Settings.set_effects(value)))
@@ -60,7 +62,15 @@ func build() -> void:
 		flashes_text())
 	flashes.name = "Flashes"
 	right.add_child(_graphics())
-	right.add_child(flashes)
+	right.add_child(switches)
+	switches.add_child(flashes)
+	var net := UiKit.button("", func() -> void: pass)
+	var show_net := func() -> void: net.text = "FPS y ping: %s" % ("sí" if Settings.show_net else "no")
+	net.pressed.connect(func() -> void:
+		Settings.set_show_net(not Settings.show_net)
+		show_net.call())
+	show_net.call()
+	switches.add_child(net)
 	if not TouchControls.active:
 		var hold := UiKit.button("", func() -> void: pass)
 		var show_hold := func() -> void: hold.text = "Mantener para apuntar: %s" % ("sí" if Settings.hold_to_aim else "no")
@@ -77,11 +87,18 @@ func build() -> void:
 			Settings.buzz(40)
 			show_buzz.call())
 		show_buzz.call()
-		right.add_child(buzz)
-	right.add_child(UiKit.label("Joystick: mitad izquierda\nToca una habilidad: apunta sola\nArrástrala: apuntas tú (X cancela)\nDoble toque: marcar un punto", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos · G marcar", UiKit.DIM))
+		switches.add_child(buzz)
+	right.add_child(UiKit.label("Joystick: mitad izquierda\nHabilidad: toca, o arrastra para apuntar\nDoble toque: marcar un punto", UiKit.DIM) if TouchControls.active else UiKit.label("WASD mover · Clic atacar · Shift esquivar\nQ arma · E R C habilidades · Espacio Ultimate\n1 2 consumibles · Tab inventario · K talentos\nCtrl gestos · G marcar", UiKit.DIM))
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 16)
-	body.add_child(left)
+	# Con sala, cuenta y compañeros la columna crece: se desliza en vez de salirse de la pantalla.
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = Vector2(186, 0)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	left.size_flags_horizontal = SIZE_EXPAND_FILL
+	left.mouse_filter = MOUSE_FILTER_PASS
+	scroll.add_child(left)
+	body.add_child(scroll)
 	body.add_child(right)
 	content.add_child(body)
 

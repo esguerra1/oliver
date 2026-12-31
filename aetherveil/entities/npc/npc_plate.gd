@@ -28,7 +28,6 @@ func _draw() -> void:
 	draw_circle(at, 9.5, Color("#2b2546"))
 	draw_texture_rect(ItemDB.icon(icon, true), Rect2(at - Vector2(8, 8), Vector2(16, 16)), false)
 	draw_colored_polygon(PackedVector2Array([at + Vector2(-4, 11), at + Vector2(4, 11), at + Vector2(0, 16)]), Color("#8d7bd8") if not calls else Color("#ffd98a"))
-	for line: Array in [[title, 10.0, UiKit.GOLD], [role, 19.0, UiKit.DIM]]:
-		var from := Vector2(-UiKit.FONT.get_string_size(line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x * 0.5, line[1]).round()
-		draw_string_outline(UiKit.FONT, from, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, UiKit.INK)
-		draw_string(UiKit.FONT, from, line[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, line[2])
+	for line: Array in [[title, 11.0, UiKit.GOLD], [role, 24.0, UiKit.DIM]]:
+		var from := Vector2(-CrispText.width(line[0]) * 0.5, line[1]).round()
+		CrispText.draw(self, from, line[0], line[2])

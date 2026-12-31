@@ -5,6 +5,12 @@
 	const write = (key, value) => { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* modo privado */ } };
 	const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 	const touch = navigator.maxTouchPoints > 0;
+	// Las pantallas de densidad 3 pintan más del doble de píxeles y con arte pixel no se nota: el lienzo no pasa de 2.
+	// Se lee siempre la densidad real, que cambia al hacer zoom o al mover la ventana a otra pantalla.
+	const real = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio') || Object.getOwnPropertyDescriptor(Window.prototype, 'devicePixelRatio');
+	if (real && real.get && real.configurable) {
+		Object.defineProperty(window, 'devicePixelRatio', { configurable: true, enumerable: true, get: () => Math.min(real.get.call(window) || 1, 2) });
+	}
 	// Los pone build_web.py: { archivo: huella }.
 	const STAMPS = /*HUELLAS*/{};
 	const load = window.fetch.bind(window);

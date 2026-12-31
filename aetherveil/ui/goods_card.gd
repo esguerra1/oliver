@@ -37,6 +37,7 @@ func _gui_input(event: InputEvent) -> void:
 	var press := event as InputEventMouseButton
 	if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
 		accept_event()
+		UiKit.squeeze(self)
 		Sfx.play(&"ui", -8.0)
 		picked.emit()
 
@@ -52,10 +53,10 @@ func _draw() -> void:
 	if icon != null:
 		var at := Vector2((size.x - icon.get_width()) * 0.5, 4 - (1 if _inside else 0)).floor()
 		draw_texture(icon, at, Color(paint, 0.4) if dimmed else paint)
-	var words := UiKit.FONT.get_multiline_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 6, 8)
-	draw_multiline_string(UiKit.FONT, Vector2(3, size.y - 13.0 - words.y + 7.0), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 6, 8, -1, UiKit.TEXT if not dimmed else UiKit.DIM)
+	var words := CrispText.BODY.get_multiline_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 4, CrispText.BODY_SIZE)
+	draw_multiline_string(CrispText.BODY, Vector2(2, size.y - 16.0 - words.y + 9.0), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 4, CrispText.BODY_SIZE, -1, UiKit.TEXT if not dimmed else UiKit.DIM)
 	if state != "":
-		draw_string(UiKit.FONT, Vector2(3, size.y - 5), state, HORIZONTAL_ALIGNMENT_CENTER, size.x - 6, 8, Color("#8df0a0") if not dimmed else UiKit.DIM)
+		CrispText.draw(self, Vector2(size.x * 0.5, size.y - 5), state, UiKit.BETTER if not dimmed else UiKit.DIM, 0.5)
 		return
 	var parts: Array[Array] = []
 	var wide := 0.0
@@ -63,10 +64,10 @@ func _draw() -> void:
 		if int(cost[id]) > 0:
 			var text := str(cost[id])
 			parts.append([id, text])
-			wide += 12.0 + UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 3.0
+			wide += 12.0 + CrispText.width(text) + 3.0
 	var x := floorf((size.x - wide) * 0.5) + 1.0
 	for part in parts:
-		draw_texture_rect(ItemDB.icon(EconomyManager.info(part[0]).icon, true), Rect2(x, size.y - 14, 11, 11), false)
+		draw_texture_rect(ItemDB.icon(EconomyManager.info(part[0]).iconKey, true), Rect2(x, size.y - 14, 11, 11), false)
 		var enough: bool = EconomyManager.amount(part[0]) >= int(cost[part[0]])
-		draw_string(UiKit.FONT, Vector2(x + 12, size.y - 5), part[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, EconomyManager.info(part[0]).color if enough else Color("#ff6b6b"))
-		x += 15.0 + UiKit.FONT.get_string_size(part[1], HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		CrispText.draw(self, Vector2(x + 12, size.y - 5), part[1], EconomyManager.info(part[0]).color if enough else Color("#ff6b6b"))
+		x += 15.0 + CrispText.width(part[1])

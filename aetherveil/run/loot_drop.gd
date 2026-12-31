@@ -2,7 +2,6 @@ class_name LootDrop
 extends Node2D
 ## Botín en el suelo, visible solo para este jugador. Salta, rebota, espera un instante y vuela hacia quien se acerca.
 
-const FONT: FontFile = preload("res://assets/fonts/tiny5.ttf")
 const GRAVITY: float = 480.0
 const REACH: float = 44.0
 const COIN_REACH: float = 130.0
@@ -52,10 +51,10 @@ func _ready() -> void:
 			_icon = ItemDB.icon((drop.item as ItemInstance).data().icon, true)
 			_color = (drop.item as ItemInstance).color()
 		&"material":
-			_icon = ItemDB.icon(EconomyManager.info(drop.id).icon, true)
+			_icon = ItemDB.icon(EconomyManager.info(drop.id).iconKey, true)
 			_color = EconomyManager.info(drop.id).color
 		_:
-			_icon = ItemDB.icon(ItemDB.CONSUMABLES[drop.kind].icon, true)
+			_icon = ItemDB.icon(ItemDB.CONSUMABLES[drop.kind].iconKey, true)
 			_color = Color("#ff8fa0")
 
 
@@ -175,6 +174,5 @@ func _draw() -> void:
 		draw_texture(_icon, at)
 	if drop.kind == &"item" and _z <= 1.0 and _age > 0.8:
 		var text := (drop.item as ItemInstance).title()
-		var width := FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		draw_string_outline(FONT, Vector2(-roundf(width / 2), 10), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color("#17101f"))
-		draw_string(FONT, Vector2(-roundf(width / 2), 10), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, _color)
+		var width := CrispText.width(text)
+		CrispText.draw(self, Vector2(-roundf(width / 2), 10), text, _color)

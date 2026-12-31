@@ -81,6 +81,6 @@ func _show_contract() -> void:
 func _haul(haul: Dictionary) -> HBoxContainer:
 	var line := HBoxContainer.new()
 	for id: StringName in haul:
-		line.add_child(UiKit.icon(EconomyManager.info(id).icon))
+		line.add_child(UiKit.icon(EconomyManager.info(id).iconKey))
 		line.add_child(UiKit.label("x%d" % haul[id], EconomyManager.info(id).color))
 	return line

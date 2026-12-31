@@ -74,6 +74,12 @@ func is_inside(at: Vector2) -> bool:
 	return false
 
 
+## Casillas a las que se llega andando (para el minimapa). Vacío mientras se carga el mapa.
+func land() -> Dictionary[Vector2i, bool]:
+	var none: Dictionary[Vector2i, bool] = {}
+	return _inside if _grid != null else none
+
+
 ## El mapa cambió: hasta el próximo build() no vale ningún camino.
 func clear() -> void:
 	_grid = null

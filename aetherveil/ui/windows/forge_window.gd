@@ -69,7 +69,7 @@ func _items(columns: int, filter: Callable, on_pick: Callable, marked: Callable,
 	options.append_array(profile.bag)
 	var shown := options.filter(filter)
 	for item: ItemInstance in shown.slice(0, limit):
-		var slot := ItemSlot.create(27).show_item(item)
+		var slot := ItemSlot.create().show_item(item)
 		slot.direct = true
 		slot.selected = marked.call(item)
 		slot.clicked.connect(func(_button: int) -> void: on_pick.call(item))
@@ -106,12 +106,10 @@ func _show_upgrade() -> void:
 	if _picked == null:
 		_action.add_child(UiKit.paragraph("Elige una pieza para templarla: de +1 a +%d." % ItemDB.MAX_UPGRADE, SIDE))
 		return
-	var pips := ""
-	for i in ItemDB.MAX_UPGRADE:
-		pips += "■ " if i < _picked.upgrade else "□ "
+	var pips := "Temple: %d de %d" % [_picked.upgrade, ItemDB.MAX_UPGRADE]
 	if _picked.upgrade >= ItemDB.MAX_UPGRADE:
 		describe_item(_picked)
-		_action.add_child(UiKit.label(pips + " ¡Al máximo!", UiKit.GOLD))
+		_action.add_child(UiKit.label(pips + ". ¡Al máximo!", UiKit.GOLD))
 		return
 	# El panel enseña cómo quedará; en verde, lo que sube.
 	var after := ItemInstance.from_dict(_picked.to_dict())
@@ -138,7 +136,7 @@ func _show_runes() -> void:
 		for base: StringName in ItemDB.base_runes():
 			var id := base if rank == 0 else StringName("%s%d" % [base, rank + 1])
 			var amount: int = profile.runes.get(id, 0)
-			var slot := ItemSlot.create(27).show_icon(ItemDB.RUNES[id].icon, amount, ItemDB.RUNES[id].color)
+			var slot := ItemSlot.create().show_entry(ItemCatalog.get_item(ItemCatalog.RUNE, id), amount)
 			slot.direct = true
 			slot.dimmed = amount <= 0
 			slot.selected = id == _rune
@@ -273,7 +271,7 @@ func _show_special() -> void:
 		_plan = known[0]
 	for id in known:
 		var data := ItemDB.ITEMS[id]
-		var slot := ItemSlot.create(27).show_icon(data.icon, -1, UiKit.GOLD if data.set_id == &"" else ItemDB.RARITY_COLORS[_rarity])
+		var slot := ItemSlot.create().show_icon(data.icon, -1, UiKit.GOLD if data.set_id == &"" else ItemDB.RARITY_COLORS[_rarity])
 		slot.direct = true
 		slot.selected = id == _plan
 		slot.clicked.connect(func(_button: int) -> void:

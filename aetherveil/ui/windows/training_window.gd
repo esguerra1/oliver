@@ -5,7 +5,7 @@ extends GameWindow
 
 func refresh() -> void:
 	UiKit.clear(content)
-	content.add_child(UiKit.paragraph("«Pega sin miedo. La paja no se queja.» El DPS sale bajo el clima, arriba a la derecha.", 300))
+	content.add_child(UiKit.paragraph("«Pega sin miedo. La paja no se queja.» El DPS sale arriba a la derecha.", 300))
 	var kinds := HBoxContainer.new()
 	for i in TrainingDummy.KINDS.size():
 		var kind := TrainingDummy.KINDS[i]

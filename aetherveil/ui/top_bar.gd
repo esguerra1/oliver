@@ -1,6 +1,6 @@
 class_name TopBar
 extends Control
-## Arriba a la derecha: ☰, chat y la nube del guardado. También la vista previa del último mensaje.
+## Arriba a la derecha: menú, chat, la brújula de «Guiar objetivo» y la nube del guardado. También la vista previa del último mensaje.
 
 signal service_wanted(id: StringName)
 
@@ -8,9 +8,6 @@ const SIDE := Vector2(24, 22)
 const PREVIEW: float = 5.0
 ## Marcas (✓) de nube recién guardada, en segundos.
 const SAVED: float = 2.5
-
-## Ancho del texto del objetivo (lo pone el HUD): la brújula va a su izquierda.
-var goal_width: float = 0.0
 
 var _author: String = ""
 var _text: String = ""
@@ -38,7 +35,7 @@ func _ready() -> void:
 
 func _spot(id: StringName) -> Rect2:
 	if id == &"guide_path":
-		return Rect2(Vector2(size.x - 6 - goal_width - 21, 25), Vector2(16, 15))
+		return Rect2(Vector2(size.x - 91, 31), Vector2(16, 15))
 	return Rect2(Vector2(size.x - (28 if id == &"menu" else 55), 4), SIDE)
 
 
@@ -47,7 +44,8 @@ func button_at(at: Vector2) -> StringName:
 	for id: StringName in [&"menu", &"chat"]:
 		if _spot(id).grow(3).has_point(at):
 			return id
-	if goal_width > 0.0 and _spot(&"guide_path").grow(8 if TouchControls.active else 2).has_point(at):
+	# La brújula y el propio minimapa hacen lo mismo.
+	if _spot(&"guide_path").grow(8 if TouchControls.active else 2).has_point(at) or Rect2(Vector2(size.x - 6 - Minimap.EXTENT.x, 30), Minimap.EXTENT).has_point(at):
 		return &"guide_path"
 	return &""
 
@@ -85,24 +83,21 @@ func _draw() -> void:
 			var dot := area.position + Vector2(1, 3)
 			draw_circle(dot, 4.5 + sin(_time * 5.0) * 0.5, UiKit.INK)
 			draw_circle(dot, 3.5, Color("#ff3a52"))
-			draw_string(UiKit.FONT, dot + Vector2(-1.5, 3), str(mini(waiting, 9)), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color.WHITE)
-	if goal_width > 0.0:
-		var spot := _spot(&"guide_path")
-		draw_rect(spot, UiKit.INK)
-		draw_rect(spot.grow(-1), Color("#8a6a2e"))
-		draw_rect(spot.grow(-2), Color("#2b2546"))
-		var nose := spot.get_center().floor() + Vector2(0.5, sin(_time * 3.0) * 0.8)
-		draw_colored_polygon([nose + Vector2(0, -4.5), nose + Vector2(4, 4), nose + Vector2(0, 2), nose + Vector2(-4, 4)], PathGuide.COLOR)
+			CrispText.draw(self, dot + Vector2(-1.5, 3), str(mini(waiting, 9)), Color.WHITE)
+	var spot := _spot(&"guide_path")
+	draw_rect(spot, UiKit.INK)
+	draw_rect(spot.grow(-1), Color("#8a6a2e"))
+	draw_rect(spot.grow(-2), Color("#2b2546"))
+	var nose := spot.get_center().floor() + Vector2(0.5, sin(_time * 3.0) * 0.8)
+	draw_colored_polygon([nose + Vector2(0, -4.5), nose + Vector2(4, 4), nose + Vector2(0, 2), nose + Vector2(-4, 4)], PathGuide.COLOR)
 	_draw_cloud()
 	if _left > 0.0:
 		var color: Color = ChatWindow.COLORS.get(_channel, ChatWindow.COLORS[&"whisper"])
 		var words := "%s: %s" % [_author, _text]
-		if words.length() > 38:
-			words = words.left(37) + "…"
-		var from := Vector2(size.x - 6 - UiKit.FONT.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x, 88 if TouchControls.active else 60)
+		words = CrispText.fit(words, size.x * 0.45)
+		var from := Vector2(size.x - 6 - CrispText.width(words), 126)
 		var alpha := minf(1.0, _left) * 0.95
-		draw_string_outline(UiKit.FONT, from, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, Color(UiKit.INK, alpha))
-		draw_string(UiKit.FONT, from, words, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, Color(color, alpha))
+		CrispText.draw(self, from, words, Color(color, alpha))
 
 
 ## Solo aparece cuando pasa algo: subiendo (gira), guardado (✓) o sin conexión (!).
@@ -110,7 +105,7 @@ func _draw_cloud() -> void:
 	var state: int = CloudSave.state
 	if state == CloudSave.State.GUEST or (state == CloudSave.State.IDLE and _saved_left <= 0.0):
 		return
-	var at := Vector2(size.x - 70, 8)
+	var at := Vector2(size.x - 89, 52)
 	for part: Rect2 in [Rect2(3, 0, 5, 3), Rect2(1, 2, 10, 3), Rect2(0, 4, 12, 4)]:
 		draw_rect(Rect2(part.position + at, part.size).grow(1), UiKit.INK)
 	for part: Rect2 in [Rect2(3, 0, 5, 3), Rect2(1, 2, 10, 3), Rect2(0, 4, 12, 4)]:

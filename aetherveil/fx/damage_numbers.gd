@@ -15,7 +15,7 @@ static func show_on(target: Node2D, height: float, amount: float, crit: bool, el
 	if element == &"reaction":
 		if mine:
 			SaveManager.profile.track(&"reaction")
-		FloatingText.spawn(target, at - Vector2(0, 8), "* %s *" % text, FloatingText.Style.REACTION, Color("#d884ff") if not crit else Color("#ffd93d"))
+		FloatingText.spawn(target, at - Vector2(0, 8), text, FloatingText.Style.REACTION, Color("#d884ff") if not crit else Color("#ffd93d"))
 	elif crit:
 		FloatingText.spawn(target, at, text + "!", FloatingText.Style.CRIT)
 		Fx.pulse(target, PulseFx.Kind.DOTTED_RING, at + Vector2(0, 14), 30.0, Color("#ffd93d"), 0.3)

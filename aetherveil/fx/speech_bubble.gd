@@ -46,11 +46,11 @@ func _wrap(text: String) -> void:
 		_lines.append(line)
 	for each in _lines:
 		_extent.x = maxf(_extent.x, _wide(each))
-	_extent = (_extent + Vector2(10, _lines.size() * 9.0 + 6.0)).ceil()
+	_extent = (_extent + Vector2(10, _lines.size() * CrispText.LINE + 5.0)).ceil()
 
 
 func _wide(text: String) -> float:
-	return UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	return CrispText.width(text)
 
 
 func _process(delta: float) -> void:
@@ -74,4 +74,4 @@ func _draw() -> void:
 		if i < 3:
 			draw_rect(Rect2(-3 + i, i + 0.0, 6 - i * 2, 1), Color("#1c1830") if i == 0 else _edge)
 	for i in _lines.size():
-		draw_string(UiKit.FONT, Vector2(-roundf(_wide(_lines[i]) * 0.5), area.position.y + 10.0 + i * 9.0), _lines[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.TEXT)
+		CrispText.draw(self, Vector2(-roundf(_wide(_lines[i]) * 0.5), area.position.y + 11.0 + i * CrispText.LINE), _lines[i], UiKit.TEXT)

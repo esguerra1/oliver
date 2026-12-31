@@ -103,6 +103,8 @@ func _process(delta: float) -> void:
 			_fallen = -1.0
 	ui.hud.modulate.a = 1.0 - _bars
 	ui.touch.modulate.a = 1.0 - _bars
+	ui.top.modulate.a = 1.0 - _bars
+	ui.minimap.modulate.a = 1.0 - _bars
 	queue_redraw()
 
 
@@ -118,15 +120,15 @@ func _draw() -> void:
 		_shade(y - 26.0, 46.0, 0.75 * _card)
 		draw_rect(Rect2(size.x * 0.5 - wide, y + 4, wide * 2.0, 1), Color(_tone, _card))
 		draw_rect(Rect2(size.x * 0.5 - 2, y + 3, 4, 3), Color(_tone, _card))
-		_line(UiKit.TITLE_FONT, 30, y, _name.to_upper(), Color(Color("#fff4dc"), _card))
-		_line(UiKit.FONT, 8, y + 15, _epithet, Color(_tone, _card))
+		_line(y, _name, Color(Color("#fff4dc"), _card), true)
+		_line(y + 17, _epithet, Color(_tone, _card))
 	if playing and _time > 1.6:
-		_line(UiKit.FONT, 8, size.y - 10.0, "Toca para saltar" if TouchControls.active else "Pulsa una tecla para saltar", Color(UiKit.DIM, 0.45 + 0.25 * sin(_time * 4.0)))
+		_line(size.y - 10.0, "Toca para saltar" if TouchControls.active else "Pulsa una tecla para saltar", Color(UiKit.DIM, 0.45 + 0.25 * sin(_time * 4.0)))
 	if _fallen >= 0.0:
 		var alpha := clampf(minf(_fallen * 1.6, (4.2 - _fallen) * 1.4), 0.0, 1.0)
 		var y := size.y * 0.5 + 6.0
 		_shade(y - 34.0, 56.0, 0.85 * alpha)
-		_line(UiKit.TITLE_FONT, 40, y, "JEFE ABATIDO", Color(Color("#ffd98a"), alpha))
+		_line(y, "Jefe abatido", Color(Color("#ffd98a"), alpha), true, 2)
 
 
 ## Franja oscura que se desvanece hacia los lados.
@@ -138,7 +140,5 @@ func _shade(y: float, tall: float, alpha: float) -> void:
 	draw_polygon([Vector2(half, y), Vector2(size.x, y), Vector2(size.x, y + tall), Vector2(half, y + tall)], [dark, clear, clear, dark])
 
 
-func _line(font: Font, points: int, y: float, text: String, color: Color) -> void:
-	var from := Vector2(roundf((size.x - font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, points).x) * 0.5), roundf(y))
-	draw_string_outline(font, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, points, 4, Color(UiKit.INK, color.a))
-	draw_string(font, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, points, color)
+func _line(y: float, text: String, color: Color, title: bool = false, scale: int = 1) -> void:
+	CrispText.draw(self, Vector2(size.x * 0.5, y), text, color, 0.5, title, scale)

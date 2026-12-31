@@ -59,8 +59,8 @@ func _reward(reward: Dictionary) -> HBoxContainer:
 	var line := HBoxContainer.new()
 	for id: Variant in reward:
 		var extra: Variant = Story.EXTRAS.get(str(id))
-		var info: Dictionary = { "icon": extra[0], "color": UiKit.TEXT, "name": extra[1] } if extra != null else EconomyManager.info(StringName(str(id)))
-		line.add_child(UiKit.icon(info.icon))
+		var info: Dictionary = { "iconKey": extra[0], "color": UiKit.TEXT, "name": extra[1] } if extra != null else EconomyManager.info(StringName(str(id)))
+		line.add_child(UiKit.icon(info.iconKey))
 		line.add_child(UiKit.label("%d%s" % [reward[id], " " + info.name if extra != null else ""], info.color))
 	return line
 
@@ -86,7 +86,7 @@ func _show_contracts() -> void:
 		claim.disabled = not done
 		var reward := HBoxContainer.new()
 		for entry: Array in [[EconomyManager.AMBER, contract.amber], [EconomyManager.FRAGMENTS, contract.fragments]]:
-			reward.add_child(UiKit.icon(EconomyManager.INFO[entry[0]].icon))
+			reward.add_child(UiKit.icon(EconomyManager.INFO[entry[0]].iconKey))
 			reward.add_child(UiKit.label(str(entry[1]), EconomyManager.INFO[entry[0]].color))
 		_list.add_child(UiKit.row([UiKit.icon(&"scroll"), text, reward, UiKit.space(), claim]))
 	_list.add_child(UiKit.label("Los fragmentos cromáticos pagan los cosméticos del Bazar.", UiKit.DIM))

@@ -69,7 +69,7 @@ func _show_today() -> void:
 		_wire(card, { "type": "egg", "id": id })
 		eggs.add_child(card)
 	var treat := GoodsCard.create(ItemDB.icon(&"treat"), "Golosina de éter (tienes %d)" % profile.treats, Color("#b07cf0"), Vector2(98, 74))
-	treat.cost = { EconomyManager.AMBER: EconomyManager.TREAT_AMBER }
+	treat.cost = { EconomyManager.AMBER: int(ItemCatalog.get_item(ItemCatalog.TREAT, &"treat").buyPrice) }
 	_wire(treat, { "type": "treat", "id": &"treat" })
 	eggs.add_child(treat)
 	_goods.add_child(eggs)
@@ -147,7 +147,7 @@ func _show_picked() -> void:
 					ui.notice("Abre el huevo en Inventario > Mascotas", Color("#8df0a0")))
 		"treat":
 			_side.add_child(UiKit.paragraph("Comida especial: sube de nivel a tu mascota, hasta el 5.", 118))
-			_offer("", { EconomyManager.AMBER: EconomyManager.TREAT_AMBER }, func() -> void:
+			_offer("", { EconomyManager.AMBER: int(ItemCatalog.get_item(ItemCatalog.TREAT, &"treat").buyPrice) }, func() -> void:
 				profile.treats += 1
 				profile.changed.emit())
 		_:

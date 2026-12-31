@@ -43,9 +43,9 @@ func refresh() -> void:
 	for id: StringName in PetDB.ALL:
 		var info: Dictionary = PetDB.ALL[id]
 		if profile.eggs.get(id, 0) > 0:
-			_add(GoodsCard.create(ItemDB.icon(info.egg), "Huevo de %s" % info.name, info.color, Vector2(86, 66)), id, true, "¡Listo para abrir!")
+			_add(GoodsCard.create(ItemDB.icon(info.egg), "Huevo de %s" % info.name, info.color, Vector2(86, 80)), id, true, "¡Listo para abrir!")
 		if profile.pets.has(id):
-			var card := GoodsCard.create(null, info.name, info.color, Vector2(86, 66))
+			var card := GoodsCard.create(null, info.name, info.color, Vector2(86, 80))
 			var face := Pet.portrait(id)
 			face.frame_coords = Vector2i(8, 0)
 			face.position = Vector2(43, 34)

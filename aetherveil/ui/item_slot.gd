@@ -5,7 +5,8 @@ extends Control
 signal clicked(button: int)
 signal hovered(inside: bool)
 
-const FRAME: Texture2D = preload("res://assets/ui/slot.png")
+## Todas las casillas del juego miden lo mismo.
+const SIDE: int = 28
 
 var item: ItemInstance
 var icon: Texture2D
@@ -22,9 +23,9 @@ static var _tapped: int = 0
 var _inside: bool = false
 
 
-static func create(size_px: int = 26) -> ItemSlot:
+static func create() -> ItemSlot:
 	var slot := ItemSlot.new()
-	slot.custom_minimum_size = Vector2(size_px, size_px)
+	slot.custom_minimum_size = Vector2(SIDE, SIDE)
 	return slot
 
 
@@ -43,6 +44,12 @@ func show_icon(id: StringName, amount: int = -1, color: Color = Color.WHITE) -> 
 	return self
 
 
+## Una entrada de ItemCatalog: su dibujo, cuántas se llevan y el borde de su rareza.
+func show_entry(entry: Dictionary, amount: int = -1) -> ItemSlot:
+	dimmed = amount == 0
+	return show_icon(entry.iconKey, amount, ItemCatalog.rarity_color(entry.rarity))
+
+
 func _ready() -> void:
 	mouse_entered.connect(func() -> void: _hover(true))
 	mouse_exited.connect(func() -> void: _hover(false))
@@ -58,9 +65,11 @@ func _gui_input(event: InputEvent) -> void:
 	var press := event as InputEventMouseButton
 	if press != null and press.pressed and press.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		accept_event()
+		UiKit.squeeze(self)
 		# En táctil no hay «pasar por encima»: el primer toque enseña los detalles y el segundo actúa.
 		if TouchControls.active and not direct and _tapped != get_instance_id():
 			_tapped = get_instance_id()
+			Sfx.play(&"ui", -14.0)
 			hovered.emit(true)
 			return
 		clicked.emit(press.button_index)
@@ -69,8 +78,8 @@ func _gui_input(event: InputEvent) -> void:
 func _draw() -> void:
 	var area := Rect2(Vector2.ZERO, size)
 	draw_rect(area, UiKit.INK)
-	draw_rect(area.grow(-1), Color("#2b2340"))
-	draw_rect(area.grow(-2), Color("#1d1730"))
+	draw_rect(area.grow(-1), Color("#2f3650"))
+	draw_rect(area.grow(-2), Color("#1a1e2e"))
 	var edge := item.color() if item != null else tint
 	if item != null or (icon != null and tint != Color.WHITE):
 		draw_rect(area.grow(-2), Color(edge, 0.16))
@@ -97,7 +106,6 @@ func _draw() -> void:
 
 
 func _corner(text: String, color: Color) -> void:
-	var width := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	var at := Vector2(size.x - width - 2, size.y - 2)
-	draw_string_outline(UiKit.FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, UiKit.INK)
-	draw_string(UiKit.FONT, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
+	var width := CrispText.width(text)
+	var at := Vector2(size.x - width - 1, size.y - 2)
+	CrispText.draw(self, at, text, color)

@@ -20,6 +20,7 @@ var wheel: EmoteWheel
 var touch: TouchControls
 var cinema: BossCinema
 var top: TopBar
+var minimap: Minimap
 var steps: FirstSteps
 var relics: RelicPicker
 var fishing: FishingGame
@@ -31,8 +32,12 @@ var _window_id: StringName = &""
 var _window_origin: Node2D
 var _shade: Control
 var _layer: Control
-var _toasts: VBoxContainer
+var _toasts: ToastStack
+## Bancales de la huerta que ya se han anunciado como listos.
+var _ripe: int = 0
+var _farm_check: float = 0.0
 var _banner: Label
+var _banner_tween: Tween
 var _curtain: ColorRect
 var _sparks: Array[Dictionary] = []
 var _spark_layer: Control
@@ -56,6 +61,9 @@ func _ready() -> void:
 	fishing = FishingGame.new()
 	fishing.ui = self
 	add_child(fishing)
+	minimap = Minimap.new()
+	minimap.ui = self
+	add_child(minimap)
 	top = TopBar.new()
 	top.service_wanted.connect(func(id: StringName) -> void:
 		if id == &"guide_path":
@@ -73,10 +81,8 @@ func _ready() -> void:
 	add_child(cinema)
 	_shade = _full()
 	_layer = _full()
-	_toasts = VBoxContainer.new()
-	_toasts.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
-	_toasts.offset_top = 178
-	_toasts.mouse_filter = MOUSE_FILTER_IGNORE
+	_toasts = ToastStack.new()
+	_toasts.ui = self
 	add_child(_toasts)
 	_banner = UiKit.label("", UiKit.GOLD, true)
 	_banner.add_theme_color_override(&"font_outline_color", UiKit.INK)
@@ -129,9 +135,11 @@ func bind_arena(p_arena: Arena) -> void:
 		close()
 		fishing.stop()
 		var tween := create_tween()
-		tween.tween_interval(Arena.TRAVEL_TIME - 0.45)
-		tween.tween_property(_curtain, ^"modulate:a", 1.0, 0.4))
-	arena.map_changed.connect(func(map: GameMap) -> void: _arrive(map))
+		tween.tween_interval(Arena.TRAVEL_TIME - 0.25)
+		tween.tween_property(_curtain, ^"modulate:a", 1.0, 0.2))
+	arena.map_changed.connect(func(map: GameMap) -> void:
+		minimap.forget()
+		_arrive(map))
 	arena.run.finished.connect(func(victory: bool) -> void:
 		if victory:
 			cinema.fallen())
@@ -156,7 +164,7 @@ func bind(p_player: PlayerController) -> void:
 
 func _arrive(map: GameMap) -> void:
 	var tween := create_tween()
-	tween.tween_property(_curtain, ^"modulate:a", 0.0, 0.6)
+	tween.tween_property(_curtain, ^"modulate:a", 0.0, 0.25)
 	banner(map.title())
 	Social.set_state(&"hub" if map.peaceful else &"run")
 	var profile := SaveManager.profile
@@ -226,8 +234,10 @@ func open_service(service: StringName, node: Node2D) -> void:
 	fishing.stop()
 	close()
 	# Los avisos de antes no tapan la ventana nueva.
-	for old in _toasts.get_children():
-		old.queue_free()
+	_toasts.wipe()
+	if _banner_tween != null:
+		_banner_tween.kill()
+	_banner.modulate.a = 0.0
 	_window = SERVICES[service][0].new(SERVICES[service][1])
 	_window.ui = self
 	_window.service = service
@@ -298,8 +308,10 @@ func close() -> void:
 	_window_origin = null
 	old.on_close()
 	var tween := old.create_tween().set_parallel()
-	tween.tween_property(old, ^"scale", Vector2(0.92, 0.85), 0.08)
-	tween.tween_property(old, ^"modulate:a", 0.0, 0.08)
+	# Mientras se desvanece ya no recibe toques.
+	old.propagate_call(&"set_mouse_filter", [MOUSE_FILTER_IGNORE])
+	tween.tween_property(old, ^"scale", Vector2(0.95, 0.95), UiKit.FADE)
+	tween.tween_property(old, ^"modulate:a", 0.0, UiKit.FADE)
 	tween.chain().tween_callback(old.queue_free)
 	Sfx.play(&"close", -8.0)
 
@@ -360,6 +372,7 @@ func _process(delta: float) -> void:
 	_tick_sparks(delta)
 	if not is_instance_valid(player):
 		return
+	_watch_farm(delta)
 	var profile := SaveManager.profile
 	if _stale:
 		_stale = false
@@ -376,20 +389,23 @@ func _process(delta: float) -> void:
 
 # --- Avisos -----------------------------------------------------------------------------------------
 
-func notice(text: String, color: Color = UiKit.TEXT) -> void:
-	var label := UiKit.label(text, color)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.add_theme_color_override(&"font_outline_color", UiKit.INK)
-	label.add_theme_constant_override(&"outline_size", 4)
-	_toasts.add_child(label)
-	if _toasts.get_child_count() > 4:
-		_toasts.get_child(0).queue_free()
-	var tween := label.create_tween()
-	label.modulate.a = 0.0
-	tween.tween_property(label, ^"modulate:a", 1.0, 0.12)
-	tween.tween_interval(2.4)
-	tween.tween_property(label, ^"modulate:a", 0.0, 0.4)
-	tween.tween_callback(label.queue_free)
+func notice(text: String, color: Color = UiKit.TEXT, icon: StringName = &"") -> void:
+	_toasts.push(text, color, icon)
+
+
+## Cada pocos segundos mira la huerta: un cultivo que madura se anuncia una vez, estés donde estés.
+func _watch_farm(delta: float) -> void:
+	_farm_check -= delta
+	if _farm_check > 0.0:
+		return
+	_farm_check = 3.0
+	var home := SaveManager.profile.home
+	var ripe := 0
+	for i in home.beds.size():
+		ripe += 1 if home.left(i) == 0 else 0
+	if ripe > _ripe and arena.map.map_id != &"island":
+		notice("Cultivo listo en tu Isla" if ripe == 1 else "%d cultivos listos en tu Isla" % ripe, UiKit.BETTER, &"crop_wheat")
+	_ripe = ripe
 
 
 ## Aviso de peligro (fenómenos del mapa, agua electrificada): letra grande del color del peligro.
@@ -404,7 +420,10 @@ func banner(text: String, plain: bool = true) -> void:
 	_banner.text = text
 	_banner.pivot_offset = Vector2(size.x * 0.5, 12)
 	_banner.scale = Vector2(1.6, 0.3)
-	var tween := create_tween()
+	if _banner_tween != null:
+		_banner_tween.kill()
+	_banner_tween = create_tween()
+	var tween := _banner_tween
 	tween.tween_property(_banner, ^"modulate:a", 1.0, 0.1)
 	tween.parallel().tween_property(_banner, ^"scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(1.7)

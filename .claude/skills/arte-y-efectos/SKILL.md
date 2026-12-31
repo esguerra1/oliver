@@ -17,6 +17,7 @@ Emoción de la zona · formas (redondas para lo amable, puntas para el peligro) 
 - Una sola densidad de píxel, un estilo de contorno y una luz. Sin suavizado ni cámara entre píxeles.
 - El rojo de aviso es solo para peligro. Lo que se dice con color se dice también con forma o icono.
 - Nunca emojis ni símbolos de letra como dibujo.
+- Todo texto pasa por `CrispText` (letra, tamaño justo y borde) o `UiKit`; los avisos cortos, por `GameUi.notice`.
 
 ## Animar
 - Anticipación, acción y remate; el cuerpo se estira al salir y se aplasta al caer. Tela, pelo y armas llegan un poco después.

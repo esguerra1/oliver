@@ -2,7 +2,7 @@ class_name DailyWindow
 extends GameWindow
 ## Calendario de regalos: siete casillas y un botón. Las reglas están en DailyRewards.
 
-const CARD := Vector2(60, 86)
+const CARD := Vector2(61, 104)
 
 
 func refresh() -> void:
@@ -15,7 +15,7 @@ func refresh() -> void:
 		var last := day == DailyRewards.DAYS - 1
 		var prize := DailyRewards.reward(profile, day)
 		var first: StringName = prize.keys()[0]
-		var card := GoodsCard.create(ItemDB.icon(DailyRewards.info(first).icon), "Día %d\n%s" % [day + 1, _words(prize)], UiKit.GOLD if last else Color("#8d7bd8"), CARD)
+		var card := GoodsCard.create(ItemDB.icon(DailyRewards.info(first).iconKey), "Día %d\n%s" % [day + 1, _words(prize)], UiKit.GOLD if last else Color("#8d7bd8"), CARD)
 		var taken := day < today or (not ready and today == 0)
 		card.dimmed = taken
 		card.selected = day == today and ready

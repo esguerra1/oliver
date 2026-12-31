@@ -37,11 +37,11 @@ func _center() -> void:
 	reset_size()
 	position = ((get_viewport_rect().size - size) * 0.5).floor()
 	pivot_offset = size * 0.5
-	scale = Vector2(0.9, 0.8)
+	scale = Vector2(0.95, 0.95)
 	modulate.a = 0.0
 	var tween := create_tween().set_parallel()
-	tween.tween_property(self, ^"scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_property(self, ^"modulate:a", 1.0, 0.1)
+	tween.tween_property(self, ^"scale", Vector2.ONE, UiKit.FADE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, ^"modulate:a", 1.0, UiKit.FADE)
 
 
 ## Se crea una vez.
@@ -90,7 +90,7 @@ func purse(ids: Array) -> HBoxContainer:
 	var line := HBoxContainer.new()
 	line.add_child(UiKit.label("Tienes:", UiKit.DIM))
 	for id: StringName in ids:
-		line.add_child(UiKit.icon(EconomyManager.info(id).icon))
+		line.add_child(UiKit.icon(EconomyManager.info(id).iconKey))
 		line.add_child(UiKit.label(str(EconomyManager.amount(id)), EconomyManager.info(id).color))
 	return line
 

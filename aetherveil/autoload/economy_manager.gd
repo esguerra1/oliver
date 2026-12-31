@@ -12,9 +12,9 @@ const AMBER: StringName = &"ambar_savia"
 const TEARS: StringName = &"lagrimas_eter"
 const FRAGMENTS: StringName = &"fragmentos_cromaticos"
 const INFO: Dictionary[StringName, Dictionary] = {
-	AMBER: { "name": "Ámbar de savia", "icon": &"coin", "color": Color("#ffc84a") },
-	TEARS: { "name": "Lágrimas de éter", "icon": &"tears", "color": Color("#7fb4ff") },
-	FRAGMENTS: { "name": "Fragmentos cromáticos", "icon": &"fragments", "color": Color("#f4d6ff") },
+	AMBER: { "name": "Ámbar de savia", "iconKey": &"coin", "color": Color("#ffc84a") },
+	TEARS: { "name": "Lágrimas de éter", "iconKey": &"tears", "color": Color("#7fb4ff") },
+	FRAGMENTS: { "name": "Fragmentos cromáticos", "iconKey": &"fragments", "color": Color("#f4d6ff") },
 }
 
 ## Mejorar una pieza: ámbar de la primera mejora (por la fuerza de su rareza) y cuánto crece cada una.
@@ -34,7 +34,6 @@ const SALVAGE_TEARS: Array[int] = [0, 0, 0, 2, 5]
 ## Huevos de mascota: los raros se pagan con fragmentos.
 const EGG_AMBER: int = 240
 const EGG_FRAGMENTS: int = 60
-const TREAT_AMBER: int = 30
 ## Ampliar el cofre personal: cinco huecos más cada vez.
 const CHEST_MORE: Array[Dictionary] = [
 	{ AMBER: 200, &"wood": 12 }, { AMBER: 450, &"wood": 20, &"ore": 10 }, { AMBER: 900, &"wood": 30, &"solar": 6 },
@@ -46,29 +45,8 @@ const DAILY: Array[Dictionary] = [
 ## Lo que da el séptimo día a quien ya tiene todas las mascotas.
 const DAILY_FRAGMENTS: int = 40
 
-## Lo que se recoge en incursiones (madera, mineral, fibra) y lo que da la huerta. Se gastan como las monedas.
-const MATERIALS: Dictionary[StringName, Dictionary] = {
-	&"wood": { "name": "Madera de Éter", "icon": &"mat_wood", "color": Color("#d0a578") },
-	&"ore": { "name": "Mineral de Ceniza", "icon": &"mat_ore", "color": Color("#ff9a5e") },
-	&"fiber": { "name": "Fibra de Espora", "icon": &"mat_fiber", "color": Color("#f29bc8") },
-	&"wheat": { "name": "Trigo de Éter", "icon": &"crop_wheat", "color": Color("#ffd98a") },
-	&"salt": { "name": "Coral de Sal", "icon": &"crop_salt", "color": Color("#bff6ff") },
-	&"glow": { "name": "Hongo Luminoso", "icon": &"crop_glow", "color": Color("#8ff5e4") },
-	&"ember": { "name": "Flor de Brasa", "icon": &"crop_ember", "color": Color("#ff7a5e") },
-	&"cactus": { "name": "Cactus Solar", "icon": &"crop_cactus", "color": Color("#8fdc6a") },
-	&"dust": { "name": "Polvo de Espora", "icon": &"mat_dust", "color": Color("#b8f07a") },
-	&"remains": { "name": "Restos de criatura", "icon": &"mat_remains", "color": Color("#e8e0cc") },
-	&"seed_wheat": { "name": "Semilla de Trigo", "icon": &"seed_wheat", "color": Color("#ffd98a") },
-	&"seed_glow": { "name": "Espora Luminosa", "icon": &"seed_glow", "color": Color("#8ff5e4") },
-	&"seed_ember": { "name": "Semilla de Brasa", "icon": &"seed_ember", "color": Color("#ff7a5e") },
-	&"seed_salt": { "name": "Brote de Coral", "icon": &"seed_salt", "color": Color("#bff6ff") },
-	&"seed_cactus": { "name": "Semilla de Cactus", "icon": &"seed_cactus", "color": Color("#8fdc6a") },
-	&"solar": { "name": "Cristal Solar", "icon": &"mat_solar", "color": Color("#ffe27a") },
-	&"fish_silver": { "name": "Sardina de Sal", "icon": &"fish_silver", "color": Color("#bfe2f2") },
-	&"fish_ember": { "name": "Carpa de Brasa", "icon": &"fish_ember", "color": Color("#ff9a6e") },
-	&"fish_moon": { "name": "Anguila Lunar", "icon": &"fish_moon", "color": Color("#d0b8ff") },
-	&"fish_gold": { "name": "Pez Dorado del Velo", "icon": &"fish_gold", "color": Color("#ffd84a") },
-}
+## Lo que se recoge en incursiones, la huerta y la pesca (vista de ItemCatalog). Se gasta como las monedas.
+var MATERIALS: Dictionary[StringName, Dictionary] = ItemCatalog.of(ItemCatalog.STORED)
 
 
 ## Nombre, icono y color de una moneda o un material.

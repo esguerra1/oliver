@@ -61,7 +61,7 @@ func score() -> float:
 
 
 func sell_price() -> int:
-	return int(ItemDB.RARITY_VALUE[rarity] * (1.0 + 0.10 * item_level) * (1.0 + 0.3 * upgrade))
+	return int(ItemCatalog.GEAR_VALUE[rarity] * (1.0 + 0.10 * item_level) * (1.0 + 0.3 * upgrade))
 
 
 func upgrade_cost() -> int:

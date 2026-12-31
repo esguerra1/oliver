@@ -150,7 +150,7 @@ func _catch(perfect: bool) -> void:
 			profile.add_material(got.id, 1)
 			profile.track(&"fish")
 			name = info.name
-			_icon = ItemDB.icon(info.icon)
+			_icon = ItemDB.icon(info.iconKey)
 			_color = info.color
 	_spot.spend()
 	_say(("¡Perfecto! " if perfect else "") + name, _icon, _color)
@@ -172,7 +172,7 @@ func _say(text: String, icon: Texture2D, color: Color) -> void:
 
 
 func _quit_area() -> Rect2:
-	return Rect2(size.x - 92, 44, 84, 22)
+	return Rect2(size.x - 104, 44, 98, 26)
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -206,7 +206,7 @@ func _draw() -> void:
 		draw_set_transform(at - Vector2(0, 26), 0.0, Vector2.ONE * pop)
 		draw_circle(Vector2.ZERO, 13.0, UiKit.INK)
 		draw_circle(Vector2.ZERO, 11.0, Color("#ff4f5e"))
-		draw_string(UiKit.TITLE_FONT, Vector2(-3, 9), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color.WHITE)
+		CrispText.draw(self, Vector2(1, 6), "!", Color.WHITE, 0.5, true)
 		draw_set_transform(Vector2.ZERO)
 		draw_arc(at - Vector2(0, 26), 17.0, -PI * 0.5, -PI * 0.5 + TAU * _left / FishDB.BITE, 24, UiKit.GOLD, 2.0)
 	if _icon != null and step == Step.SHOW:
@@ -214,12 +214,12 @@ func _draw() -> void:
 		draw_texture(_icon, (at - Vector2(_icon.get_width() * 0.5, 22.0 + 18.0 * rise)).round())
 	var hint := _text if step == Step.SHOW else "¡YA! Toca" if step == Step.BITE else "Espera a que el corcho se hunda (!)…"
 	var tint := _color if step == Step.SHOW else Color("#ff8a8a") if step == Step.BITE else UiKit.TEXT
-	var wide := UiKit.FONT.get_string_size(hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x + 16.0
-	var strip := Rect2(roundf((size.x - wide) * 0.5), size.y - 74, wide, 16)
+	var wide := CrispText.width(hint) + 16.0
+	var strip := Rect2(roundf((size.x - wide) * 0.5), size.y - 76, wide, 18)
 	draw_rect(strip, Color(UiKit.INK, 0.9))
 	draw_rect(strip.grow(-1), tint, false, 1.0)
-	draw_string(UiKit.FONT, strip.position + Vector2(8, 11), hint, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, tint)
+	CrispText.draw(self, strip.position + Vector2(8, 13), hint, tint)
 	var quit := _quit_area()
 	draw_rect(quit, Color(UiKit.INK, 0.9))
 	draw_rect(quit.grow(-1), Color("#6b5aa0"), false, 1.0)
-	draw_string(UiKit.FONT, quit.position + Vector2(0, 14), "Dejar de pescar", HORIZONTAL_ALIGNMENT_CENTER, quit.size.x, 8, UiKit.TEXT)
+	CrispText.draw(self, quit.get_center() + Vector2(0, 4), "Dejar de pescar", UiKit.TEXT, 0.5)

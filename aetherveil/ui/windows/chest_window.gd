@@ -48,7 +48,7 @@ func build() -> void:
 
 func _make_grid() -> GridContainer:
 	var grid := GridContainer.new()
-	grid.columns = 5
+	grid.columns = 6
 	return grid
 
 
@@ -108,7 +108,7 @@ func _move_runes(grid: GridContainer, from: Dictionary, to: Dictionary) -> void:
 		if from.get(id, 0) <= 0:
 			continue
 		var rune := ItemDB.RUNES[id]
-		var slot := ItemSlot.create(25).show_icon(rune.icon, from[id], rune.color)
+		var slot := ItemSlot.create().show_entry(ItemCatalog.get_item(ItemCatalog.RUNE, id), from[id])
 		slot.hovered.connect(func(inside: bool) -> void:
 			if inside:
 				describe_text(rune.display_name, rune.description, rune.color))
@@ -126,7 +126,7 @@ func _move_runes(grid: GridContainer, from: Dictionary, to: Dictionary) -> void:
 
 
 func _slot(item: ItemInstance, move: Callable) -> ItemSlot:
-	var slot := ItemSlot.create(23).show_item(item)
+	var slot := ItemSlot.create().show_item(item)
 	if item != null:
 		slot.hovered.connect(func(inside: bool) -> void:
 			if inside:

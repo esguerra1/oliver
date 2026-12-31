@@ -32,7 +32,7 @@ func refresh() -> void:
 			var node: Dictionary = info.nodes[index]
 			var rank := int(profile.talents.get(node.id, 0))
 			var ready := Talents.can_learn(profile.talents, branch, index, profile.talent_points())
-			var slot := ItemSlot.create(28).show_icon(node.icon, -1, info.color if rank > 0 else Color("#4b4266"))
+			var slot := ItemSlot.create().show_icon(node.icon, -1, info.color if rank > 0 else Color("#4b4266"))
 			slot.dimmed = rank == 0 and not ready
 			slot.selected = ready
 			slot.hovered.connect(func(inside: bool) -> void:

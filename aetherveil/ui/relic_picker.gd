@@ -3,7 +3,7 @@ extends Control
 ## «Elige una Reliquia»: tres cartas pequeñas que no paran el juego. Se tocan, o teclas 3, 4 y 5 (6 las cambia).
 ## Tocar el título las pliega para después.
 
-const CARD := Vector2(98, 62)
+const CARD := Vector2(100, 76)
 const GAP: float = 5.0
 const TOP: float = 60.0
 
@@ -42,18 +42,28 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 
+## Bajo la barra del jefe cuando en el celular está arriba.
+func _top() -> float:
+	return 100.0 if TouchControls.active and ui.hud.boss_shown() else TOP
+
+
+## Hasta dónde llega por abajo, o 0 si no hay cartas a la vista.
+func bottom() -> float:
+	return 0.0 if _system() == null or _system().cards.is_empty() else _header().end.y if folded else _reroll().end.y
+
+
 func _header() -> Rect2:
-	return Rect2(roundf(size.x * 0.5) - 62, TOP - 16, 124, 14)
+	return Rect2(roundf(size.x * 0.5) - 80, _top() - 19, 160, 17)
 
 
 func _card(i: int) -> Rect2:
 	var count := _system().cards.size()
 	var wide := count * CARD.x + (count - 1) * GAP
-	return Rect2(Vector2(roundf((size.x - wide) * 0.5) + i * (CARD.x + GAP), TOP + roundf(_pop * -14.0)), CARD)
+	return Rect2(Vector2(roundf((size.x - wide) * 0.5) + i * (CARD.x + GAP), _top() + roundf(_pop * -14.0)), CARD)
 
 
 func _reroll() -> Rect2:
-	return Rect2(roundf(size.x * 0.5) - 46, TOP + CARD.y + 3, 92, 15)
+	return Rect2(roundf(size.x * 0.5) - 62, _top() + CARD.y + 3, 124, 19)
 
 
 ## Atiende un toque o clic. Devuelve si era para las cartas.
@@ -117,7 +127,7 @@ func _draw() -> void:
 	var glow := 0.5 + 0.5 * sin(_time * 4.0)
 	draw_rect(header, Color(UiKit.INK, 0.92))
 	draw_rect(header.grow(-1), Color("#b9a4ff").lerp(UiKit.GOLD, glow), false, 1.0)
-	_line(header.get_center() + Vector2(0, 3), "Elige una Reliquia%s %s" % [" (%d)" % system.pending if system.pending > 1 else "", "+" if folded else "–"], UiKit.GOLD)
+	_line(header.get_center() + Vector2(0, 4), "Elige una Reliquia%s %s" % [" (%d)" % system.pending if system.pending > 1 else "", "+" if folded else "-"], UiKit.GOLD)
 	if folded:
 		return
 	for i in system.cards.size():
@@ -129,20 +139,19 @@ func _draw() -> void:
 		draw_rect(area.grow(-2), Color("#241c3a", 0.92))
 		draw_texture(ItemDB.icon(info.icon, true), area.position + Vector2(roundf(CARD.x * 0.5) - 10, 3))
 		var tier: int = SaveManager.profile.relics.get(id, 0) + 1
-		_line(area.position + Vector2(CARD.x * 0.5, 31), Relics.title(id, tier), info.color)
-		draw_multiline_string(UiKit.FONT, area.position + Vector2(4, 40), info.text, HORIZONTAL_ALIGNMENT_CENTER, CARD.x - 8, 8, 3, UiKit.TEXT)
+		_line(area.position + Vector2(CARD.x * 0.5, 33), Relics.title(id, tier), info.color)
+		draw_multiline_string(CrispText.BODY, area.position + Vector2(4, 46), info.text, HORIZONTAL_ALIGNMENT_CENTER, CARD.x - 8, CrispText.BODY_SIZE, 4, UiKit.TEXT)
 		if not TouchControls.active:
-			draw_string(UiKit.FONT, area.position + Vector2(5, 11), str(i + 3), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.GOLD)
+			CrispText.draw(self, area.position + Vector2(5, 11), str(i + 3), UiKit.GOLD)
 	var again := _reroll()
 	var price := Relics.reroll_price(system.rerolls)
 	var rich := EconomyManager.amount(EconomyManager.AMBER) >= price
 	draw_rect(again, Color(UiKit.INK, 0.92))
 	draw_rect(again.grow(-1), Color("#ff5a6e") if _deny > 0.0 else Color("#6b5aa0"), false, 1.0)
-	draw_string(UiKit.FONT, again.position + Vector2(8, 10), "Cambiar cartas", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.TEXT if rich else UiKit.DIM)
-	draw_texture_rect(ItemDB.icon(&"coin", true), Rect2(again.end - Vector2(28, 13), Vector2(11, 11)), false)
-	draw_string(UiKit.FONT, again.end - Vector2(16, 5), str(price), HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.GOLD if rich else Color("#ff6b6b"))
+	CrispText.draw(self, again.position + Vector2(8, 13), "Cambiar cartas", UiKit.TEXT if rich else UiKit.DIM)
+	draw_texture_rect(ItemDB.icon(&"coin", true), Rect2(again.end - Vector2(34, 15), Vector2(11, 11)), false)
+	CrispText.draw(self, again.end - Vector2(21, 6), str(price), UiKit.GOLD if rich else Color("#ff6b6b"))
 
 
 func _line(at: Vector2, text: String, color: Color) -> void:
-	var wide := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-	draw_string(UiKit.FONT, (at - Vector2(wide * 0.5, 0)).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, color)
+	CrispText.draw(self, at, text, color, 0.5)

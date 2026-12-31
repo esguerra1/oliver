@@ -20,15 +20,18 @@ func refresh() -> void:
 		var card := PanelContainer.new()
 		card.add_theme_stylebox_override(&"panel", UiKit.box("button_hover" if i == level else "box", 4, 4))
 		var column := VBoxContainer.new()
-		column.custom_minimum_size = Vector2(112, 104)
+		column.custom_minimum_size = Vector2(134, 118)
 		column.add_child(UiKit.label("%s %s" % [info.name, ["I", "II", "III"][i]] if info.levels.size() > 1 else info.name, UiKit.GOLD if i <= level else UiKit.DIM, true))
-		var text := UiKit.paragraph(step.text, 110, UiKit.TEXT if i <= level else UiKit.DIM)
+		var text := UiKit.paragraph(step.text, 132, UiKit.TEXT if i <= level else UiKit.DIM)
 		text.size_flags_vertical = SIZE_EXPAND_FILL
 		column.add_child(text)
 		if i < level:
 			column.add_child(UiKit.label("Construida", Color("#8df0a0")))
 		else:
-			column.add_child(UiKit.price(step.cost))
+			var price := HFlowContainer.new()
+			for id: StringName in step.cost:
+				price.add_child(UiKit.price({ id: step.cost[id] }))
+			column.add_child(price)
 			column.add_child(UiKit.big_button("Construir" if i == 0 else "Mejorar", func() -> void:
 				if _pay(step.cost):
 					close_requested.emit()

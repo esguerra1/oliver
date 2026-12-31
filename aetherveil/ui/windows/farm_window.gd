@@ -74,7 +74,7 @@ func _show_beds() -> VBoxContainer:
 		bar.value = home.progress(i)
 		_bars.append(bar)
 		words.add_child(bar)
-		var picture := UiKit.icon(EconomyManager.info(entry.crop).icon if not entry.is_empty() else &"seed_wheat")
+		var picture := UiKit.icon(EconomyManager.info(entry.crop).iconKey if not entry.is_empty() else &"seed_wheat")
 		if entry.is_empty():
 			picture.modulate = Color(0.3, 0.3, 0.4)
 		else:
@@ -100,7 +100,7 @@ func _show_beds() -> VBoxContainer:
 			ui.sparkle(get_global_mouse_position(), Color("#b8f07a"), 18), not poor.is_empty() and compost != &""),
 		UiKit.icon(&"mat_dust"), UiKit.label(str(EconomyManager.amount(&"dust") + EconomyManager.amount(&"remains")))]))
 	if not home.next_level(&"farm").is_empty():
-		beds.add_child(UiKit.button("Mejorar la huerta", func() -> void: service_wanted.emit(&"build_farm")))
+		beds.add_child(UiKit.big_button("Mejorar la huerta", func() -> void: service_wanted.emit(&"build_farm")))
 	return beds
 
 
@@ -132,14 +132,14 @@ func _show_seeds() -> VBoxContainer:
 		var amount := EconomyManager.amount(id)
 		if amount <= 0:
 			continue
-		var worth: int = amount * int(HomeState.CROPS[id].sell)
-		sell.add_child(UiKit.icon(EconomyManager.info(id).icon))
+		var worth: int = amount * int(EconomyManager.MATERIALS[id].sellPrice)
+		sell.add_child(UiKit.icon(EconomyManager.info(id).iconKey))
 		sell.add_child(UiKit.button("%d" % worth, func() -> void:
 			if EconomyManager.spend({ id: amount }):
 				EconomyManager.add(EconomyManager.AMBER, worth)
 				Sfx.play(&"money", 0.0)
 				ui.sparkle(get_global_mouse_position(), Color("#ffc84a"))))
-	sell.add_child(UiKit.icon(EconomyManager.info(EconomyManager.AMBER).icon) if sell.get_child_count() > 0 else UiKit.label("Aún no tienes cosecha", UiKit.DIM))
+	sell.add_child(UiKit.icon(EconomyManager.info(EconomyManager.AMBER).iconKey) if sell.get_child_count() > 0 else UiKit.label("Aún no tienes cosecha", UiKit.DIM))
 	seeds.add_child(sell)
 	return seeds
 

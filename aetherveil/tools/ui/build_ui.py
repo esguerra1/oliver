@@ -121,9 +121,13 @@ def save(name, a):
 
 
 def frames():
-    save('panel', frame(24, (28, 24, 48, 246), GOLD, PALE, PALE))
-    save('box', frame(16, (18, 15, 32, 235), LIGHT, hx('#6d5f9e')))
-    save('slot', frame(16, (24, 20, 40, 235), MID, LIGHT))
+    # Un solo marco para todas las ventanas: borde doble (oro fuera, pizarra dentro) sobre #121521.
+    panel = frame(24, hx('#121521'), GOLD, PALE, PALE)
+    panel[4, 4:-4] = panel[-5, 4:-4] = hx('#2f3650')
+    panel[4:-4, 4] = panel[4:-4, -5] = hx('#2f3650')
+    save('panel', panel)
+    save('box', frame(16, hx('#0c0e17'), hx('#3a4262'), hx('#525c84')))
+    save('slot', frame(16, hx('#1a1e2e'), hx('#2f3650'), hx('#46507a')))
     save('button', frame(16, hx('#3a3160'), LIGHT, hx('#8a7cc0')))
     save('button_hover', frame(16, hx('#524684'), GOLD, PALE))
     save('button_pressed', frame(16, hx('#241d40'), GOLD, GOLD))

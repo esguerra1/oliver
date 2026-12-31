@@ -402,7 +402,7 @@ func _draw_button(id: StringName, down: bool) -> void:
 			text = str(ceili(wait.left)) if wait.left > 0.0 else ""
 		&"use_consumable_1", &"use_consumable_2", &"use_consumable_3", &"use_consumable_4":
 			var kind := consumable(id)
-			icon = ItemDB.icon(ItemDB.CONSUMABLES[kind].icon, true)
+			icon = ItemDB.icon(ItemDB.CONSUMABLES[kind].iconKey, true)
 			cooling = player.brew_left(kind) / float(ItemDB.CONSUMABLES[kind].get("time", 1.0))
 			var amount: int = SaveManager.profile.consumables.get(kind, 0)
 			text = str(amount)
@@ -420,10 +420,9 @@ func _draw_button(id: StringName, down: bool) -> void:
 		_shade(at, radius - 1.0, clampf(cooling, 0.0, 1.0))
 		draw_arc(at, radius - 1.0, -PI / 2.0, -PI / 2.0 + TAU * (1.0 - clampf(cooling, 0.0, 1.0)), 28, UiKit.GOLD, 2.0)
 	if text != "":
-		var width := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+		var width := CrispText.width(text)
 		var from := (at + (Vector2(radius * 0.5, radius * 0.8) if id.begins_with("use") else Vector2(0, 4)) - Vector2(width * 0.5, 0)).round()
-		draw_string_outline(UiKit.FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, 3, UiKit.INK)
-		draw_string(UiKit.FONT, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.TEXT)
+		CrispText.draw(self, from, text, UiKit.TEXT)
 
 
 ## Sector oscuro que se va cerrando como un reloj: lo que falta de enfriamiento.

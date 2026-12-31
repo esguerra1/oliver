@@ -25,14 +25,13 @@ const PLOTS: Dictionary[StringName, Dictionary] = {
 		{ "text": "Las mascotas que no llevas pasean aquí y te juntan regalos con el tiempo.", "cost": { &"ambar_savia": 250, &"wood": 14, &"fiber": 10 } },
 		{ "text": "Nido Solar: los regalos llegan el doble de rápido y caben 10.", "cost": { &"ambar_savia": 770, &"lagrimas_eter": 15, &"solar": 8, &"fiber": 24 } } ] },
 }
-## Cultivos: precio de la semilla, segundos hasta madurar, piezas, lo que paga el mercader por cada una y el bioma del que
-## sale la semilla. Hasta purificarlo, solo se siembra con las semillas que se encuentren allí.
+## Cultivos: segundos hasta madurar, piezas y el bioma del que sale la semilla (los precios, en ItemCatalog). Hasta purificarlo, solo se siembra con las semillas que se encuentren allí.
 const CROPS: Dictionary[StringName, Dictionary] = {
-	&"wheat": { "name": "Trigo de Éter", "seed": 8, "time": 300, "yield": 3, "sell": 5, "biome": &"", "use": "Se vende, y da pan." },
-	&"glow": { "name": "Hongo Luminoso", "seed": 15, "time": 1800, "yield": 3, "sell": 12, "biome": &"grove", "use": "Pociones y Bombas de Esporas." },
-	&"ember": { "name": "Flor de Brasa", "seed": 22, "time": 3600, "yield": 3, "sell": 18, "biome": &"cinder", "use": "Comida de crítico y Elixir de Fuego." },
-	&"salt": { "name": "Coral de Sal", "seed": 28, "time": 7200, "yield": 3, "sell": 24, "biome": &"sunken", "use": "Tónico de Escudo y golosinas." },
-	&"cactus": { "name": "Cactus Solar", "seed": 45, "time": 14400, "yield": 3, "sell": 40, "biome": &"quartz", "use": "Frasco de Adrenalina." },
+	&"wheat": { "name": "Trigo de Éter", "time": 300, "yield": 3, "biome": &"", "use": "Se vende, y da pan." },
+	&"glow": { "name": "Hongo Luminoso", "time": 1800, "yield": 3, "biome": &"grove", "use": "Pociones y Bombas de Esporas." },
+	&"ember": { "name": "Flor de Brasa", "time": 3600, "yield": 3, "biome": &"cinder", "use": "Comida de crítico y Elixir de Fuego." },
+	&"salt": { "name": "Coral de Sal", "time": 7200, "yield": 3, "biome": &"sunken", "use": "Tónico de Escudo y golosinas." },
+	&"cactus": { "name": "Cactus Solar", "time": 14400, "yield": 3, "biome": &"quartz", "use": "Frasco de Adrenalina." },
 }
 ## Regado crece un 30% más deprisa; abonado da una pieza más o, con suerte, Cosecha Dorada: el doble.
 const WATERED: float = 0.30
@@ -43,22 +42,13 @@ const CHEST: Array[int] = [0, 10, 20, 30]
 const CHEST_STEP: int = 5
 ## Runas distintas del cofre: cuántas de cada una como mucho.
 const RUNE_STACK: int = 99
-## Cocina de la Cabaña y alambique del Taller: lo que gasta y lo que da.
-const RECIPES: Array[Dictionary] = [
-	{ "id": &"potion", "kind": "consumable", "name": "Poción de Vida", "icon": &"potion", "cost": { &"glow": 2, &"fiber": 1 }, "text": "Recupera el 40% de la vida." },
-	{ "id": &"ether", "kind": "consumable", "name": "Frasco de Éter", "icon": &"ether", "cost": { &"glow": 3 }, "text": "Carga 40 puntos de Ultimate." },
-	{ "id": &"bomb", "kind": "consumable", "name": "Bomba de Esporas", "icon": &"bomb", "cost": { &"glow": 2, &"dust": 1 }, "text": "Se lanza y ciega a los enemigos." },
-	{ "id": &"tonic", "kind": "consumable", "name": "Tónico de Escudo", "icon": &"tonic", "cost": { &"salt": 1, &"ore": 2 }, "text": "Escudo de piedra durante 6 s." },
-	{ "id": &"fire", "kind": "consumable", "name": "Elixir de Fuego", "icon": &"elixir_fire", "cost": { &"ember": 2, &"ore": 1 }, "text": "+15% de daño durante 20 s." },
-	{ "id": &"adrenaline", "kind": "consumable", "name": "Frasco de Adrenalina", "icon": &"adrenaline", "cost": { &"cactus": 2, &"glow": 1 }, "text": "Llena la Ultimate al momento." },
-	{ "id": &"bread", "kind": "food", "name": "Pan de éter", "icon": &"food_bread", "cost": { &"wheat": 5 }, "text": "Más vida en la próxima incursión." },
-	{ "id": &"skewer", "kind": "food", "name": "Brocheta de brasa", "icon": &"crop_ember", "cost": { &"ember": 3, &"wheat": 2 }, "text": "Más críticos en la próxima incursión." },
-	{ "id": &"stew", "kind": "food", "name": "Estofado de bestia", "icon": &"food_stew", "cost": { &"wheat": 6, &"remains": 2 }, "text": "Más poder en la próxima incursión." },
-	{ "id": &"berry", "kind": "food", "name": "Moras del Velo", "icon": &"food_berry", "cost": { &"wheat": 4, &"fiber": 2 }, "text": "Más velocidad en la próxima incursión." },
-	{ "id": &"mush", "kind": "food", "name": "Seta de la suerte", "icon": &"food_mush", "cost": { &"glow": 2, &"wheat": 2 }, "text": "Más suerte en la próxima incursión." },
-	{ "id": &"treat", "kind": "treat", "name": "Golosina de éter", "icon": &"treat", "cost": { &"salt": 1, &"wheat": 3 }, "text": "Sube de nivel a tu mascota." },
-	{ "id": &"rune", "kind": "rune", "name": "Runa al azar", "icon": &"rune_echo", "cost": { &"ore": 10, &"glow": 2, &"lagrimas_eter": 4 }, "text": "Una runa básica cualquiera." },
-	{ "id": &"rune2", "kind": "rune2", "name": "Runa solar", "icon": &"rune", "level": 2, "cost": { &"solar": 5, &"glow": 3, &"lagrimas_eter": 10 }, "text": "Una runa de nivel II cualquiera." },
+## Cocina de la Cabaña y alambique del Taller: lo de casa sale de la receta de cada objeto en ItemCatalog; las dos runas al
+## azar no son un objeto, así que se escriben aquí.
+static var RECIPES: Array[Dictionary] = _build_recipes()
+const HOME_FOODS: Array[StringName] = [&"bread", &"skewer", &"stew", &"berry", &"mush"]
+const RUNE_RECIPES: Array[Dictionary] = [
+	{ "id": &"rune", "kind": "rune", "name": "Runa al azar", "iconKey": &"rune_echo", "craftRecipe": { &"ore": 10, &"glow": 2, &"lagrimas_eter": 4 }, "short": "Una runa básica cualquiera." },
+	{ "id": &"rune2", "kind": "rune2", "name": "Runa solar", "iconKey": &"rune", "level": 2, "craftRecipe": { &"solar": 5, &"glow": 3, &"lagrimas_eter": 10 }, "short": "Una runa de nivel II cualquiera." },
 ]
 const BED_COUNT: Array[int] = [0, 4, 6, 6]
 ## Descuento de la mini-forja por nivel del Taller.
@@ -82,6 +72,16 @@ var worker: Dictionary = {}
 ## Lo que enseña el maniquí: { race, weapon, look } o vacío.
 var mannequin: Dictionary = {}
 var pen_since: int = 0
+
+
+static func _build_recipes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for type: StringName in [ItemCatalog.CONSUMABLE, ItemCatalog.FOOD, ItemCatalog.TREAT]:
+		var entries := ItemCatalog.of([type])
+		for id in entries:
+			if type != ItemCatalog.FOOD or id in HOME_FOODS:
+				out.append(entries[id].merged({ "kind": String(type) }))
+	return out + RUNE_RECIPES
 
 
 static func now() -> int:
@@ -108,7 +108,7 @@ func build(id: StringName) -> void:
 
 ## Platos que solo se cocinan en casa.
 static func cooks(food: StringName) -> bool:
-	return RECIPES.any(func(recipe: Dictionary) -> bool: return recipe.id == food and ItemDB.FOODS[food].has("cost"))
+	return RECIPES.any(func(recipe: Dictionary) -> bool: return recipe.id == food and not ItemDB.FOODS[food].has("buyPrice"))
 
 
 func bed_count() -> int:
@@ -151,7 +151,7 @@ static func seed_cost(crop: StringName, profile: PlayerProfile) -> Dictionary:
 	if EconomyManager.amount(grain) > 0:
 		return { grain: 1 }
 	var biome: StringName = CROPS[crop].biome
-	return { EconomyManager.AMBER: int(CROPS[crop].seed) } if biome == &"" or profile.cleared.has(biome) else {}
+	return { EconomyManager.AMBER: int(ItemCatalog.get_item(ItemCatalog.SEED, StringName("seed_%s" % crop)).buyPrice) } if biome == &"" or profile.cleared.has(biome) else {}
 
 
 ## El abono que se tiene, el más abundante; vacío si ninguno.

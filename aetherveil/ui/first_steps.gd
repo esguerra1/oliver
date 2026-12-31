@@ -71,11 +71,11 @@ func finish() -> void:
 
 
 func _card() -> Rect2:
-	return Rect2(roundf(size.x * 0.5) - 122, 56, 244, 26)
+	return Rect2(roundf(size.x * 0.5) - 146, 58, 292, 32)
 
 
 func _skip() -> Rect2:
-	return Rect2(_card().end - Vector2(40, 21), Vector2(36, 16))
+	return Rect2(_card().end - Vector2(48, 25), Vector2(44, 18))
 
 
 ## ¿Ha tocado «Omitir»?
@@ -112,11 +112,11 @@ func _draw() -> void:
 	draw_rect(card, Color(UiKit.INK, 0.9))
 	draw_rect(card.grow(-1), UiKit.GOLD.lerp(Color.WHITE, _pop), false, 1.0)
 	var tip: Dictionary = STEPS[step]
-	draw_string(UiKit.FONT, card.position + Vector2(7, 10), "%d/4 · %s" % [step + 1, tip.title], HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.GOLD)
-	draw_string(UiKit.FONT, card.position + Vector2(7, 21), tip.touch if TouchControls.active else tip.keys, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.TEXT)
+	CrispText.draw(self, card.position + Vector2(7, 13), "%d/4 · %s" % [step + 1, tip.title], UiKit.GOLD)
+	CrispText.draw(self, card.position + Vector2(7, 26), tip.touch if TouchControls.active else tip.keys, UiKit.TEXT)
 	draw_rect(_skip(), Color("#6b5aa0"))
 	draw_rect(_skip().grow(-1), Color("#2b2546"))
-	draw_string(UiKit.FONT, _skip().position + Vector2(6, 11), "Omitir", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.DIM)
+	CrispText.draw(self, _skip().position + Vector2(6, 13), "Omitir", UiKit.DIM)
 	if not is_instance_valid(ui.player):
 		return # aún no ha entrado en la sala
 	var view := get_viewport().get_canvas_transform()

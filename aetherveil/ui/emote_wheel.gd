@@ -94,5 +94,5 @@ func _draw() -> void:
 		draw_texture(icon, (at - icon.get_size() * 0.5).round())
 	if _chosen >= 0:
 		var text: String = NAMES.values()[_chosen]
-		var width := UiKit.FONT.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
-		draw_string(UiKit.FONT, center + Vector2(-roundf(width * 0.5), 3), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.GOLD)
+		var width := CrispText.width(text)
+		CrispText.draw(self, center + Vector2(-roundf(width * 0.5), 3), text, UiKit.GOLD)

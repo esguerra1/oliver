@@ -56,4 +56,4 @@ static func claim(profile: PlayerProfile) -> Dictionary:
 static func info(id: StringName) -> Dictionary:
 	if ItemDB.CONSUMABLES.has(id):
 		return ItemDB.CONSUMABLES[id]
-	return { "name": "Huevo de mascota", "icon": &"egg_spore" } if id == &"egg" else EconomyManager.info(id)
+	return { "name": "Huevo de mascota", "iconKey": &"egg_spore" } if id == &"egg" else EconomyManager.info(id)

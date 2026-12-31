@@ -17,6 +17,6 @@ description: "Revisar el equilibrio de Velo de Éter con números reales: armas,
    - tramos largos sin nada nuevo que desbloquear;
    - saltos de vida o daño entre incursiones o dificultades.
 4. **Sin dato no hay veredicto.** Si algo no se midió, escribe «sin medir»; no lo des por bueno.
-5. **Cambia poco**: un número a la vez, 10–20 %, y vuelve a sacar la tabla. Los números viven en los `.tres`, `EnemyData`, `ItemDB`,
+5. **Cambia poco**: un número a la vez, 10–20 %, y vuelve a sacar la tabla. Los números viven en los `.tres`, `EnemyData`, `ItemCatalog`, `ItemDB`,
    `RunRewards` y `Biomes`, nunca sueltos en otro código.
 6. Cuenta el antes y el después en palabras de quien juega: «el Coloso cae en unos 40 s en vez de 60».

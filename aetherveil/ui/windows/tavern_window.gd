@@ -27,7 +27,7 @@ func build() -> void:
 	body.add_child(_side)
 	content.add_child(body)
 	_picked = profile.food if profile.food != &"" else _picked
-	_page = 1 if ItemDB.FOODS[_picked].has("cost") else 0
+	_page = 0 if ItemDB.FOODS[_picked].has("buyPrice") else 1
 
 
 func refresh() -> void:
@@ -40,9 +40,9 @@ func refresh() -> void:
 		refresh()))
 	for id: StringName in ItemDB.FOODS:
 		var food: Dictionary = ItemDB.FOODS[id]
-		if food.has("cost") != (_page == 1) or HomeState.cooks(id):
+		if food.has("buyPrice") != (_page == 0) or HomeState.cooks(id):
 			continue
-		var card := GoodsCard.create(ItemDB.icon(food.icon), food.name, Color("#8df0a0") if profile.food == id else Color("#c79a4b"), Vector2(96, 64))
+		var card := GoodsCard.create(ItemDB.icon(food.iconKey), food.name, Color("#8df0a0") if profile.food == id else Color("#c79a4b"), Vector2(96, 64))
 		card.cost = _cost(id)
 		card.state = "En el estómago" if profile.food == id else ""
 		card.selected = id == _picked
@@ -70,8 +70,8 @@ func refresh() -> void:
 	var line := HBoxContainer.new()
 	for id: StringName in FULL:
 		var owned: int = profile.consumables.get(id, 0)
-		price += int(maxi(0, FULL[id] - owned) * ItemDB.CONSUMABLES[id].price * DISCOUNT)
-		line.add_child(UiKit.row([UiKit.icon(ItemDB.CONSUMABLES[id].icon), UiKit.label("%d/%d" % [owned, FULL[id]], UiKit.TEXT if owned >= FULL[id] else Color("#ff9a8a"))]))
+		price += int(maxi(0, FULL[id] - owned) * ItemDB.CONSUMABLES[id].buyPrice * DISCOUNT)
+		line.add_child(UiKit.row([UiKit.icon(ItemDB.CONSUMABLES[id].iconKey), UiKit.label("%d/%d" % [owned, FULL[id]], UiKit.TEXT if owned >= FULL[id] else Color("#ff9a8a"))]))
 	var cost := { EconomyManager.AMBER: price }
 	line.add_child(UiKit.space())
 	line.add_child(UiKit.price(cost))
@@ -97,7 +97,7 @@ func _fish_stall() -> void:
 		button.disabled = amount <= 0
 		button.custom_minimum_size = Vector2(54, 18)
 		button.tooltip_text = EconomyManager.info(id).name
-		grid.add_child(UiKit.row([UiKit.icon(EconomyManager.info(id).icon), button]))
+		grid.add_child(UiKit.row([UiKit.icon(EconomyManager.info(id).iconKey), button]))
 	_side.add_child(grid)
 	_side.add_child(UiKit.big_button("Vender todo: %d" % total if total > 0 else "Pesca en tu isla o en el Santuario", func() -> void: _sell(FishDB.SELL.keys()), total > 0))
 
@@ -115,4 +115,4 @@ func _sell(ids: Array) -> void:
 
 func _cost(id: StringName) -> Dictionary:
 	var food: Dictionary = ItemDB.FOODS[id]
-	return food.cost if food.has("cost") else { EconomyManager.AMBER: int(food.price) }
+	return { EconomyManager.AMBER: int(food.buyPrice) } if food.has("buyPrice") else food.craftRecipe

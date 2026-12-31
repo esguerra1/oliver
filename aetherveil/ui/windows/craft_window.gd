@@ -38,44 +38,41 @@ func refresh() -> void:
 	var recipes := _recipes()
 	var needed: Array = []
 	for recipe: Dictionary in recipes:
-		for id: StringName in recipe.cost:
+		for id: StringName in recipe.craftRecipe:
 			if id not in needed and EconomyManager.MATERIALS.has(id):
 				needed.append(id)
 	_list.add_child(purse(needed))
 	for recipe: Dictionary in recipes:
 		var words := UiKit.label(recipe.name, UiKit.TEXT)
 		words.custom_minimum_size.x = 92
-		var hint := UiKit.label(recipe.text, UiKit.DIM)
+		var hint := UiKit.label(recipe.short, UiKit.DIM)
 		hint.clip_text = true
 		hint.size_flags_horizontal = SIZE_EXPAND_FILL
 		var eaten: bool = recipe.kind == "food" and profile.food == recipe.id
 		var make := UiKit.button("Comido" if eaten else "Hacer", _make.bind(recipe))
 		make.custom_minimum_size = Vector2(38, 20)
-		make.disabled = eaten or not EconomyManager.can_afford(recipe.cost)
-		var line := UiKit.row([UiKit.icon(recipe.icon), words, hint, UiKit.price(recipe.cost), make])
+		make.disabled = eaten or not EconomyManager.can_afford(recipe.craftRecipe)
+		var line := UiKit.row([UiKit.icon(recipe.iconKey), words, hint, UiKit.price(recipe.craftRecipe), make])
 		hint.size_flags_horizontal = SIZE_EXPAND_FILL
 		_list.add_child(line)
 	if _page in [Page.FOOD, Page.FISH]:
 		_list.add_child(UiKit.label("La comida dura toda la próxima incursión. Solo cuenta el último plato.", UiKit.DIM))
 	if _workshop() and not profile.home.next_level(&"craft").is_empty():
-		_list.add_child(UiKit.button("Mejorar el taller", func() -> void: service_wanted.emit(&"build_craft")))
+		_list.add_child(UiKit.big_button("Mejorar el taller", func() -> void: service_wanted.emit(&"build_craft")))
 
 
 func _recipes() -> Array:
 	if _page == Page.FISH:
-		var out: Array = []
-		for id in ItemDB.FOODS:
-			if ItemDB.FOODS[id].has("cost") and not HomeState.cooks(id):
-				out.append({ "id": id, "kind": "food", "name": ItemDB.FOODS[id].name, "icon": ItemDB.FOODS[id].icon, "cost": ItemDB.FOODS[id].cost, "text": Stats.describe_all(ItemDB.FOODS[id].stats, ", ") })
-		return out
+		return ItemDB.FOODS.values().filter(func(food: Dictionary) -> bool: return not food.has("buyPrice") and not HomeState.cooks(food.id)) \
+				.map(func(food: Dictionary) -> Dictionary: return food.merged({ "kind": "food", "short": Stats.describe_all(food.stats, ", ") }, true))
 	var kinds: Array = [["food", "treat"], [], ["consumable"], ["rune", "rune2"]][_page]
 	return HomeState.RECIPES.filter(func(recipe: Dictionary) -> bool: return recipe.kind in kinds and int(recipe.get("level", 1)) <= maxi(1, profile.home.levels[&"craft"])) \
 			.map(func(recipe: Dictionary) -> Dictionary:
-				return recipe if recipe.kind != "food" else recipe.merged({ "text": Stats.describe_all(ItemDB.FOODS[recipe.id].stats, ", ") }, true))
+				return recipe if recipe.kind != "food" else recipe.merged({ "short": Stats.describe_all(ItemDB.FOODS[recipe.id].stats, ", ") }, true))
 
 
 func _make(recipe: Dictionary) -> void:
-	if not EconomyManager.spend(recipe.cost):
+	if not EconomyManager.spend(recipe.craftRecipe):
 		return
 	match recipe.kind:
 		"consumable": profile.add_consumable(recipe.id)

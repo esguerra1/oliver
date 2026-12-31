@@ -2,12 +2,16 @@ class_name UiKit
 extends RefCounted
 ## Tema y piezas de interfaz. Todo se construye por código sobre 480x270: una sola fuente de estilo.
 
-const FONT: FontFile = preload("res://assets/fonts/tiny5.ttf")
-const TITLE_FONT: FontFile = preload("res://assets/fonts/jersey10.ttf")
+const FONT: FontFile = CrispText.BODY
+const TITLE_FONT: FontFile = CrispText.TITLE
 const INK := Color("#17101f")
-const TEXT := Color("#efe6ff")
-const DIM := Color("#a99fc4")
+const TEXT := Color("#f4f0ff")
+const DIM := Color("#b8b2d6")
 const GOLD := Color("#ffd98a")
+
+## Cuánto se encoge lo que se toca, y lo que tarda una ventana en aparecer o irse.
+const SQUEEZE: float = 0.95
+const FADE: float = 0.18
 
 static var _theme: Theme
 
@@ -25,8 +29,8 @@ static func theme() -> Theme:
 		return _theme
 	_theme = Theme.new()
 	_theme.default_font = FONT
-	_theme.default_font_size = 8
-	_theme.set_stylebox(&"panel", &"PanelContainer", box("panel", 5, 7))
+	_theme.default_font_size = CrispText.BODY_SIZE
+	_theme.set_stylebox(&"panel", &"PanelContainer", box("panel", 6, 9))
 	for state: Array in [["normal", "button"], ["hover", "button_hover"], ["pressed", "button_pressed"], ["disabled", "button_disabled"]]:
 		var style := box(state[1], 4, 4)
 		style.content_margin_top = 2
@@ -42,7 +46,7 @@ static func theme() -> Theme:
 	_theme.set_color(&"font_pressed_color", &"Button", GOLD)
 	_theme.set_color(&"font_disabled_color", &"Button", Color("#6f668a"))
 	_theme.set_color(&"font_color", &"LineEdit", TEXT)
-	_theme.set_constant(&"separation", &"VBoxContainer", 3)
+	_theme.set_constant(&"separation", &"VBoxContainer", 4)
 	_theme.set_constant(&"separation", &"HBoxContainer", 4)
 	_theme.set_constant(&"h_separation", &"GridContainer", 2)
 	_theme.set_constant(&"v_separation", &"GridContainer", 2)
@@ -67,7 +71,7 @@ static func label(text: String, color: Color = TEXT, title: bool = false) -> Lab
 	node.add_theme_color_override(&"font_color", color)
 	if title:
 		node.add_theme_font_override(&"font", TITLE_FONT)
-		node.add_theme_font_size_override(&"font_size", 20)
+		node.add_theme_font_size_override(&"font_size", CrispText.TITLE_SIZE)
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return node
 
@@ -83,18 +87,23 @@ static func button(text: String, action: Callable, icon: StringName = &"") -> Bu
 	var node := Button.new()
 	node.text = text
 	node.focus_mode = Control.FOCUS_NONE
+	node.custom_minimum_size.y = 20
 	if icon != &"":
 		node.icon = ItemDB.icon(icon, true)
 	node.pressed.connect(func() -> void:
 		Sfx.play(&"ui", -8.0)
 		action.call())
-	# Los botones responden al ratón con un pequeño rebote.
-	node.mouse_entered.connect(func() -> void:
-		node.pivot_offset = node.size * 0.5
-		var tween := node.create_tween()
-		tween.tween_property(node, ^"scale", Vector2(1.05, 1.1), 0.05)
-		tween.tween_property(node, ^"scale", Vector2.ONE, 0.09))
+	node.button_down.connect(func() -> void: squeeze(node))
 	return node
+
+
+## Micro-rebote al tocar: se encoge a 0.95 y vuelve. Lo usan botones, casillas y tarjetas.
+static func squeeze(node: Control) -> void:
+	if not node.is_inside_tree():
+		return
+	node.pivot_offset = node.size * 0.5
+	node.scale = Vector2.ONE * SQUEEZE
+	node.create_tween().tween_property(node, ^"scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Cabeza del personaje, como en el retrato del HUD.
@@ -249,7 +258,7 @@ static func close_button(action: Callable) -> Button:
 	var node := button("X", action)
 	node.custom_minimum_size = Vector2(32, 26)
 	node.add_theme_font_override(&"font", TITLE_FONT)
-	node.add_theme_font_size_override(&"font_size", 20)
+	node.add_theme_font_size_override(&"font_size", CrispText.TITLE_SIZE)
 	return node
 
 
@@ -268,7 +277,7 @@ static func price(cost: Dictionary) -> HBoxContainer:
 	for id: StringName in cost:
 		if int(cost[id]) <= 0:
 			continue
-		row.add_child(icon(EconomyManager.info(id).icon))
+		row.add_child(icon(EconomyManager.info(id).iconKey))
 		row.add_child(label(str(cost[id]), EconomyManager.info(id).color if EconomyManager.amount(id) >= int(cost[id]) else Color("#ff6b6b")))
 	return row
 

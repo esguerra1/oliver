@@ -33,10 +33,10 @@ func refresh() -> void:
 	goods.add_child(UiKit.label("Consumibles", UiKit.GOLD))
 	for id: StringName in ItemDB.CONSUMABLES:
 		var info: Dictionary = ItemDB.CONSUMABLES[id]
-		if int(info.price) <= 0:
+		if int(info.buyPrice) <= 0:
 			continue
-		var cost := { EconomyManager.AMBER: int(info.price) }
-		var slot := ItemSlot.create().show_icon(info.icon, profile.consumables.get(id, 0))
+		var cost := { EconomyManager.AMBER: int(info.buyPrice) }
+		var slot := ItemSlot.create().show_entry(info, profile.consumables.get(id, 0))
 		slot.hovered.connect(func(inside: bool) -> void:
 			if inside:
 				describe_text(info.name, info.text))

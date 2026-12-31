@@ -5,8 +5,8 @@ extends Control
 
 signal service_wanted(id: StringName)
 
-const WIDE: float = 226.0
-const TALL: float = 22.0
+const WIDE: float = 270.0
+const TALL: float = 24.0
 const EDGE: Dictionary[StringName, Color] = { &"invite": Color("#ffd98a"), &"request": Color("#8df0a0"), &"whisper": Color("#b9a4ff"), &"friend": Color("#8df0a0"), &"info": Color("#c79a4b") }
 
 static var _one: SocialToasts
@@ -54,7 +54,7 @@ func _area(i: int) -> Rect2:
 
 
 func _yes(area: Rect2) -> Rect2:
-	return Rect2(area.end - Vector2(76, TALL - 2), Vector2(52, TALL - 4))
+	return Rect2(area.end - Vector2(84, TALL - 2), Vector2(60, TALL - 4))
 
 
 func _no(area: Rect2) -> Rect2:
@@ -122,14 +122,14 @@ func _draw() -> void:
 		draw_rect(area, Color("#1c1830"))
 		draw_rect(Rect2(area.position + Vector2(0, TALL - 1), Vector2(WIDE * card.left / card.total, 1)), edge)
 		draw_texture(EmoteWheel.icon(&"friends" if card.kind != &"whisper" else &"chat"), area.position + Vector2(3, 3))
-		var room := WIDE - 24.0 - (80.0 if card.kind == &"invite" else 26.0)
-		_fit(card.text, area.position + Vector2(22, 14), room)
+		var room := WIDE - 24.0 - (90.0 if card.kind == &"invite" else 26.0)
+		_fit(card.text, area.position + Vector2(22, 16), room)
 		if card.kind == &"invite":
 			var yes := _yes(area)
 			draw_rect(yes, Color("#2f5a3a"))
 			draw_rect(yes.grow(-0.5), Color("#8df0a0"), false, 1.0)
 			draw_polyline(PackedVector2Array([yes.position + Vector2(5, 9), yes.position + Vector2(8, 12), yes.position + Vector2(13, 5)]), Color("#8df0a0"), 2.0)
-			draw_string(UiKit.FONT, yes.position + Vector2(18, 12), "Unirse", HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.TEXT)
+			CrispText.draw(self, yes.position + Vector2(18, 14), "Unirse", UiKit.TEXT)
 		var no := _no(area)
 		draw_rect(no, Color("#4a2338"))
 		draw_rect(no.grow(-0.5), Color("#ff8a9a"), false, 1.0)
@@ -139,7 +139,4 @@ func _draw() -> void:
 
 
 func _fit(text: String, at: Vector2, room: float) -> void:
-	var shown := text
-	while shown.length() > 4 and UiKit.FONT.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x > room:
-		shown = shown.left(-2).strip_edges() + "…"
-	draw_string(UiKit.FONT, at, shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 8, UiKit.TEXT)
+	CrispText.draw(self, at, CrispText.fit(text, room), UiKit.TEXT)

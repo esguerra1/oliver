@@ -12,7 +12,6 @@ signal story_ready(step: Dictionary)
 const MAX_LEVEL: int = 30
 const BAG_SIZE: int = 30
 const NAME_LENGTH: int = 14
-const CONSUMABLES_MAX: int = 99
 const QUICK: Array[StringName] = [&"potion", &"ether", &"bomb", &"tonic"]
 ## Dormir en casa: experiencia de más en la incursión siguiente.
 const RESTED_XP: float = 0.10
@@ -231,7 +230,7 @@ func set_counts() -> Dictionary[StringName, int]:
 
 
 func add_consumable(id: StringName, amount: int = 1) -> void:
-	consumables[id] = mini(CONSUMABLES_MAX, consumables.get(id, 0) + amount)
+	consumables[id] = ItemCatalog.stack(ItemCatalog.CONSUMABLE, consumables.get(id, 0), amount)
 	changed.emit()
 
 
@@ -246,7 +245,7 @@ func set_quick(slot: int, id: StringName) -> void:
 
 
 func add_rune(id: StringName) -> void:
-	runes[id] = runes.get(id, 0) + 1
+	runes[id] = ItemCatalog.stack(ItemCatalog.RUNE, runes.get(id, 0), 1)
 	changed.emit()
 
 
@@ -429,7 +428,7 @@ func next_chapter() -> void:
 
 
 func add_material(id: StringName, amount: int) -> void:
-	materials[id] = materials.get(id, 0) + amount
+	materials[id] = ItemCatalog.stack(ItemCatalog.MATERIAL, materials.get(id, 0), amount)
 	changed.emit()
 
 

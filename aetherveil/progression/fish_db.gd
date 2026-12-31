@@ -1,10 +1,10 @@
 class_name FishDB
 extends RefCounted
 ## Pesca: qué hay en cada sitio y cuánto cuesta acertar. Los peces se guardan como materiales (EconomyManager.MATERIALS), se
-## cocinan con Mira (ItemDB.FOODS con `cost`) o se venden.
+## cocinan con Mira (los platos con receta de ItemCatalog) o se venden.
 
 ## Lo que paga Mira por cada uno, de más común a más raro.
-const SELL: Dictionary[StringName, int] = { &"fish_silver": 3, &"fish_ember": 6, &"fish_moon": 11, &"fish_gold": 40 }
+static var SELL: Dictionary[StringName, int] = _prices()
 ## Peso de cada captura por sitio. egg y rune: probabilidad de que salga eso en lugar de un pez.
 const PLACES: Dictionary[StringName, Dictionary] = {
 	&"island": { "fish": { &"fish_silver": 64.0, &"fish_ember": 24.0, &"fish_moon": 10.0, &"fish_gold": 2.0 }, "egg": 0.006, "rune": 0.0 },
@@ -20,6 +20,14 @@ const PERFECT: float = 0.32
 const PERFECT_LUCK: float = 1.6
 ## Capturas de cada charco del Santuario antes de agotarse.
 const SPOT_CATCHES: int = 4
+
+
+static func _prices() -> Dictionary[StringName, int]:
+	var out: Dictionary[StringName, int] = {}
+	var fishes := ItemCatalog.of([ItemCatalog.FISH])
+	for id in fishes:
+		out[id] = fishes[id].sellPrice
+	return out
 
 
 ## { kind: "fish" | "egg" | "rune", id }

@@ -6,6 +6,7 @@ description: "Diseñar recompensas y enganche en Velo de Éter: botín, equipo, 
 # Progresión, botín y razones para volver
 
 ## Tres ritmos que encajan
+- Un objeto, runa, material o plato nuevo se escribe solo en `items/item_catalog.gd`; tiendas, botín, cocina y bolsa lo leen de ahí.
 - **Cada 30 segundos**: algo que da gusto por sí solo (un combo, un grupo que cae).
 - **Cada 5–15 minutos**: una meta con premio (monolito, jefe, contrato). Al terminar, un buen sitio para parar.
 - **Cada sesión**: algo que se quedó a punto para mañana (nivel, pieza, mascota, zona).

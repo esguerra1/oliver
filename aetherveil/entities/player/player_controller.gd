@@ -1084,7 +1084,7 @@ func use_consumable(id: StringName) -> void:
 		notice.emit("Ahora no lo necesitas")
 		return
 	profile.consumables[id] -= 1
-	if info.has("stats"):
+	if not info.stats.is_empty():
 		if id not in profile.brews:
 			profile.brews.append(id)
 		_brews[id] = info.time
@@ -1131,7 +1131,7 @@ func _throw(id: StringName, target: Vector2) -> void:
 	var valid: bool = multiplayer.is_server() and target.distance_to(global_position) < info.range + 40.0 and _may_consume()
 	visual.play_action(&"drink")
 	Sfx.play(&"dash", -6.0, global_position, 1.3)
-	ThrownFlask.spawn(self, ItemDB.CONSUMABLES[id].icon, global_position - Vector2(0, 16), target, info.flight, info.radius, func() -> void:
+	ThrownFlask.spawn(self, ItemDB.CONSUMABLES[id].iconKey, global_position - Vector2(0, 16), target, info.flight, info.radius, func() -> void:
 		if valid and is_inside_tree():
 			_burst(info, target))
 
@@ -1166,7 +1166,7 @@ func _consume(id: StringName) -> void:
 			Fx.debris(self, global_position, &"stone", 14, Vector2.ZERO, 0.7)
 			Fx.pulse(self, PulseFx.Kind.CRACKS, global_position, 26.0, Color("#d8b48a"), 0.5, null, true)
 			Sfx.play(&"stone", -4.0, global_position, 1.2)
-		elif info.has("stats"):
+		elif not info.stats.is_empty():
 			Fx.buff(self, Color("#ff9a3d"))
 			Fx.debris(self, global_position, &"ember", 18, Vector2.ZERO, 0.9)
 			Sfx.play(&"fire", -6.0, global_position, 1.3)

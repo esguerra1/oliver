@@ -92,7 +92,7 @@ core/         HitInfo, Stats, CameraShake, capas de física
 entities/     player/, enemies/ (IA, jefe, aparición), npc/, pet/, training_dummy/
 combat/       telegraph/, skills/, weapons/, AttackRelay, Damage, ElementalZone
 fx/           Fx (fachada), DebrisField (partículas con física), pulsos, tajos, números, destellos
-items/        ItemDB, objetos, runas, botín          progression/  perfil, talentos, contratos, bendiciones
+items/        ItemCatalog (única definición de objetos), ItemDB, objetos, runas, botín          progression/  perfil, talentos, contratos, bendiciones
 run/          RunDirector (incursión), botín, recompensas          economy/  comercio
 races/ weather/ world/ (Arena, mapas, objetos, NavGrid)          ui/  Hud, GameUi, TouchControls, windows/
 ```
@@ -179,7 +179,7 @@ Conectados: Eco de Éter, velocidad del jugador, curación recibida, daño eleme
 
 ## Pruebas
 
-Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `biome`; `v4`: aspecto, reliquias, ritual y pesca; `v5`: economía, isla, regalo diario, postura de los jefes y avisos de sala; `gate`: subir andando hasta cada jefe; `rejoin_smoke.sh`: el
+Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `biome`; `v4`: aspecto, reliquias, ritual y pesca; `v5`: economía, isla, regalo diario, postura de los jefes y avisos de sala; `v6`: catálogo, partidas antiguas, minimapa, avisos y menú; `gate`: subir andando hasta cada jefe; `rejoin_smoke.sh`: el
 anfitrión se cae y el invitado vuelve). Salen con código 0 si todo pasa.
 
 ## Créditos
@@ -194,4 +194,4 @@ Explosiones: Free Pixel Effects Pack de CodeManu, CC0. Sonidos: 80 CC0 RPG SFX d
 Música: «The Bard's Tale», «The Old Tower Inn», «Exploration» y «Victory Theme», de RandomMind (OpenGameArt), CC0.
 Combate, todas CC0 y de OpenGameArt: «Battle Theme A» (cynicmusic, pixelsphere.org), «Call to War» (Umplix), «To Battle!» (Umplix), «Eye of the Storm» (Indieteur) y
 «Battle Theme» (Wolfgang_). Jefes: «Determined Pursuit» (Emma_MA), «The Fire Dragon» (Umplix), «QaziJamJam» (Emma_MA), «The Final Battle» (skrjablin) y «Epic Boss
-Battle» (Juhani Junkala). `tools/audio/build_music.py` las recorta, las iguala y las deja en bucle; `BattleMusic` elige cuál suena. Otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Tiny5 y Jersey 10, OFL.
+Battle» (Juhani Junkala). `tools/audio/build_music.py` las recorta, las iguala y las deja en bucle; `BattleMusic` elige cuál suena. Otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Pixelify Sans (Stefie Justprince) y Silkscreen (Jason Kottke), OFL; `tools/ui/build_fonts.py` las ajusta a la rejilla de píxeles y redibuja cifras y letras que a este tamaño se confundían.
