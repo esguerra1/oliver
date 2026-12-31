@@ -91,6 +91,7 @@ func _ready() -> void:
 	_banner.offset_top = 66
 	_banner.offset_bottom = 90
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner.modulate.a = 0.0
 	add_child(_banner)
 	_spark_layer = _full()
@@ -262,6 +263,7 @@ func guide(id: StringName) -> void:
 	SaveManager.mark_dirty()
 	_drop_guide()
 	_guide = GuideCard.create(id, _drop_guide, _window != null)
+	_guide.low = id == &"fishing"
 	add_child(_guide)
 	# Sin ventana delante (pesca, reliquias) se retira sola: no hay que parar de jugar para cerrarla.
 	if _window != null:
@@ -418,6 +420,10 @@ func banner(text: String, plain: bool = true) -> void:
 	if plain:
 		_banner.add_theme_color_override(&"font_color", UiKit.GOLD)
 	_banner.text = text
+	# Una frase larga no cabe con la letra de los títulos: pasa a la del cuerpo, al doble.
+	var long := CrispText.width(text, true) > size.x - 24.0
+	_banner.add_theme_font_override(&"font", UiKit.FONT if long else UiKit.TITLE_FONT)
+	_banner.add_theme_font_size_override(&"font_size", CrispText.BODY_SIZE * 2 if long else CrispText.TITLE_SIZE)
 	_banner.pivot_offset = Vector2(size.x * 0.5, 12)
 	_banner.scale = Vector2(1.6, 0.3)
 	if _banner_tween != null:

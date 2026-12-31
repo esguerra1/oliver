@@ -7,6 +7,8 @@ const PLAY_Y: float = 92.0
 
 ## Encima de una ventana (centrada) o en plena partida.
 var _alone: bool = false
+## Abajo del todo: al pescar, el corcho queda en el centro y hay que verlo.
+var low: bool = false
 
 
 static func create(id: StringName, done: Callable, alone: bool = false) -> GuideCard:
@@ -25,7 +27,7 @@ static func create(id: StringName, done: Callable, alone: bool = false) -> Guide
 func _ready() -> void:
 	reset_size()
 	var view := get_viewport_rect().size
-	var top := roundf((view.y - size.y) * 0.5) if _alone else PLAY_Y
+	var top := roundf((view.y - size.y) * 0.5) if _alone else view.y - size.y - 2.0 if low else PLAY_Y
 	position = Vector2(roundf((view.x - size.x) * 0.5), top + 14.0)
 	modulate.a = 0.0
 	create_tween().tween_property(self, ^"modulate:a", 1.0, 0.12)
