@@ -1,12 +1,13 @@
 """Genera las hojas de los jefes. Requiere: pip install pillow numpy
 
-  python3 tools/characters/build_bosses.py [nombre ...]
+  python3 tools/characters/build_bosses.py [nombre ...] [--out CARPETA]
 
 Cada jefe es una función que coloca sus piezas según una postura (P) y una tabla de posturas clave: con ellas salen solos los
 dibujos intermedios de cada animación. Todos tienen las mismas columnas (ver COLUMNS), así el juego los trata igual.
 Los dibujos se recortan a su silueta y se empaquetan juntos: caben casi tres veces más en poca más memoria.
 Salen: assets/enemies/<jefe>.png, su última postura a la mitad (shatter, para romperse) y entities/enemies/boss_frames.gd.
 """
+import json
 import math
 import os
 import re
@@ -17,11 +18,12 @@ import numpy as np
 from PIL import Image
 
 import build_characters as B
-import build_enemies as E
+import creature as E
 import figure as F
 
 TAU, sin, cos, pi = math.tau, math.sin, math.cos, math.pi
 Raster, shard = E.Raster, E.shard
+OUT = ''                                    # con --out, los dibujos y sus sitios (jefes.json) van ahí y el juego no cambia
 ROOT = os.path.normpath(os.path.join(B.ASSETS, '..'))
 CELL, FOOT = 288, 216                       # lienzo de trabajo: sobra sitio para saltos y brazos en alto
 WIDE = 2048                                 # ancho de la hoja
@@ -187,8 +189,9 @@ def vulcanor(R, y, P, a):
     for s in (-1, 1):                                                               # chimeneas del lomo: la llama crece con el calor
         p = B.add(c, (s * 10, 13, -9))
         R.cap(p, B.add(p, (s * 2, 15 * k, -2)), 4.4, 3.8, y, 130, 'char', .4)
-        for i in range(int(4 * P['puff'] + .5)):
-            R.ell(B.add(p, (s * 2 + 1.7 * sin(a * 2 + i * 1.4), 17 * k + 4.2 * i, -3 - i)), (max(1.2, 4 - .7 * i), 3.6, max(1.2, 4 - .7 * i)), y, 131, 'flame', .8 - .1 * i)
+        tall = int(4 * P['puff'] + .5)
+        if tall > 1:                                                                # la llama es una lengua, no bolas apiladas
+            E.tube(R, y, [B.add(p, (s * 2 + 1.7 * sin(a * 2 + i * 1.4), 16 * k + 4.4 * i, -3 - i)) for i in range(tall + 1)], [4 * (1 - i / tall) + .5 for i in range(tall + 1)], 131 + s, 'flame', .8)
     head = B.add(c, (0, 13 + P['hd'] + .7 * br, 11 + lean * .3))
     R.ell(head, (9.4, 9.4, 8.8), y, 1, 'bronze', .8)
     R.ell(B.add(head, (0, .8, 6)), (7, 2.4, 3.6), y, 104, 'maw', 1.4)
@@ -307,12 +310,9 @@ def dune_devourer(R, y, P, a):
         t = i / (n - 1)
         s = ease(t)
         pts.append((P['bow'] * s + 5 * sin(a - t * 1.6) * br * s, 1 + length * (t + P['arch'] * sin(t * pi)) * (1 - P['dive'] * s), P['hz'] * s + 2.6 * sin(t * 5 + a) * (br + .4)))
-    rings = lambda p, q, r: np.abs(np.sin(q * 3.1)) < .32
-    for i in range(n):
-        t = i / (n - 1)
-        r = w * (1 - .16 * t) * (1 + .07 * (i % 2)) * (1 + .13 * max(0, sin(a * 2 - i)) * P['gulp'])
-        R.ell(pts[i], (r, 4.6, r * .96), y, 3 + i % 2, ('hide', rings, 'dune'), .1 * i)
-        R.ell(B.add(pts[i], (0, -.4, r * .42)), (r * .66, 3.6, r * .62), y, 20 + i % 2, 'linen', .6)          # vientre claro
+    rad = [w * (1 - .16 * i / (n - 1)) * (1 + .13 * max(0, sin(a * 2 - i)) * P['gulp']) for i in range(n)]
+    E.worm_body(R, y, pts, rad)
+    for i, r in enumerate(rad):
         if i % 2 and i > 1:
             for s in (-1, 1):
                 q = B.add(pts[i], (s * r * .8, 1, -r * .4))
@@ -354,10 +354,9 @@ def salt_leviathan(R, y, P, a):
         R.ell((cos(t) * r, 1.4, sin(t) * r * .9), (5.6, 2.4 + 1.8 * sin(t * 2 + a) ** 2, 4.8), y, 90, 'aqua' if i % 2 else 'drop', -2.)
     for j, (x, z, h) in enumerate(((-17, -15, 13), (16, -18, 11), (25, -5, 7))):         # lomos que asoman
         k = k_up * (1 + .14 * sin(a + j * 1.6))
-        for i in range(9):
-            t = i / 8 * pi
-            p = (x + 8.5 * cos(t), h * sin(t) * k, z)
-            R.ell(p, (5.2, 4.8, 5.2), y, 91 + j, 'scale', -.4)
+        arc = [(x + 8.5 * cos(i / 8 * pi), h * sin(i / 8 * pi) * k, z) for i in range(9)]
+        E.tube(R, y, arc, [5.] * 9, 91 + j, ('scale', lambda u: u < .2, 'chitin'), -.4)
+        for i, p in enumerate(arc):
             if 1 < i < 7:
                 R.cap(B.add(p, (0, 3, 0)), B.add(p, (0, 8, -1)), 1.8, .6, y, 95 + j, 'fin', .4, n=5)
     head_z, pts, n = P['hz'] + 5 * st, [], 13
@@ -366,12 +365,11 @@ def salt_leviathan(R, y, P, a):
         s = ease(t)
         curve = 9 * sin(t * pi * 1.35 - .5) * P['coil']
         pts.append((P['bow'] * s + 3. * sin(a + t * 3) * (br + st), 1 + P['len'] * (t - P['dive'] * s + P['arch'] * sin(t * pi)), head_z * s - curve + 4))
-    belly = lambda p, q, r: np.abs(np.sin(q * 3.2)) < .34
-    for i, p in enumerate(pts):
+    rad = [11.4 * (1 - .30 * i / (n - 1)) * (1 + .14 * max(0, sin(a * 2 - i * .8)) * P['gulp']) for i in range(n)]
+    E.tube(R, y, pts, rad, 3, ('scale', lambda u: u < .16, 'chitin'), .2)                    # cuello liso, con franjas en el lomo
+    E.tube(R, y, [B.add(p, (0, 0, r * .56)) for p, r in zip(pts, rad)], [r * .66 for r in rad], 20, ('salt', lambda u: u < .3, 'scale'), 1.2)
+    for i, (p, r) in enumerate(zip(pts, rad)):
         t = i / (n - 1)
-        r = 11.4 * (1 - .30 * t) * (1 + .14 * max(0, sin(a * 2 - i * .8)) * P['gulp'])
-        R.ell(p, (r, 4.6, r * .96), y, 3 + i % 2, 'scale', .1 * i)
-        R.ell(B.add(p, (0, -.3, r * .44)), (r * .64, 3.8, r * .62), y, 20 + i % 2, ('salt', belly, 'scale'), .7)
         if i > 1:                                                                       # cresta dorsal, con retraso
             R.cap(B.add(p, (0, 1, -r * .8)), B.add(p, (1.6 * sin(a - i * .5) * br, 5, -r * .8 - 9 * (1 - .4 * abs(t - .6)))), 2.4, .7, y, 40 + i, 'fin', .6, n=6)
         if i % 3 == 1:                                                                  # costras de sal
@@ -613,7 +611,7 @@ def side(boss, r, i):
 def save(name, rows):
     cells = [rows[side(BOSSES[name], r, i)][0][i] for r in range(5) for i in range(TOTAL)]
     sheet, spots = pack([c[0] for c in cells])
-    Image.fromarray(sheet).save(os.path.join(ROOT, 'assets', 'enemies', name + '.png'), optimize=True)
+    Image.fromarray(sheet).save(os.path.join(OUT or os.path.join(ROOT, 'assets', 'enemies'), name + '.png'), optimize=True)
     # Lo que se rompe en pedazos al final: el último dibujo entero de cada lado, a la mitad y uno bajo otro.
     last = COLUMNS['death'][0] + 6
     small = np.zeros((CELL // 2 * 5, CELL // 2, 4), np.uint8)
@@ -622,7 +620,8 @@ def save(name, rows):
         full = np.zeros((CELL, CELL, 4), np.uint8)
         full[oy + FOOT:oy + FOOT + o.shape[0], ox + CELL // 2:ox + CELL // 2 + o.shape[1]] = o
         small[r * CELL // 2:(r + 1) * CELL // 2] = full[::2, ::2]
-    Image.fromarray(small).save(os.path.join(ROOT, 'assets', 'enemies', 'shatter', name + '.png'), optimize=True)
+    if not OUT:
+        Image.fromarray(small).save(os.path.join(ROOT, 'assets', 'enemies', 'shatter', name + '.png'), optimize=True)
     flat = []
     for i, (o, ox, oy) in enumerate(cells):
         flat += [*spots[i], o.shape[1], o.shape[0], int(ox), int(oy)]
@@ -632,6 +631,9 @@ def save(name, rows):
 
 def write(tables):
     """boss_frames.gd: dónde está cada dibujo. Conserva los jefes que no se han vuelto a generar."""
+    if OUT:
+        json.dump(tables, open(os.path.join(OUT, 'jefes.json'), 'w'), separators=(',', ':'))
+        return
     path = os.path.join(ROOT, 'entities', 'enemies', 'boss_frames.gd')
     old = open(path).read() if os.path.exists(path) else ''
     lines = {n: m.group(1) for n in BOSSES if (m := re.search(r'&"%s": PackedInt32Array\(\[([\d,\- ]+)\]' % n, old))}
@@ -665,7 +667,12 @@ static var AT: Dictionary[StringName, PackedInt32Array] = {{
 
 
 if __name__ == '__main__':
-    names = sys.argv[1:] or list(BOSSES)
+    args = sys.argv[1:]
+    if '--out' in args:
+        i = args.index('--out')
+        OUT = args[i + 1]
+        del args[i:i + 2]
+    names = args or list(BOSSES)
     with ProcessPoolExecutor() as pool:
         rows = {n: [pool.submit(row, (n, r)) for r in range(5)] for n in names}
         write({n: save(n, [q.result() for q in rows[n]]) for n in names})

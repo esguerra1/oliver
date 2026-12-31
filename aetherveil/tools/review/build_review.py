@@ -124,6 +124,10 @@ def main() -> None:
         key = path.stem
         group = "Jefes" if key in game["bosses"] else "Mascotas" if key.startswith("pet_") else "Enemigos"
         add(group, f"enemies/{key}", game["bosses"].get(key) or game["pets"].get(key) or game["enemies"].get(key, ""), **(boss(key) if key in game["bosses"] else {"kind": "foe"}))
+    # Dibujos por aprobar: build_enemies.py y build_bosses.py --out ../revisar/propuesta. Sin carpeta, no hay grupo.
+    for path in sorted((OUT / "propuesta").glob("*.png")):
+        key = path.stem
+        add("Propuestas", f"propuesta/{key}", game["bosses"].get(key) or game["enemies"].get(key, ""), **(boss(key) if key in game["bosses"] else {"kind": "foe"}))
     for key, name in game["races"].items():
         add("Personajes", f"characters/{key}", name, kind="body", race=key)
     for key, name in game["weapons"].items():
@@ -149,8 +153,8 @@ def main() -> None:
         strip.paste(min(spots, key=lambda spot: ImageStat.Stat(spot.convert("L")).stddev[0]), (size * i, 0))
     strip.save(OUT / "suelos.png", optimize=True)
 
-    data = {"version": game["version"], "groups": [[name, groups[name]] for name in ("Enemigos", "Jefes", "Personajes", "Armas", "Mascotas", "Efectos", "Escenario",
-        "Mapas", "Iconos", "Interfaz")], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "cells": {key: cells[key] for key in ("count", "cell", "foot", "at")}, "eyes": game["eyes"], "grounds": list(LANDS.values())}
+    data = {"version": game["version"], "groups": [[name, groups[name]] for name in ("Propuestas", "Enemigos", "Jefes", "Personajes", "Armas", "Mascotas", "Efectos", "Escenario",
+        "Mapas", "Iconos", "Interfaz") if name in groups], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "cells": {key: cells[key] for key in ("count", "cell", "foot", "at")}, "eyes": game["eyes"], "grounds": list(LANDS.values())}
     (OUT / "dibujos.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print("revisar:", sum(map(len, groups.values())), "dibujos")
 
