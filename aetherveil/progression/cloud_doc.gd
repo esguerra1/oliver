@@ -6,9 +6,9 @@ extends RefCounted
 ## Sección del documento -> { campo de la nube: campo de la partida }.
 const SECTIONS: Dictionary[String, Dictionary] = {
 	"profile": { "nombre": "name", "raza": "race", "nivel": "level", "xp": "xp", "talentos": "talents", "capitulo": "chapter", "capitulo_avance": "chapter_count", "appearance": "appearance", "appearances": "appearances" },
-	"equipment": { "equipado": "gear", "inventario": "bag", "runas": "runes", "consumibles": "consumables", "comida": "food", "apariencia": "look", "cosmeticos": "cosmetics" },
-	"pets": { "lista": "pets", "activa": "pet", "huevos": "eggs", "golosinas": "treats" },
-	"stats": { "records_grietas": "rift_best", "grietas_cerradas": "rifts_won", "mazmorras_completadas": "runs_won", "mazmorras": "cleared", "mejor_tiempo": "best_time", "contratos": "contracts", "seenGuides": "seenGuides", "tutorialCompleted": "tutorialCompleted", "saveVersion": "version" },
+	"equipment": { "equipado": "gear", "inventario": "bag", "runas": "runes", "consumibles": "consumables", "atajos": "quick", "descansado": "rested", "comida": "food", "apariencia": "look", "cosmeticos": "cosmetics" },
+	"pets": { "lista": "pets", "activa": "pet", "huevos": "eggs", "golosinas": "treats", "afinidad": "bonds", "caricias": "caressed" },
+	"stats": { "dailyReward": "daily", "records_grietas": "rift_best", "grietas_cerradas": "rifts_won", "mazmorras_completadas": "runs_won", "mazmorras": "cleared", "mejor_tiempo": "best_time", "contratos": "contracts", "seenGuides": "seenGuides", "tutorialCompleted": "tutorialCompleted", "saveVersion": "version" },
 }
 const COINS: Array[String] = ["ambar_savia", "lagrimas_eter", "fragmentos_cromaticos"]
 
@@ -25,8 +25,9 @@ static func from_save(save: Dictionary, settings: Dictionary, created: float) ->
 	for coin in COINS:
 		doc.economy[coin] = save.get("currencies", {}).get(coin, save.get("currencies", {}).get(StringName(coin), 0))
 	var home: Dictionary = save.get("home", {})
-	doc["island"] = { "parcelas": home.get("levels", {}), "bancales": (home.get("beds", []) as Array).map(func(bed: Dictionary) -> Dictionary: return {} if bed.is_empty() else { "cultivo": bed.crop, "plantedAt": bed.planted }),
-			"cofre": home.get("chest", []), "maniqui": home.get("mannequin", {}), "corral_desde": home.get("pen_since", 0), "materiales": save.get("materials", {}) }
+	doc["island"] = { "parcelas": home.get("levels", {}), "bancales": (home.get("beds", []) as Array).map(func(bed: Dictionary) -> Dictionary: return {} if bed.is_empty() else { "cultivo": bed.crop, "plantedAt": bed.planted, "watered": bed.get("watered", 0), "fertilized": bed.get("fertilized", false) }),
+			"cofre": home.get("chest", []), "maniqui": home.get("mannequin", {}), "corral_desde": home.get("pen_since", 0), "materiales": save.get("materials", {}),
+			"cofre_runas": home.get("runes", {}), "cofre_ampliado": home.get("chest_more", 0), "worker": home.get("worker", {}) }
 	# Las conversaciones se quedan en el aparato: no hacen falta para seguir jugando.
 	doc["social"] = { "amigos": social.get("friends", {}), "solicitudes": social.get("requests", {}), "enviadas": social.get("sent", {}), "config": settings }
 	doc["updatedAt"] = save.get("saved_at", 0.0)
@@ -45,8 +46,9 @@ static func to_save(doc: Dictionary) -> Dictionary:
 	var beds: Array = []
 	if island.get("bancales") is Array:
 		for bed: Variant in island.bancales:
-			beds.append({ "crop": bed.get("cultivo"), "planted": bed.get("plantedAt", 0) } if bed is Dictionary and bed.has("cultivo") else {})
-	save["home"] = { "levels": island.get("parcelas", {}), "beds": beds, "chest": island.get("cofre", []), "mannequin": island.get("maniqui", {}), "pen_since": island.get("corral_desde", 0) }
+			beds.append({ "crop": bed.get("cultivo"), "planted": bed.get("plantedAt", 0), "watered": bed.get("watered", 0), "fertilized": bed.get("fertilized", false) } if bed is Dictionary and bed.has("cultivo") else {})
+	save["home"] = { "levels": island.get("parcelas", {}), "beds": beds, "chest": island.get("cofre", []), "mannequin": island.get("maniqui", {}), "pen_since": island.get("corral_desde", 0),
+			"runes": island.get("cofre_runas", {}), "chest_more": island.get("cofre_ampliado", 0), "worker": island.get("worker", {}) }
 	save["materials"] = island.get("materiales", {})
 	var social := _part(doc, "social")
 	save["social"] = { "tag": _part(doc, "profile").get("tag", ""), "friends": social.get("amigos", {}), "requests": social.get("solicitudes", {}), "sent": social.get("enviadas", {}) }

@@ -30,6 +30,8 @@ lista de `maps` y `biomes` en `run.sh`.
 - Entrada cinemática corta, nombre y epíteto, y barra grande abajo.
 - Dos o tres fases que cambian lo que hay que hacer, no solo la velocidad. Cada fase enseña su ataque nuevo una vez con más aviso.
 - Que se pueda ganar a solas y siga siendo reto con cuatro.
+- Escribe también su `_charged_attack()` (empieza con `_charge()`, que lo hace brillar y abre su postura) y su `reach()`, lo que hace con quien se queda lejos.
+  Los números comunes a todos están en `BossRules`; no los repitas en cada jefe.
 - Llega al jefe **andando** (`tools/test/run.sh gate`): una prueba que teletransporta no ve si algo corta el paso.
 
 ## Arte ajeno

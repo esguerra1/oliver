@@ -101,6 +101,14 @@ const ALL: Dictionary[StringName, Dictionary] = {
 }
 
 
+## El bioma que tiene ese conjunto de favorito; vacío si ninguno.
+static func with_set(set_id: StringName) -> StringName:
+	for id in ALL:
+		if ALL[id].set == set_id and set_id != &"":
+			return id
+	return &""
+
+
 static func title(map_id: StringName) -> String:
 	if map_id == &"island":
 		return "Isla del Nexo"

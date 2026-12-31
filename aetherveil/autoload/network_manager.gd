@@ -19,6 +19,8 @@ var room: WebRoom
 ## Reintentando entrar tras un corte.
 var rejoining: bool = false
 
+## Por qué acabó la última sesión, si no fue a propósito (véase RoomTrouble), y la sala a la que se quería entrar.
+var trouble: StringName = &""
 var _address: String = ""
 var _farewell: bool = false
 var _closing: bool = false
@@ -106,6 +108,11 @@ func host(port: int = DEFAULT_PORT, code: String = "") -> Error:
 
 
 ## Un navegador no puede abrir puertos ni conectar por IP: allí se usan salas con código (WebRTC).
+## La última sala (o dirección) en la que se quiso entrar.
+func wanted_room() -> String:
+	return _address
+
+
 func uses_rooms() -> bool:
 	return OS.has_feature("web")
 
@@ -167,11 +174,13 @@ func _on_connected() -> void:
 
 func _on_failed(reason: String) -> void:
 	if not rejoining:
+		trouble = room.problem if is_instance_valid(room) and room.problem != &"" else &"link"
 		_drop(reason)
 
 
 func _on_server_lost() -> void:
 	if _farewell or _address == "":
+		trouble = &"closed"
 		_drop("El anfitrión cerró la partida.")
 	else:
 		_rejoin()
@@ -199,6 +208,7 @@ func _rejoin() -> void:
 			return
 	rejoining = false
 	_attempt += 1
+	trouble = &"lost"
 	_drop("No se pudo volver a la partida. Tu progreso está guardado.")
 
 
@@ -239,3 +249,4 @@ func _drop(reason: String) -> void:
 	_rtt.clear()
 	_close_room()
 	session_ended.emit(reason)
+	trouble = &""

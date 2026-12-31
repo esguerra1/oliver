@@ -155,6 +155,104 @@ static func tabs(names: Array[String], current: int, pick: Callable) -> HBoxCont
 	return bar
 
 
+## Pestañas con dibujo: solo la abierta lleva nombre, así caben muchas. Cada entrada es [icono, nombre] y puede llevar
+## un tercer valor: true si hay algo que mirar dentro.
+static func icon_tabs(entries: Array[Array], current: int, pick: Callable) -> HBoxContainer:
+	var names: Array[String] = []
+	for i in entries.size():
+		names.append(entries[i][1] if i == current else "")
+	var bar := tabs(names, current, pick)
+	for i in entries.size():
+		var tab: Button = bar.get_child(i)
+		tab.icon = ItemDB.icon(entries[i][0], true)
+		tab.custom_minimum_size = Vector2(34, 24)
+		tab.tooltip_text = entries[i][1]
+		tab.add_theme_color_override(&"icon_disabled_color", Color.WHITE)
+		if entries[i].size() > 2 and entries[i][2]:
+			var mark := label("!", Color("#ff8a5e"), true)
+			mark.position = Vector2(26, -4)
+			tab.add_child(mark)
+	return bar
+
+
+static var _arrows: Dictionary[bool, Texture2D] = {}
+
+
+## Flecha hacia arriba o abajo. La letra del juego no la trae, así que se dibuja.
+static func arrow(up: bool) -> TextureRect:
+	if not _arrows.has(up):
+		var image := Image.create(7, 7, false, Image.FORMAT_RGBA8)
+		for y in 4:
+			for x in range(3 - y, 4 + y):
+				image.set_pixel(x, y + 1 if up else 5 - y, Color.WHITE)
+		_arrows[up] = ImageTexture.create_from_image(image)
+	var node := TextureRect.new()
+	node.texture = _arrows[up]
+	node.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
+
+
+const BETTER := Color("#8df0a0")
+const WORSE := Color("#ff8a7a")
+
+
+## Una línea de comparación: flecha verde y lo que se gana, o roja y lo que se pierde.
+static func change(key: StringName, value: float, width: float) -> HBoxContainer:
+	var color := BETTER if value > 0.0 else WORSE
+	var mark := arrow(value > 0.0)
+	mark.modulate = color
+	var flag: bool = Stats.INFO.get(key, ["", "+"])[1] == "!"
+	var line := row([mark, paragraph(("Pierdes: " if flag and value < 0.0 else "") + Stats.describe(key, value), width - 11, color)])
+	line.add_theme_constant_override(&"separation", 3)
+	return line
+
+
+static var _hearts: Dictionary[bool, Texture2D] = {}
+const HEART: Array[String] = [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."]
+
+
+## Corazones de afinidad: llenos y vacíos.
+static func hearts(full: int, total: int) -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override(&"separation", 1)
+	for i in total:
+		var node := TextureRect.new()
+		node.texture = heart(i < full)
+		node.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		line.add_child(node)
+	return line
+
+
+static func heart(full: bool) -> Texture2D:
+	if not _hearts.has(full):
+		var image := Image.create(9, 8, false, Image.FORMAT_RGBA8)
+		for y in HEART.size():
+			for x in 7:
+				if HEART[y][x] == "#":
+					for around: Vector2i in [Vector2i(0, 1), Vector2i(2, 1), Vector2i(1, 0), Vector2i(1, 2)]:
+						if image.get_pixelv(Vector2i(x, y) + around).a == 0.0:
+							image.set_pixelv(Vector2i(x, y) + around, INK)
+		for y in HEART.size():
+			for x in 7:
+				if HEART[y][x] == "#":
+					image.set_pixel(x + 1, y + 1, Color("#ff6b8f") if full else Color("#4b4266"))
+		if full:
+			image.set_pixel(3, 2, Color("#ffd0dc"))
+		_hearts[full] = ImageTexture.create_from_image(image)
+	return _hearts[full]
+
+
+## La X de cerrar: grande, para el dedo.
+static func close_button(action: Callable) -> Button:
+	var node := button("X", action)
+	node.custom_minimum_size = Vector2(32, 26)
+	node.add_theme_font_override(&"font", TITLE_FONT)
+	node.add_theme_font_size_override(&"font_size", 20)
+	return node
+
+
 static func icon(id: StringName, small: bool = true) -> TextureRect:
 	var node := TextureRect.new()
 	node.texture = ItemDB.icon(id, small)

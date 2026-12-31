@@ -7,6 +7,7 @@ enum Kind { LOB, LINE, CONE, SELF }
 
 const HEAL := Color("#7bf08c")
 const ATTACK := Color("#bff6ff")
+const SPORE := Color("#b8f07a")
 const ULTIMATE := Color("#ffd45e")
 
 ## Lo que dibuja AimIndicator.
@@ -69,6 +70,24 @@ static func shape(player: PlayerController, slot: WeaponData.Slot, point: Vector
 		out.at = out.origin
 	var weapon_color := player.current_weapon().color.lerp(ATTACK, 0.55)
 	out.color = ULTIMATE if slot == WeaponData.Slot.ULTIMATE else HEAL if skill.heal > 0.0 else weapon_color
+	_mark(player, out)
+	return out
+
+
+## Dónde cae un frasco lanzado hacia ese punto.
+static func throw_spot(player: PlayerController, id: StringName, point: Vector2) -> Vector2:
+	return player.global_position + (point - player.global_position).limit_length(ItemDB.CONSUMABLES[id].throw.range)
+
+
+static func throw_shape(player: PlayerController, id: StringName, point: Vector2) -> Shape:
+	var out := Shape.new()
+	out.kind = Kind.LOB
+	out.origin = player.global_position
+	out.at = throw_spot(player, id, point)
+	out.angle = out.origin.angle_to_point(point)
+	out.radius = ItemDB.CONSUMABLES[id].throw.radius
+	out.reach = ItemDB.CONSUMABLES[id].throw.range
+	out.color = SPORE
 	_mark(player, out)
 	return out
 

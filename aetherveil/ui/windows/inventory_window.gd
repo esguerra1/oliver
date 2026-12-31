@@ -1,62 +1,96 @@
 class_name InventoryWindow
 extends GameWindow
-## Dos pestañas: equipo (con bolsa y runas) y mascotas.
-## Equipo puesto, bolsa y runas. Clic: equipar o quitar. Runa y luego objeto: engarzar.
+## Inventario por pestañas. A la izquierda, siempre, lo que llevas puesto; a la derecha, la comparación del objeto tocado.
 
+enum Page { WEAPONS, ARMOR, RUNES, USE, MATERIALS, PETS }
+
+const TABS: Array[Array] = [[&"tab_weapon", "Armas"], [&"tab_armor", "Armaduras"], [&"rune", "Runas"], [&"tab_use", "Consumibles"], [&"tab_material", "Materiales"], [&"paw", "Mascotas"]]
 const GHOSTS: Dictionary[StringName, StringName] = {
 	&"weapon_1": &"germinal_crook", &"weapon_2": &"axe", &"chest": &"chest_plain", &"cape": &"cape_plain", &"nexus": &"nexus_plain",
 }
+const COLUMNS: int = 6
+const GRID := Vector2(166, 138)
 
-var _gear: VBoxContainer
-var _bag: GridContainer
-var _runes: GridContainer
-var _stats: Label
-var _rune: StringName = &""
-## 0 equipo, 1 mascotas.
-static var page: int = 0
+static var page: int = Page.WEAPONS
+static var _by_level: bool = false
+
 var _tabs: HBoxContainer
 var _outfit: HBoxContainer
+var _gear: VBoxContainer
+var _stats: VBoxContainer
+var _middle: VBoxContainer
+var _action: VBoxContainer
+var _footer: HBoxContainer
 var _pets: PetsPage
+var _rune: StringName = &""
 
 
 func build() -> void:
-	_gear = VBoxContainer.new()
-	_bag = GridContainer.new()
-	_bag.columns = 6
-	_runes = GridContainer.new()
-	_runes.columns = 6
-	_stats = UiKit.label("")
-	var middle := VBoxContainer.new()
-	middle.add_child(_bag)
-	middle.add_child(_runes)
-	var body := HBoxContainer.new()
-	body.add_child(_gear)
-	body.add_child(_stats)
-	body.add_child(middle)
-	body.add_child(details_panel(108, 160))
 	_tabs = HBoxContainer.new()
 	content.add_child(_tabs)
-	_outfit = body
-	content.add_child(body)
+	_outfit = HBoxContainer.new()
+	_gear = VBoxContainer.new()
+	_outfit.add_child(_gear)
+	var frame := ScrollContainer.new()
+	frame.custom_minimum_size = Vector2(98, GRID.y)
+	frame.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_stats = VBoxContainer.new()
+	_stats.add_theme_constant_override(&"separation", 0)
+	frame.add_child(_stats)
+	_outfit.add_child(frame)
+	_middle = VBoxContainer.new()
+	_middle.custom_minimum_size = GRID
+	_outfit.add_child(_middle)
+	var side := VBoxContainer.new()
+	side.add_child(details_panel(124, 118))
+	_action = VBoxContainer.new()
+	_action.custom_minimum_size.y = 22
+	side.add_child(_action)
+	_outfit.add_child(side)
+	content.add_child(_outfit)
+	_footer = HBoxContainer.new()
+	content.add_child(_footer)
 	_pets = PetsPage.new()
 	_pets.window = self
 	content.add_child(_pets)
-	_stats.custom_minimum_size.x = 92
-	_stats.size_flags_vertical = SIZE_SHRINK_BEGIN
 
 
 func refresh() -> void:
 	UiKit.clear(_tabs)
 	var waiting := profile.eggs.values().any(func(amount: int) -> bool: return amount > 0)
-	_tabs.add_child(UiKit.tabs(["Equipo", "Mascotas" + (" (!)" if waiting else "")], page, func(i: int) -> void:
+	var entries: Array[Array] = []
+	for i in TABS.size():
+		entries.append(TABS[i] + [i == Page.PETS and waiting])
+	_tabs.add_child(UiKit.icon_tabs(entries, page, func(i: int) -> void:
 		page = i
+		_rune = &""
+		describe_text("", "")
 		refresh()
 		_center.call_deferred()))
-	_outfit.visible = page == 0
-	_pets.visible = page == 1
-	if page == 1:
+	_tabs.add_child(UiKit.space())
+	_tabs.add_child(UiKit.label("Bolsa %d/%d" % [profile.bag.size(), PlayerProfile.BAG_SIZE], UiKit.WORSE if profile.bag_full() else UiKit.DIM))
+	_outfit.visible = page != Page.PETS
+	_footer.visible = page in [Page.WEAPONS, Page.ARMOR]
+	_pets.visible = page == Page.PETS
+	if page == Page.PETS:
 		_pets.refresh()
 		return
+	UiKit.clear(_middle)
+	UiKit.clear(_action)
+	_show_worn()
+	_show_stats()
+	match page:
+		Page.WEAPONS: _show_bag(func(item: ItemInstance) -> bool: return item.data().slot == ItemData.Slot.WEAPON, "Las armas que encuentres aparecerán aquí.")
+		Page.ARMOR: _show_bag(func(item: ItemInstance) -> bool: return item.data().slot != ItemData.Slot.WEAPON, "Corazas, capas y Nexus aparecerán aquí.")
+		Page.RUNES: _show_runes()
+		Page.USE: _show_consumables()
+		Page.MATERIALS: _show_materials()
+	_show_footer()
+
+
+# --- Lo puesto y la suma ----------------------------------------------------------------------------
+
+func _show_worn() -> void:
 	UiKit.clear(_gear)
 	for gear_slot in PlayerProfile.GEAR:
 		var slot := ItemSlot.create(28)
@@ -64,50 +98,127 @@ func refresh() -> void:
 		slot.ghost = ItemDB.icon(GHOSTS[gear_slot], true)
 		slot.show_item(item)
 		slot.selected = _rune != &"" and item != null and not item.runes.is_empty()
+		var remove := func() -> void: _click_item(item, func() -> bool: return profile.unequip(gear_slot))
 		slot.hovered.connect(func(inside: bool) -> void:
 			if inside:
-				describe_item(item))
-		slot.clicked.connect(func(_button: int) -> void: _click_item(item, func() -> bool: return profile.unequip(gear_slot)))
+				describe_item(item)
+				_offer("Quitar" if item != null and item.data().slot != ItemData.Slot.WEAPON else "", remove))
+		slot.clicked.connect(func(_button: int) -> void: remove.call())
 		_gear.add_child(slot)
-	fill_bag(_bag, func(item: ItemInstance, _button: int) -> void: _click_item(item, func() -> bool: return profile.equip(item)))
-	UiKit.clear(_runes)
-	for id: StringName in ItemDB.RUNES:
-		# De nivel II y III, solo las que se tienen.
-		if ItemDB.rune_rank(id) > 1 and profile.runes.get(id, 0) <= 0:
-			continue
-		var slot := ItemSlot.create(25).show_icon(ItemDB.RUNES[id].icon, profile.runes.get(id, 0), ItemDB.RUNES[id].color)
-		slot.dimmed = profile.runes.get(id, 0) <= 0
-		slot.selected = id == _rune
-		slot.hovered.connect(func(inside: bool) -> void:
-			if inside:
-				describe_text(ItemDB.RUNES[id].display_name, ItemDB.RUNES[id].description + "\n\nElige la runa y luego un objeto con hueco.", ItemDB.RUNES[id].color))
-		slot.clicked.connect(func(_button: int) -> void:
-			_rune = &"" if _rune == id or profile.runes.get(id, 0) <= 0 else id
-			refresh())
-		_runes.add_child(slot)
+
+
+func _show_stats() -> void:
+	UiKit.clear(_stats)
+	_stats.add_child(UiKit.label("Nivel %d" % profile.level, UiKit.GOLD))
 	var total := profile.total_stats()
-	var lines: PackedStringArray = ["Nivel %d" % profile.level, ""]
 	for key: StringName in Stats.CAPS:
 		var value: float = minf(total.get(key, 0.0), Stats.CAPS[key])
-		if absf(value) > 0.0005:
-			lines.append(Stats.describe(key, value))
-	_stats.text = "\n".join(lines)
+		if absf(value) > 0.0005 and Stats.INFO[key][1] != "!":
+			_stats.add_child(UiKit.paragraph(Stats.describe(key, value), 92, UiKit.TEXT))
+	if profile.food != &"":
+		_stats.add_child(UiKit.paragraph("Comida: %s" % ItemDB.FOODS[profile.food].name, 92, UiKit.BETTER))
+	if profile.rested:
+		_stats.add_child(UiKit.paragraph("Bien Descansado", 92, UiKit.BETTER))
+
+
+# --- Armas y armaduras ------------------------------------------------------------------------------
+
+func _show_bag(filter: Callable, empty: String) -> void:
+	var found := profile.bag.filter(filter)
+	if found.is_empty():
+		_middle.add_child(UiKit.paragraph(empty, GRID.x, UiKit.DIM))
+		return
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	for item: ItemInstance in found:
+		var slot := ItemSlot.create().show_item(item)
+		slot.dimmed = _rune != &"" and item.runes.is_empty()
+		var wear := func() -> void: _click_item(item, func() -> bool: return profile.equip(item))
+		slot.hovered.connect(func(inside: bool) -> void:
+			if inside:
+				compare_item(item)
+				_offer("Equipar", wear))
+		slot.clicked.connect(func(_button: int) -> void: wear.call())
+		grid.add_child(slot)
+	_middle.add_child(grid)
+
+
+func _offer(text: String, action: Callable) -> void:
+	UiKit.clear(_action)
+	if text != "":
+		_action.add_child(UiKit.big_button(text, action))
+
+
+func _show_footer() -> void:
+	UiKit.clear(_footer)
+	_footer.add_child(UiKit.big_button("Equipar lo mejor", func() -> void:
+		var changes := Outfit.equip_best(profile)
+		if changes > 0:
+			Sfx.play(&"chain", -2.0)
+			ui.sparkle(_gear.get_global_rect().get_center(), UiKit.GOLD, 24)
+		ui.notice("Ya llevas lo mejor" if changes == 0 else "Equipado lo mejor: %d %s" % [changes, "pieza" if changes == 1 else "piezas"], UiKit.BETTER)))
+	_footer.add_child(UiKit.big_button("Ordenar: %s" % ("Nivel" if _by_level else "Rareza"), func() -> void:
+		var by_level := _by_level
+		_by_level = not _by_level
+		profile.sort_bag(by_level)
+		Sfx.play(&"click", -4.0)))
+	var spare := Salvage.commons(profile)
+	var recycle := UiKit.big_button("Reciclar comunes (%d)" % spare.size(), func() -> void:
+		var haul := Salvage.recycle(profile, spare)
+		Sfx.play(&"money", 0.0)
+		ui.sparkle(get_global_mouse_position(), Color("#ffc84a"), 24)
+		ui.notice("Reciclado: %s" % Salvage.describe(haul), Color("#ffc84a")), not spare.is_empty())
+	recycle.add_theme_color_override(&"font_color", ItemDB.RARITY_COLORS[ItemDB.Rarity.COMMON])
+	_footer.add_child(recycle)
+
+
+# --- Runas ------------------------------------------------------------------------------------------
+
+## Dos pasos: elegir la runa y elegir la pieza.
+func _show_runes() -> void:
+	if _rune != &"":
+		describe_text(ItemDB.RUNES[_rune].display_name, ItemDB.RUNES[_rune].description, ItemDB.RUNES[_rune].color)
+		_middle.add_child(UiKit.label("Toca una pieza con hueco", UiKit.GOLD))
+		_show_bag(func(item: ItemInstance) -> bool: return not item.runes.is_empty(), "En la bolsa no hay ninguna. Prueba con las que llevas puestas, a la izquierda.")
+		_middle.add_child(UiKit.big_button("Elegir otra runa", func() -> void:
+			_rune = &""
+			refresh()))
+		return
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	for id: StringName in ItemDB.RUNES:
+		# De nivel II y III, solo las que se tienen.
+		var owned: int = profile.runes.get(id, 0)
+		if ItemDB.rune_rank(id) > 1 and owned <= 0:
+			continue
+		var slot := ItemSlot.create(25).show_icon(ItemDB.RUNES[id].icon, owned, ItemDB.RUNES[id].color)
+		slot.direct = true
+		slot.dimmed = owned <= 0
+		var describe := func() -> void: describe_text(ItemDB.RUNES[id].display_name, ItemDB.RUNES[id].description, ItemDB.RUNES[id].color)
+		slot.hovered.connect(func(inside: bool) -> void:
+			if inside:
+				describe.call())
+		slot.clicked.connect(func(_button: int) -> void:
+			if owned > 0:
+				_rune = id
+				refresh()
+			else:
+				describe.call())
+		grid.add_child(slot)
+	_middle.add_child(grid)
+	_middle.add_child(UiKit.paragraph("Elige una runa y luego la pieza.", GRID.x, UiKit.DIM))
 
 
 func _click_item(item: ItemInstance, otherwise: Callable) -> void:
 	if item == null:
 		return
 	if _rune != &"":
-		var hole := item.runes.find(&"")
-		if hole < 0:
-			hole = 0
+		var hole := maxi(0, item.runes.find(&""))
 		if profile.socket_rune(item, hole, _rune):
 			Sfx.play(&"gem", 0.0)
 			ui.sparkle(get_global_mouse_position(), ItemDB.RUNES[_rune].color)
-			_rune = &""
-			refresh()
-			return
-		ui.notice("Ese objeto no tiene huecos de runa")
+		else:
+			ui.notice("Ese objeto no tiene huecos de runa")
 		_rune = &""
 		refresh()
 		return
@@ -115,3 +226,87 @@ func _click_item(item: ItemInstance, otherwise: Callable) -> void:
 		Sfx.play(&"chain", -4.0)
 	else:
 		ui.notice("Las armas se cambian equipando otra")
+
+
+# --- Consumibles ------------------------------------------------------------------------------------
+
+func _show_consumables() -> void:
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	for id in ItemDB.CONSUMABLES:
+		var info := ItemDB.CONSUMABLES[id]
+		var owned: int = profile.consumables.get(id, 0)
+		var slot := ItemSlot.create().show_icon(info.icon, owned)
+		slot.direct = true
+		slot.dimmed = owned <= 0
+		var show_it := func() -> void:
+			describe_text(info.name, info.text)
+			_offer_shortcuts(id)
+		slot.hovered.connect(func(inside: bool) -> void:
+			if inside:
+				show_it.call())
+		slot.clicked.connect(func(_button: int) -> void: show_it.call())
+		grid.add_child(slot)
+	_middle.add_child(grid)
+	_middle.add_child(UiKit.label("Atajos en combate", UiKit.GOLD))
+	var bar := HBoxContainer.new()
+	for i in profile.quick.size():
+		var slot := ItemSlot.create(30).show_icon(ItemDB.CONSUMABLES[profile.quick[i]].icon, profile.consumables.get(profile.quick[i], 0), UiKit.GOLD)
+		slot.direct = true
+		slot.clicked.connect(func(_button: int) -> void:
+			describe_text("Atajo %d: %s" % [i + 1, ItemDB.CONSUMABLES[profile.quick[i]].name], ItemDB.CONSUMABLES[profile.quick[i]].text))
+		bar.add_child(slot)
+	_middle.add_child(bar)
+	_middle.add_child(UiKit.paragraph("Toca uno de arriba y elige en qué atajo lo quieres.", GRID.x, UiKit.DIM))
+
+
+func _offer_shortcuts(id: StringName) -> void:
+	UiKit.clear(_action)
+	var line := HBoxContainer.new()
+	line.add_child(UiKit.label("Atajo", UiKit.DIM))
+	for i in profile.quick.size():
+		var spot := UiKit.big_button(str(i + 1), func() -> void:
+			profile.set_quick(i, id)
+			Sfx.play(&"click", -4.0), profile.quick[i] != id)
+		spot.custom_minimum_size.x = 20
+		line.add_child(spot)
+	_action.add_child(line)
+
+
+# --- Materiales -------------------------------------------------------------------------------------
+
+func _show_materials() -> void:
+	var scroll := ScrollContainer.new()
+	scroll.custom_minimum_size = GRID
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	var grid := GridContainer.new()
+	grid.columns = COLUMNS
+	grid.mouse_filter = MOUSE_FILTER_PASS
+	for id: StringName in EconomyManager.MATERIALS:
+		var info := EconomyManager.info(id)
+		var owned := EconomyManager.amount(id)
+		var slot := ItemSlot.create(25).show_icon(info.icon, owned, info.color if owned > 0 else Color.WHITE)
+		slot.direct = true
+		slot.dimmed = owned <= 0
+		slot.mouse_filter = MOUSE_FILTER_PASS
+		var show_it := func() -> void: describe_text(info.name, _use_of(id), info.color)
+		slot.hovered.connect(func(inside: bool) -> void:
+			if inside:
+				show_it.call())
+		slot.clicked.connect(func(_button: int) -> void: show_it.call())
+		grid.add_child(slot)
+	scroll.add_child(grid)
+	_middle.add_child(scroll)
+
+
+## Para qué sirve, en una frase.
+static func _use_of(id: StringName) -> String:
+	if id in HomeState.FERTILIZERS:
+		return "Abono para tu huerta: una pieza más o Cosecha Dorada."
+	if String(id).begins_with("seed_"):
+		return "Plántala en la huerta de tu isla."
+	if HomeState.CROPS.has(id):
+		return HomeState.CROPS[id].use
+	if String(id).begins_with("fish_"):
+		return "Pescado: cocínalo en casa o con Mira."
+	return "Para construir en tu isla, forjar y elaborar."

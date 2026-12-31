@@ -1,12 +1,13 @@
 class_name FarmWindow
 extends GameWindow
-## Huerta: qué plantar, cómo va cada bancal y vender la cosecha.
+## Huerta: qué plantar, regar y abonar, cómo va cada bancal y vender la cosecha.
 
 ## Bancal que se ha tocado; -1 si se abrió desde el camino.
 static var bed: int = -1
 
 var _area: HBoxContainer
 var _clocks: Array[Label] = []
+var _bars: Array[ProgressBar] = []
 var _tick: float = 0.0
 
 
@@ -16,7 +17,7 @@ static func clock(seconds: int) -> String:
 
 func build() -> void:
 	_area = HBoxContainer.new()
-	_area.add_theme_constant_override(&"separation", 12)
+	_area.add_theme_constant_override(&"separation", 8)
 	content.add_child(_area)
 
 
@@ -30,6 +31,7 @@ func _process(delta: float) -> void:
 		_tick = 1.0
 		for i in _clocks.size():
 			_clocks[i].text = _state(i)
+			_bars[i].value = profile.home.progress(i)
 
 
 func _state(i: int) -> String:
@@ -40,56 +42,106 @@ func _state(i: int) -> String:
 func refresh() -> void:
 	UiKit.clear(_area)
 	_clocks.clear()
+	_bars.clear()
+	_area.add_child(_show_beds())
+	_area.add_child(_show_seeds())
+
+
+func _beds_where(test: Callable) -> Array:
+	return range(profile.home.bed_count()).filter(test)
+
+
+func _show_beds() -> VBoxContainer:
 	var home := profile.home
 	var beds := VBoxContainer.new()
 	beds.add_child(UiKit.label("Bancales", UiKit.GOLD))
 	var grid := GridContainer.new()
 	grid.columns = 2
 	for i in home.bed_count():
+		var entry := home.beds[i]
 		var frame := PanelContainer.new()
 		frame.add_theme_stylebox_override(&"panel", UiKit.box("button_hover" if i == bed else "box", 4, 4))
-		var state := UiKit.label(_state(i), Color("#8df0a0") if home.left(i) == 0 else UiKit.DIM)
-		state.custom_minimum_size.x = 46
+		var state := UiKit.label(_state(i), UiKit.BETTER if home.left(i) == 0 else UiKit.DIM)
 		_clocks.append(state)
-		var picture := UiKit.icon(EconomyManager.info(home.beds[i].crop).icon) if not home.beds[i].is_empty() else UiKit.icon(&"seed_wheat")
-		if home.beds[i].is_empty():
+		var words := VBoxContainer.new()
+		words.custom_minimum_size.x = 50
+		words.add_theme_constant_override(&"separation", 1)
+		words.add_child(state)
+		var bar := ProgressBar.new()
+		bar.custom_minimum_size = Vector2(48, 6)
+		bar.show_percentage = false
+		bar.max_value = 1.0
+		bar.value = home.progress(i)
+		_bars.append(bar)
+		words.add_child(bar)
+		var picture := UiKit.icon(EconomyManager.info(entry.crop).icon if not entry.is_empty() else &"seed_wheat")
+		if entry.is_empty():
 			picture.modulate = Color(0.3, 0.3, 0.4)
-		frame.add_child(UiKit.row([picture, state]))
+		else:
+			words.add_child(UiKit.label("%s%s" % ["Regada" if int(entry.watered) > 0 else "Seca", " · Abonada" if entry.fertilized else ""], Color("#7fc8ff") if int(entry.watered) > 0 else UiKit.DIM))
+		frame.add_child(UiKit.row([picture, words]))
 		grid.add_child(frame)
 	beds.add_child(grid)
+	var dry := _beds_where(home.can_water)
+	var poor := _beds_where(home.can_fertilize)
+	var compost := HomeState.compost()
+	beds.add_child(UiKit.row([
+		UiKit.big_button("Regar todo", func() -> void:
+			for i: int in dry:
+				home.water(i)
+			Sfx.play(&"splash", -6.0, Vector2.INF, 1.3)
+			ui.sparkle(get_global_mouse_position(), Color("#7fc8ff"), 18), not dry.is_empty()),
+		UiKit.big_button("Abonar", func() -> void:
+			for i: int in poor:
+				var bag := HomeState.compost()
+				if bag != &"" and EconomyManager.spend({ bag: 1 }):
+					home.fertilize(i)
+			Sfx.play(&"pluck", -4.0, Vector2.INF, 0.7)
+			ui.sparkle(get_global_mouse_position(), Color("#b8f07a"), 18), not poor.is_empty() and compost != &""),
+		UiKit.icon(&"mat_dust"), UiKit.label(str(EconomyManager.amount(&"dust") + EconomyManager.amount(&"remains")))]))
 	if not home.next_level(&"farm").is_empty():
-		beds.add_child(UiKit.button("Mejorar la granja", func() -> void: service_wanted.emit(&"build_farm")))
-	_area.add_child(beds)
-	var free := 0
-	for i in home.bed_count():
-		free += 1 if home.beds[i].is_empty() else 0
+		beds.add_child(UiKit.button("Mejorar la huerta", func() -> void: service_wanted.emit(&"build_farm")))
+	return beds
+
+
+func _show_seeds() -> VBoxContainer:
+	var free := _beds_where(func(i: int) -> bool: return profile.home.beds[i].is_empty()).size()
 	var seeds := VBoxContainer.new()
 	seeds.add_child(UiKit.label("Plantar" if free > 0 else "Todo plantado", UiKit.GOLD))
 	for id: StringName in HomeState.CROPS:
 		var crop: Dictionary = HomeState.CROPS[id]
-		var cost := { EconomyManager.AMBER: int(crop.seed) }
-		var words := UiKit.label("%s\nTarda %s" % [crop.name, clock(profile.home.crop_time(id))])
+		var cost := HomeState.seed_cost(id, profile)
+		var words := UiKit.label("%s\nTarda %s" % [crop.name, clock(profile.home.crop_time(id))], UiKit.TEXT if not cost.is_empty() else UiKit.DIM)
 		words.custom_minimum_size.x = 82
-		var one := UiKit.button("Plantar", _plant.bind(id, false))
-		one.disabled = free == 0
-		var all := UiKit.button("Todos", _plant.bind(id, true))
-		all.disabled = free < 2
-		seeds.add_child(UiKit.row([UiKit.icon(StringName("seed_%s" % id)), words, UiKit.price(cost), UiKit.space(), one, all]))
+		var line := UiKit.row([UiKit.icon(StringName("seed_%s" % id)), words])
+		if cost.is_empty():
+			line.add_child(UiKit.paragraph("Semillas: %s" % Biomes.ALL[crop.biome].name, 118, UiKit.DIM))
+		else:
+			var one := UiKit.button("Plantar", _plant.bind(id, false))
+			one.disabled = free == 0
+			var all := UiKit.button("Todos", _plant.bind(id, true))
+			all.disabled = free < 2
+			var grain := EconomyManager.amount(StringName("seed_%s" % id))
+			for child: Control in [UiKit.label("Tienes %d" % grain, UiKit.BETTER) if grain > 0 else UiKit.price(cost), UiKit.space(), one, all]:
+				child.size_flags_vertical = SIZE_SHRINK_CENTER
+				line.add_child(child)
+		seeds.add_child(line)
 	seeds.add_child(UiKit.label("Vender", UiKit.GOLD))
 	var sell := HBoxContainer.new()
 	for id: StringName in HomeState.CROPS:
 		var amount := EconomyManager.amount(id)
+		if amount <= 0:
+			continue
 		var worth: int = amount * int(HomeState.CROPS[id].sell)
-		var button := UiKit.button("x%d = %d" % [amount, worth] if amount > 0 else "Nada", func() -> void:
+		sell.add_child(UiKit.icon(EconomyManager.info(id).icon))
+		sell.add_child(UiKit.button("%d" % worth, func() -> void:
 			if EconomyManager.spend({ id: amount }):
 				EconomyManager.add(EconomyManager.AMBER, worth)
 				Sfx.play(&"money", 0.0)
-				ui.sparkle(get_global_mouse_position(), Color("#ffc84a")))
-		button.disabled = amount <= 0
-		sell.add_child(UiKit.row([UiKit.icon(EconomyManager.info(id).icon), button]))
-	sell.add_child(UiKit.icon(EconomyManager.info(EconomyManager.AMBER).icon))
+				ui.sparkle(get_global_mouse_position(), Color("#ffc84a"))))
+	sell.add_child(UiKit.icon(EconomyManager.info(EconomyManager.AMBER).icon) if sell.get_child_count() > 0 else UiKit.label("Aún no tienes cosecha", UiKit.DIM))
 	seeds.add_child(sell)
-	_area.add_child(seeds)
+	return seeds
 
 
 func _plant(crop: StringName, everywhere: bool) -> void:
@@ -99,7 +151,8 @@ func _plant(crop: StringName, everywhere: bool) -> void:
 		order.push_front(bed)
 	for i: int in order:
 		if home.beds[i].is_empty():
-			if not _pay({ EconomyManager.AMBER: int(HomeState.CROPS[crop].seed) }):
+			var cost := HomeState.seed_cost(crop, profile)
+			if cost.is_empty() or not _pay(cost):
 				return
 			home.plant(i, crop)
 			Sfx.play(&"pluck", -4.0, Vector2.INF, 0.8)

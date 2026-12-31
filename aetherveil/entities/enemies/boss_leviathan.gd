@@ -12,25 +12,8 @@ const SHOCK := Color("#ffe14a")
 const WARN: float = 1.9
 const LIVE: float = 2.6
 
-var _rush_left: float = 0.0
-var _rush: Vector2
-
-
-func _think(delta: float) -> void:
-	if _rush_left > 0.0 and state not in [State.STUN, State.DEAD]:
-		_run_queue(delta)
-		_rush_left -= delta
-		velocity = _rush
-		walking = true
-		if _rush_left <= 0.0:
-			velocity = Vector2.ZERO
-			_splash_down.rpc(global_position)
-		return
-	super(delta)
-
 
 func _on_phase(new_phase: int) -> void:
-	_rush_left = 0.0
 	_summon(&"ether_medusa", 2 if new_phase == 2 else _helpers())
 	if new_phase == 3:
 		WeatherManager.change_weather(WeatherManager.WeatherType.STORM, 90.0)
@@ -41,13 +24,13 @@ func _next_attack(distance: float) -> void:
 	match phase:
 		1:
 			match _step % 3:
-				1: _charge()
+				1: _rush_on()
 				2: _fan(5)
-				0: _bite() if distance < 105.0 else _charge()
+				0: _bite() if distance < 105.0 else _rush_on()
 		2:
 			match _step % 4:
 				1: _columns(4)
-				2: _charge()
+				2: _double_charge()
 				3: _surge()
 				0:
 					_fan(5)
@@ -56,26 +39,50 @@ func _next_attack(distance: float) -> void:
 			match _step % 3:
 				1: _electrify()
 				2:
-					_charge()
-					_later(1.3, func() -> void: _columns_at(3))
+					_double_charge()
+					_later(2.4, func() -> void: _columns_at(3))
 				0:
 					_surge()
 
 
+## Dos cargas seguidas, la segunda más rápida.
+func _double_charge() -> void:
+	_rush_on()
+	_pause = 1.6
+	_later(1.75, func() -> void:
+		if target != null:
+			_rush_on(0.78))
+
+
+## Cargado: una pared de agua lo barre todo menos el corro que queda a sus pies. Hay que acercarse.
+func _charged_attack() -> void:
+	var windup := _charge(&"roar", "Gran Marea, acércate")
+	_fire(TelegraphParams.Shape.CIRCLE, windup, 42.0, { "radius": 300.0, "inner": 82.0, "knockback": 260.0, "fx": &"splash", "element": &"water", "color": TIDE })
+
+
+## Columnas rápidas justo donde pisa quien se aleja.
+func reach(player: PlayerController) -> void:
+	facing = global_position.direction_to(player.global_position)
+	_begin(&"roar", 0.85)
+	for i in 3:
+		_later(0.4 * i, func() -> void:
+			if is_instance_valid(player):
+				_fire(TelegraphParams.Shape.CIRCLE, 0.85, 20.0, { "radius": 29.0, "position": player.global_position, "knockback": 120.0, "fx": &"column", "element": &"water",
+						"damage_type": HitInfo.DamageType.ELEMENTAL, "color": TIDE }))
+
+
 ## Carga: la franja marca justo por dónde pasa. Nunca sale de su arena.
-func _charge() -> void:
+func _rush_on(windup: float = 1.05) -> void:
 	facing = global_position.direction_to(target.global_position)
-	var goal := RunDirector.BOSS_AT + (target.global_position + facing * 60.0 - RunDirector.BOSS_AT).limit_length(140.0)
+	var goal := _inside(target.global_position + facing * 60.0)
 	var way := goal - global_position
 	if way.length() < 40.0:
 		_bite()
 		return
 	facing = way.normalized()
-	_begin(&"windup", 1.05)
-	_fire(TelegraphParams.Shape.LINE, 1.05, 32.0, { "length": way.length() + 46.0, "width": 54.0, "rotation": facing.angle(), "knockback": 340.0, "fx": &"water_line", "color": TIDE })
-	_later(1.0, func() -> void:
-		_rush_left = 0.34
-		_rush = way / 0.34)
+	_begin(&"windup", windup)
+	_fire(TelegraphParams.Shape.LINE, windup, 32.0, { "length": way.length() + 46.0, "width": 54.0, "rotation": facing.angle(), "knockback": 340.0, "fx": &"water_line", "color": TIDE })
+	_later(windup - 0.05, func() -> void: _dash(goal, 0.34))
 
 
 func _bite() -> void:
@@ -148,9 +155,9 @@ func _charge_water(warn: float, live: float) -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _splash_down(at: Vector2) -> void:
+func _touch_down(at: Vector2) -> void:
+	super(at)
 	Fx.impact(self, &"splash", at, 62.0)
-	CameraShake.shake(self, 0.35, at, 420.0)
 
 
 func _entrance() -> void:

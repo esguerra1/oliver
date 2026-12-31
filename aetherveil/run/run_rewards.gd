@@ -23,7 +23,7 @@ static func enemy_defeated(enemy: Enemy) -> void:
 	RunTally.kills += 1
 	var worth := WORTH if data.tier < 3 else 1.0
 	var xp := int(data.xp * worth * (2.2 if enemy.elite else 1.0) * (1.0 + 0.05 * (enemy.enemy_level - 1)))
-	profile.add_xp(xp)
+	profile.add_run_xp(xp)
 	var field := DebrisField.of(enemy)
 	if field != null:
 		field.gather(player, enemy.global_position, &"ether", 6, 14.0)
@@ -49,10 +49,13 @@ static func drop_loot(context: Node, at: Vector2, tier: int, amber: int, level: 
 			_dry += 1
 			if (drop.item as ItemInstance).rarity >= ItemDB.Rarity.EPIC:
 				_dry = 0
-			elif _dry >= PITY:
+			elif _dry >= PITY and (drop.item as ItemInstance).data().source != &"rare":
 				_dry = 0
 				drop.item = ItemInstance.create((drop.item as ItemInstance).base_id, ItemDB.Rarity.EPIC, level)
 		LootDrop.spawn(context, at, drop)
+	if run != null and run.active:
+		for drop in LootManager.roll_garden(tier, Biomes.with_set(favoured)):
+			LootDrop.spawn(context, at, drop)
 
 
 ## Cofre Dorado: una pieza de alta rareza asegurada, además del botín de un monolito.

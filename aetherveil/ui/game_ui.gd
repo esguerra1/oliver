@@ -6,9 +6,9 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"forge": [ForgeWindow, "La Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "La Taberna del Nexo"], &"bazaar": [BazaarWindow, "El Bazar del Velo"],
 	&"contracts": [ContractsWindow, "Crónicas de Lyra"], &"travel": [TravelWindow, "La barca de Bram"], &"training": [TrainingWindow, "Jardín de Pruebas"],
 	&"build_cabin": [BuildWindow, "Cabaña"], &"build_farm": [BuildWindow, "Huerta"], &"build_craft": [BuildWindow, "Taller"], &"build_pen": [BuildWindow, "Corral de Mascotas"],
-	&"home_farm": [FarmWindow, "Huerta"], &"home_craft": [CraftWindow, "Taller personal"], &"home_chest": [ChestWindow, "Cofre personal"], &"home_pen": [PenWindow, "Corral de Mascotas"], &"portal": [PortalWindow, "Portal del Velo"],
+	&"home_farm": [FarmWindow, "Huerta"], &"home_craft": [CraftWindow, "Taller personal"], &"home_kitchen": [CraftWindow, "Cocina y Alquimia"], &"home_worker": [WorkerWindow, "Tu ayudante"], &"home_chest": [ChestWindow, "Cofre personal"], &"home_pen": [PenWindow, "Corral de Mascotas"], &"portal": [PortalWindow, "Portal del Velo"],
 	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
-	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"results": [ResultsWindow, "Incursión"],
+	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"trouble": [RoomTrouble, "Sala"], &"daily": [DailyWindow, "Regalo diario"], &"results": [ResultsWindow, "Incursión"],
 	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
 	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"account": [AccountWindow, "Tu cuenta"], &"creator": [CreatorWindow, "Tu personaje"],
 }
@@ -25,9 +25,11 @@ var relics: RelicPicker
 var fishing: FishingGame
 
 var _window: GameWindow
+var _backdrop: Backdrop
 var _guide: GuideCard
 var _window_id: StringName = &""
 var _window_origin: Node2D
+var _shade: Control
 var _layer: Control
 var _toasts: VBoxContainer
 var _banner: Label
@@ -55,7 +57,11 @@ func _ready() -> void:
 	fishing.ui = self
 	add_child(fishing)
 	top = TopBar.new()
-	top.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
+	top.service_wanted.connect(func(id: StringName) -> void:
+		if id == &"guide_path":
+			guide_path()
+		else:
+			open_service(id, null))
 	add_child(top)
 	wheel = EmoteWheel.new()
 	add_child(wheel)
@@ -65,6 +71,7 @@ func _ready() -> void:
 	cinema = BossCinema.new()
 	cinema.ui = self
 	add_child(cinema)
+	_shade = _full()
 	_layer = _full()
 	_toasts = VBoxContainer.new()
 	_toasts.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
@@ -155,13 +162,29 @@ func _arrive(map: GameMap) -> void:
 	var profile := SaveManager.profile
 	if not map.peaceful:
 		profile.food_used = profile.food != &""
+		profile.rest_used = profile.rested
 	elif profile.food_used:
 		profile.food_used = false
 		profile.food = &""
 		profile.changed.emit()
 		notice("Se acabó el efecto de la comida")
+	if map.peaceful and profile.rest_used:
+		profile.rest_used = false
+		profile.rested = false
+		profile.changed.emit()
 	if map.peaceful and RunTally.result != "":
 		_open_later(&"results", 1.0)
+	elif map.map_id == &"hub":
+		_offer_gift(1.6)
+
+
+## En la plaza, el calendario se abre solo si hoy queda regalo y no hay nada más delante.
+func _offer_gift(seconds: float) -> void:
+	if not SaveManager.profile.tutorial_done or not DailyRewards.can_claim(SaveManager.profile):
+		return
+	await get_tree().create_timer(seconds).timeout
+	if is_inside_tree() and is_instance_valid(player) and not busy() and not dialog_open() and arena.map.map_id == &"hub" and DailyRewards.can_claim(SaveManager.profile):
+		open_service(&"daily", null)
 
 
 func _open_later(service: StringName, seconds: float) -> void:
@@ -202,6 +225,9 @@ func open_service(service: StringName, node: Node2D) -> void:
 		return
 	fishing.stop()
 	close()
+	# Los avisos de antes no tapan la ventana nueva.
+	for old in _toasts.get_children():
+		old.queue_free()
 	_window = SERVICES[service][0].new(SERVICES[service][1])
 	_window.ui = self
 	_window.service = service
@@ -210,10 +236,12 @@ func open_service(service: StringName, node: Node2D) -> void:
 	_window_origin = node
 	_window.close_requested.connect(close)
 	_window.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
+	_backdrop = Backdrop.create(_tapped_outside)
+	_shade.add_child(_backdrop)
 	_layer.add_child(_window)
 	Sfx.play(&"open", -6.0)
 	steps.opened(service)
-	guide(&"pets" if service == &"inventory" and InventoryWindow.page == 1 else service)
+	guide(&"pets" if service == &"inventory" and InventoryWindow.page == InventoryWindow.Page.PETS else service)
 
 
 ## Enseña la tarjeta de ese puesto si es la primera vez.
@@ -223,10 +251,13 @@ func guide(id: StringName) -> void:
 	SaveManager.profile.seen_guides[id] = true
 	SaveManager.mark_dirty()
 	_drop_guide()
-	_guide = GuideCard.create(id, _drop_guide)
+	_guide = GuideCard.create(id, _drop_guide, _window != null)
 	add_child(_guide)
 	# Sin ventana delante (pesca, reliquias) se retira sola: no hay que parar de jugar para cerrarla.
-	if not busy():
+	if _window != null:
+		# De una en una: primero se lee la tarjeta y luego aparece la ventana.
+		_window.hide()
+	else:
 		_guide.create_tween().tween_callback(_drop_guide).set_delay(7.0)
 
 
@@ -242,6 +273,15 @@ func _drop_guide() -> void:
 	if is_instance_valid(_guide):
 		_guide.queue_free()
 	_guide = null
+	if _window != null:
+		_window.show()
+
+
+func _tapped_outside() -> void:
+	if is_instance_valid(_guide):
+		_drop_guide()
+	elif _window != null and _window.closes_outside():
+		close()
 
 
 func close() -> void:
@@ -249,7 +289,11 @@ func close() -> void:
 		return
 	_drop_guide()
 	var old := _window
+	if _window_id == &"results" and arena.map.map_id == &"hub":
+		_offer_gift(0.6)
 	_window = null
+	if is_instance_valid(_backdrop):
+		_backdrop.queue_free()
 	_window_id = &""
 	_window_origin = null
 	old.on_close()
@@ -275,6 +319,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		else:
 			toggle(&"pause")
+	elif event.is_action_pressed(&"guide_path") and not busy():
+		guide_path()
 	elif event.is_action_pressed(&"inventory"):
 		toggle(&"inventory")
 	elif event.is_action_pressed(&"talents"):
@@ -288,6 +334,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			wheel.tap(player, event.position)
 			return
 		inspect_at(event.position)
+
+
+## «Guiar objetivo»: flechas en el suelo hasta el siguiente punto.
+func guide_path() -> void:
+	if not PathGuide.lead(player, arena):
+		notice("Ahora mismo no hay a dónde ir")
 
 
 ## Tocar a otro jugador en el hub abre su tarjeta.

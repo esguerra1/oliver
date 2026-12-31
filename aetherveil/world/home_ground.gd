@@ -27,6 +27,7 @@ var _room: Node2D
 var _inside: bool = false
 var _time: float = 0.0
 var _tick: float = 0.0
+var _helper: Helper
 
 
 func _ready() -> void:
@@ -61,6 +62,8 @@ func _refresh() -> void:
 		if before.is_empty() or level != int(before.levels[String(id)]) or (id == &"pen" and before.pets != _shown.pets):
 			_build(id, level)
 	_plant()
+	if _shown.levels.cabin > 0 and (before.is_empty() or before.levels.cabin == 0 or before.worker != _shown.worker):
+		_place_helper(StringName(_shown.worker))
 	if before.is_empty() or before.levels.cabin != _shown.levels.cabin or before.mannequin != _shown.mannequin or before.trophies != _shown.trophies:
 		_furnish(_shown.levels.cabin)
 	GameMap.of(self).recollect()
@@ -142,7 +145,10 @@ func _build(id: StringName, level: int) -> void:
 			if level > 1:
 				_prop(&"prism_lamp", plot.at + Vector2(48, -24), root)
 			for entry: Array in _shown.pets:
-				root.add_child(PenPet.create(StringName(entry[0]), entry[1], plot.at - Vector2(0, 6)))
+				var animal := PenPet.create(StringName(entry[0]), entry[1], plot.at - Vector2(0, 6))
+				root.add_child(animal)
+				if mine:
+					_use(Vector2.ZERO, "Acariciar a %s" % PetDB.ALL[StringName(entry[0])].name, &"", animal, func(player: PlayerController) -> void: _caress(player, animal), 22.0)
 			if mine:
 				_use(plot.at + Vector2(0, 26), "Corral", &"home_pen", root, Callable(), 40.0)
 
@@ -158,6 +164,10 @@ func _bed(i: int, root: Node2D, mine: bool) -> Node2D:
 	plant.name = "Plant"
 	plant.offset.y = WorldProp.BELOW
 	bed.add_child(plant)
+	var gauge := BedGauge.new()
+	gauge.name = "Gauge"
+	gauge.z_index = 1
+	bed.add_child(gauge)
 	if mine:
 		var spot := _use(Vector2(0, -8), "Plantar", &"", bed, _tend.bind(i), 24.0)
 		spot.name = "Spot"
@@ -171,6 +181,13 @@ func _plant() -> void:
 		var crop: Array = _shown.beds[i] if i < _shown.beds.size() else []
 		var plant := _beds[i].get_node(^"Plant") as Sprite2D
 		plant.visible = not crop.is_empty()
+		var wet: bool = not crop.is_empty() and crop[2]
+		(_beds[i].get_child(0) as Node2D).modulate = Color(0.68, 0.66, 0.82) if wet else Color.WHITE
+		var gauge := _beds[i].get_node(^"Gauge") as BedGauge
+		gauge.wet = wet
+		gauge.rich = not crop.is_empty() and crop[3]
+		gauge.stage = -1 if crop.is_empty() else crop[1]
+		gauge.queue_redraw()
 		if not crop.is_empty():
 			var picture: Texture2D = load("res://assets/world/props/crop_%s_%d.png" % [crop[0], crop[1]])
 			if plant.texture != null and plant.texture != picture and crop[1] > 0:
@@ -193,12 +210,76 @@ func _tend(player: PlayerController, i: int) -> void:
 			SaveManager.profile.add_material(got.crop, got.amount)
 			SaveManager.profile.track(&"harvest")
 			var info := EconomyManager.info(got.crop)
+			if got.golden:
+				_shine(_beds[i].global_position)
+				player.notice.emit("¡Cosecha Dorada! El doble de %s" % info.name)
 			FloatingText.spawn(player, _beds[i].global_position - Vector2(0, 30), "+%d %s" % [got.amount, info.name], FloatingText.Style.INFO, info.color)
 			Fx.debris(self, _beds[i].global_position, &"leaf", 12, Vector2.ZERO, 1.1, 14.0)
 			Sfx.play(&"pluck", 0.0, _beds[i].global_position)
 		var left:
-			player.notice.emit("%s: faltan %s" % [HomeState.CROPS[home.beds[i].crop].name, FarmWindow.clock(left)])
+			var compost := HomeState.compost()
+			if home.water(i):
+				player.visual.play_action(&"use")
+				_pour(_beds[i].global_position)
+			elif home.can_fertilize(i) and compost != &"" and EconomyManager.spend({ compost: 1 }):
+				home.fertilize(i)
+				player.visual.play_action(&"use")
+				Fx.debris(self, _beds[i].global_position, &"spore" if compost == &"dust" else &"dust", 16, Vector2.ZERO, 0.8, 16.0)
+				Fx.pulse(self, PulseFx.Kind.SWIRL, _beds[i].global_position, 26.0, EconomyManager.info(compost).color, 0.7, null, true)
+				Sfx.play(&"pluck", -4.0, _beds[i].global_position, 0.7)
+				player.notice.emit("Abonado: dará más, y quizá una Cosecha Dorada")
+			else:
+				player.notice.emit("%s: faltan %s" % [HomeState.CROPS[home.beds[i].crop].name, FarmWindow.clock(left)])
 
+
+func _pour(at: Vector2) -> void:
+	Fx.debris(self, at, &"water", 22, Vector2.ZERO, 0.9, 26.0)
+	Fx.pulse(self, PulseFx.Kind.SPLASH, at, 26.0, Color("#8fd8ff"), 0.5, null, true)
+	Sfx.play(&"splash", -6.0, at, 1.3)
+
+
+func _shine(at: Vector2) -> void:
+	Fx.pulse(self, PulseFx.Kind.RING, at, 46.0, Color("#ffd84a"), 0.6, null, true)
+	Fx.debris(self, at, &"gold", 28, Vector2.ZERO, 1.5, 20.0)
+	Fx.light(self, at, Color("#ffd84a"), 1.8, 0.6)
+	Sfx.play(&"fanfare", -8.0, at, 1.3)
+
+
+# --- Compañía -----------------------------------------------------------------------------------------
+
+func _caress(player: PlayerController, animal: PenPet) -> void:
+	var counted := SaveManager.profile.caress(animal._id)
+	player.visual.play_action(&"use")
+	animal.love()
+	Sfx.play(&"pick", -4.0, animal.global_position, 1.5)
+	if counted:
+		player.notice.emit("%s te quiere un poco más" % PetDB.ALL[animal._id].name)
+	else:
+		player.notice.emit("Le encanta. La afinidad de hoy ya está; dale una golosina")
+
+
+func _place_helper(who: StringName) -> void:
+	if is_instance_valid(_helper):
+		_helper.queue_free()
+	_helper = Helper.create(who, HomeState.PLOTS[&"cabin"].at + Vector2(66, 34), _link.is_mine())
+	add_child(_helper)
+
+
+## Cama: funde a negro un instante y se despierta descansado.
+func _sleep(player: PlayerController) -> void:
+	var profile := SaveManager.profile
+	if profile.rested:
+		player.notice.emit("Ya estás Bien Descansado: +10% de experiencia en la próxima incursión")
+		return
+	Sfx.play(&"gem", -6.0, Vector2.INF, 0.6)
+	get_tree().call_group(&"service_listener", &"pass_through", func() -> void:
+		if not is_instance_valid(player):
+			return
+		profile.rested = true
+		profile.changed.emit()
+		SaveManager.mark_dirty()
+		player.show_buff.rpc(Color("#b9a4ff"))
+		player.notice.emit("Bien Descansado: +10% de experiencia en la próxima incursión"))
 
 # --- Cabaña por dentro --------------------------------------------------------------------------------
 
@@ -238,6 +319,10 @@ func _furnish(level: int) -> void:
 			_use(item[1] + Vector2(0, 14), "Cofre personal", &"home_chest", _room, Callable(), 30.0)
 		elif item[0] == &"stand":
 			_dress(item[1])
+		elif item[0] == &"home_bed" and _link.is_mine():
+			_use(item[1] + Vector2(0, 14), "Descansar", &"", _room, _sleep, 30.0)
+		elif item[0] == &"table" and _link.is_mine():
+			_use(item[1] + Vector2(0, 12), "Cocinar", &"home_kitchen", _room, Callable(), 30.0)
 		elif item[0] == &"fireplace":
 			_room.add_child(HearthSparks.at(item[1] + Vector2(0, -6)))
 	var won := TROPHY_ORDER.filter(func(id: String) -> bool: return id in _shown.trophies)
@@ -302,11 +387,19 @@ func _process(delta: float) -> void:
 	_tick = 0.5
 	# El aviso de cada bancal dice cuánto falta.
 	var home := SaveManager.profile.home
+	if WeatherManager.current == WeatherManager.WeatherType.RAIN and home.rain() > 0:
+		get_tree().call_group(&"service_listener", &"notice", "La Lluvia de Éter riega tu huerta", Color("#8fd8ff"))
 	for i in _beds.size():
 		var spot := _beds[i].get_node_or_null(^"Spot") as Interactable if is_instance_valid(_beds[i]) else null
 		if spot != null:
 			var left := home.left(i)
-			spot.prompt = "Plantar" if left < 0 else "Cosechar" if left == 0 else "Faltan %s" % FarmWindow.clock(left)
+			spot.prompt = "Plantar" if left < 0 else "Cosechar" if left == 0 else "Regar" if home.can_water(i) \
+					else "Abonar" if home.can_fertilize(i) and HomeState.compost() != &"" else "Faltan %s" % FarmWindow.clock(left)
+			var gauge := _beds[i].get_node(^"Gauge") as BedGauge
+			gauge.ratio = home.progress(i)
+			gauge.queue_redraw()
+	if is_instance_valid(_helper):
+		_helper.tell(home)
 
 
 func _celebrate(id: StringName, _level: int) -> void:
@@ -321,6 +414,103 @@ func _celebrate(id: StringName, _level: int) -> void:
 	CameraShake.shake(self, 0.35, at, 500.0)
 	Sfx.play(&"fanfare", 0.0)
 	SaveManager.profile.track(&"build")
+
+
+## Encima de cada bancal: cuánto le falta (solo en la isla propia), si está regado y si está abonado. Lo maduro brilla.
+class BedGauge extends Node2D:
+	const WIDE: float = 30.0
+	var ratio: float = -1.0
+	var stage: int = -1
+	var wet: bool = false
+	var rich: bool = false
+	var _time: float = randf() * 5.0
+
+	func _process(delta: float) -> void:
+		if stage == 2:
+			_time += delta
+			queue_redraw()
+
+	func _draw() -> void:
+		if stage < 0:
+			return
+		if stage == 2:
+			var bob := sin(_time * 4.0) * 1.5
+			draw_colored_polygon([Vector2(-5, -39 + bob), Vector2(5, -39 + bob), Vector2(0, -32 + bob)], Color("#17101f"))
+			draw_colored_polygon([Vector2(-3, -38 + bob), Vector2(3, -38 + bob), Vector2(0, -34 + bob)], Color("#ffd84a"))
+			for i in 3:
+				var life := fposmod(_time * 0.6 + i * 0.33, 1.0)
+				draw_rect(Rect2((Vector2(-12 + i * 12, -8 - life * 20.0)).round(), Vector2.ONE), Color(1.0, 0.9, 0.5, 1.0 - life))
+			return
+		if ratio >= 0.0:
+			var bar := Rect2(-WIDE * 0.5, -36, WIDE, 5)
+			draw_rect(bar, Color("#17101f"))
+			draw_rect(bar.grow(-1), Color("#3a3154"))
+			draw_rect(Rect2(bar.position + Vector2.ONE, Vector2(roundf((WIDE - 2) * ratio), 3)), Color("#7fc8ff") if wet else Color("#8df0a0"))
+		var x := WIDE * 0.5 + 3.0 if ratio >= 0.0 else -4.0
+		if wet:
+			draw_circle(Vector2(x + 2, -33), 3.0, Color("#17101f"))
+			draw_circle(Vector2(x + 2, -33), 2.0, Color("#7fc8ff"))
+			draw_rect(Rect2(x + 1, -37, 2, 2), Color("#7fc8ff"))
+			x += 8.0
+		if rich:
+			draw_circle(Vector2(x + 2, -33), 3.0, Color("#17101f"))
+			draw_circle(Vector2(x + 2, -33), 2.0, Color("#b8f07a"))
+
+
+## Ayudante contratado: espera junto a la cabaña. De encargo no se le ve; queda su farol.
+class Helper extends Interactable:
+	var _visual: CharacterVisual
+	var _who: StringName
+	var _fidget: float = 3.0
+	var _done: bool = false
+	var _time: float = 0.0
+
+	static func create(who: StringName, at: Vector2, mine: bool) -> Helper:
+		var node := Helper.new()
+		node._who = who
+		node.position = at
+		node.reach = 30.0
+		node.service = &"home_worker" if mine else &""
+		node.enabled = mine
+		node.prompt = "Ayudante"
+		return node
+
+	func _ready() -> void:
+		super()
+		if _who != &"":
+			_visual = CharacterVisual.portrait(_who, &"", Appearance.default_for(_who))
+			add_child(_visual)
+		else:
+			var lamp := (load("res://world/props/world_prop.tscn") as PackedScene).instantiate() as WorldProp
+			lamp.kind = &"lantern"
+			add_child(lamp)
+
+	func _process(delta: float) -> void:
+		_time += delta
+		if _visual == null:
+			return
+		_fidget -= delta
+		var player := PlayerController.local(self)
+		var near := player != null and player.global_position.distance_to(global_position) < 70.0
+		_visual.facing = global_position.direction_to(player.global_position) if near else Vector2.DOWN
+		if _fidget <= 0.0:
+			_fidget = randf_range(3.0, 7.0)
+			_visual.play_action(&"wave" if near or _done else &"use")
+		if _done:
+			queue_redraw()
+
+	## Lo que dice el aviso según el encargo.
+	func tell(home: HomeState) -> void:
+		var left := Workers.left(home)
+		_done = left == 0
+		prompt = "Contratar ayudante" if left < 0 else "Recoger lo que trae" if _done else "Vuelve en %s" % FarmWindow.clock(left)
+
+	func _draw() -> void:
+		if _done:
+			var at := Vector2(0, -56 + sin(_time * 4.0) * 2.0).round()
+			draw_rect(Rect2(at - Vector2(2, 0), Vector2(4, 12)), Color("#17101f"))
+			draw_rect(Rect2(at - Vector2(1, -1), Vector2(2, 6)), Color("#ffd84a"))
+			draw_rect(Rect2(at + Vector2(-1, 9), Vector2(2, 2)), Color("#ffd84a"))
 
 
 ## Aspas del molino: giran más deprisa cuanto más viento hace.
@@ -375,6 +565,7 @@ class PenPet extends Node2D:
 	var _rest: float = 0.0
 	var _time: float = randf() * 9.0
 	var _hop: float = 0.0
+	var _love: float = 0.0
 	var _sprite: Sprite2D
 
 	static func create(id: StringName, level: int, center: Vector2) -> PenPet:
@@ -388,9 +579,19 @@ class PenPet extends Node2D:
 		pet.add_child(pet._sprite)
 		return pet
 
+	## Una caricia: se para, salta y suelta corazones.
+	func love() -> void:
+		_rest = 2.0
+		_goal = position
+		_hop = 1.0
+		_love = 1.0
+
 	func _process(delta: float) -> void:
 		_time += delta
 		_rest -= delta
+		if _love > 0.0:
+			_love = maxf(0.0, _love - delta * 0.7)
+			queue_redraw()
 		_hop = maxf(0.0, _hop - delta * 2.6)
 		var gap := _goal - position
 		var moving := gap.length() > 2.0 and _rest <= 0.0
@@ -410,3 +611,7 @@ class PenPet extends Node2D:
 
 	func _draw() -> void:
 		draw_texture_rect(WorldProp.SHADOW, Rect2(-8, -3, 16, 7), false, Color(0, 0, 0.05, 0.34))
+		if _love > 0.0:
+			for i in 3:
+				var rise := (1.0 - _love) * (22.0 + i * 6.0)
+				draw_texture(UiKit.heart(true), Vector2(-14 + i * 10 + sin(rise * 0.3 + i) * 2.0, -26 - rise).round(), Color(1, 1, 1, minf(1.0, _love * 2.0)))

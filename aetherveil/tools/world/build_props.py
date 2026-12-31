@@ -774,12 +774,29 @@ def crop(kind, stage):
                 h = (2, 6, 10)[stage]
                 s.rod((x, 0, z), (x, h, z), 1.4, 1.2, 'stem', 10 + i, n=12)
                 s.ball(x, h + 1.4, z, ((2.2, 1.8, 2), (4, 3, 3.6), (5.6, 4, 5))[stage], 'glow' if stage == 2 else 'cap', 20 + i, 1.2 * (stage == 2))
+            elif kind == 'ember':
+                h = (3, 9, 13)[stage]
+                s.rod((x, 0, z), (x + 1, h, z), 1.3, 1, 'grass', 10 + i, n=14)
+                if stage:
+                    s.ball(x + 1, h + 1, z, (2.2, 2.6, 2.2) if stage == 1 else (3, 3.4, 3), 'coral' if stage == 1 else 'lava', 20 + i, 1.2 * (stage == 2))
+                if stage == 2:
+                    for k in (-1, 1):
+                        s.ball(x + 1 + k * 3.2, h + .4, z, (2, 2.6, 1.8), 'coral', 30 + i)
+                    s.ball(x + 1, h + 4.4, z, 1.4, 'gold', 40 + i, 2)
+            elif kind == 'cactus':
+                h = (3, 8, 13)[stage]
+                s.rod((x, 0, z), (x, h, z), 2.4, 2, 'grass', 10 + i, n=14)
+                if stage:
+                    s.rod((x + 1, h * .45, z), (x + 4, h * .8, z), 1.4, 1.1, 'grass', 10 + i, n=8)
+                if stage == 2:
+                    s.ball(x, h + 2, z, 2.2, 'gold', 20 + i, 1.6)
+                    s.ball(x + 4, h * .8 + 1.6, z, 1.5, 'coral', 30 + i)
             else:
                 h = (3, 8, 13)[stage]
                 for k in (-1, 0, 1):
-                    s.rod((x, 0, z), (x + k * h * .38, h - abs(k) * 2, z), 1.2, .6, 'frostleaf', 10 + i, .3, n=7)
-                if stage == 2:
-                    s.ball(x, h + 1, z, 2.1, 'pearl', 20 + i, 2)
+                    s.rod((x, 0, z), (x + k * h * .42, h - abs(k) * 2, z), 1.5, 1, 'coral', 10 + i, .15, n=9)
+                    if stage == 2:
+                        s.ball(x + k * h * .42, h - abs(k) * 2, z, 1.6, 'pearl', 20 + i, 1.4)
         return s.image()
     return f
 
@@ -1035,7 +1052,7 @@ SEA = dict(stone='sea', darkstone='darksea', mossy='kelp', basalt='sea')
 PROPS = dict(
     home_bed=home_bed, fireplace=fireplace, bookshelf=bookshelf, coffer=coffer, plant=plant, stand=stand, **{'trophy_' + k: trophy(k) for k in ('grove', 'cinder', 'dunes', 'sunken', 'quartz')},
     cabin_1=cabin(1), cabin_2=cabin(2), cabin_3=cabin(3), mill=mill, bed=bed, fence=fence, alembic=alembic, sign=sign, boat=boat, nexus_heart=nexus_heart, node_wood=node_wood, node_ore=node_ore, node_fiber=node_fiber,
-    **{'crop_%s_%d' % (k, i): crop(k, i) for k in ('wheat', 'glow', 'salt') for i in range(3)},
+    **{'crop_%s_%d' % (k, i): crop(k, i) for k in ('wheat', 'glow', 'salt', 'ember', 'cactus') for i in range(3)},
     node_solar=node_solar, crystal_solar=crystal('gold', 72, ((0, 0, 2, 46, 7), (-11, 5, -8, 26, 5), (11, 4, 8, 30, 5))), prism_lamp=dressed(prism_lamp, **QUARTZ), great_prism=great_prism,
     rock_quartz=dressed(rock(ROCK_A, 72, 2), **QUARTZ), rock_quartz_b=dressed(rock(ROCK_B, 44, 5), **QUARTZ), rock_quartz_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **QUARTZ),
     pillar_quartz=dressed(pillar(56, False), **QUARTZ), pillar_quartz_broken=dressed(pillar(30, True), **QUARTZ), wall_quartz=dressed(wall_piece, **QUARTZ), monolith_prism=dressed(monolith('aether'), **QUARTZ), monolith_zenith=dressed(monolith('gold'), **QUARTZ),

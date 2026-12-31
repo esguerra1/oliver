@@ -207,7 +207,11 @@ func _tick(delta: float) -> void:
 		_cooldowns[i] -= delta * (1.4 if affix == &"swift" else 1.0) * _pace
 	_back_off -= delta
 	if state != State.STUN:
-		poise = minf(1.0, poise + POISE_RECOVERY * delta / data.poise)
+		_recover_poise(delta)
+
+
+func _recover_poise(delta: float) -> void:
+	poise = minf(1.0, poise + POISE_RECOVERY * delta / data.poise)
 
 
 ## Decide qué hacer. Boss la sustituye.
@@ -608,7 +612,7 @@ func receive_hit(hit: HitInfo) -> void:
 	if state == State.DEAD or (state == State.APPEAR and appear_time > 0.7):
 		return
 	var result := Damage.resolve(hit, global_position, health / max_health, facing)
-	var amount: float = result.amount * (1.0 - data.armor) * (1.3 if state == State.STUN else 1.0)
+	var amount: float = result.amount * (1.0 - data.armor) * _weakness(result.crit)
 	if affix == &"guarded" and state != State.STUN:
 		amount *= 0.45
 	var away := hit.push_direction(global_position)
@@ -632,8 +636,18 @@ func receive_hit(hit: HitInfo) -> void:
 		_frozen.rpc(_state_left)
 	if hit.interrupts and state == State.WINDUP:
 		_interrupted()
-	_add_poise_damage(amount * (1.1 if affix == &"guarded" else 0.5) + hit.stun * 55.0 + (12.0 if result.crit else 0.0))
+	_wear(hit, amount, result.crit)
 	Damage.try_echo(self, hit)
+
+
+## Daño extra mientras está aturdido.
+func _weakness(_crit: bool) -> float:
+	return 1.3 if state == State.STUN else 1.0
+
+
+## Lo que este golpe le quita de guardia.
+func _wear(hit: HitInfo, amount: float, crit: bool) -> void:
+	_add_poise_damage(amount * (1.1 if affix == &"guarded" else 0.5) + hit.stun * 55.0 + (12.0 if crit else 0.0))
 
 
 func _interrupted() -> void:

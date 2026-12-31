@@ -27,17 +27,27 @@ const SETS: Dictionary[StringName, Dictionary] = {
 	&"salt": { "name": "Sal Abisal", "stats": { &"haste": 0.20, &"tide": 0.25 } },
 	&"sand": { "name": "Sol Errante", "stats": { &"crit_damage": 0.20, &"speed": 0.06 } },
 	&"quartz": { "name": "Prisma Eterno", "stats": { &"element": 0.12, &"ult": 0.15 } },
+	&"dawn": { "name": "Alba Solar", "stats": { &"crit": 0.15, &"dawn": 1.0 } },
+	&"veil": { "name": "Caminante del Velo", "stats": { &"speed": 0.15, &"dash": 0.20 } },
 }
-## Consumibles: precio en ámbar y curación (parte de la vida) o carga de Ultimate.
+## Consumibles. price: ámbar en la taberna (0: no se vende, solo se elabora en casa); heal: parte de la vida; ult: carga
+## de Ultimate; shield: escudo, parte de la vida; time: lo que dura; stats: mejora temporal; throw: se lanza apuntando.
 const CONSUMABLES: Dictionary[StringName, Dictionary] = {
-	&"potion": { "name": "Poción de Vida", "icon": &"potion", "price": 25, "heal": 0.40, "ult": 0.0, "text": "Recupera el 40% de la vida." },
-	&"ether": { "name": "Frasco de Éter", "icon": &"ether", "price": 45, "heal": 0.0, "ult": 40.0, "text": "Carga 40 puntos de Ultimate." },
+	&"potion": { "name": "Poción de Vida", "icon": &"potion", "price": 25, "heal": 0.40, "text": "Recupera el 40% de la vida." },
+	&"ether": { "name": "Frasco de Éter", "icon": &"ether", "price": 45, "ult": 40.0, "text": "Carga 40 puntos de Ultimate." },
+	&"bomb": { "name": "Bomba de Esporas", "icon": &"bomb", "price": 40, "throw": { "range": 150.0, "radius": 56.0, "blind": 3.0, "damage": 24.0, "flight": 0.5 }, "text": "Se lanza: ciega 3 s a los enemigos del círculo." },
+	&"tonic": { "name": "Tónico de Escudo", "icon": &"tonic", "price": 45, "shield": 0.25, "time": 6.0, "text": "Escudo de piedra del 25% de la vida durante 6 s." },
+	&"adrenaline": { "name": "Frasco de Adrenalina", "icon": &"adrenaline", "price": 0, "ult": 100.0, "text": "Llena la Ultimate. Se elabora con Cactus Solar." },
+	&"fire": { "name": "Elixir de Fuego", "icon": &"elixir_fire", "price": 0, "time": 20.0, "stats": { &"power": 0.15, &"element": 0.15 }, "text": "+15% de daño y daño elemental durante 20 s." },
 }
 const FOODS: Dictionary[StringName, Dictionary] = {
 	&"stew": { "name": "Estofado de bestia", "icon": &"food_stew", "price": 60, "stats": { &"power": 0.15 } },
 	&"pie": { "name": "Empanada de raíz", "icon": &"food_pie", "price": 60, "stats": { &"health": 0.20 } },
 	&"berry": { "name": "Moras del Velo", "icon": &"food_berry", "price": 60, "stats": { &"speed": 0.08, &"haste": 0.05 } },
 	&"mush": { "name": "Seta de la suerte", "icon": &"food_mush", "price": 90, "stats": { &"luck": 0.35 } },
+	# Con lo de la huerta.
+	&"bread": { "name": "Pan de éter", "icon": &"food_bread", "cost": { &"wheat": 5 }, "stats": { &"health": 0.12, &"regen": 1.0 } },
+	&"skewer": { "name": "Brocheta de brasa", "icon": &"crop_ember", "cost": { &"ember": 3, &"wheat": 2 }, "stats": { &"crit": 0.08, &"crit_damage": 0.12 } },
 	# Con pescado: salen más completos que los de la carta.
 	&"soup": { "name": "Sopa de sal", "icon": &"food_soup", "cost": { &"fish_silver": 4 }, "stats": { &"health": 0.15, &"speed": 0.04 } },
 	&"grill": { "name": "Carpa a la brasa", "icon": &"fish_ember", "cost": { &"fish_ember": 3 }, "stats": { &"power": 0.13, &"crit": 0.04 } },
@@ -75,6 +85,13 @@ static func _build_items() -> Dictionary[StringName, ItemData]:
 		ItemData.make(&"nexus_sand", "Nexo del Sol", S.NEXUS, &"nexus_sand", { &"crit_damage": 0.08, &"ult": 0.04 }, &"sand"),
 		ItemData.make(&"nexus_quartz", "Nexo del Cénit", S.NEXUS, &"nexus_quartz", { &"element": 0.05, &"ult": 0.05 }, &"quartz"),
 		ItemData.make(&"nexus_prism", "Nexo del Velo", S.NEXUS, &"nexus_prism", { &"element": 0.08, &"area": 0.03, &"luck": 0.05 }),
+		ItemData.make(&"chest_dawn", "Coraza del Alba", S.CHEST, &"chest_dawn", { &"health": 0.05, &"crit": 0.02 }, &"dawn").special(&"quartz"),
+		ItemData.make(&"cape_dawn", "Manto del Alba", S.CAPE, &"cape_dawn", { &"speed": 0.02, &"crit_damage": 0.06 }, &"dawn").special(&"quartz"),
+		ItemData.make(&"chest_veil", "Jubón del Caminante", S.CHEST, &"chest_veil", { &"health": 0.05, &"dash": 0.03 }, &"veil").special(&"forge"),
+		ItemData.make(&"cape_veil", "Plumaje del Caminante", S.CAPE, &"cape_veil", { &"speed": 0.03, &"haste": 0.02 }, &"veil").special(&"forge"),
+		ItemData.make(&"nexus_magnet", "Nexo del Imán", S.NEXUS, &"nexus_magnet", { &"luck": 0.04, &"speed": 0.01 }).special(&"rare", { &"magnet": 1.0 }),
+		ItemData.make(&"nexus_phoenix", "Nexo del Fénix", S.NEXUS, &"nexus_phoenix", { &"health": 0.03, &"healing": 0.03 }).special(&"rare", { &"phoenix": 1.0 }),
+		ItemData.make(&"nexus_sage", "Nexo del Erudito", S.NEXUS, &"nexus_sage", { &"ult": 0.04, &"haste": 0.02 }).special(&"rare", { &"wisdom": 0.20 }),
 	]
 	var table: Dictionary[StringName, ItemData] = {}
 	for item in list:

@@ -16,6 +16,10 @@ var _next: int = 0
 var _streams: Dictionary[StringName, AudioStream] = {}
 var _music: AudioStreamPlayer
 var _track: StringName = &""
+## La que suena de verdad (al cambiar, la nueva entra tras el fundido) y por dónde iba cada una.
+var _playing: StringName = &""
+var _spots: Dictionary[StringName, float] = {}
+var _fade: Tween
 var _last_played: Dictionary[StringName, int] = {}
 
 
@@ -67,17 +71,27 @@ func _busy_voices() -> int:
 	return busy
 
 
+## Las de exploración y combate siguen por donde iban; las de jefe y victoria empiezan siempre desde el principio.
+static func resumes(track: StringName) -> bool:
+	return track != &"victory" and not track.begins_with("boss_")
+
+
 func music(track: StringName) -> void:
 	if track == _track:
 		return
+	if _music.playing and _playing == _track:
+		_spots[_track] = _music.get_playback_position()
 	_track = track
 	if WebShell.music(track):
 		WebShell.music_volume(Settings.music * Settings.music)
 		return
+	if _fade != null:
+		_fade.kill()
 	var tween := create_tween()
-	tween.tween_property(_music, ^"volume_db", -60.0, 0.6)
+	_fade = tween
+	tween.tween_property(_music, ^"volume_db", -60.0, 0.35)
 	tween.tween_callback(_start_music)
-	tween.tween_property(_music, ^"volume_db", MUSIC_DB, 1.4)
+	tween.tween_property(_music, ^"volume_db", MUSIC_DB, 0.7)
 
 
 func _start_music() -> void:
@@ -87,4 +101,5 @@ func _start_music() -> void:
 	var stream := load("res://assets/music/%s.ogg" % _track) as AudioStreamOggVorbis
 	stream.loop = true
 	_music.stream = stream
-	_music.play()
+	_playing = _track
+	_music.play(_spots.get(_track, 0.0) if resumes(_track) else 0.0)

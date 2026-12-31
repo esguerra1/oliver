@@ -69,6 +69,7 @@ static func of(context: Node) -> RunDirector:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_sibling.call_deferred(BattleMusic.new(self))
 
 
 ## Todos los peers, al cargar un mapa.
@@ -126,6 +127,10 @@ func is_rift() -> bool:
 	return not mods.is_empty()
 
 
+func in_ritual() -> bool:
+	return _ritual.busy()
+
+
 func has_mod(id: StringName) -> bool:
 	return id in mods
 
@@ -155,6 +160,26 @@ func objective() -> String:
 	if gate_open:
 		return "Sube la escalinata: %s" % biome.lair
 	return "Purifica los 2 monolitos" if purified.is_empty() else "Purifica el último monolito"
+
+
+## A dónde ir ahora, para «Guiar objetivo». Vector2.INF si no hay nada que señalar.
+func next_spot(from: Vector2) -> Vector2:
+	if won:
+		return _exit.global_position if is_instance_valid(_exit) else Vector2.INF
+	if is_instance_valid(boss) and boss.is_alive():
+		return boss.global_position
+	if channeling != &"":
+		return biome.monoliths[channeling].at
+	if _ritual.busy() or _ritual.charge > 0.0:
+		return _ritual.global_position
+	if gate_open:
+		return BOSS_AT + Vector2(0, 60)
+	var best := Vector2.INF
+	for id: StringName in biome.monoliths:
+		var at: Vector2 = biome.monoliths[id].at + Vector2(0, 14)
+		if id not in purified and (best == Vector2.INF or at.distance_squared_to(from) < best.distance_squared_to(from)):
+			best = at
+	return best
 
 
 # ====================================================================================================
@@ -412,10 +437,6 @@ func _sync(state: Dictionary) -> void:
 		node.enabled = channeling == &"" and node.service not in purified and not won
 	if won and _exit == null:
 		_build_exit()
-	if won:
-		Sfx.music(&"victory")
-	elif state.boss != "":
-		Sfx.music(&"boss")
 	echo_changed.emit(echo, echo_level())
 	if echo_level() > before and PlayerController.local(self) != null:
 		Sfx.play(&"growl", 2.0, Vector2.INF, 0.6)
@@ -496,7 +517,7 @@ func _purified_fx(id: StringName, level: int) -> void:
 	var player := PlayerController.local(self)
 	if player != null:
 		SaveManager.profile.track(&"purify")
-		SaveManager.profile.add_xp(90)
+		SaveManager.profile.add_run_xp(90)
 		RunRewards.drop_loot(self, at + Vector2(0, 34), 2, 45, player.level, level)
 		RunRewards.tears(self, at + Vector2(0, 34), 12, level)
 		boon_offered.emit()

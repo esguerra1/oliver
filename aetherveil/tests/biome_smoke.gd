@@ -63,7 +63,9 @@ func _travel() -> void:
 	var found := {}
 	for i in 300:
 		var item := LootManager.roll_item(1, 5, 0, 0.0, run.biome.set)
-		found[item.data().set_id] = found.get(item.data().set_id, 0) + 1
+		# Las piezas que solo caen aquí también son de la zona.
+		var kind: StringName = run.biome.set if item.data().source == biome else item.data().set_id
+		found[kind] = found.get(kind, 0) + 1
 	check(found.get(run.biome.set, 0) > 120, "el botín favorece su conjunto %s" % found)
 	_wipe()
 

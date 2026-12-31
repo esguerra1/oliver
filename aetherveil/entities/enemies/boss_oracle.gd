@@ -87,6 +87,32 @@ func _next_attack(distance: float) -> void:
 					_rest(3.0)
 
 
+## Cargado: tres columnas de luz abren la arena en abanico. Entre ellas no llega.
+func _charged_attack() -> void:
+	_look()
+	var windup := _charge(&"roar", "Prisma Mayor")
+	var aim := clampf(facing.angle(), PI * 0.3, PI * 0.7)
+	for i in 3:
+		_fire(TelegraphParams.Shape.LINE, windup, 42.0, { "length": 420.0, "width": 74.0, "rotation": aim + deg_to_rad(34.0) * (i - 1), "knockback": 220.0,
+				"fx": &"prism_line", "element": &"prismatic", "damage_type": HitInfo.DamageType.ELEMENTAL, "color": DANGER })
+
+
+## Desde el estrado, lejos es el fondo de la arena.
+func far_limit() -> float:
+	return 268.0
+
+
+## Prismas rápidos, uno tras otro, hacia quien se queda al fondo.
+func reach(player: PlayerController) -> void:
+	facing = global_position.direction_to(player.global_position)
+	_begin(&"windup", 0.8)
+	for i in 2:
+		_later(0.45 * i, func() -> void:
+			if is_instance_valid(player):
+				_fire(TelegraphParams.Shape.LINE, 0.8, 20.0, { "length": 400.0, "width": 22.0, "rotation": global_position.direction_to(player.global_position).angle(), "knockback": 130.0,
+						"fx": &"prism_line", "element": &"prismatic", "damage_type": HitInfo.DamageType.ELEMENTAL, "color": DANGER }))
+
+
 ## Se queda quieto y con el ojo entornado: la ventana para pegarle.
 func _rest(seconds: float) -> void:
 	_pause = seconds

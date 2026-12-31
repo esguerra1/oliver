@@ -11,8 +11,8 @@ const BUTTONS: Dictionary[StringName, Array] = {
 	&"attack": [Vector2(434, 222), 27.0, false], &"dash": [Vector2(384, 242), 17.0, false],
 	&"skill_1": [Vector2(378, 201), 17.0, true], &"skill_2": [Vector2(403, 164), 17.0, true],
 	&"race_skill": [Vector2(444, 150), 17.0, true], &"ultimate": [Vector2(462, 183), 15.0, true],
-	&"swap_weapon": [Vector2(346, 252), 13.0, false], &"use_consumable_1": [Vector2(314, 252), 13.0, false],
-	&"use_consumable_2": [Vector2(284, 252), 13.0, false], &"interact": [Vector2(338, 212), 18.0, false],
+	&"swap_weapon": [Vector2(346, 252), 13.0, false], &"use_consumable_1": [Vector2(314, 252), 13.0, true],
+	&"use_consumable_2": [Vector2(284, 252), 13.0, true], &"use_consumable_3": [Vector2(254, 252), 13.0, true], &"use_consumable_4": [Vector2(224, 252), 13.0, true], &"interact": [Vector2(338, 212), 18.0, false],
 }
 const SKILLS: Dictionary[StringName, WeaponData.Slot] = {
 	&"attack": WeaponData.Slot.BASIC, &"skill_1": WeaponData.Slot.SKILL_1, &"skill_2": WeaponData.Slot.SKILL_2,
@@ -97,15 +97,25 @@ func _input(event: InputEvent) -> void:
 			var was: bool = info.cancel
 			info.aimed = info.aimed or (info.drag as Vector2).length() > AIM_FROM
 			info.cancel = info.aimed and ((info.drag as Vector2).length() <= AIM_FROM or drag.position.distance_to(_cancel_spot()) < CANCEL_RADIUS + 6.0)
-			if info.cancel and not was and SKILLS.has(info.action):
+			if info.cancel and not was and aimable(info.action):
 				Settings.buzz(12)
 		get_viewport().set_input_as_handled()
+
+
+## El consumible de ese botón, o &"" si es otro botón.
+static func consumable(id: StringName) -> StringName:
+	return SaveManager.profile.quick[int(String(id).right(1)) - 1] if id.begins_with("use_consumable") else &""
+
+
+## ¿Se apunta arrastrando? Las habilidades y lo que se lanza.
+static func aimable(id: StringName) -> bool:
+	return SKILLS.has(id) or ItemDB.CONSUMABLES.get(consumable(id), {}).has("throw")
 
 
 ## Los botones de la derecha siguen al borde de la pantalla.
 func _place(id: StringName) -> Vector2:
 	var at: Vector2 = BUTTONS[id][0]
-	return at + Vector2(size.x - 480.0, 0) if at.x > 240.0 else at
+	return at + Vector2(size.x - 480.0, 0) if at.x > 200.0 else at
 
 
 func _press(finger: int, at: Vector2) -> void:
@@ -114,7 +124,10 @@ func _press(finger: int, at: Vector2) -> void:
 		return
 	var menu := ui.top.button_at(at)
 	if menu != &"":
-		ui.toggle(menu)
+		if menu == &"guide_path":
+			ui.guide_path()
+		else:
+			ui.toggle(menu)
 		return
 	if ui.steps.tap(at) or ui.tap_guide(at) or ui.relics.tap(at):
 		return
@@ -161,7 +174,7 @@ func _lift(finger: int, cancelled: bool) -> void:
 		Input.action_release(&"revive")
 	if BUTTONS[info.action][2]:
 		if not cancelled and not info.cancel:
-			if info.aimed:
+			if info.aimed and aimable(info.action):
 				_manual = _point(info)
 				_manual_left = 0.3
 			_taps[info.action] = 0.07
@@ -221,7 +234,7 @@ func _aim() -> Vector2:
 	var player := ui.player
 	for finger in _fingers:
 		var info := _fingers[finger]
-		if SKILLS.has(info.action) and info.aimed and not info.cancel:
+		if aimable(info.action) and info.aimed and not info.cancel:
 			_last_way = (info.drag as Vector2).normalized()
 			return player.global_position + _point(info)
 	if _manual_left > 0.0:
@@ -247,9 +260,12 @@ func _aim() -> Vector2:
 ## Del arrastre al suelo, respecto del jugador: en el borde del recorrido se llega al alcance máximo.
 func _point(info: Dictionary) -> Vector2:
 	var drag: Vector2 = info.drag
-	if not SKILLS.has(info.action):
+	if not aimable(info.action):
 		return drag * 3.2
 	var player := ui.player
+	var flask := consumable(info.action)
+	if flask != &"":
+		return drag.normalized() * clampf(drag.length() / AIM_REACH, 0.12, 1.0) * float(ItemDB.CONSUMABLES[flask].throw.range)
 	var skill := player.get_skill(player.current_weapon(), SKILLS[info.action], player.is_focused())
 	return drag.normalized() * clampf(drag.length() / AIM_REACH, 0.12, 1.0) * AimSystem.reach_of(skill)
 
@@ -261,7 +277,7 @@ func _cancel_spot() -> Vector2:
 ## La habilidad que se está apuntando a mano, o null.
 func _aiming() -> Variant:
 	for finger in _fingers:
-		if SKILLS.has(_fingers[finger].action) and _fingers[finger].aimed:
+		if aimable(_fingers[finger].action) and _fingers[finger].aimed:
 			return _fingers[finger]
 	return null
 
@@ -270,12 +286,18 @@ func _show_aim() -> void:
 	if not is_instance_valid(ui.player):
 		return
 	var info: Variant = _aiming()
-	ui.player.show_aim(AimSystem.shape(ui.player, SKILLS[info.action], ui.player.global_position + _point(info)) if info != null else null, info != null and info.cancel)
+	var shape: AimSystem.Shape = null
+	if info != null:
+		var at := ui.player.global_position + _point(info)
+		shape = AimSystem.shape(ui.player, SKILLS[info.action], at) if SKILLS.has(info.action) else AimSystem.throw_shape(ui.player, consumable(info.action), at)
+	ui.player.show_aim(shape, info != null and info.cancel)
 
 
 func _shown(id: StringName) -> bool:
 	if id == &"interact":
 		return is_instance_valid(ui.player.interactable) or ui.player.ally_to_revive() != null
+	if id in [&"use_consumable_3", &"use_consumable_4"]:
+		return SaveManager.profile.consumables.get(consumable(id), 0) > 0
 	return true
 
 
@@ -293,7 +315,7 @@ func _draw() -> void:
 			_draw_button(id, id in held)
 	for finger in _fingers:
 		var info := _fingers[finger]
-		if SKILLS.has(info.action) and info.aimed:
+		if aimable(info.action) and info.aimed:
 			_draw_aim_stick(info)
 
 
@@ -351,9 +373,10 @@ func _draw_button(id: StringName, down: bool) -> void:
 			var wait := player.weapon_cooldown(other)
 			cooling = float(wait.left) / float(wait.total)
 			text = str(ceili(wait.left)) if wait.left > 0.0 else ""
-		&"use_consumable_1", &"use_consumable_2":
-			var kind: StringName = &"potion" if id == &"use_consumable_1" else &"ether"
-			icon = ItemDB.icon(kind, true)
+		&"use_consumable_1", &"use_consumable_2", &"use_consumable_3", &"use_consumable_4":
+			var kind := consumable(id)
+			icon = ItemDB.icon(ItemDB.CONSUMABLES[kind].icon, true)
+			cooling = player.brew_left(kind) / float(ItemDB.CONSUMABLES[kind].get("time", 1.0))
 			var amount: int = SaveManager.profile.consumables.get(kind, 0)
 			text = str(amount)
 			off = amount == 0

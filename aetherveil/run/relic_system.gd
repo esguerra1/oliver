@@ -12,6 +12,12 @@ const GROUP: StringName = &"relic_system"
 const STORM_REACH: float = 120.0
 const STORM_WAIT: float = 0.35
 const FLAME_WAIT: float = 0.35
+## Conjunto Alba Solar: el rayo de luz de los críticos y lo que tarda el siguiente.
+const DAWN_REACH: float = 110.0
+const DAWN_DAMAGE: float = 0.25
+const DAWN_WAIT: float = 0.4
+## Nexo del Fénix: vida con la que se renace.
+const PHOENIX: float = 0.30
 
 # --- Compartido.
 var level: int = 0
@@ -28,6 +34,8 @@ var _seen: int = 0
 
 # --- Servidor.
 var _breath_spent: Dictionary[int, bool] = {}
+var _phoenix_spent: Dictionary[int, bool] = {}
+var _dawn_at: Dictionary[int, int] = {}
 var _storm_at: Dictionary[int, int] = {}
 var _flame_at: Dictionary[int, int] = {}
 var _aegis_left: float = Relics.AEGIS_EVERY
@@ -51,8 +59,10 @@ func reset() -> void:
 	_seen = 0
 	_giant_left = 0.0
 	_breath_spent.clear()
+	_phoenix_spent.clear()
 	_aegis_left = Relics.AEGIS_EVERY
 	SaveManager.profile.relics.clear()
+	SaveManager.profile.brews.clear()
 	SaveManager.profile.changed.emit()
 	changed.emit()
 
@@ -148,26 +158,59 @@ func _process(delta: float) -> void:
 
 ## Tormenta de Eco: un crítico salta a los dos enemigos más cercanos. El rayo no puede ser crítico, así que no se encadena.
 func critical(source: PlayerController, from: Enemy, amount: float) -> void:
+	_storm(source, from, amount)
+	_dawn(source, from, amount)
+
+
+func _storm(source: PlayerController, from: Enemy, amount: float) -> void:
 	var tier := source.relic(&"storm")
 	var now := Time.get_ticks_msec()
 	if tier == 0 or now - _storm_at.get(source.peer_id, -10000) < STORM_WAIT * 1000.0:
 		return
 	_storm_at[source.peer_id] = now
+	for other in _near(from, STORM_REACH, 2):
+		_arc.rpc(from.body_center(), other.body_center())
+		_spark(other, source, from.global_position, amount * Relics.STORM[tier - 1], &"electric")
+
+
+## Alba Solar: un rayito de luz al enemigo más cercano; si está solo, cae sobre él mismo.
+func _dawn(source: PlayerController, from: Enemy, amount: float) -> void:
+	var now := Time.get_ticks_msec()
+	if source.stat(&"dawn") < 1.0 or now - _dawn_at.get(source.peer_id, -10000) < DAWN_WAIT * 1000.0:
+		return
+	_dawn_at[source.peer_id] = now
+	var near := _near(from, DAWN_REACH, 1)
+	var other: Enemy = from if near.is_empty() else near[0]
+	if other.is_alive():
+		_ray.rpc(other.body_center() + Vector2(24, -90) if other == from else from.body_center(), other.body_center())
+		_spark(other, source, from.global_position, amount * DAWN_DAMAGE, &"")
+
+
+## Los enemigos vivos más cercanos a uno, sin contarlo.
+func _near(from: Enemy, reach: float, most: int) -> Array[Enemy]:
 	var near: Array[Enemy] = []
 	for node in get_tree().get_nodes_in_group(&"enemies"):
 		var other := node as Enemy
-		if other != null and other != from and other.is_alive() and not other.buried() and other.global_position.distance_to(from.global_position) < STORM_REACH:
+		if other != null and other != from and other.is_alive() and not other.buried() and other.global_position.distance_to(from.global_position) < reach:
 			near.append(other)
 	near.sort_custom(func(a: Enemy, b: Enemy) -> bool: return a.global_position.distance_squared_to(from.global_position) < b.global_position.distance_squared_to(from.global_position))
-	for other in near.slice(0, 2):
-		_arc.rpc(from.body_center(), other.body_center())
-		var hit := HitInfo.new()
-		hit.damage = amount * Relics.STORM[tier - 1]
-		hit.type = HitInfo.DamageType.ELEMENTAL
-		hit.element = &"electric"
-		hit.origin = from.global_position
-		hit.source_peer = source.peer_id
-		other.receive_hit(hit)
+	return near.slice(0, most)
+
+
+func _spark(other: Enemy, source: PlayerController, origin: Vector2, damage: float, element: StringName) -> void:
+	var hit := HitInfo.new()
+	hit.damage = damage
+	hit.type = HitInfo.DamageType.ELEMENTAL
+	hit.element = element
+	hit.origin = origin
+	hit.source_peer = source.peer_id
+	other.receive_hit(hit)
+
+
+@rpc("authority", "call_local", "unreliable")
+func _ray(from: Vector2, to: Vector2) -> void:
+	StormArc.spawn(self, from, to, true)
+	Sfx.play(&"gem_2", -14.0, to, randf_range(1.6, 1.9))
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -208,9 +251,13 @@ func _flame(at: Vector2) -> void:
 	AttackRelay.of(self).fire(params)
 
 
-## Último Aliento: ¿salva este golpe? Una vez por incursión.
-func second_wind(player: PlayerController) -> bool:
-	if player.relic(&"breath") == 0 or _breath_spent.has(player.peer_id):
-		return false
-	_breath_spent[player.peer_id] = true
-	return true
+## ¿Algo salva este golpe? Último Aliento y el Nexo del Fénix, una vez cada uno por incursión. Devuelve la parte de vida
+## con la que se sigue, o 0.
+func spare(player: PlayerController) -> float:
+	if player.relic(&"breath") > 0 and not _breath_spent.has(player.peer_id):
+		_breath_spent[player.peer_id] = true
+		return Relics.BREATH
+	if player.stat(&"phoenix") >= 1.0 and not _phoenix_spent.has(player.peer_id):
+		_phoenix_spent[player.peer_id] = true
+		return PHOENIX
+	return 0.0

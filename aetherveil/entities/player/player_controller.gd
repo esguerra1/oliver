@@ -29,6 +29,8 @@ enum LifeState { ALIVE, DOWNED, DEAD }
 const CRYSTAL_GRIP: float = 0.16
 const CRYSTAL_SPEED: float = 1.22
 const SERVER_ID: int = 1
+## Entre un consumible y el siguiente.
+const CONSUME_WAIT: float = 1.2
 const MAX_ULTIMATE: float = 100.0
 const ACTIONS: Dictionary[StringName, WeaponData.Slot] = {
 	&"attack": WeaponData.Slot.BASIC,
@@ -140,6 +142,8 @@ var stats: Dictionary = {}
 var trail_color: Color = Color("#73d9ff")
 var pet_id: StringName = &""
 var pet_level: int = 1
+## Corazones de afinidad de la mascota puesta.
+var pet_bond: int = 0
 ## Player Tag; vacío si aún no tiene.
 var tag: String = ""
 ## Cartas de Reliquia de esta incursión -> nivel.
@@ -202,6 +206,12 @@ var _reviving: PlayerController
 # --- Solo en el servidor: quién está reanimando a este jugador.
 var _revivers: Dictionary[int, bool] = {}
 var _shield_left: float = 0.0
+## Segundos en los que el escudo se ve de piedra (Tónico de Escudo).
+var _stone_left: float = 0.0
+## Mejoras de consumible en marcha: id → segundos.
+var _brews: Dictionary[StringName, float] = {}
+## Servidor: última bebida o lanzamiento, para no aceptar ráfagas imposibles.
+var _consumed_at: int = -10000
 var _regen_left: float = 1.0
 var _bubble_left: float = PetDB.BUBBLE_EVERY
 var _worn_look: Dictionary = {}
@@ -290,6 +300,7 @@ func _apply_loadout() -> void:
 	appearance = Appearance.read(loadout.get("appearance"), race.id if race != null else RaceDB.DEFAULT)
 	pet_id = StringName(str(loadout.get("pet", "")))
 	pet_level = clampi(int(loadout.get("pet_level", 1)), 1, PetDB.MAX_LEVEL)
+	pet_bond = clampi(int(loadout.get("pet_bond", 0)), 0, PetDB.HEARTS)
 	# Al cerrar la partida el jugador sale del árbol antes de liberarse: ahí ya no hay red.
 	if is_node_ready() and is_inside_tree():
 		_show_weapon(weapon_index, current_weapon())
@@ -385,6 +396,8 @@ func _tick_timers(delta: float) -> void:
 	_ping_left = maxf(0.0, _ping_left - delta)
 	_dazed_left = maxf(0.0, _dazed_left - delta)
 	_hasten_left = maxf(0.0, _hasten_left - delta)
+	_stone_left = maxf(0.0, _stone_left - delta)
+	_tick_brews(delta)
 	_dash_age += delta
 	for key: Vector2i in _cooldowns:
 		_cooldowns[key] = maxf(0.0, _cooldowns[key] - delta)
@@ -701,10 +714,9 @@ func _handle_combat_input() -> void:
 		_server_request_ultimate.rpc_id(SERVER_ID, weapon_index, aim_point())
 	if Input.is_action_just_pressed(&"ping"):
 		ping_at(aim_point())
-	if Input.is_action_just_pressed(&"use_consumable_1"):
-		use_consumable(&"potion")
-	if Input.is_action_just_pressed(&"use_consumable_2"):
-		use_consumable(&"ether")
+	for i in PlayerProfile.QUICK.size():
+		if Input.is_action_just_pressed(&"use_consumable_%d" % (i + 1)):
+			use_consumable(SaveManager.profile.quick[i])
 
 
 func swap_weapon() -> void:
@@ -930,9 +942,10 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType, enemy: String
 	final -= absorbed
 	health = maxf(0.0, health - final)
 	_show_hurt.rpc(final, absorbed, origin)
-	if health <= 0.0 and RelicSystem.of(self).second_wind(self):
-		health = max_health() * Relics.BREATH
-		_show_second_wind.rpc()
+	var spared := RelicSystem.of(self).spare(self) if health <= 0.0 else 0.0
+	if spared > 0.0:
+		health = max_health() * spared
+		_show_second_wind.rpc(spared != Relics.BREATH)
 	elif health <= 0.0:
 		bleedout_left = bleedout_time
 		revive_progress = 0.0
@@ -941,12 +954,15 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType, enemy: String
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _show_second_wind() -> void:
+func _show_second_wind(phoenix: bool = false) -> void:
 	if multiplayer.get_remote_sender_id() != SERVER_ID:
 		return
 	_iframes_left = maxf(_iframes_left, 1.6)
 	Fx.revive(self)
-	FloatingText.spawn(self, global_position - Vector2(0, 56), "¡Último Aliento!", FloatingText.Style.REACTION, Color("#ffd98a"))
+	FloatingText.spawn(self, global_position - Vector2(0, 56), "¡Fénix!" if phoenix else "¡Último Aliento!", FloatingText.Style.REACTION, Color("#ff9a3d") if phoenix else Color("#ffd98a"))
+	if phoenix:
+		Fx.debris(self, global_position, &"ember", 40, Vector2.ZERO, 1.6)
+		Fx.pulse(self, PulseFx.Kind.RING, global_position, 70.0, Color("#ff9a3d"), 0.6, null, true)
 
 
 # --- Reacciones visibles en todos los peers. Solo las puede ordenar el dueño o el servidor.
@@ -1050,7 +1066,7 @@ func add_shield(amount: float, seconds: float) -> void:
 func _show_shield() -> void:
 	if is_instance_valid(_shield_fx):
 		return
-	_shield_fx = Fx.pulse(self, PulseFx.Kind.SHIELD, global_position, 24.0, Color("#9fd8ff"), 30.0, self)
+	_shield_fx = Fx.pulse(self, PulseFx.Kind.SHIELD, global_position, 24.0, Color("#d8b48a") if _stone_left > 0.0 else Color("#9fd8ff"), 30.0, self)
 	Sfx.play(&"gem", -3.0, global_position, 0.8)
 
 
@@ -1064,35 +1080,108 @@ func use_consumable(id: StringName) -> void:
 	if profile.consumables.get(id, 0) <= 0:
 		notice.emit("No te queda: %s" % info.name)
 		return
-	if (id == &"potion" and health >= max_health()) or (id == &"ether" and ultimate_charge >= MAX_ULTIMATE):
+	if (id == &"potion" and health >= max_health()) or (float(info.get("ult", 0.0)) > 0.0 and ultimate_charge >= MAX_ULTIMATE):
 		notice.emit("Ahora no lo necesitas")
 		return
 	profile.consumables[id] -= 1
+	if info.has("stats"):
+		if id not in profile.brews:
+			profile.brews.append(id)
+		_brews[id] = info.time
 	profile.changed.emit()
-	_consume_left = 1.2
-	_slow_left = 0.5
-	_consume.rpc(id)
+	_consume_left = CONSUME_WAIT
+	if info.has("throw"):
+		_throw.rpc(id, AimSystem.throw_spot(self, id, aim_point()))
+	else:
+		_slow_left = 0.5
+		_consume.rpc(id)
 	consumable_used.emit(id)
+
+
+func _tick_brews(delta: float) -> void:
+	for id: StringName in _brews.keys():
+		_brews[id] -= delta
+		if _brews[id] <= 0.0:
+			_brews.erase(id)
+			SaveManager.profile.brews.erase(id)
+			SaveManager.profile.changed.emit()
+			notice.emit("Se acabó: %s" % ItemDB.CONSUMABLES[id].name)
+
+
+## Segundos que le quedan a una mejora, o 0.
+func brew_left(id: StringName) -> float:
+	return _brews.get(id, 0.0)
+
+
+## Servidor: ¿ha pasado lo mínimo desde el consumible anterior?
+func _may_consume() -> bool:
+	var now := Time.get_ticks_msec()
+	if now - _consumed_at < CONSUME_WAIT * 700.0:
+		return false
+	_consumed_at = now
+	return true
+
+
+## Frasco lanzado en arco: se ve en todos; solo el servidor hiere y ciega al caer.
+@rpc("authority", "call_local", "reliable")
+func _throw(id: StringName, target: Vector2) -> void:
+	if not ItemDB.CONSUMABLES.has(id) or not ItemDB.CONSUMABLES[id].has("throw") or life_state != LifeState.ALIVE:
+		return
+	var info: Dictionary = ItemDB.CONSUMABLES[id].throw
+	var valid: bool = multiplayer.is_server() and target.distance_to(global_position) < info.range + 40.0 and _may_consume()
+	visual.play_action(&"drink")
+	Sfx.play(&"dash", -6.0, global_position, 1.3)
+	ThrownFlask.spawn(self, ItemDB.CONSUMABLES[id].icon, global_position - Vector2(0, 16), target, info.flight, info.radius, func() -> void:
+		if valid and is_inside_tree():
+			_burst(info, target))
+
+
+## Servidor.
+func _burst(info: Dictionary, at: Vector2) -> void:
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy
+		if enemy == null or not enemy.is_alive() or enemy.buried() or enemy.global_position.distance_to(at) > info.radius + enemy.data.radius:
+			continue
+		var hit := HitInfo.new()
+		hit.damage = info.damage * (1.0 + stat(&"power"))
+		hit.origin = at
+		hit.source_peer = peer_id
+		enemy.receive_hit(hit)
+		enemy.blind(info.blind)
 
 
 @rpc("authority", "call_local", "reliable")
 func _consume(id: StringName) -> void:
-	if not ItemDB.CONSUMABLES.has(id):
+	if not ItemDB.CONSUMABLES.has(id) or (multiplayer.is_server() and not _may_consume()):
 		return
+	var info := ItemDB.CONSUMABLES[id]
+	if info.has("shield"):
+		_stone_left = info.time
 	visual.play_action(&"drink")
 	Sfx.play(&"slime", -4.0, global_position, 1.5)
 	get_tree().create_timer(0.32).timeout.connect(func() -> void:
 		if not is_inside_tree() or life_state != LifeState.ALIVE:
 			return
-		if id == &"ether":
+		if info.has("shield"):
+			Fx.debris(self, global_position, &"stone", 14, Vector2.ZERO, 0.7)
+			Fx.pulse(self, PulseFx.Kind.CRACKS, global_position, 26.0, Color("#d8b48a"), 0.5, null, true)
+			Sfx.play(&"stone", -4.0, global_position, 1.2)
+		elif info.has("stats"):
+			Fx.buff(self, Color("#ff9a3d"))
+			Fx.debris(self, global_position, &"ember", 18, Vector2.ZERO, 0.9)
+			Sfx.play(&"fire", -6.0, global_position, 1.3)
+		elif info.has("ult"):
 			Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 36.0, Color("#8d9bff"), 0.5, self)
 			Fx.buff(self, Color("#8d9bff"))
 			Fx.debris(self, global_position, &"ether", 16, Vector2.ZERO, 0.8)
 		else:
 			Fx.debris(self, global_position, &"heal", 10, Vector2.ZERO, 1.0, 20.0)
 		if multiplayer.is_server():
-			heal(float(ItemDB.CONSUMABLES[id].heal) * max_health())
-			ultimate_charge = minf(MAX_ULTIMATE, ultimate_charge + float(ItemDB.CONSUMABLES[id].ult)))
+			if info.has("heal"):
+				heal(float(info.heal) * max_health())
+			if info.has("shield"):
+				add_shield(float(info.shield) * max_health(), info.time)
+			ultimate_charge = minf(MAX_ULTIMATE, ultimate_charge + float(info.get("ult", 0.0))))
 
 
 # --- Interacción y gestos ---------------------------------------------------------------------------
@@ -1214,7 +1303,7 @@ func _server_process(delta: float) -> void:
 				_bubble_left -= 1.0
 				if _bubble_left <= 0.0 and health < max_health():
 					_bubble_left = PetDB.BUBBLE_EVERY
-					heal(PetDB.bubble(pet_level) * max_health())
+					heal(PetDB.bubble(pet_level, pet_bond) * max_health())
 					_pet_bubble.rpc()
 		return
 	if life_state != LifeState.DOWNED:
@@ -1267,6 +1356,14 @@ func server_respawn(at: Vector2, ratio: float = 0.6) -> void:
 	health = max_health() * ratio
 	life_state = LifeState.ALIVE
 	server_teleport(at)
+
+
+## Servidor: quién lo está levantando ahora mismo.
+func helper() -> PlayerController:
+	for id: int in _revivers:
+		if _can_be_revived_by(id):
+			return find(self, id)
+	return null
 
 
 func _can_be_revived_by(id: int) -> bool:
@@ -1417,6 +1514,7 @@ func _show_eyes() -> void:
 
 func _show_pet() -> void:
 	if is_instance_valid(_pet) and _pet.id == pet_id:
+		_pet.bond = pet_bond
 		if _pet.level != pet_level:
 			_pet.grow(pet_level)
 			_pet.hop()
@@ -1425,3 +1523,4 @@ func _show_pet() -> void:
 		_pet.queue_free()
 	if pet_id != &"" and PetDB.ALL.has(pet_id):
 		_pet = Pet.create(self, pet_id, pet_level)
+		_pet.bond = pet_bond

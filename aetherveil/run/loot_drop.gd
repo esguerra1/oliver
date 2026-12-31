@@ -4,6 +4,8 @@ extends Node2D
 
 const FONT: FontFile = preload("res://assets/fonts/tiny5.ttf")
 const GRAVITY: float = 480.0
+const REACH: float = 44.0
+const COIN_REACH: float = 130.0
 
 var drop: Dictionary
 
@@ -49,8 +51,11 @@ func _ready() -> void:
 		&"item":
 			_icon = ItemDB.icon((drop.item as ItemInstance).data().icon, true)
 			_color = (drop.item as ItemInstance).color()
+		&"material":
+			_icon = ItemDB.icon(EconomyManager.info(drop.id).icon, true)
+			_color = EconomyManager.info(drop.id).color
 		_:
-			_icon = ItemDB.icon(drop.kind, true)
+			_icon = ItemDB.icon(ItemDB.CONSUMABLES[drop.kind].icon, true)
 			_color = Color("#ff8fa0")
 
 
@@ -59,7 +64,7 @@ func _physics_process(delta: float) -> void:
 	_full_notice -= delta
 	var player := PlayerController.local(self)
 	var near := player != null and player.life_state == PlayerController.LifeState.ALIVE and _age > 0.55 \
-			and player.global_position.distance_to(global_position) < (INF if drop.kind == &"orb" else 130.0 if _age > 1.2 and drop.kind in [&"amber", &"tears"] else 44.0)
+			and player.global_position.distance_to(global_position) < (INF if drop.kind == &"orb" else (1.0 + player.stat(&"magnet")) * (COIN_REACH if _age > 1.2 and drop.kind in [&"amber", &"tears"] else REACH))
 	var pet: Pet = _carrier(player) if not near and _age > 0.55 else null
 	if pet != null:
 		_pull = minf(_pull + delta * 700.0, 360.0)
@@ -104,7 +109,7 @@ func _carrier(player: PlayerController) -> Pet:
 	if player == null or player.life_state != PlayerController.LifeState.ALIVE or drop.kind in [&"item", &"rune"]:
 		return null
 	var pet := Pet.mine(self, &"pet_spore")
-	return pet if pet != null and pet.global_position.distance_to(global_position) < PetDB.reach(pet.level) else null
+	return pet if pet != null and pet.global_position.distance_to(global_position) < PetDB.reach(pet.level, pet.bond) else null
 
 
 func _collect(player: PlayerController) -> void:
@@ -137,9 +142,12 @@ func _collect(player: PlayerController) -> void:
 			if item.rarity >= ItemDB.Rarity.EPIC:
 				Fx.buff(player, item.color())
 				Sfx.play(&"gem_2", 0.0, Vector2.INF, 0.8)
+		&"material":
+			profile.add_material(drop.id, drop.amount)
+			FloatingText.spawn(player, player.global_position - Vector2(0, 56), "+%d %s" % [drop.amount, EconomyManager.info(drop.id).name], FloatingText.Style.INFO, _color)
+			Sfx.play(&"pick", -4.0, Vector2.INF, 1.2)
 		_:
-			profile.consumables[drop.kind] = profile.consumables.get(drop.kind, 0) + 1
-			profile.changed.emit()
+			profile.add_consumable(drop.kind)
 			Sfx.play(&"pick", -4.0)
 	var field := DebrisField.of(self)
 	if field != null:

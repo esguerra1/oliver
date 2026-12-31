@@ -20,6 +20,8 @@ func _ready() -> void:
 	await wait(0.6)
 	me = PlayerController.local(self)
 	profile = SaveManager.profile
+	for id in Guides.ALL:
+		profile.seen_guides[id] = true
 	await _forge()
 	await _tavern()
 	await _bazaar()
@@ -68,7 +70,7 @@ func _forge() -> void:
 	for i in 5:
 		await press("Templar")
 	check(arm.upgrade == 5 and not await press("Templar"), "templar llega a +5 y ahí para")
-	check(arm.strength() > before * 1.7 and profile.currencies[EconomyManager.TEARS] == 5000 - 20, "con más fuerza y pagando ámbar y lágrimas")
+	check(arm.strength() > before * 1.7 and profile.currencies[EconomyManager.TEARS] == 5000 and profile.currencies[EconomyManager.AMBER] < 5000, "con más fuerza y pagando solo ámbar")
 	await press("Runas")
 	profile.runes[&"ember"] = 9
 	for i in 3:
@@ -91,10 +93,11 @@ func _forge() -> void:
 	profile.add_item(ItemInstance.create(&"axe", ItemDB.Rarity.MYTHIC, 2))
 	await wait(0.1)
 	var amber: int = profile.currencies[EconomyManager.AMBER]
-	await press("+ Comunes")
-	check(window._scrap.size() == 4, "marca solo las comunes")
-	await press("Reciclar 4")
-	check(profile.bag.size() == 2 and profile.currencies[EconomyManager.AMBER] > amber, "reciclar da ámbar")
+	var bag := profile.bag.size()
+	check(Salvage.commons(profile).size() == 4, "cuenta solo las comunes")
+	profile.sort_bag(false)
+	Salvage.recycle(profile, Salvage.commons(profile))
+	check(profile.bag.size() == bag - 4 and profile.currencies[EconomyManager.AMBER] > amber, "reciclar da ámbar")
 	main.ui.close()
 
 
@@ -154,7 +157,8 @@ func _pets() -> void:
 	profile.eggs.clear()
 	profile.eggs[&"pet_spore"] = 1
 	await open(&"inventory")
-	await press("Mascotas")
+	InventoryWindow.page = InventoryWindow.Page.PETS
+	await open(&"inventory")
 	await press("Abrir")
 	await wait(0.2)
 	check(profile.pet == &"pet_spore" and is_instance_valid(me._pet), "el huevo se abre y la mascota sale")
@@ -219,7 +223,7 @@ func _island() -> void:
 	check(await press("Todos") and home.beds.filter(func(bed: Dictionary) -> bool: return not bed.is_empty()).size() == 4, "planta los 4 bancales")
 	check(home.harvest(0).is_empty(), "lo verde no se cosecha")
 	home.beds[0].planted -= 301
-	check(home.harvest(0) == { "crop": &"wheat", "amount": 3 }, "pasados 5 minutos da 3 de trigo")
+	check(home.harvest(0) == { "crop": &"wheat", "amount": 3, "golden": false }, "pasados 5 minutos da 3 de trigo")
 	home.beds[1].planted += 999999
 	check(home.left(1) == 300, "un reloj adelantado no bloquea el bancal")
 	var piece := ItemInstance.create(&"nexus_prism", ItemDB.Rarity.RARE, 3)

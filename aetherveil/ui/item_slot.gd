@@ -56,7 +56,7 @@ func _hover(inside: bool) -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var press := event as InputEventMouseButton
-	if press != null and press.pressed:
+	if press != null and press.pressed and press.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		accept_event()
 		# En táctil no hay «pasar por encima»: el primer toque enseña los detalles y el segundo actúa.
 		if TouchControls.active and not direct and _tapped != get_instance_id():

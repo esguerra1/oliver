@@ -46,7 +46,7 @@ func present(boss: Boss) -> void:
 	_camera.held = true
 	var tween := create_tween()
 	tween.tween_property(_camera, ^"global_position", boss.global_position - Vector2(0, 46), PAN_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	Sfx.music(&"boss")
+	Sfx.music(StringName("boss_%s" % ui.arena.run.biome_id))
 	Sfx.play(&"alert", 2.0)
 	await get_tree().create_timer(Boss.REVEAL_AT + 0.35).timeout
 	if id != _run_id or not playing:

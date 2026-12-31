@@ -10,6 +10,7 @@ const HEAVY_WINDUP: float = 0.75
 
 var id: StringName
 var level: int = 1
+var bond: int = 0
 var owner_player: PlayerController
 
 var _velocity: Vector2 = Vector2.ZERO

@@ -46,6 +46,7 @@ func strength() -> float:
 func stats() -> Dictionary:
 	var total := {}
 	Stats.add(total, data().stats, strength())
+	Stats.add(total, data().traits)
 	if curse != &"":
 		Stats.add(total, { curse: -0.06 })
 	for rune in runes:
@@ -64,12 +65,7 @@ func sell_price() -> int:
 
 
 func upgrade_cost() -> int:
-	return int(20.0 * ItemDB.RARITY_POWER[rarity] * pow(1.9, upgrade))
-
-
-## Desde +2 la forja pide también lágrimas.
-func upgrade_tears() -> int:
-	return upgrade * 2
+	return int(EconomyManager.UPGRADE_AMBER * ItemDB.RARITY_POWER[rarity] * pow(EconomyManager.UPGRADE_GROWTH, upgrade))
 
 
 func to_dict() -> Dictionary:

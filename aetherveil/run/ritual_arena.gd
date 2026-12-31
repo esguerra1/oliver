@@ -354,7 +354,7 @@ func _on_survived(fresh: bool) -> void:
 	CameraShake.shake(self, 0.4, global_position, 500.0)
 	Sfx.play(&"fanfare", 0.0)
 	SaveManager.profile.track(&"ritual")
-	SaveManager.profile.add_xp(XP)
+	SaveManager.profile.add_run_xp(XP)
 
 
 ## Cada cual sujeta a su propio jugador: los de dentro no salen, los de fuera no entran.

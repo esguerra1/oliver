@@ -12,6 +12,10 @@ signal story_ready(step: Dictionary)
 const MAX_LEVEL: int = 30
 const BAG_SIZE: int = 30
 const NAME_LENGTH: int = 14
+const CONSUMABLES_MAX: int = 99
+const QUICK: Array[StringName] = [&"potion", &"ether", &"bomb", &"tonic"]
+## Dormir en casa: experiencia de más en la incursión siguiente.
+const RESTED_XP: float = 0.10
 ## Huecos de equipo: dos armas, coraza, capa y nexo.
 const GEAR: Array[StringName] = [&"weapon_1", &"weapon_2", &"chest", &"cape", &"nexus"]
 const SLOT_OF: Dictionary[StringName, ItemData.Slot] = {
@@ -39,6 +43,8 @@ var rifts_won: int = 0
 ## Historia: capítulo en curso y su avance (véase Story).
 var chapter: int = 0
 var chapter_count: int = 0
+## Atajos de consumibles del combate, en orden (véase QUICK).
+var quick: Array[StringName] = QUICK.duplicate()
 var consumables: Dictionary[StringName, int] = { &"potion": 3, &"ether": 1 }
 var currencies: Dictionary[StringName, int] = { &"ambar_savia": 60, &"lagrimas_eter": 0, &"fragmentos_cromaticos": 0 }
 ## clave de contrato -> progreso; -1 cuando ya se cobró.
@@ -46,6 +52,11 @@ var contracts: Dictionary = {}
 var food: StringName = &""
 ## La comida dura una incursión: se marca al entrar y se acaba al volver al hub. La marca no se guarda, así un corte no la gasta.
 var food_used: bool = false
+## Bien Descansado: dura una incursión, igual que la comida.
+var rested: bool = false
+var rest_used: bool = false
+## Calendario de regalos (DailyRewards): casillas cobradas de esta vuelta y fecha del último cobro.
+var daily: Dictionary = { "day": 0, "last": 0 }
 ## Aspecto elegido para cada raza (véase Appearance). El de la actual lo da appearance().
 var appearances: Dictionary[StringName, Dictionary] = {}
 ## Apariencia puesta: tipo -> id de Cosmetics.
@@ -54,6 +65,9 @@ var cosmetics: Array[StringName] = [&"aether"]
 var pet: StringName = &""
 ## Mascotas nacidas -> golosinas comidas.
 var pets: Dictionary[StringName, int] = {}
+## Afinidad de cada mascota y el último día que se la acarició.
+var bonds: Dictionary[StringName, int] = {}
+var caressed: Dictionary[StringName, int] = {}
 ## Huevos sin abrir, por la mascota que llevan dentro.
 var eggs: Dictionary[StringName, int] = {}
 var treats: int = 0
@@ -70,6 +84,8 @@ var best_time: float = 0.0
 var boons: Array[StringName] = []
 ## Cartas de Reliquia de la incursión -> nivel; tampoco se guardan.
 var relics: Dictionary[StringName, int] = {}
+## Mejoras de un consumible, por su id, mientras duran; tampoco se guardan.
+var brews: Array[StringName] = []
 ## Lo que cambia una Grieta en el propio jugador; tampoco se guarda.
 var trial: Dictionary = {}
 
@@ -111,6 +127,15 @@ func add_xp(amount: int) -> void:
 	xp_changed.emit(xp, xp_needed(level))
 
 
+## Experiencia ganada en una incursión: suma el Nexo del Erudito y el descanso.
+func add_run_xp(amount: int) -> void:
+	add_xp(roundi(amount * run_xp_bonus()))
+
+
+func run_xp_bonus() -> float:
+	return 1.0 + float(Stats.sanitized(total_stats()).get(&"wisdom", 0.0)) + (RESTED_XP if rested else 0.0)
+
+
 func talent_points() -> int:
 	var used := 0
 	for id: StringName in talents:
@@ -144,6 +169,17 @@ func add_item(item: ItemInstance) -> bool:
 	bag.append(item)
 	changed.emit()
 	return true
+
+
+## Ordena la bolsa: por rareza (y luego nivel) o por nivel (y luego rareza).
+func sort_bag(by_level: bool) -> void:
+	bag.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool:
+		var left := [a.item_level, a.rarity] if by_level else [a.rarity, a.item_level]
+		var right := [b.item_level, b.rarity] if by_level else [b.rarity, b.item_level]
+		if left != right:
+			return left[0] > right[0] or (left[0] == right[0] and left[1] > right[1])
+		return a.data().slot < b.data().slot or (a.data().slot == b.data().slot and a.upgrade > b.upgrade))
+	changed.emit()
 
 
 func remove_item(item: ItemInstance) -> void:
@@ -194,6 +230,21 @@ func set_counts() -> Dictionary[StringName, int]:
 	return counts
 
 
+func add_consumable(id: StringName, amount: int = 1) -> void:
+	consumables[id] = mini(CONSUMABLES_MAX, consumables.get(id, 0) + amount)
+	changed.emit()
+
+
+## Pone un consumible en un atajo; si ya estaba en otro, se cambian el sitio.
+func set_quick(slot: int, id: StringName) -> void:
+	if slot < 0 or slot >= quick.size() or not ItemDB.CONSUMABLES.has(id):
+		return
+	if id in quick:
+		quick[quick.find(id)] = quick[slot]
+	quick[slot] = id
+	changed.emit()
+
+
 func add_rune(id: StringName) -> void:
 	runes[id] = runes.get(id, 0) + 1
 	changed.emit()
@@ -234,7 +285,9 @@ func total_stats() -> Dictionary:
 	if food != &"":
 		Stats.add(total, ItemDB.FOODS[food].stats)
 	if pet == &"pet_ember":
-		Stats.add(total, { &"crit": PetDB.crit(pet_level(pet)) })
+		Stats.add(total, { &"crit": PetDB.crit(pet_level(pet), hearts(pet)) })
+	for id in brews:
+		Stats.add(total, ItemDB.CONSUMABLES[id].stats)
 	for id in boons:
 		Stats.add(total, Boons.ALL[id].stats)
 	Stats.add(total, Relics.stats(relics))
@@ -250,7 +303,7 @@ func loadout() -> Dictionary:
 		"name": player_name, "tag": str(social.tag), "level": level, "stats": Stats.sanitized(stats), "runes": rune_effects,
 		"weapons": [String(gear[&"weapon_1"].data().weapon_id), String(gear[&"weapon_2"].data().weapon_id)],
 		"temper": [gear[&"weapon_1"].upgrade, gear[&"weapon_2"].upgrade],
-		"appearance": appearance(), "relics": counts(relics), "look": plain(look), "pet": String(pet), "pet_level": pet_level(pet),
+		"appearance": appearance(), "relics": counts(relics), "look": plain(look), "pet": String(pet), "pet_level": pet_level(pet), "pet_bond": hearts(pet),
 		"nexus": gear[&"nexus"].rarity if gear[&"nexus"] != null else -1,
 	}
 
@@ -289,6 +342,24 @@ func pet_level(id: StringName) -> int:
 	return PetDB.level_for(pets.get(id, 0))
 
 
+func hearts(id: StringName) -> int:
+	return PetDB.hearts(bonds.get(id, 0))
+
+
+## Una caricia al día por mascota suma afinidad; devuelve si hoy contaba.
+func caress(id: StringName) -> bool:
+	if not pets.has(id) or caressed.get(id, 0) == Contracts.today():
+		return false
+	caressed[id] = Contracts.today()
+	_grow_fond(id, PetDB.CARESS_POINTS)
+	changed.emit()
+	return true
+
+
+func _grow_fond(id: StringName, points: int) -> void:
+	bonds[id] = mini(PetDB.HEART_POINTS * PetDB.HEARTS, bonds.get(id, 0) + points)
+
+
 func add_egg(id: StringName) -> void:
 	eggs[id] = eggs.get(id, 0) + 1
 	changed.emit()
@@ -315,10 +386,11 @@ func call_pet(id: StringName) -> void:
 
 
 func feed_pet(id: StringName) -> bool:
-	if treats <= 0 or not pets.has(id) or pet_level(id) >= PetDB.MAX_LEVEL:
+	if treats <= 0 or not pets.has(id) or (pet_level(id) >= PetDB.MAX_LEVEL and hearts(id) >= PetDB.HEARTS):
 		return false
 	treats -= 1
 	pets[id] += 1
+	_grow_fond(id, PetDB.FEED_POINTS)
 	changed.emit()
 	return true
 
@@ -382,6 +454,7 @@ func to_dict() -> Dictionary:
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
 		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "tutorialCompleted": tutorial_done, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
+		"quick": quick.map(func(id: StringName) -> String: return String(id)), "rested": rested, "daily": daily, "bonds": bonds, "caressed": caressed,
 		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "chapter": chapter, "chapter_count": chapter_count,
 	}
 
@@ -450,6 +523,18 @@ func load_dict(raw: Dictionary) -> void:
 	_load_counts(_dictionary(raw, "pets"), pets, PetDB.ALL.keys())
 	_load_counts(_dictionary(raw, "eggs"), eggs, PetDB.ALL.keys())
 	treats = maxi(0, int(raw.get("treats", 0)))
+	bonds.clear()
+	caressed.clear()
+	_load_counts(_dictionary(raw, "bonds"), bonds, pets.keys())
+	_load_counts(_dictionary(raw, "caressed"), caressed, pets.keys())
+	for id in bonds:
+		bonds[id] = mini(bonds[id], PetDB.HEART_POINTS * PetDB.HEARTS)
+	quick = QUICK.duplicate()
+	var stored_quick: Array = raw.get("quick") if raw.get("quick") is Array else []
+	for i in mini(stored_quick.size(), quick.size()):
+		set_quick(i, StringName(str(stored_quick[i])))
+	rested = bool(raw.get("rested", false))
+	daily = { "day": clampi(int(_dictionary(raw, "daily").get("day", 0)), 0, DailyRewards.DAYS - 1), "last": maxi(0, int(_dictionary(raw, "daily").get("last", 0))) }
 	social = SocialBook.restore(raw.get("social"))
 	if old:
 		# Antes las mascotas eran un cosmético más.

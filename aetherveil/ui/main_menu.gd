@@ -20,6 +20,7 @@ var _time: float = 0.0
 var _social: Button
 var _account: Button
 var _window: GameWindow
+var _backdrop: Backdrop
 var _motes: Array[Vector3] = []
 
 
@@ -181,23 +182,48 @@ func welcome() -> void:
 		_first_look()
 
 
+## Una sala falló: se explica y se ofrece reintentar, seguir en solitario o volver a pasar el enlace.
+func show_trouble(kind: StringName, reason: String, address: String) -> void:
+	RoomTrouble.kind = kind
+	RoomTrouble.reason = reason
+	RoomTrouble.address = address
+	open_window(&"trouble")
+	var window := _window as RoomTrouble
+	window.retry.connect(func(where: String) -> void:
+		_address.text = where
+		show_status("Buscando la sala %s…" % where if NetworkManager.uses_rooms() else "Conectando…")
+		join_pressed.emit(where))
+	window.go_home.connect(func() -> void:
+		_store()
+		host_pressed.emit())
+
+
 ## Desde el menú solo se abren las ventanas sociales.
 func open_window(id: StringName) -> void:
 	if is_instance_valid(_window):
 		_window.queue_free()
-	if id not in [&"social", &"chat", &"inspect", &"account", &"creator"]:
+	if is_instance_valid(_backdrop):
+		_backdrop.queue_free()
+	if id not in [&"social", &"chat", &"inspect", &"account", &"creator", &"trouble"]:
 		return
 	_window = GameUi.SERVICES[id][0].new(GameUi.SERVICES[id][1])
 	_window.profile = SaveManager.profile
 	_window.close_requested.connect(_close.bind(id))
 	_window.service_wanted.connect(open_window)
 	_window.top_level = true
+	_backdrop = Backdrop.create(func() -> void:
+		if is_instance_valid(_window) and _window.closes_outside():
+			_close(id))
+	_backdrop.top_level = true
+	add_child(_backdrop)
 	add_child(_window)
 
 
 func _close(id: StringName) -> void:
 	_window.on_close()
 	_window.queue_free()
+	if is_instance_valid(_backdrop):
+		_backdrop.queue_free()
 	if id == &"creator":
 		_show_profile()
 		SaveManager.save_soon()

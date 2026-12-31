@@ -2,7 +2,7 @@ class_name BossDevourer
 extends Boss
 ## Shar-Khet, Devorador de Dunas: un gusano gigante. Bajo tierra no recibe golpes; el montículo dice dónde saldrá.
 ##   1 (100–70%): mordisco, escupitajo de arena y zambullida que te persigue.
-##   2 (70–35%):  remolino que arrastra hacia sus fauces antes de cerrarlas: hay que correr en contra y esquivar.
+##   2 (70–35%):  mordisco y escupitajo encadenados. Su Ataque Cargado es un remolino: hay que correr en contra o romperlo.
 ##   3 (<35%):    furia: tormenta de arena, tres salidas seguidas y crías.
 
 const SAND := Color("#ff3a52")
@@ -35,9 +35,11 @@ func _next_attack(distance: float) -> void:
 				0: _dive(1)
 		2:
 			match _step % 4:
-				1: _whirl()
-				2: _spit(7)
-				3: _bite()
+				1: _spit(7)
+				2:
+					_bite()
+					_later(1.0, func() -> void: _spit_shots(5))
+				3: _bite() if distance < 125.0 else _spit(7)
 				0: _dive(2)
 		3:
 			match _step % 3:
@@ -45,7 +47,16 @@ func _next_attack(distance: float) -> void:
 				2:
 					_bite()
 					_later(1.0, func() -> void: _spit_shots(6))
-				0: _whirl()
+				0:
+					_spit(7)
+					_later(1.3, func() -> void:
+						if target != null:
+							_bite())
+
+
+## Quien se aleja lo tendrá debajo.
+func reach(_player: PlayerController) -> void:
+	_dive(1)
 
 
 func _bite() -> void:
@@ -70,11 +81,11 @@ func _spit_shots(amount: int) -> void:
 		AttackRelay.of(self).bolt(body_center() - Vector2(0, 36), at, windup * _tempo(), SAND, 110.0, &"sand")
 
 
-## Arrastra a todos hacia él y cierra las fauces.
-func _whirl() -> void:
-	_begin(&"roar", 2.6)
-	_pull.rpc(2.5 * _tempo())
-	_fire(TelegraphParams.Shape.CIRCLE, 2.6, 38.0, { "radius": 84.0, "knockback": 320.0, "fx": &"sand_burst", "color": Color("#ff4d3d") })
+## Cargado: arrastra a todos hacia él y cierra las fauces.
+func _charged_attack() -> void:
+	var windup := _charge(&"roar", "Fauces del Remolino")
+	_pull.rpc(_state_left - 0.1)
+	_fire(TelegraphParams.Shape.CIRCLE, windup, 40.0, { "radius": 84.0, "knockback": 320.0, "fx": &"sand_burst", "color": Color("#ff4d3d") })
 
 
 @rpc("authority", "call_local", "reliable")

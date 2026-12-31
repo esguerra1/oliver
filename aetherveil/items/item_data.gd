@@ -11,6 +11,11 @@ enum Slot { WEAPON, CHEST, CAPE, NEXUS }
 ## Bonificaciones en rareza Común y sin mejorar.
 @export var stats: Dictionary = {}
 @export var set_id: StringName
+## Efectos propios que no crecen con la rareza ni con las mejoras.
+@export var traits: Dictionary = {}
+## De dónde sale: vacío, de cualquier parte; un bioma, solo de su botín; "forge", solo de la forja; "rare", de la
+## forja o del botín Épico o mejor.
+@export var source: StringName
 ## Solo armas.
 @export var weapon_id: StringName
 
@@ -24,3 +29,10 @@ static func make(p_id: StringName, p_name: String, p_slot: Slot, p_icon: StringN
 	item.stats = p_stats
 	item.set_id = p_set
 	return item
+
+
+## Para encadenar tras make() en los objetos especiales.
+func special(p_source: StringName, p_traits: Dictionary = {}) -> ItemData:
+	source = p_source
+	traits = p_traits
+	return self

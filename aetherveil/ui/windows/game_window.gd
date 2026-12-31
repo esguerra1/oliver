@@ -13,6 +13,7 @@ var title: String = ""
 ## Con qué servicio se abrió (GameUi.SERVICES).
 var service: StringName = &""
 var _details: VBoxContainer
+var _width: float = 100.0
 
 
 func _init(p_title: String = "") -> void:
@@ -23,7 +24,7 @@ func _ready() -> void:
 	theme = UiKit.theme()
 	var column := VBoxContainer.new()
 	add_child(column)
-	var close := UiKit.button("X", func() -> void: close_requested.emit())
+	var close := UiKit.close_button(func() -> void: close_requested.emit())
 	column.add_child(UiKit.row([UiKit.label(title, UiKit.GOLD, true), UiKit.space(), close]))
 	content = VBoxContainer.new()
 	column.add_child(content)
@@ -51,6 +52,11 @@ func build() -> void:
 ## Se repite cada vez que cambia el perfil.
 func refresh() -> void:
 	pass
+
+
+## Si tocar fuera la cierra. Las que tienen algo a medias con otra persona dicen que no.
+func closes_outside() -> bool:
+	return true
 
 
 func on_open() -> void:
@@ -97,18 +103,44 @@ func details_panel(width: float, height: float) -> Control:
 	frame.custom_minimum_size = Vector2(width, height)
 	_details = VBoxContainer.new()
 	_details.add_theme_constant_override(&"separation", 1)
-	frame.add_child(_details)
-	_details.add_child(UiKit.paragraph("Toca un objeto para ver los detalles; tócalo otra vez para usarlo." if TouchControls.active else "Pasa el ratón por encima para ver los detalles.", width - 10, Color("#6f668a")))
+	_width = width - 14.0
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.add_child(_details)
+	frame.add_child(scroll)
+	_details.add_child(UiKit.paragraph("Toca un objeto para ver los detalles; tócalo otra vez para usarlo." if TouchControls.active else "Pasa el ratón por encima para ver los detalles.", _width, Color("#6f668a")))
 	return frame
+
+
+## Enseña qué se gana y qué se pierde al cambiar lo puesto por esta pieza.
+func compare_item(item: ItemInstance) -> void:
+	if item in profile.gear.values():
+		describe_item(item)
+		return
+	_describe_head(item)
+	var slot := Outfit.slot_for(item)
+	var changes := Outfit.difference(profile, item, slot)
+	_details.add_child(UiKit.label("Si te lo pones:" if profile.gear[slot] != null else "Hueco libre:", UiKit.DIM))
+	if changes.is_empty():
+		_details.add_child(UiKit.label("Igual que lo puesto", UiKit.TEXT))
+	for sign: float in [1.0, -1.0]:
+		for key: StringName in changes:
+			if signf(changes[key]) == sign and Stats.INFO.has(key):
+				_details.add_child(UiKit.change(key, changes[key], _width))
+	_describe_rest(item)
+
+
+func _describe_head(item: ItemInstance) -> void:
+	UiKit.clear(_details)
+	_details.add_child(UiKit.paragraph(item.title(), _width, item.color()))
+	_details.add_child(UiKit.label("%s · nivel %d" % [ItemDB.RARITY_NAMES[item.rarity], item.item_level], UiKit.DIM))
 
 
 func describe_item(item: ItemInstance, against: ItemInstance = null) -> void:
 	UiKit.clear(_details)
 	if item == null:
 		return
-	var width := _details.get_parent_control().custom_minimum_size.x - 10
-	_details.add_child(UiKit.paragraph(item.title(), width, item.color()))
-	_details.add_child(UiKit.label("%s · nivel %d" % [ItemDB.RARITY_NAMES[item.rarity], item.item_level], UiKit.DIM))
+	_describe_head(item)
 	var stats := item.stats()
 	var other := against.stats() if against != null and against != item else {}
 	for key: StringName in stats:
@@ -118,7 +150,12 @@ func describe_item(item: ItemInstance, against: ItemInstance = null) -> void:
 		var color := Color("#ff8a8a") if float(stats[key]) < 0.0 else UiKit.TEXT
 		if against != null and against != item:
 			color = Color("#8df0a0") if better > 0.0005 else Color("#ff9a8a") if better < -0.0005 else UiKit.TEXT
-		_details.add_child(UiKit.label(Stats.describe(key, stats[key]), color))
+		_details.add_child(UiKit.paragraph(Stats.describe(key, stats[key]), _width, color))
+	_describe_rest(item)
+
+
+func _describe_rest(item: ItemInstance) -> void:
+	var width := _width
 	for rune in item.runes:
 		_details.add_child(UiKit.label("Hueco vacío" if rune == &"" else ItemDB.RUNES[rune].display_name, Color("#6f668a") if rune == &"" else ItemDB.RUNES[rune].color))
 	if item.data().slot == ItemData.Slot.WEAPON:
@@ -133,12 +170,11 @@ func describe_item(item: ItemInstance, against: ItemInstance = null) -> void:
 
 func describe_text(heading: String, text: String, color: Color = UiKit.GOLD) -> void:
 	UiKit.clear(_details)
-	var width := _details.get_parent_control().custom_minimum_size.x - 10
-	_details.add_child(UiKit.paragraph(heading, width, color))
-	_details.add_child(UiKit.paragraph(text, width))
+	_details.add_child(UiKit.paragraph(heading, _width, color))
+	_details.add_child(UiKit.paragraph(text, _width))
 
 
-## Bolsa como rejilla reutilizable (inventario, forja, comercio).
+## Bolsa como rejilla reutilizable (comercio).
 func fill_bag(grid: GridContainer, on_click: Callable, chosen: Array = []) -> void:
 	UiKit.clear(grid)
 	for i in PlayerProfile.BAG_SIZE:
@@ -149,15 +185,6 @@ func fill_bag(grid: GridContainer, on_click: Callable, chosen: Array = []) -> vo
 		if item != null:
 			slot.hovered.connect(func(inside: bool) -> void:
 				if inside:
-					describe_item(item, worn_like(item)))
+					compare_item(item))
 			slot.clicked.connect(func(button: int) -> void: on_click.call(item, button))
 		grid.add_child(slot)
-
-
-func worn_like(item: ItemInstance) -> ItemInstance:
-	for gear_slot in PlayerProfile.GEAR:
-		if PlayerProfile.SLOT_OF[gear_slot] == item.data().slot:
-			var worn: ItemInstance = profile.gear[gear_slot]
-			if worn != null and (item.data().slot != ItemData.Slot.WEAPON or worn.base_id == item.base_id):
-				return worn
-	return null

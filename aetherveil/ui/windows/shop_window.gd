@@ -33,6 +33,8 @@ func refresh() -> void:
 	goods.add_child(UiKit.label("Consumibles", UiKit.GOLD))
 	for id: StringName in ItemDB.CONSUMABLES:
 		var info: Dictionary = ItemDB.CONSUMABLES[id]
+		if int(info.price) <= 0:
+			continue
 		var cost := { EconomyManager.AMBER: int(info.price) }
 		var slot := ItemSlot.create().show_icon(info.icon, profile.consumables.get(id, 0))
 		slot.hovered.connect(func(inside: bool) -> void:
@@ -40,8 +42,7 @@ func refresh() -> void:
 				describe_text(info.name, info.text))
 		goods.add_child(UiKit.row([slot, UiKit.price(cost), UiKit.space(), UiKit.button("Comprar", func() -> void:
 			if _pay(cost):
-				profile.consumables[id] = profile.consumables.get(id, 0) + 1
-				profile.changed.emit())]))
+				profile.add_consumable(id))]))
 	_area.add_child(goods)
 	var shelf := VBoxContainer.new()
 	shelf.add_child(UiKit.label("Hoy en el escaparate", UiKit.GOLD))
@@ -52,7 +53,7 @@ func refresh() -> void:
 		slot.dimmed = sold
 		slot.hovered.connect(func(inside: bool) -> void:
 			if inside:
-				describe_item(item, worn_like(item)))
+				compare_item(item))
 		var buy := UiKit.button("Vendido" if sold else "Comprar", func() -> void:
 			if profile.bag_full():
 				ui.notice("Bolsa llena")

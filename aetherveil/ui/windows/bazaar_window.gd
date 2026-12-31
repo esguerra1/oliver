@@ -63,13 +63,13 @@ func _show_today() -> void:
 	for id in Cosmetics.daily_eggs(Contracts.today()):
 		var known: bool = profile.pets.has(id) or profile.eggs.get(id, 0) > 0
 		var card := GoodsCard.create(ItemDB.icon(PetDB.ALL[id].egg), "Huevo: %s" % PetDB.ALL[id].name, PetDB.ALL[id].color, Vector2(98, 74))
-		card.cost = { EconomyManager.AMBER: PetDB.EGG_PRICE }
+		card.cost = PetDB.egg_cost(id)
 		card.state = "Ya es tuyo" if known else ""
 		card.dimmed = known
 		_wire(card, { "type": "egg", "id": id })
 		eggs.add_child(card)
 	var treat := GoodsCard.create(ItemDB.icon(&"treat"), "Golosina de éter (tienes %d)" % profile.treats, Color("#b07cf0"), Vector2(98, 74))
-	treat.cost = { EconomyManager.AMBER: PetDB.TREAT_PRICE }
+	treat.cost = { EconomyManager.AMBER: EconomyManager.TREAT_AMBER }
 	_wire(treat, { "type": "treat", "id": &"treat" })
 	eggs.add_child(treat)
 	_goods.add_child(eggs)
@@ -142,12 +142,12 @@ func _show_picked() -> void:
 			if profile.pets.has(_picked.id) or profile.eggs.get(_picked.id, 0) > 0:
 				_side.add_child(UiKit.label("Mírala en tu inventario", Color("#8df0a0")))
 			else:
-				_offer("", { EconomyManager.AMBER: PetDB.EGG_PRICE }, func() -> void:
+				_offer("", PetDB.egg_cost(_picked.id), func() -> void:
 					profile.add_egg(_picked.id)
 					ui.notice("Abre el huevo en Inventario > Mascotas", Color("#8df0a0")))
 		"treat":
 			_side.add_child(UiKit.paragraph("Comida especial: sube de nivel a tu mascota, hasta el 5.", 118))
-			_offer("", { EconomyManager.AMBER: PetDB.TREAT_PRICE }, func() -> void:
+			_offer("", { EconomyManager.AMBER: EconomyManager.TREAT_AMBER }, func() -> void:
 				profile.treats += 1
 				profile.changed.emit())
 		_:

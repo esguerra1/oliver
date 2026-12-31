@@ -21,7 +21,8 @@ godot --path . -- --hub --touch                         # hub, con controles tá
 | Cambiar de arma | Q o rueda | Botón del arma |
 | Skill 1 / Skill 2 / Racial | E / R / C | Botones con icono |
 | Ultimate | Espacio o F | Botón dorado |
-| Consumibles | 1 / 2 | Pociones |
+| Consumibles | 1 / 2 / Z / X | Frascos (la bomba se apunta arrastrando) |
+| Guiar al objetivo | H | Flecha junto al objetivo |
 | Usar, purificar, reanimar | E (algunos, mantener) | Aparece «!» al acercarse |
 | Equipo / Talentos / Pausa | Tab o I / K / Esc | Botones de arriba |
 | Gestos | Mantener Ctrl | Mantener la cara y arrastrar |
@@ -56,6 +57,16 @@ Oráculo de Cristal, no se mueve del estrado norte. Su mineral, el Cristal Solar
 En cada incursión aparece una **Cámara de Ritual** (`RitualArena`): 30 segundos sin salir del círculo a cambio de un Cofre Dorado. Los
 enemigos dan orbes y, al subir de nivel, se elige una **reliquia** (`Relics`, `RelicSystem`) que dura toda la incursión. En el muelle de
 la isla y en los charcos del Santuario se **pesca** (`FishDB`, `FishingGame`). El **aspecto** de cada raza se elige en el creador (`Appearance`).
+
+**Jefes** (`Boss`, `BossRules`, `BossMind`): cada pocos ataques sueltan un **Ataque Cargado** (brillan en dorado); golpearlos o aturdirlos en ese
+momento les rompe la **postura** y caen 3 segundos. Castigan a quien se queda lejos, a los que se amontonan y a quien reanima sin protegerse. A los
+4 minutos entran en **Frenesí de Éter**.
+
+**Monedas** (`EconomyManager` tiene todos los precios): el Ámbar paga lo de cada día (mejoras, pociones, semillas, reliquias); las Lágrimas, lo que
+exige riesgo (forja especial, fusión de runas, isla); los Fragmentos, el Bazar y los huevos raros. `Salvage` recicla y `DailyRewards` es el regalo diario.
+
+**Isla del Nexo** (`HomeState`, `HomeGround`): cinco cultivos que se riegan y abonan, cocina y alquimia, cofre ampliable, cama («Bien Descansado»), corral
+con afinidad y un ayudante que sale de encargo (`Workers`).
 
 Cada monolito purificado da a elegir una **bendición** (`Boons`) que dura toda la incursión. Hay cofres fuera del camino, élites con
 rasgo (veloz, blindado, volátil) y un resumen con rango al terminar.
@@ -168,7 +179,7 @@ Conectados: Eco de Éter, velocidad del jugador, curación recibida, daño eleme
 
 ## Pruebas
 
-Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `biome`; `v4`: aspecto, reliquias, ritual y pesca; `gate`: subir andando hasta cada jefe; `rejoin_smoke.sh`: el
+Los comandos están al principio de cada `tests/*_smoke.gd` (`game`: partida completa; `net`: dos procesos; `weather`; `map`; `biome`; `v4`: aspecto, reliquias, ritual y pesca; `v5`: economía, isla, regalo diario, postura de los jefes y avisos de sala; `gate`: subir andando hasta cada jefe; `rejoin_smoke.sh`: el
 anfitrión se cae y el invitado vuelve). Salen con código 0 si todo pasa.
 
 ## Créditos
@@ -180,4 +191,7 @@ Efectos de impacto y rayo: [pixelfx](https://github.com/patch-gg/pixelfx), MIT (
 
 Iconos: [496 pixel art icons](https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg) de Henrique Lazarini (7Soul1), CC0.
 Explosiones: Free Pixel Effects Pack de CodeManu, CC0. Sonidos: 80 CC0 RPG SFX de rubberduck, CC0.
-Música: «The Bard's Tale», «The Old Tower Inn», «Exploration», «Battle» y «Victory Theme», de RandomMind (OpenGameArt), CC0. Otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Tiny5 y Jersey 10, OFL.
+Música: «The Bard's Tale», «The Old Tower Inn», «Exploration» y «Victory Theme», de RandomMind (OpenGameArt), CC0.
+Combate, todas CC0 y de OpenGameArt: «Battle Theme A» (cynicmusic, pixelsphere.org), «Call to War» (Umplix), «To Battle!» (Umplix), «Eye of the Storm» (Indieteur) y
+«Battle Theme» (Wolfgang_). Jefes: «Determined Pursuit» (Emma_MA), «The Fire Dragon» (Umplix), «QaziJamJam» (Emma_MA), «The Final Battle» (skrjablin) y «Epic Boss
+Battle» (Juhani Junkala). `tools/audio/build_music.py` las recorta, las iguala y las deja en bucle; `BattleMusic` elige cuál suena. Otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Tiny5 y Jersey 10, OFL.

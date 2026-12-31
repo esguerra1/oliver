@@ -134,3 +134,7 @@ func _ask(action: Callable) -> void:
 func _tell(text: String, good: bool = false) -> void:
 	_status.text = text
 	_status.add_theme_color_override(&"font_color", Color("#8ff5e4") if good else Color("#ff8a8a"))
+
+
+func closes_outside() -> bool:
+	return not CloudSave.must_choose()

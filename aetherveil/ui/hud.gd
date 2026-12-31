@@ -333,12 +333,15 @@ func _draw_allies() -> void:
 func _draw_purse() -> void:
 	var profile := SaveManager.profile
 	var x := size.x - 54.0
-	for entry: Array in [[&"potion", "1"], [&"ether", "2"]] if not TouchControls.active else []:
-		var pop: float = _use_pop.get(entry[0], 0.0)
-		var amount: int = profile.consumables.get(entry[0], 0)
-		_skill(Vector2(x, 240), ItemDB.CONSUMABLES[entry[0]].icon, 0.0, 0.0, entry[1], pop, amount == 0)
-		_text(Vector2(x + 2, 249), str(amount), UiKit.TEXT if amount > 0 else Color("#ff6b6b"))
-		x += 26.0
+	# Los dos primeros atajos siempre; los otros, solo si se llevan encima.
+	for i in PlayerProfile.QUICK.size() if not TouchControls.active else 0:
+		var id := profile.quick[i]
+		var amount: int = profile.consumables.get(id, 0)
+		if i > 1 and amount == 0:
+			continue
+		var at := Vector2(x + (26.0 * i if i < 2 else 26.0 * (1 - i)), 240)
+		_skill(at, ItemDB.CONSUMABLES[id].icon, player.brew_left(id), float(ItemDB.CONSUMABLES[id].get("time", 1.0)), ["1", "2", "Z", "X"][i], _use_pop.get(id, 0.0), amount == 0)
+		_text(at + Vector2(2, 9), str(amount), UiKit.TEXT if amount > 0 else Color("#ff6b6b"))
 	# En el celular van arriba, bajo el encargo de la plaza si lo hay.
 	var y := 234.0 if not TouchControls.active else 72.0
 	for id: StringName in [EconomyManager.TEARS, EconomyManager.AMBER]:
@@ -357,7 +360,9 @@ func _draw_run() -> void:
 	var run := ui.arena.run
 	_text(Vector2(size.x - 76, 12), ui.arena.map.title(), UiKit.GOLD, 1.0)
 	_text(Vector2(size.x - 76, 22), "%s · %s" % [WeatherManager.profile.display_name, DayCycle.label()], UiKit.DIM, 1.0)
-	_text(Vector2(size.x - 6, 36), "Objetivo: " + run.objective(), UiKit.TEXT, 1.0)
+	var goal := "Objetivo: " + run.objective()
+	ui.top.goal_width = UiKit.FONT.get_string_size(goal, HORIZONTAL_ALIGNMENT_LEFT, -1, 8).x
+	_text(Vector2(size.x - 6, 36), goal, UiKit.TEXT, 1.0)
 	if not run.active:
 		_draw_story()
 	elif run.is_rift():
@@ -432,8 +437,23 @@ func _draw_boss(boss: Boss, title: String) -> void:
 		draw_rect(Rect2(area.position + Vector2(roundf(wide * mark) - 1, 0), Vector2(1, 9)), UiKit.INK)
 		draw_rect(Rect2(area.position + Vector2(roundf(wide * mark), 0), Vector2(1, 9)), Color("#ffe9b8"))
 	# Guardia: al vaciarla queda aturdido.
-	draw_rect(Rect2(area.position + Vector2(0, 13), Vector2(wide, 2)), UiKit.INK)
-	draw_rect(Rect2(area.position + Vector2(0, 13), Vector2(roundf(wide * boss.poise), 2)), Color("#ffd45e") if boss.state != Enemy.State.STUN else Color("#8ff5e4"))
+	var charging := boss.is_charging()
+	var broken := boss.state == Enemy.State.STUN
+	var guard := Rect2(area.position + Vector2(0, 13), Vector2(wide, 5 if charging or broken else 3))
+	var beat := 0.5 + 0.5 * sin(_time * 16.0)
+	draw_rect(guard.grow(2 if charging else 1), Color("#fff3b0").lerp(Boss.GLOW, beat) if charging else UiKit.INK)
+	draw_rect(guard, Color("#3a2c10"))
+	draw_rect(Rect2(guard.position, Vector2(roundf(wide * boss.poise), guard.size.y)), Color("#8ff5e4") if broken else Boss.GLOW.lerp(Color.WHITE, beat * 0.6) if charging else Boss.GLOW)
+	# En el móvil, debajo; con teclado, debajo están las habilidades.
+	var under := Vector2(size.x * 0.5, guard.end.y + 9 if TouchControls.active else top - 17.0)
+	if charging:
+		_text(under, "%s · ¡Rompe su postura!" % boss.charge_name, Color.WHITE.lerp(Boss.GLOW, beat), 0.5, true)
+	elif broken:
+		_text(under, "¡Aturdido! Críticos +%d%%" % roundi((BossRules.BROKEN_CRIT - 1.0) * 100.0), Color("#8ff5e4"), 0.5, true)
+	elif boss.frenzied:
+		_text(under, "Frenesí de Éter", Color("#ff7aa8"), 0.5, true)
+	elif boss.frenzy_in < BossRules.FRENZY_WARN:
+		_text(under, "Frenesí en %d" % ceili(maxf(0.0, boss.frenzy_in)), Color("#ff7aa8"), 0.5, true)
 	_text(area.position + Vector2(0, -5), title, Color("#fff0d0"), 0.0, true)
 	if _boss_hits > 0.0:
 		_text(Vector2(area.end.x, area.position.y - 5), str(roundi(_boss_hits)), Color(Color("#ffe27a"), clampf(_boss_hits_left * 2.0, 0.0, 1.0)), 1.0, true)

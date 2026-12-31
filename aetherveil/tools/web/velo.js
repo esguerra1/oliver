@@ -113,7 +113,9 @@
 		if (event.data === 'velo.version' && event.ports[0]) { event.ports[0].postMessage('ok'); refresh(); }
 	});
 	// La música suena en un <audio> que lee a trozos: descomprimida dentro del motor ocupaba 25 MB por pista.
-	let audio = null, element = null, gain = null, volume = 1, track = '', swap = 0;
+	let audio = null, element = null, gain = null, volume = 1, track = '', swap = 0, heard = '';
+	// Por dónde iba cada pista: al acabar un combate la exploración sigue donde estaba. Las de jefe empiezan siempre de cero.
+	const spots = {};
 	const sound = () => {
 		if (!track || document.visibilityState === 'hidden') return;
 		if (audio.state !== 'running') audio.resume().catch(() => {});
@@ -132,15 +134,19 @@
 			gain.gain.value = 0;
 			audio.createMediaElementSource(element).connect(gain).connect(audio.destination);
 		}
-		fade(0, 0.6);
+		fade(0, 0.35);
 		clearTimeout(swap);
 		swap = setTimeout(() => {
 			element.pause();
+			if (heard) spots[heard] = element.currentTime;
+			heard = track;
 			if (!track) return;
+			const from = track === 'victory' || track.startsWith('boss_') ? 0 : spots[track] || 0;
 			element.src = 'index.' + track + '.mp3';
+			if (from > 0) element.addEventListener('loadedmetadata', () => { if (heard === name) element.currentTime = from; }, { once: true });
 			sound();
-			fade(volume, 1.4);
-		}, first ? 0 : 650);
+			fade(volume, 0.7);
+		}, first ? 0 : 380);
 	};
 	Velo.musicVolume = (value) => { volume = value * 0.8; if (audio) fade(volume, 0.1); };
 	for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, () => { if (audio && element.src) sound(); }, true);

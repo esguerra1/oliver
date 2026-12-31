@@ -139,6 +139,8 @@ func _on_session_ended(reason: String) -> void:
 	ui = null
 	arena = null
 	_show_menu(reason)
+	if NetworkManager.trouble != &"":
+		menu.show_trouble(NetworkManager.trouble, reason, NetworkManager.wanted_room())
 
 
 func _read_arguments() -> void:

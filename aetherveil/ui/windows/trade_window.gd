@@ -71,7 +71,7 @@ func _show(offer: Dictionary, grid: GridContainer) -> void:
 		var slot := ItemSlot.create().show_item(item)
 		slot.hovered.connect(func(inside: bool) -> void:
 			if inside and item != null:
-				describe_item(item, worn_like(item)))
+				compare_item(item))
 		grid.add_child(slot)
 
 
@@ -84,3 +84,7 @@ func _on_updated(_offer: Dictionary, theirs: Dictionary, my_ok: bool, their_ok: 
 func on_close() -> void:
 	if ui.arena.trades.partner != 0:
 		ui.arena.trades.cancel()
+
+
+func closes_outside() -> bool:
+	return false

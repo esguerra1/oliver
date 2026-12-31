@@ -6,7 +6,8 @@ extends GameWindow
 const ENTRIES: Array[Array] = [
 	[&"portal", "Portal", &"portal", true], [&"travel", "Isla", &"island", true], [&"contracts", "Contratos", &"quest", true],
 	[&"forge", "Forja", &"hammer", true], [&"shop", "Mercado", &"coin", true], [&"tavern", "Taberna", &"dish", true],
-	[&"bazaar", "Bazar", &"fragments", true], [&"inventory", "Equipo", &"chest", false, 0], [&"inventory", "Mascotas", &"paw", false, 1],
+	[&"bazaar", "Bazar", &"fragments", true], [&"inventory", "Equipo", &"chest", false, InventoryWindow.Page.WEAPONS], [&"inventory", "Mascotas", &"paw", false, InventoryWindow.Page.PETS],
+	[&"daily", "Regalo diario", &"gift", true],
 	[&"talents", "Talentos", &"book", false], [&"creator", "Aspecto", &"look_skin", false], [&"social", "Amigos", &"", false], [&"emotes", "Gestos", &"", false],
 	[&"guides", "Guía Rápida (?)", &"map", false], [&"account", "Cuenta", &"key", false], [&"pause", "Ajustes", &"home", false],
 ]
@@ -47,6 +48,7 @@ static func pending(id: StringName) -> int:
 	match id:
 		&"social": return Social.book("requests").size()
 		&"talents": return profile.talent_points()
+		&"daily": return 1 if DailyRewards.can_claim(profile) and profile.tutorial_done else 0
 		&"contracts": return 1 if Story.is_done(profile) else 0
 	return 0
 

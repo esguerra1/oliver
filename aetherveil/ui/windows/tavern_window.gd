@@ -40,7 +40,7 @@ func refresh() -> void:
 		refresh()))
 	for id: StringName in ItemDB.FOODS:
 		var food: Dictionary = ItemDB.FOODS[id]
-		if food.has("cost") != (_page == 1):
+		if food.has("cost") != (_page == 1) or HomeState.cooks(id):
 			continue
 		var card := GoodsCard.create(ItemDB.icon(food.icon), food.name, Color("#8df0a0") if profile.food == id else Color("#c79a4b"), Vector2(96, 64))
 		card.cost = _cost(id)

@@ -46,3 +46,7 @@ func _choose(id: StringName) -> void:
 func on_close() -> void:
 	if not _chosen and not _options.is_empty():
 		_choose(_options[0])
+
+
+func closes_outside() -> bool:
+	return false

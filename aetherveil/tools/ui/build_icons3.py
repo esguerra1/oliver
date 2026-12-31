@@ -30,7 +30,17 @@ ICONS = dict(
     relic_ghost=('S_Wind06', None, 1, 1), relic_flame=('S_Fire07', None, 1, 1), relic_aegis=('S_Holy09', None, 1, 1), relic_breath=('S_Shadow07', None, 1, 1), relic_glass=('S_Ice04', None, 1, 1),
     rune_tide=('S_Water07', None, 1, 1), orb=('S_Shadow02', .76, 1.6, 1.7), rune=('S_Shadow13', None, 1, 1),
     mat_solar=('I_Crystal01', .12, .95, 1.35),
-    chest_quartz=('A_Armour03', .76, .6, 1.25), cape_quartz=('I_Fabric', .78, .7, 1.2), nexus_quartz=('I_Amethist', None, 1, 1))
+    chest_quartz=('A_Armour03', .76, .6, 1.25), cape_quartz=('I_Fabric', .78, .7, 1.2), nexus_quartz=('I_Amethist', None, 1, 1),
+    # Versión 5: conjuntos, Nexus especiales, consumibles, cultivos y pestañas.
+    chest_dawn=('A_Armour03', .12, 1.1, 1.5), cape_dawn=('I_Fabric', .13, 1.0, 1.35), chest_veil=('A_Clothing02', .52, .9, 1.05), cape_veil=('I_Feather02', .5, .9, 1.15),
+    nexus_magnet=('Ac_Ring02', None, 1, 1), nexus_phoenix=('I_Feather01', .05, 1.6, 1.2), nexus_sage=('W_Book03', None, 1, 1),
+    tonic=('P_White01', .09, 1.0, 1.05), adrenaline=('P_Yellow05', None, 1, 1), elixir_fire=('P_Red04', None, 1, 1),
+    seed_ember=('I_C_Nut', .02, 1.0, 1.15), seed_cactus=('I_C_Nut', .3, .8, 1.05),
+    crop_ember=('S_Fire03', .98, 1, 1), crop_cactus=('I_C_GreenPepper', None, 1, 1),
+    mat_dust=('S_Poison01', .24, .8, 1.3), mat_remains=('E_Bones02', None, 1, 1),
+    tab_weapon=('W_Sword010', None, 1, 1), tab_armor=('A_Armour02', None, 1, 1), tab_use=('P_Red02', None, 1, 1), tab_material=('E_Wood04', None, 1, 1),
+    gift=('I_Chest01', None, 1, 1), worker=('W_Axe004', None, 1, 1), rest=('S_Shadow08', None, 1, 1), kitchen=('I_C_Pie', None, 1, 1), alchemy=('I_Bottle03', None, 1, 1),
+    water=('S_Magic03', None, 1, 1), stun=('S_Thunder05', None, 1, 1), shield=('E_Metal04', None, 1, 1), compass=('I_Telescope', None, 1, 1))
 
 
 def tint(im, hue, sat, light):

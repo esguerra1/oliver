@@ -34,6 +34,8 @@ var peer: RoomPeer
 var code: String = ""
 var is_ready: bool = false
 var has_failed: bool = false
+## Qué falló: full, version, silent o link (véase RoomTrouble).
+var problem: StringName = &""
 ## Identifica a este jugador aunque vuelva con otro número de conexión.
 static var _who: String = "%x%x" % [randi(), randi()]
 ## Salas con las que ya se vio que la conexión directa no sale: al volver no se pierde tiempo.
@@ -182,6 +184,7 @@ func _process(delta: float) -> void:
 			_warned = -9999.0
 			waiting.emit("Esperando a la sala %s… Pide a quien la creó que vuelva al juego; entrarás sin hacer nada." % code)
 		if _waiting <= 0.0:
+			problem = &"link" if _answered else &"silent"
 			_fail("La sala %s respondió, pero no se pudo entrar. Revisa tu internet y vuelve a tocar Unirse. (%s)" % [code, "R2" if _hub.is_online() else "R1"] if _answered
 					else "Nadie contesta en la sala %s: revisa el código y que quien la creó tenga el juego abierto." % code)
 
@@ -206,6 +209,7 @@ func _receive(text: String) -> void:
 			var id := int(str(meta.get("id", 0)))
 			var who := str(meta.get("who", from))
 			if meta.has("no") and not _hosting and from == PREFIX + code:
+				problem = &"full" if meta.no == "full" else &"version"
 				_fail("La sala %s está llena (%d jugadores)." % [code, NetworkManager.MAX_PLAYERS] if meta.no == "full"
 						else "Tu versión (%s) y la de la sala (%s) no coinciden: cierren y vuelvan a abrir el juego." % [version(), meta.get("v", "?")])
 				return

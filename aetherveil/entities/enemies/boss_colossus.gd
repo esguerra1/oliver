@@ -23,8 +23,12 @@ func _next_attack(distance: float) -> void:
 			match _step % 4:
 				0: _slam(close)
 				1: _spore_rain(9)
-				2: _sweep(target.global_position)
-				3: _slam(close)
+				2:
+					_sweep(target.global_position)
+					_later(0.95, func() -> void: _slam(close, false))
+				3:
+					_slam(close)
+					_later(1.05, func() -> void: _ring_wave())
 			if _step % 9 == 0:
 				_summon(&"sapro_beast", 1)
 		3:
@@ -41,6 +45,21 @@ func _next_attack(distance: float) -> void:
 					_spore_rain(13)
 					if close:
 						_later(0.6, func() -> void: _slam(true, false))
+
+
+## Cargado: hunde los brazos y revienta medio claro. Fuera del círculo no llega.
+func _charged_attack() -> void:
+	var windup := _charge(&"windup", "Seísmo")
+	_fire(TelegraphParams.Shape.CIRCLE, windup, 46.0, { "radius": 138.0, "knockback": 420.0, "fx": &"quake", "color": Color("#ff4d3d") })
+
+
+## No sirve quedarse lejos: salta encima.
+func reach(player: PlayerController) -> void:
+	var at := _inside(player.global_position)
+	facing = global_position.direction_to(at)
+	_begin(&"windup", 1.0)
+	_fire(TelegraphParams.Shape.CIRCLE, 1.0, 28.0, { "radius": 64.0, "position": at, "knockback": 300.0, "fx": &"quake" })
+	_later(0.55, func() -> void: _dash(at, maxf(0.2, _state_left), true))
 
 
 func _sweep(at: Vector2, animate: bool = true) -> void:

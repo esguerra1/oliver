@@ -39,7 +39,9 @@ func _next_attack(distance: float) -> void:
 			match _step % 3:
 				1: _waves(target.global_position)
 				2: _hammer() if distance < 130.0 else _rings(false)
-				0: _rings(true)
+				0:
+					_rings(true)
+					_later(1.5, func() -> void: _wave(_toward(), 0.0))
 		3:
 			match _step % 3:
 				1:
@@ -49,6 +51,31 @@ func _next_attack(distance: float) -> void:
 					_later(1.1, func() -> void: _ring_set(randf() < 0.5, 0.9))
 				0:
 					_rings(randf() < 0.5)
+					_later(1.5, func() -> void: _wave(_toward(), 0.0))
+
+
+func _toward() -> Vector2:
+	return global_position.direction_to(target.global_position) if target != null else facing
+
+
+## Cargado: ocho grietas de fuego desde el yunque. Hay sitio entre una y otra.
+func _charged_attack() -> void:
+	var windup := _charge(&"windup", "Fragua Viva")
+	var turn := randf() * TAU
+	_fire(TelegraphParams.Shape.CIRCLE, windup, 44.0, { "radius": 62.0, "knockback": 380.0, "fx": &"magma", "color": FIRE })
+	for i in 8:
+		_fire(TelegraphParams.Shape.LINE, windup, 38.0, { "length": 240.0, "width": 34.0, "rotation": turn + TAU * i / 8.0, "knockback": 160.0, "fx": &"lava_line", "element": &"fire", "color": FIRE })
+
+
+## Grietas que se abren bajo los pies de quien se aleja, una tras otra.
+func reach(player: PlayerController) -> void:
+	facing = global_position.direction_to(player.global_position)
+	_begin(&"roar", 0.9)
+	for i in 3:
+		_later(0.38 * i, func() -> void:
+			if is_instance_valid(player):
+				_fire(TelegraphParams.Shape.CIRCLE, 0.9, 20.0, { "radius": 30.0, "position": player.global_position, "knockback": 120.0, "fx": &"geyser",
+						"element": &"fire", "damage_type": HitInfo.DamageType.ELEMENTAL, "color": FIRE }))
 
 
 func _hammer() -> void:

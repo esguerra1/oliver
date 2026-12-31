@@ -68,9 +68,11 @@ func refresh() -> void:
 		return
 	var info: Dictionary = PetDB.ALL[_picked]
 	_side.add_child(UiKit.label("%s · nivel %d" % [info.name, level], info.color))
-	_side.add_child(UiKit.paragraph(PetDB.describe(_picked, level), 148))
-	var full := level >= PetDB.MAX_LEVEL
-	if not full:
+	_side.add_child(UiKit.hearts(profile.hearts(_picked), PetDB.HEARTS))
+	_side.add_child(UiKit.paragraph(PetDB.describe(_picked, level, profile.hearts(_picked)), 148))
+	var grown := level >= PetDB.MAX_LEVEL
+	var full := grown and profile.hearts(_picked) >= PetDB.HEARTS
+	if not grown:
 		var eaten: int = profile.pets[_picked]
 		_side.add_child(UiKit.label("Siguiente nivel: %d/%d golosinas" % [eaten - PetDB.NEEDED[level - 1], PetDB.NEEDED[level] - PetDB.NEEDED[level - 1]], UiKit.DIM))
 	var line := HBoxContainer.new()

@@ -62,15 +62,13 @@ func _run() -> void:
 	for level in range(1, profile.MAX_LEVEL):
 		total += profile.xp_needed(level)
 	print("\n# Progreso\nnivel máximo %d: %d xp en total" % [profile.MAX_LEVEL, total])
-	print("\n# Mejorar un arma de +0 a +5\nrareza | ámbar | lágrimas")
+	print("\n# Mejorar un arma de +0 a +5\nrareza | ámbar")
 	var instance: GDScript = load("res://items/item_instance.gd")
 	for rarity in items.RARITY_NAMES.size():
 		var item: RefCounted = instance.create(&"axe", rarity, 1)
 		var amber := 0
-		var tears := 0
 		for step in items.MAX_UPGRADE:
 			item.upgrade = step
 			amber += item.upgrade_cost()
-			tears += item.upgrade_tears()
-		print("%s | %d | %d" % [items.RARITY_NAMES[rarity], amber, tears])
+		print("%s | %d" % [items.RARITY_NAMES[rarity], amber])
 	quit()

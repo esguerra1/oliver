@@ -43,7 +43,7 @@ func _host() -> void:
 	arena.travel(&"hub")
 	await until(func() -> bool: return arena.home.owner_peer == ally, "el grupo zarpa a la isla del cliente", 14.0)
 	await until(func() -> bool: return arena.home.view.get("levels", {}).get("cabin", 0) == 1, "se ve su cabaña")
-	check(arena.home.view.beds[0] == ["wheat", 0], "y lo que tiene plantado")
+	check(arena.home.view.beds[0] == ["wheat", 0, 0, 0], "y lo que tiene plantado")
 	check(not arena.home.is_mine() and SaveManager.profile.home.levels[&"cabin"] == 0, "la isla del anfitrión no se toca")
 	await until(func() -> bool: return players().size() == 3, "entra un tercero", 15.0)
 	await until(func() -> bool: return arena.home.owner_peer == 0 and arena.in_hub(), "si se va el dueño, todos a la plaza", 20.0)
