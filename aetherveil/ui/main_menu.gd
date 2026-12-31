@@ -96,7 +96,7 @@ func _ready() -> void:
 	_race_title = UiKit.label("", UiKit.GOLD)
 	column.add_child(_race_title)
 	# La ficha de la raza se desliza: el nombre, «Jugar» y el código de sala no se mueven de su sitio.
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	column.add_child(scroll)

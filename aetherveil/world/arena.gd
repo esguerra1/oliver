@@ -17,9 +17,11 @@ const TRAVEL_TIME: float = 2.2
 static var start_map: StringName = &"grove"
 
 var map: GameMap
-## Lo que el líder tiene marcado en el Portal: { map, difficulty }. Lo ve todo el escuadrón.
+## Recién llegado a la sala de otro: si el anfitrión está en la plaza, no hay que montarla otra vez.
+var _fresh: bool = true
 ## Número del viaje en curso; el servidor lo sube en cada uno.
 var _trip: int = 0
+## Lo que el líder tiene marcado en el Portal: { map, difficulty }. Lo ve todo el escuadrón.
 var choice: Dictionary = { "map": &"grove", "difficulty": 0, "mods": [] as Array[StringName] }
 signal choice_changed
 ## Alguien del grupo pide ir a una isla: { from, owner }. Solo lo oye el líder.
@@ -50,7 +52,9 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(func(id: int) -> void:
 		if multiplayer.is_server() and id == home.owner_peer:
 			travel(&"hub"))
-	_apply_map(start_map)
+	# Al entrar en la sala de otro se empieza en la plaza, que el menú ya tiene cargada: antes se montaba primero otro mapa
+	# entero y luego el bueno, y el celular se quedaba congelado.
+	_apply_map(start_map if multiplayer.is_server() else &"hub")
 	if not multiplayer.is_server():
 		_request_map.rpc_id(1)
 
@@ -146,6 +150,9 @@ func _request_map() -> void:
 func _load_map(id: StringName, difficulty: int, extra: Dictionary) -> void:
 	# Quien entra justo durante un viaje lo recibe dos veces: solo cuenta la primera.
 	var trip := int(extra.get("trip", 0))
+	if not multiplayer.is_server() and _fresh and id == &"hub" and map.map_id == id:
+		_trip = trip
+	_fresh = false
 	if MAPS.has(id) and (map == null or map.map_id != id or trip != _trip or multiplayer.is_server()):
 		_trip = trip
 		_apply_map(id, difficulty, extra)

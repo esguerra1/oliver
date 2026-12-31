@@ -17,6 +17,7 @@ func _ready() -> void:
 	p.player_name = "Ana"
 	p.tutorial_done = true
 	p.daily = { "day": 1, "last": Contracts.today() }
+	await _first_visit()
 	main._host(&"hub")
 	await wait(2.0)
 	await _hud()
@@ -47,6 +48,28 @@ func _catalog() -> void:
 	check(broken.is_empty(), "las %d entradas del catálogo tienen el esquema completo %s" % [ItemCatalog.ALL.size(), broken])
 	# Fabricar y vender nunca da dinero gratis: lo que se vende no se elabora.
 	check(ItemCatalog.ALL.values().all(func(e: Dictionary) -> bool: return e.type in [ItemCatalog.WEAPON, ItemCatalog.ARMOR] or e.sellPrice == 0 or e.craftRecipe.is_empty()), "nada se elabora para revenderlo")
+
+
+## Quien entra por primera vez: ninguna ventana del menú se sale de la pantalla y «Listo» se puede tocar.
+func _first_visit() -> void:
+	var menu: MainMenu = main.find_children("*", "MainMenu", true, false)[0]
+	for id: StringName in [&"account", &"creator", &"social", &"trouble"]:
+		menu.open_window(id)
+		await wait(0.4)
+		var view := get_viewport().get_visible_rect()
+		check(view.encloses(menu._window.get_global_rect()), "la ventana %s cabe en la pantalla %s" % [id, menu._window.get_global_rect()])
+		if id == &"creator":
+			var done: Button = menu._window.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.text == "Listo")[0]
+			check(view.grow(-8.0).encloses(done.get_global_rect()), "«Listo» queda entero dentro")
+			var rows: TouchScroll = (menu._window as CreatorWindow)._rows.get_parent()
+			# Deslizar de verdad solo se puede con pantalla táctil; aquí, que ningún botón se quede el toque para él.
+			var touch := InputEventMouseButton.new()
+			touch.button_index = MOUSE_BUTTON_LEFT
+			touch.pressed = true
+			rows._input(touch)
+			check(rows.find_children("*", "Button", true, false).all(func(b: Button) -> bool: return b.mouse_filter == Control.MOUSE_FILTER_PASS), "se puede deslizar empezando sobre un botón")
+	menu._close(&"trouble")
+	await wait(0.1)
 
 
 func _sources() -> void:

@@ -15,7 +15,7 @@ var _typed: String = ""
 func build() -> void:
 	_tabs = HBoxContainer.new()
 	content.add_child(_tabs)
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(390, 146)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_list = VBoxContainer.new()

@@ -28,7 +28,7 @@ func build() -> void:
 		channel = &"party"
 	_tabs = HBoxContainer.new()
 	content.add_child(_tabs)
-	_scroll = ScrollContainer.new()
+	_scroll = TouchScroll.new()
 	_scroll.custom_minimum_size = Vector2(340, 104)
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_log = VBoxContainer.new()

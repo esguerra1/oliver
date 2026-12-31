@@ -6,6 +6,9 @@ signal close_requested
 ## Pide abrir otra ventana en su lugar.
 signal service_wanted(id: StringName)
 
+## Margen con el borde de la pantalla: los celulares tienen ahí la barra de inicio.
+const EDGE: float = 3.0
+
 var ui: GameUi
 var profile: PlayerProfile
 var content: VBoxContainer
@@ -14,6 +17,8 @@ var title: String = ""
 var service: StringName = &""
 var _details: VBoxContainer
 var _width: float = 100.0
+## Envuelve el contenido: una ventana más alta que la pantalla se desliza en vez de dejar botones fuera.
+var _scroll_all: TouchScroll
 
 
 func _init(p_title: String = "") -> void:
@@ -27,13 +32,16 @@ func _ready() -> void:
 	var close := UiKit.close_button(func() -> void: close_requested.emit())
 	column.add_child(UiKit.row([UiKit.label(title, UiKit.GOLD, true), UiKit.space(), close]))
 	content = VBoxContainer.new()
-	column.add_child(content)
+	_scroll_all = TouchScroll.create(content)
+	column.add_child(_scroll_all)
 	build()
 	refresh()
 	_center.call_deferred()
 
 
 func _center() -> void:
+	# Lo que ocupan el marco y el título, más un respiro arriba y abajo.
+	_scroll_all.limit = get_viewport_rect().size.y - EDGE * 2.0 - (get_combined_minimum_size().y - _scroll_all.get_combined_minimum_size().y)
 	reset_size()
 	position = ((get_viewport_rect().size - size) * 0.5).floor()
 	pivot_offset = size * 0.5
@@ -104,7 +112,7 @@ func details_panel(width: float, height: float) -> Control:
 	_details = VBoxContainer.new()
 	_details.add_theme_constant_override(&"separation", 1)
 	_width = width - 14.0
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.add_child(_details)
 	frame.add_child(scroll)

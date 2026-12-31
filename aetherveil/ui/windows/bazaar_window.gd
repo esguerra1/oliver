@@ -79,7 +79,7 @@ func _show_wardrobe() -> void:
 	var owned := Cosmetics.ALL.keys().filter(func(id: StringName) -> bool: return id in profile.cosmetics)
 	owned.sort_custom(func(a: StringName, b: StringName) -> bool:
 		return Cosmetics.KINDS.find(Cosmetics.ALL[a].kind) < Cosmetics.KINDS.find(Cosmetics.ALL[b].kind))
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(312, 178)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var grid := GridContainer.new()

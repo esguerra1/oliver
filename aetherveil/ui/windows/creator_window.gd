@@ -7,6 +7,7 @@ const VIEWS: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.
 const VIEW_NAMES: Array[String] = ["Frente", "Lado", "Espalda", "Lado"]
 const WIDE: float = 212.0
 const LABEL: float = 52.0
+const ROWS_HIGH: float = 158.0
 
 var _stage: Stage
 var _rows: VBoxContainer
@@ -39,7 +40,8 @@ func build() -> void:
 	body.add_child(right)
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override(&"separation", 3)
-	right.add_child(_rows)
+	# Solo se deslizan las opciones: el nombre y «Listo» están siempre a la vista.
+	right.add_child(TouchScroll.create(_rows, ROWS_HIGH))
 	_name = UiKit.field("Tu nombre", PlayerProfile.NAME_LENGTH, "Tu nombre")
 	_name.text = profile.player_name
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -156,8 +158,7 @@ class Swatch extends Control:
 	var chosen: bool = false
 
 	func _gui_input(event: InputEvent) -> void:
-		var press := event as InputEventMouseButton
-		if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
+		if TouchScroll.tapped(self, event):
 			Sfx.play(&"ui", -8.0)
 			picked.emit()
 
@@ -180,7 +181,7 @@ class Stage extends Control:
 	var _race: StringName = &""
 
 	func _init() -> void:
-		custom_minimum_size = Vector2(142, 168)
+		custom_minimum_size = Vector2(142, 160)
 		clip_contents = true
 		texture_filter = TEXTURE_FILTER_NEAREST
 		mouse_filter = MOUSE_FILTER_IGNORE

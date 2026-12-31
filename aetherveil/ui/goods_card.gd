@@ -34,9 +34,7 @@ func _ready() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	var press := event as InputEventMouseButton
-	if press != null and press.pressed and press.button_index == MOUSE_BUTTON_LEFT:
-		accept_event()
+	if TouchScroll.tapped(self, event):
 		UiKit.squeeze(self)
 		Sfx.play(&"ui", -8.0)
 		picked.emit()

@@ -31,7 +31,7 @@ func build() -> void:
 	_outfit = HBoxContainer.new()
 	_gear = VBoxContainer.new()
 	_outfit.add_child(_gear)
-	var frame := ScrollContainer.new()
+	var frame := TouchScroll.new()
 	frame.custom_minimum_size = Vector2(98, GRID.y)
 	frame.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_stats = VBoxContainer.new()
@@ -283,7 +283,7 @@ func _offer_shortcuts(id: StringName) -> void:
 # --- Materiales -------------------------------------------------------------------------------------
 
 func _show_materials() -> void:
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.custom_minimum_size = GRID
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	var grid := GridContainer.new()

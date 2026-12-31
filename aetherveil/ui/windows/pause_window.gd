@@ -92,7 +92,7 @@ func build() -> void:
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override(&"separation", 16)
 	# Con sala, cuenta y compañeros la columna crece: se desliza en vez de salirse de la pantalla.
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(186, 0)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	left.size_flags_horizontal = SIZE_EXPAND_FILL
