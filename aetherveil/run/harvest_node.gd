@@ -76,7 +76,7 @@ func _gather(player: PlayerController) -> void:
 	FloatingText.spawn(player, global_position - Vector2(0, 34), "+%d %s" % [amount, info.name], FloatingText.Style.INFO, info.color)
 	Fx.debris(self, global_position, KINDS[kind].chips, 20, Vector2.ZERO, 1.5, 18.0)
 	Fx.light(self, global_position - Vector2(0, 10), KINDS[kind].light, 1.8, 0.5)
-	Sfx.play(&"gem", -4.0)
+	Sfx.play(&"pick")
 	var tween := create_tween()
 	tween.tween_property(_sprite, ^"scale", Vector2(1.3, 0.2), 0.16)
 	tween.parallel().tween_property(self, ^"modulate:a", 0.0, 0.3)

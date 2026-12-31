@@ -15,6 +15,12 @@ const ELEMENT_DEBRIS: Dictionary[StringName, StringName] = {
 	&"shadow": &"shadow", &"earth": &"stone", &"electric": &"spark", &"light": &"spark",
 }
 
+## Materiales que suenan a piedra al golpearlos.
+const HARD: Array[StringName] = [&"stone", &"ice", &"lava", &"quartz", &"bronze", &"gold", &"coral", &"salt"]
+const ELEMENT_SOUNDS: Dictionary[StringName, StringName] = {
+	&"fire": &"hit_fire", &"ice": &"hit_ice", &"water": &"hit_ice", &"spore": &"hit_spore", &"shadow": &"hit_shadow", &"electric": &"hit_electric", &"prismatic": &"hit_light", &"light": &"hit_light",
+}
+
 
 ## Capa por debajo de los personajes (suelo) y por encima. null si quien la pide ya no está en escena (cambio de mapa).
 static func under(context: Node) -> Node2D:
@@ -146,7 +152,9 @@ static func hit(context: Node, at: Vector2, direction: Vector2, element: StringN
 	light(context, at, color, 0.9 if crit else 0.5, 0.18)
 	if crit:
 		pulse(context, PulseFx.Kind.DOTTED_RING, at, 30.0 * strength, Color("#ffd93d"), 0.3)
-	Sfx.play(&"hit", -2.0 if crit else -7.0, at, 0.85 if crit else 1.1)
+	Sfx.play(&"hit_hard" if material in HARD else &"hit", -3.0 if crit else -7.0, at, 0.9 if crit else 1.05)
+	if ELEMENT_SOUNDS.has(element):
+		Sfx.play(ELEMENT_SOUNDS[element], -4.0, at)
 	Sfx.play(&"punch", -9.0, at, 0.8 if strength > 1.1 else 1.0) # cuerpo grave: el golpe pesa
 
 
@@ -163,7 +171,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			debris(context, at, &"dust", 14, Vector2.ZERO, 2.4, 2.0)
 			light(context, at, Color("#ff9a3d"), radius / 38.0, 0.3)
 			CameraShake.shake(context, 0.5, at, 420.0)
-			Sfx.play(&"stone", 2.0, at, 0.8)
+			Sfx.play(&"fx_slam", 0.0, at)
 		&"fissure":
 			var way := Vector2.from_angle(angle)
 			for i in 7:
@@ -176,19 +184,19 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 						debris(context, spot, &"stone", 9, Vector2.ZERO, 1.4, 2.0)
 						debris(context, spot, &"ember", 5, Vector2.ZERO, 1.3, 4.0)
 						CameraShake.shake(context, 0.18, spot, 420.0)
-						Sfx.play(&"stone", 3.0, spot, 0.65))
+						Sfx.play(&"fx_fissure", 0.0, spot))
 		&"harvest":
 			pulse(context, PulseFx.Kind.SWIRL, at, radius, Color("#7ff0e0"), 0.45, null, true)
 			pulse(context, PulseFx.Kind.CONVERGE, at, radius, Color("#b9fff4"), 0.3, null, true)
 			debris(context, at, &"ether", 18, Vector2.ZERO, 1.6)
 			light(context, at, Color("#4ad8c8"), 1.6, 0.35)
-			Sfx.play(&"swing", 1.0, at, 0.7)
+			Sfx.play(&"fx_harvest", 0.0, at)
 		&"spectral":
 			var way := Vector2.from_angle(angle)
 			for i in 5:
 				debris(context, at + way * length * i / 5.0, &"shadow", 4, way, 0.8)
 			debris(context, at + way * length, &"ether", 10, way, 1.2)
-			Sfx.play(&"spell", -3.0, at, 1.3)
+			Sfx.play(&"fx_spectral", 0.0, at)
 		&"reaper":
 			sheet(context, &"midnight", at - Vector2(0, 20), radius / 34.0, Color("#b7a4ff"), 75.0)
 			pulse(context, PulseFx.Kind.RING, at, radius * 1.1, Color("#8d63e8"), 0.5, null, true)
@@ -197,8 +205,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			debris(context, at, &"ether", 30, Vector2.ZERO, 2.4)
 			light(context, at, Color("#8d63e8"), 3.4, 0.6)
 			CameraShake.shake(context, 0.7, at, 500.0)
-			Sfx.play(&"roar", -4.0, at, 1.5)
-			Sfx.play(&"spell_2", 2.0, at, 0.7)
+			Sfx.play(&"fx_reaper", 0.0, at)
 		&"needles":
 			for i in 3:
 				var spot := at + Vector2.from_angle(randf() * TAU) * randf() * 9.0
@@ -206,12 +213,12 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			pulse(context, PulseFx.Kind.SPLASH, at, 18.0, Color("#c9a6ff"), 0.3)
 			debris(context, at, &"ether", 5, Vector2.ZERO, 0.9, 2.0)
 			light(context, at, Color("#a07bff"), 0.6, 0.2)
-			Sfx.play(&"gem", -9.0, at, 1.4)
+			Sfx.play(&"fx_needles", 0.0, at)
 		&"flash":
 			sheet(context, &"magic", at - Vector2(0, 8), 0.62, Color.WHITE, 95.0)
 			debris(context, at, &"ether", 6, Vector2.ZERO, 0.9, 8.0)
 			light(context, at, Color("#a07bff"), 0.7, 0.2)
-			Sfx.play(&"spell", -9.0, at, 1.35)
+			Sfx.play(&"fx_flash", 0.0, at)
 		&"prism":
 			sheet(context, &"nebula", at - Vector2(0, 16), radius / 32.0, Color.WHITE, 70.0)
 			for i in 6:
@@ -223,27 +230,26 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			debris(context, at, &"spark", 20, Vector2.ZERO, 1.6)
 			light(context, at, Color("#d9ccff"), 3.4, 0.6)
 			CameraShake.shake(context, 0.7, at, 500.0)
-			Sfx.play(&"spell_2", 3.0, at, 0.75)
-			Sfx.play(&"gem_2", 0.0, at, 0.7)
+			Sfx.play(&"fx_prism", 0.0, at)
 		&"fire":
 			sheet(context, &"fire", at - Vector2(0, 14), radius / 30.0, Color.WHITE, 90.0)
 			pulse(context, PulseFx.Kind.RING, at, radius, Color("#ff9a3d"), 0.4, null, true)
 			debris(context, at, &"ember", 22, Vector2.ZERO, 2.0)
 			light(context, at, Color("#ff7a2e"), radius / 32.0, 0.4)
 			CameraShake.shake(context, 0.3, at, 340.0)
-			Sfx.play(&"fire", 0.0, at)
+			Sfx.play(&"fx_fire", 0.0, at)
 		&"frost":
 			sheet(context, &"frost", at - Vector2(0, 14), radius / 38.0, Color.WHITE, 110.0)
 			pulse(context, PulseFx.Kind.SPLASH, at, radius, Color("#bff6ff"), 0.5)
 			debris(context, at, &"ice", 16, Vector2.ZERO, 1.2, 4.0)
 			debris(context, at, &"water", 10, Vector2.ZERO, 1.2, 4.0)
 			light(context, at, Color("#5ad8e8"), radius / 34.0, 0.4)
-			Sfx.play(&"gem", 0.0, at, 0.8)
+			Sfx.play(&"fx_frost", 0.0, at)
 		&"spore":
 			sheet(context, &"spore", at - Vector2(0, 12), radius / 34.0, Color(1, 1, 1, 0.55), 170.0)
 			debris(context, at, &"spore", 22, Vector2.ZERO, 1.6)
 			light(context, at, Color("#c25fa8"), radius / 34.0, 0.4)
-			Sfx.play(&"slime", -2.0, at, 0.8)
+			Sfx.play(&"fx_spore", 0.0, at)
 		&"bloom":
 			impact(context, &"spore", at, radius * 0.45)
 			pulse(context, PulseFx.Kind.GLYPH, at, radius * 0.8, Color("#8df0a0"), 1.0, null, true)
@@ -251,7 +257,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			for i in 12:
 				debris(context, at + Vector2.from_angle(TAU * i / 12.0) * radius * randf_range(0.4, 0.95), [&"moss", &"heal", &"spore"][i % 3], 5, Vector2.ZERO, 1.3, 2.0)
 			CameraShake.shake(context, 0.4, at, 420.0)
-			Sfx.play(&"gem_2", 2.0, at, 0.8)
+			Sfx.play(&"fx_bloom", 0.0, at)
 		&"spike":
 			var way := Vector2.from_angle(angle)
 			for i in 6:
@@ -260,7 +266,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 					if is_instance_valid(context) and context.is_inside_tree():
 						sheet(context, &"frost", spot - Vector2(0, 12), 0.7, Color.WHITE, 130.0)
 						debris(context, spot, &"ice", 6, way, 1.1, 4.0)
-						Sfx.play(&"gem", -4.0, spot, 1.1))
+						Sfx.play(&"fx_spike", 0.0, spot))
 			light(context, at + way * length * 0.5, Color("#5ad8e8"), 2.0, 0.4)
 			CameraShake.shake(context, 0.2, at, 340.0)
 		&"glacier":
@@ -272,36 +278,35 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			pulse(context, PulseFx.Kind.RING, at, radius * 1.1, Color("#d8fbff"), 0.6, null, true)
 			pulse(context, PulseFx.Kind.GLYPH, at, radius * 0.8, Color("#8ff5e4"), 1.0, null, true)
 			CameraShake.shake(context, 0.7, at, 500.0)
-			Sfx.play(&"stone_2", 2.0, at, 1.5)
-			Sfx.play(&"gem_2", 2.0, at, 0.6)
+			Sfx.play(&"fx_glacier", 0.0, at)
 		&"claw":
 			for i in 3:
 				var fx := pulse(context, PulseFx.Kind.IMPACT_STAR, at + Vector2((i - 1) * 9, -12 + (i - 1) * 3), 12.0, Color("#ffd0d0"), 0.16)
 				if fx != null:
 					fx.rotation = 0.7
 			debris(context, at, &"dust", 6, Vector2.ZERO, 1.6, 2.0)
-			Sfx.play(&"swing", -4.0, at, 0.9)
+			Sfx.play(&"fx_claw", 0.0, at)
 		&"roots":
 			for i in 5:
 				debris(context, at + Vector2.from_angle(angle + randf_range(-0.6, 0.6)) * radius * randf_range(0.3, 1.0), &"bark", 6, Vector2.ZERO, 1.2, 2.0)
 				debris(context, at + Vector2.from_angle(angle + randf_range(-0.6, 0.6)) * radius * randf_range(0.3, 1.0), &"moss", 5, Vector2.ZERO, 1.2, 2.0)
 			pulse(context, PulseFx.Kind.CRACKS, at + Vector2.from_angle(angle) * radius * 0.5, radius * 0.5, Color("#7be07a"), 1.4, null, true)
 			CameraShake.shake(context, 0.35, at, 420.0)
-			Sfx.play(&"wood", 3.0, at, 0.7)
+			Sfx.play(&"fx_roots", 0.0, at)
 		&"quake":
 			impact(context, &"slam", at, radius)
 			for i in 8:
 				debris(context, at + Vector2.from_angle(TAU * i / 8.0) * radius * 0.7, &"bark", 4, Vector2.ZERO, 1.4, 2.0)
 				debris(context, at + Vector2.from_angle(TAU * i / 8.0 + 0.4) * radius * 0.8, &"dust", 3, Vector2.ZERO, 1.6, 2.0)
 			CameraShake.shake(context, 0.6, at, 520.0)
-			Sfx.play(&"stone_2", 5.0, at, 0.55)
+			Sfx.play(&"fx_quake", 0.0, at)
 		&"magma":
 			impact(context, &"slam", at, radius)
 			sheet(context, &"fire", at - Vector2(0, 14), radius / 34.0, Color.WHITE, 80.0)
 			debris(context, at, &"lava", 26, Vector2.ZERO, 1.7, 4.0)
 			debris(context, at, &"ash", 14, Vector2.ZERO, 2.2, 4.0)
 			light(context, at, Color("#ff7a2e"), radius / 28.0, 0.5)
-			Sfx.play(&"fire_2", 2.0, at, 0.7)
+			Sfx.play(&"fx_magma", 0.0, at)
 		&"fire_ring":
 			for i in 12:
 				var spot := at + Vector2.from_angle(TAU * i / 12.0) * maxf(6.0, radius - 17.0)
@@ -309,7 +314,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 					sheet(context, &"flame", spot - Vector2(0, 16), 0.75, Color("#ffcf8a"), 90.0)
 				debris(context, spot, &"ember", 3, Vector2.ZERO, 1.2, 4.0)
 			light(context, at, Color("#ff7a2e"), radius / 36.0, 0.35)
-			Sfx.play(&"fire", 0.0, at, 0.8)
+			Sfx.play(&"fx_fire_ring", 0.0, at)
 		&"lava_wave", &"lava_line":
 			var way := Vector2.from_angle(angle)
 			for i in 6:
@@ -318,18 +323,18 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 					sheet(context, &"flame", spot - Vector2(0, 16), 0.8, Color("#ffcf8a"), 95.0)
 				debris(context, spot, &"lava", 4, Vector2.ZERO, 1.0, 2.0)
 			light(context, at + way * length * 0.5, Color("#ff7a2e"), 1.8, 0.25)
-			Sfx.play(&"fire", -5.0, at, 0.7)
+			Sfx.play(&"fx_lava", 0.0, at)
 		&"geyser":
 			sheet(context, &"flame", at - Vector2(0, 26), 1.3, Color("#ffcf8a"), 80.0)
 			debris(context, at, &"lava", 14, Vector2.ZERO, 0.8, 30.0)
 			debris(context, at, &"ash", 5, Vector2.ZERO, 1.4, 20.0)
 			light(context, at, Color("#ff7a2e"), 1.3, 0.35)
-			Sfx.play(&"fire_2", -5.0, at, 0.9)
+			Sfx.play(&"fx_geyser", 0.0, at)
 		&"sand":
 			debris(context, at, &"sand", 20, Vector2.ZERO, 1.2, 3.0)
 			debris(context, at, &"dust", 7, Vector2.ZERO, 1.8, 2.0)
 			pulse(context, PulseFx.Kind.RING, at, radius, Color("#ffe1a0"), 0.3, null, true)
-			Sfx.play(&"stone", -5.0, at, 1.2)
+			Sfx.play(&"fx_sand", 0.0, at)
 		&"sand_burst":
 			pulse(context, PulseFx.Kind.CRACKS, at, radius, Color("#e5b979"), 1.4, null, true)
 			pulse(context, PulseFx.Kind.RING, at, radius * 1.15, Color("#fff0c4"), 0.4, null, true)
@@ -337,7 +342,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 				debris(context, at + Vector2.from_angle(TAU * i / 8.0) * radius * 0.35, &"sand", 8, Vector2.from_angle(TAU * i / 8.0), 1.7, 6.0)
 			debris(context, at, &"dust", 18, Vector2.ZERO, 2.8, 4.0)
 			CameraShake.shake(context, 0.45, at, 440.0)
-			Sfx.play(&"stone_2", 3.0, at, 0.7)
+			Sfx.play(&"fx_sand_burst", 0.0, at)
 		&"jab":
 			var spot := at + Vector2.from_angle(angle) * radius * 0.72 - Vector2(0, 14)
 			pulse(context, PulseFx.Kind.IMPACT_STAR, spot, 11.0, Color("#bff6ff"), 0.12)
@@ -350,7 +355,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			debris(context, spot, &"spark", 16, Vector2.ZERO, 1.4, 10.0)
 			light(context, spot, Color("#7fe9ff"), radius / 30.0, 0.3)
 			CameraShake.shake(context, 0.22, spot, 320.0)
-			Sfx.play(&"thunder", -4.0, spot, 1.3)
+			Sfx.play(&"fx_volt", 0.0, spot)
 		&"shard":
 			# Un cristal brota del suelo, se parte y sus trozos rebotan.
 			pulse(context, PulseFx.Kind.CRACKS, at, radius, Color("#7a55c8"), 0.6, null, true)
@@ -362,7 +367,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			debris(context, at, &"quartz", clampi(int(radius * 0.5), 10, 30), Vector2.ZERO, 1.4, 4.0)
 			light(context, at, Color("#b08cf4"), radius / 26.0, 0.35)
 			CameraShake.shake(context, 0.22, at, 320.0)
-			Sfx.play(&"gem", 0.0, at, 0.7)
+			Sfx.play(&"fx_shard", 0.0, at)
 		&"prism_line":
 			# Rayo de luz: violeta, cian y blanco a la vez.
 			var way := Vector2.from_angle(angle)
@@ -375,7 +380,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			pulse(context, PulseFx.Kind.IMPACT_STAR, at + way * length, 22.0, Color.WHITE, 0.2)
 			light(context, at + way * length * 0.5, Color("#c9a8ff"), 2.2, 0.3)
 			CameraShake.shake(context, 0.18, at, 380.0)
-			Sfx.play(&"spell_2", -3.0, at, 1.5)
+			Sfx.play(&"fx_prism_line", 0.0, at)
 		&"zenith":
 			# Todo el suelo estalla menos el refugio.
 			for i in 16:
@@ -386,7 +391,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			pulse(context, PulseFx.Kind.RING, at, 210.0, Color("#ffe07a"), 0.6, null, true)
 			light(context, at, Color("#ffe9b0"), 7.0, 0.4)
 			CameraShake.shake(context, 0.6)
-			Sfx.play(&"thunder", 2.0, at, 1.3)
+			Sfx.play(&"fx_zenith", 0.0, at)
 		&"volt_line":
 			var way := Vector2.from_angle(angle)
 			for i in 3:
@@ -397,13 +402,13 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			pulse(context, PulseFx.Kind.RING, at + way * length, 34.0, Color("#bff6ff"), 0.3, null, true)
 			light(context, at + way * length * 0.7, Color("#7fe9ff"), 2.4, 0.35)
 			CameraShake.shake(context, 0.35, at, 420.0)
-			Sfx.play(&"thunder", 0.0, at)
+			Sfx.play(&"fx_volt_line", 0.0, at)
 		&"splash":
 			pulse(context, PulseFx.Kind.SPLASH, at, radius, Color("#9fe9ff"), 0.45)
 			debris(context, at, &"water", clampi(int(radius * 0.45), 8, 34), Vector2.ZERO, 1.7, 4.0)
 			debris(context, at, &"steam", 4, Vector2.ZERO, 0.8, 4.0)
 			light(context, at, Color("#5ad8e8"), radius / 44.0, 0.25)
-			Sfx.play(&"splash", -3.0, at, randf_range(0.85, 1.1))
+			Sfx.play(&"fx_splash", 0.0, at)
 		&"water_line":
 			var way := Vector2.from_angle(angle)
 			for i in 6:
@@ -413,7 +418,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 						pulse(context, PulseFx.Kind.SPLASH, spot, 18.0, Color("#9fe9ff"), 0.35)
 						debris(context, spot, &"water", 8, way, 1.5, 4.0))
 			CameraShake.shake(context, 0.18, at, 360.0)
-			Sfx.play(&"splash", -2.0, at, 0.8)
+			Sfx.play(&"fx_water_line", 0.0, at)
 		&"column":
 			var water := pulse(context, PulseFx.Kind.BEAM, at, 0.0, Color("#bff6ff"), 0.5)
 			if water != null:
@@ -424,12 +429,12 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			pulse(context, PulseFx.Kind.RING, at, radius * 1.3, Color("#7fe6f5"), 0.4, null, true)
 			light(context, at, Color("#5ad8e8"), radius / 26.0, 0.4)
 			CameraShake.shake(context, 0.28, at, 380.0)
-			Sfx.play(&"splash", 2.0, at, 0.7)
+			Sfx.play(&"fx_column", 0.0, at)
 		&"steam":
 			debris(context, at, &"steam", 46, Vector2.ZERO, 2.2)
 			pulse(context, PulseFx.Kind.RING, at, radius, Color.WHITE, 0.5, null, true)
 			light(context, at, Color("#bfe6ff"), 2.0, 0.5)
-			Sfx.play(&"fire_2", 2.0, at, 1.4)
+			Sfx.play(&"fx_steam", 0.0, at)
 		&"chain":
 			for i in 9:
 				var spot := at + Vector2.from_angle(TAU * i / 8.0) * radius * (0.0 if i == 8 else 0.62)
@@ -438,7 +443,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 						sheet(context, &"fire", spot - Vector2(0, 14), 1.2, Color.WHITE, 95.0)
 						debris(context, spot, &"ember", 8, Vector2.ZERO, 1.6)
 						debris(context, spot, &"spore", 5, Vector2.ZERO, 1.4)
-						Sfx.play(&"fire", 1.0, spot))
+						Sfx.play(&"fx_chain", 0.0, spot))
 			light(context, at, Color("#ff7a2e"), 3.0, 0.7)
 			CameraShake.shake(context, 0.7, at, 500.0)
 		&"rupture":
@@ -451,8 +456,7 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 			debris(context, at, &"ether", 60, Vector2.ZERO, 3.4)
 			debris(context, at, &"gold", 24, Vector2.ZERO, 2.2)
 			light(context, at, Color("#ffffff"), 5.0, 0.8)
-			Sfx.play(&"roar", 2.0, at, 0.7)
-			Sfx.play(&"spell_2", 4.0, at, 0.5)
+			Sfx.play(&"fx_rupture", 0.0, at)
 
 
 # ====================================================================================================
@@ -463,13 +467,14 @@ static func heal(who: Node2D, amount: float) -> void:
 	pulse(who, PulseFx.Kind.HEAL, who.global_position, 18.0, Color("#7bf08c"), 0.9, who)
 	debris(who, who.global_position, &"heal", clampi(int(amount / 3.0), 4, 14), Vector2.ZERO, 1.0, 8.0)
 	light(who, who.global_position - Vector2(0, 18), Color("#4fd884"), 0.9, 0.5)
-	Sfx.play(&"gem", -7.0, who.global_position, 1.25)
+	Sfx.play(&"heal", 0.0, who.global_position)
 
 
 static func ultimate_ready(who: Node2D) -> void:
 	pulse(who, PulseFx.Kind.CONVERGE, who.global_position, 40.0, Color("#ffe27a"), 0.45, who)
 	debris(who, who.global_position, &"gold", 8, Vector2.ZERO, 0.8)
 	light(who, who.global_position - Vector2(0, 18), Color("#ffc84a"), 1.1, 0.6)
+	Sfx.play(&"ult_ready", 0.0, who.global_position)
 
 
 ## Entrada de una Ultimate: círculo rúnico, luz que se recoge y una sacudida.
@@ -479,14 +484,14 @@ static func ultimate_cast(who: Node2D, color: Color) -> void:
 	sheet(who, &"casting", who.global_position - Vector2(0, 20), 1.4, color.lightened(0.3), 90.0)
 	light(who, who.global_position - Vector2(0, 18), color, 2.2, 0.6)
 	CameraShake.shake(who, 0.25, who.global_position, 400.0)
-	Sfx.play(&"spell_2", 0.0, who.global_position, 0.9)
+	Sfx.play(&"ult_cast", 0.0, who.global_position)
 
 
 static func level_up(who: Node2D) -> void:
 	pulse(who, PulseFx.Kind.LEVEL_UP, who.global_position, 56.0, Color("#ffd45e"), 1.5, who)
 	debris(who, who.global_position, &"gold", 26, Vector2.ZERO, 1.2)
 	light(who, who.global_position - Vector2(0, 20), Color("#ffc84a"), 2.4, 1.0)
-	Sfx.play(&"gem_2", 2.0, who.global_position, 0.9)
+	Sfx.play(&"level_up", 0.0, who.global_position)
 
 
 static func revive(who: Node2D) -> void:
@@ -494,14 +499,14 @@ static func revive(who: Node2D) -> void:
 	pulse(who, PulseFx.Kind.RING, who.global_position, 48.0, Color("#7bf08c"), 0.5, null, true)
 	debris(who, who.global_position, &"heal", 24, Vector2.ZERO, 1.6)
 	light(who, who.global_position - Vector2(0, 18), Color("#7bf08c"), 2.0, 0.8)
-	Sfx.play(&"gem_2", 1.0, who.global_position, 1.2)
+	Sfx.play(&"revive", 0.0, who.global_position)
 
 
 static func downed(who: Node2D) -> void:
 	pulse(who, PulseFx.Kind.RING, who.global_position, 40.0, Color("#ff5a6e"), 0.5, null, true)
 	debris(who, who.global_position, &"blood", 14, Vector2.ZERO, 1.0)
 	CameraShake.shake(who, 0.4, who.global_position, 260.0)
-	Sfx.play(&"die", 0.0, who.global_position)
+	Sfx.play(&"downed", 0.0, who.global_position)
 
 
 static func buff(who: Node2D, color: Color) -> void:

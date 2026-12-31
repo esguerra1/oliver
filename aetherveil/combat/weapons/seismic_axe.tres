@@ -48,6 +48,7 @@ show_area = false
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("s")
 id = &"axe_basic"
+sound = &"axe_basic"
 display_name = "Golpe pesado"
 icon = &"basic_axe"
 cooldown = 0.56
@@ -73,6 +74,7 @@ fx = &"slam"
 [sub_resource type="Resource" id="r5"]
 script = ExtResource("s")
 id = &"crater_leap"
+sound = &"crater_leap"
 display_name = "Salto de Cráter"
 icon = &"axe_1"
 description = "Saltas al punto elegido y lo revientas. Corta el ataque de un jefe."
@@ -81,7 +83,6 @@ lock_time = 0.55
 cast_range = 115.0
 motion = 1
 leap_height = 52.0
-sound = &"swing_3"
 telegraph = SubResource("r4")
 
 [sub_resource type="Resource" id="r6"]
@@ -98,13 +99,13 @@ show_area = false
 [sub_resource type="Resource" id="r7"]
 script = ExtResource("s")
 id = &"iron_taunt"
+sound = &"iron_taunt"
 display_name = "Provocación Férrea"
 icon = &"axe_2"
 description = "Los enemigos cercanos te atacan a ti y ganas un escudo."
 cooldown = 12.0
 lock_time = 0.35
 action = &"shout"
-sound = &"growl"
 taunt_time = 4.0
 support_radius = 130.0
 shield = 45.0

@@ -18,6 +18,10 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 @export var pose: StringName = &"idle"
 
 var _greeted: bool = false
+## Saluda de viva voz una vez por visita, y nunca dos vecinos a la vez.
+var _spoke: bool = false
+static var _last_talk: int = -10000
+const TALK_GAP: int = 7000
 var _fidget: float = 5.0
 ## Gestos de cada oficio mientras nadie le habla.
 const HABITS: Dictionary[StringName, Array] = {
@@ -54,10 +58,21 @@ func _process(delta: float) -> void:
 	visual.facing = global_position.direction_to(player.global_position) if near else Vector2.DOWN
 	if near and not _greeted:
 		visual.play_action(&"wave")
+		_talk()
 		get_tree().create_timer(1.2).timeout.connect(func() -> void:
 			if is_inside_tree() and visual.current_action() == &"wave":
 				visual.play_action(&"use"))
 	_greeted = near
+
+
+func _talk() -> void:
+	var line := VoiceLines.greeting(service)
+	if _spoke or line == &"" or Time.get_ticks_msec() - _last_talk < TALK_GAP:
+		return
+	_spoke = true
+	_last_talk = Time.get_ticks_msec()
+	Sfx.voice(line, global_position)
+	SpeechBubble.say(self, VoiceLines.text(line), &"local", false)
 
 
 func use(player: PlayerController) -> void:

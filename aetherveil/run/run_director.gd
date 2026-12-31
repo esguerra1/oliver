@@ -439,7 +439,7 @@ func _sync(state: Dictionary) -> void:
 		_build_exit()
 	echo_changed.emit(echo, echo_level())
 	if echo_level() > before and PlayerController.local(self) != null:
-		Sfx.play(&"growl", 2.0, Vector2.INF, 0.6)
+		Sfx.play(&"echo")
 	changed.emit()
 
 
@@ -474,7 +474,7 @@ func open_gate() -> void:
 		Fx.debris(self, GATE_AT + Vector2(-50 + i * 20, 0), &"ether", 12, Vector2.ZERO, 1.6, 30.0)
 	Fx.light(self, GATE_AT - Vector2(0, 30), Color("#8ff5e4"), 3.0, 0.8)
 	CameraShake.shake(self, 0.5, GATE_AT, 900.0)
-	Sfx.play(&"open", 4.0, Vector2.INF, 0.6)
+	Sfx.play(&"gate")
 	_gate.queue_free()
 	_gate = null
 
@@ -498,7 +498,7 @@ func _channel_fx(id: StringName, step: int) -> void:
 	Fx.pulse(self, PulseFx.Kind.TAUNT, at + Vector2(0, 10), 130.0, color, 1.0)
 	Fx.light(self, at - Vector2(0, 40), color, 2.6, 0.8)
 	CameraShake.shake(self, 0.4, at, 420.0)
-	Sfx.play(&"growl", 2.0, at, 0.7)
+	Sfx.play(&"monolith", 0.0, at)
 	if step > 0:
 		FloatingText.spawn(self, at - Vector2(0, 100), "Oleada %d" % step, FloatingText.Style.REACTION, color)
 
@@ -512,7 +512,7 @@ func _purified_fx(id: StringName, level: int) -> void:
 	Fx.debris(self, at, &"ether", 50, Vector2.ZERO, 2.4, 50.0)
 	Fx.light(self, at - Vector2(0, 40), color, 4.0, 1.2)
 	CameraShake.shake(self, 0.6, at, 600.0)
-	Sfx.play(&"gem_2", 4.0, Vector2.INF, 0.7)
+	Sfx.play(&"purify")
 	FloatingText.spawn(self, at - Vector2(0, 100), "Monolito purificado", FloatingText.Style.REACTION, color)
 	var player := PlayerController.local(self)
 	if player != null:
@@ -550,7 +550,7 @@ func _victory_fx() -> void:
 func _wipe_fx() -> void:
 	RunTally.finish(false)
 	CameraShake.shake(self, 0.8)
-	Sfx.play(&"die", 3.0, Vector2.INF, 0.5)
+	Sfx.play(&"wipe")
 	var player := PlayerController.local(self)
 	if player != null:
 		player.notice.emit("El Velo os reclama…")

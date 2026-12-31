@@ -78,13 +78,13 @@ func refresh() -> void:
 	var line := HBoxContainer.new()
 	line.add_child(UiKit.big_button("Guardar" if profile.pet == _picked else "Llamar", func() -> void:
 		profile.call_pet(_picked)
-		Sfx.play(&"pick", -2.0, Vector2.INF, 1.3)))
+		Sfx.play(&"pet")))
 	line.add_child(UiKit.big_button("Nivel máximo" if full else "Dar golosina (%d)" % profile.treats, func() -> void:
 		if profile.feed_pet(_picked):
-			Sfx.play(&"slime", -3.0, Vector2.INF, 1.7)
+			Sfx.play(&"pet_eat")
 			window.ui.sparkle(_stand.get_global_rect().get_center(), info.color, 16)
 			if profile.pet_level(_picked) > level:
-				Sfx.play(&"gem_2", 0.0)
+				Sfx.play(&"level_up", -4.0)
 				window.ui.notice("¡%s sube al nivel %d!" % [info.name, profile.pet_level(_picked)], info.color), not full and profile.treats > 0))
 	_side.add_child(line)
 
@@ -103,7 +103,7 @@ func _hatch() -> void:
 	var id := _picked
 	if not window.profile.hatch(id):
 		return
-	Sfx.play(&"gem_2", 0.0, Vector2.INF, 0.9)
+	Sfx.play(&"rare")
 	var middle := _stand.get_global_rect().get_center()
 	window.ui.sparkle(middle, PetDB.ALL[id].color, 40)
 	window.ui.sparkle(middle, Color.WHITE, 20)

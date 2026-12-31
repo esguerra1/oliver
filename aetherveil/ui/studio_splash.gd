@@ -46,7 +46,7 @@ func _ready() -> void:
 			if ink != ".":
 				_dots.append({ "to": Vector2(x - 7.5, y - 9.0) * DOT, "from": Vector2.from_angle(randf() * TAU) * randf_range(120.0, 260.0), "wait": (LOGO.size() - y) * 0.022 + randf() * 0.12, "color": INKS[ink] })
 	Sfx.play(&"logo", 0.0)
-	SoundFx.warm_up(get_tree())
+	Sfx.warm(Sfx.COMMON)
 
 
 func _gui_input(event: InputEvent) -> void:

@@ -12,7 +12,7 @@ var _time: float = 0.0
 var _extent: Vector2
 
 
-static func say(player: Node2D, text: String, channel: StringName) -> void:
+static func say(player: Node2D, text: String, channel: StringName, chime: bool = true) -> void:
 	for child in player.get_children():
 		if child is SpeechBubble:
 			child.queue_free()
@@ -21,7 +21,8 @@ static func say(player: Node2D, text: String, channel: StringName) -> void:
 	bubble._wrap(text)
 	bubble.z_index = 16
 	player.add_child(bubble)
-	Sfx.play(&"pick", -12.0, player.global_position, 1.6)
+	if chime:
+		Sfx.play(&"social", -10.0, player.global_position, 1.2)
 
 
 ## Corta por palabras y, si una no cabe, por letras.

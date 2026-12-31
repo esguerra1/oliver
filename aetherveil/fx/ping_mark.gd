@@ -31,7 +31,7 @@ static func place(context: Node, peer: int, at: Vector2, on: Node2D) -> void:
 	mark.add_to_group(GROUP)
 	layer.add_child(mark)
 	Fx.pulse(context, PulseFx.Kind.RING, at, 34.0, mark.color, 0.5, on, true)
-	Sfx.play(&"gem", -4.0, at, 1.5 if not mark.danger else 0.9)
+	Sfx.play(&"ping", 0.0, at, 1.1 if not mark.danger else 0.8)
 
 
 func _process(delta: float) -> void:

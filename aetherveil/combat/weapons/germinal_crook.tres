@@ -44,6 +44,7 @@ fx = &"spore"
 [sub_resource type="Resource" id="basic"]
 script = ExtResource("s")
 id = &"crook_basic"
+sound = &"crook_basic"
 display_name = "Espora Saltarina"
 icon = &"germinal_crook"
 cooldown = 0.42
@@ -52,7 +53,6 @@ cast_range = 165.0
 bolt = true
 bolt_arch = 34.0
 bolt_material = &"spore"
-sound = &"slime"
 combo = Array[ExtResource("t")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
 
 [sub_resource type="Resource" id="t1"]
@@ -71,6 +71,7 @@ damage_type = 1
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("s")
 id = &"roots"
+sound = &"roots"
 display_name = "Abrazo de Raíces"
 icon = &"t_thorns"
 description = "Raíces que juntan a los enemigos y los atan un segundo."
@@ -78,7 +79,6 @@ cooldown = 8.0
 lock_time = 0.3
 cast_range = 160.0
 action = &"shout"
-sound = &"wood"
 telegraph = SubResource("t1")
 
 [sub_resource type="Resource" id="t2"]
@@ -96,6 +96,7 @@ damage_type = 1
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("s")
 id = &"wild_garden"
+sound = &"wild_garden"
 display_name = "Jardín Salvaje"
 icon = &"t_regen"
 description = "Seis brotes estallan por toda la zona."
@@ -103,7 +104,6 @@ cooldown = 9.0
 lock_time = 0.35
 cast_range = 160.0
 action = &"shout"
-sound = &"spell_2"
 repeats = 6
 interval = 0.12
 scatter = 60.0

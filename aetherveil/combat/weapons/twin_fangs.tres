@@ -43,6 +43,7 @@ damage = 9.0
 [sub_resource type="Resource" id="basic"]
 script = ExtResource("s")
 id = &"fangs_basic"
+sound = &"fangs_basic"
 display_name = "Ráfaga Doble"
 icon = &"twin_fangs"
 cooldown = 0.23
@@ -71,6 +72,7 @@ show_area = false
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("s")
 id = &"knife_fan"
+sound = &"knife_fan"
 display_name = "Abanico de Cuchillas"
 icon = &"t_bleed"
 description = "Lanzas cinco cuchillas que atraviesan."
@@ -82,7 +84,6 @@ bolt = true
 repeats = 5
 interval = 0.02
 fan = 13.0
-sound = &"swing_2"
 telegraph = SubResource("t1")
 
 [sub_resource type="Resource" id="t2"]
@@ -100,6 +101,7 @@ show_area = false
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("s")
 id = &"fang_dance"
+sound = &"fang_dance"
 display_name = "Danza de Colmillos"
 icon = &"scythe_2"
 description = "Giras cortando ocho veces."
@@ -110,7 +112,6 @@ slash = true
 repeats = 8
 interval = 0.09
 follows_caster = true
-sound = &"swing"
 telegraph = SubResource("t2")
 
 [resource]

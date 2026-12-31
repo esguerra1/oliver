@@ -20,6 +20,10 @@ parser.add_argument("--godot", default="godot")
 parser.add_argument("--no-publish", action="store_true")
 options = parser.parse_args()
 OUT.mkdir(parents=True, exist_ok=True)
+# Las pistas que ya no existen no se quedan publicadas, ni aquí ni en velo/.
+for folder in (OUT, ROOT.parent / "velo"):
+    for old in [*folder.glob("index.*.mp3"), *folder.glob("*.import")]:
+        old.unlink()
 result = subprocess.run([options.godot, "--headless", "--path", ROOT, "--export-release", "Web", OUT / "index.html"], capture_output=True, text=True)
 if result.returncode or "ERROR" in result.stderr:
     print(result.stderr[-3000:])
@@ -35,13 +39,17 @@ engine = OUT / "index.js"
 code = engine.read_text()
 code = swap(code, "getAudioBuffer(){return this._duplicateAudioBuffer()}", "getAudioBuffer(){return this._audioBuffer}")
 code = swap(code, "if(this.isCanceled){return}this._source.connect(this.getPositionWorklet());if(start)", "if(this.isCanceled){return}if(start)")
+# Cada sonido descomprimido se quedaba en memoria para siempre. Con tope: al pasarlo se sueltan los que hace más que no suenan;
+# si vuelven a hacer falta, el motor ve que no están y los prepara otra vez.
+code = swap(code, "GodotAudio.samples.set(params.id,sample);return sample}", """GodotAudio.samples.set(params.id,sample);const all=GodotAudio.samples;let total=0;for(const one of all.values())total+=one._audioBuffer?one._audioBuffer.length*8:0;if(total>48e6){const used=new Set;for(const node of GodotAudio.sampleNodes.values())used.add(node.streamObjectId);for(const [id,one] of [...all]){if(total<=36e6)break;if(id===params.id||used.has(id))continue;total-=one._audioBuffer?one._audioBuffer.length*8:0;all.delete(id)}}return sample}""")
+code = swap(code, "getSample(){return GodotAudio.Sample.getSample(this.streamObjectId)}", "getSample(){const id=this.streamObjectId,sample=GodotAudio.Sample.getSample(id);GodotAudio.samples.delete(id);GodotAudio.samples.set(id,sample);return sample}")
 engine.write_text(code)
 
 # Cada archivo grande se pide con su huella: la página nunca mezcla ni arrastra uno viejo, y el que no cambió no se baja otra vez.
 STAMPS = {name: hashlib.sha1((OUT / name).read_bytes()).hexdigest()[:10] for name in ("index.js", "index.pck", "index.wasm")}
 PAGE = swap(PAGE, '<script src="index.js">', f'<script src="index.js?v={STAMPS["index.js"]}">')
 page.write_text(swap(PAGE, "/*HUELLAS*/{}", json.dumps(STAMPS)))
-for song in (ROOT / "tools/web/music").glob("*.mp3"):
+for song in sorted((ROOT / "tools/web/music").glob("*.mp3")):
     shutil.copy2(song, OUT / f"index.{song.name}")
 
 worker = OUT / "index.service.worker.js"
@@ -104,5 +112,7 @@ if not options.no_publish:
     target = ROOT.parent / "velo"
     target.mkdir(exist_ok=True)
     for file in OUT.iterdir():
+        if file.suffix == ".import":
+            continue
         shutil.copy2(file, target / file.name)
 print("listo:", sum(file.stat().st_size for file in OUT.iterdir()) // 1_000_000, "MB")

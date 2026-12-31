@@ -16,6 +16,7 @@ windup = 0.3
 [resource]
 script = ExtResource("s")
 id = &"race_mycelid"
+sound = &"race_mycelid"
 icon = &"race_mycelid"
 lock_time = 0.3
 telegraph = SubResource("r0")
@@ -29,4 +30,3 @@ zone_time = 6.0
 zone_radius = 56.0
 cooldown = 14.0
 action = &"cast"
-sound = &"slime"

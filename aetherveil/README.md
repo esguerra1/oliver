@@ -163,7 +163,7 @@ WeatherController (Node2D)
 ├ FogLayer (CanvasLayer) └ Fog (ColorRect + fog.gdshader)
 ├ LightningLayer (CanvasLayer) └ Flash (ColorRect)
 ├ Ambience (Node)
-│  ├ Forest, Rain, Wind, Thunder (AudioStreamPlayer)
+│  ├ Place (fondo del mapa), Rain, Wind (AudioStreamPlayer)
 └ StormLightning (rayo telegráfico cada 8 s)
 ```
 
@@ -190,8 +190,7 @@ código MIT y arte CC0 (`tools/characters/NB3_PIXEL_CRAFT_LICENSE.txt`).
 Efectos de impacto y rayo: [pixelfx](https://github.com/patch-gg/pixelfx), MIT (`assets/PIXELFX_LICENSE.txt`).
 
 Iconos: [496 pixel art icons](https://opengameart.org/content/496-pixel-art-icons-for-medievalfantasy-rpg) de Henrique Lazarini (7Soul1), CC0.
-Explosiones: Free Pixel Effects Pack de CodeManu, CC0. Sonidos: 80 CC0 RPG SFX de rubberduck, CC0.
-Música: «The Bard's Tale», «The Old Tower Inn», «Exploration» y «Victory Theme», de RandomMind (OpenGameArt), CC0.
-Combate, todas CC0 y de OpenGameArt: «Battle Theme A» (cynicmusic, pixelsphere.org), «Call to War» (Umplix), «To Battle!» (Umplix), «Eye of the Storm» (Indieteur) y
-«Battle Theme» (Wolfgang_). Jefes: «Determined Pursuit» (Emma_MA), «The Fire Dragon» (Umplix), «QaziJamJam» (Emma_MA), «The Final Battle» (skrjablin) y «Epic Boss
-Battle» (Juhani Junkala). `tools/audio/build_music.py` las recorta, las iguala y las deja en bucle; `BattleMusic` elige cuál suena. Otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Pixelify Sans (Stefie Justprince) y Silkscreen (Jason Kottke), OFL; `tools/ui/build_fonts.py` las ajusta a la rejilla de píxeles y redibuja cifras y letras que a este tamaño se confundían.
+Explosiones: Free Pixel Effects Pack de CodeManu, CC0.
+Sonido: todos los efectos, los fondos de cada zona, las voces y la música se crearon para el juego con [ElevenLabs](https://elevenlabs.io) (plan de pago, licencia de uso
+comercial; los archivos no pueden revenderse sueltos). `tools/audio/catalog.py` dice qué se pidió para cada uno y a qué volumen queda; `build_audio.py` los crea.
+Otros recursos: Superpowers Asset Packs de Pixel-boy y Sparklin Labs, CC0. Fuentes: Pixelify Sans (Stefie Justprince) y Silkscreen (Jason Kottke), OFL; `tools/ui/build_fonts.py` las ajusta a la rejilla de píxeles y redibuja cifras y letras que a este tamaño se confundían.

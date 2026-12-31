@@ -135,7 +135,7 @@ func _animate(caster: PlayerController, base: TelegraphParams, angle: float, ori
 	if motion != Motion.LEAP:
 		caster.visual.play_action(clip, action_speed)
 	if thrust:
-		Sfx.play(sound, -6.0, caster.global_position, 1.25)
+		Sfx.play(sound, -6.0, caster.global_position)
 		Fx.thrust(caster, angle, base.length * (1.0 + caster.stat(&"area")), cast.color())
 	elif slash:
 		var heavy := cast.finisher or cast.slot != WeaponData.Slot.BASIC
@@ -146,7 +146,7 @@ func _animate(caster: PlayerController, base: TelegraphParams, angle: float, ori
 			_later(caster, i * interval, func() -> void:
 				var arc := Fx.slash(caster, caster, angle + i * 0.9 * side, reach * (1.0 + caster.stat(&"area")), degrees, cast.color(), side if i % 2 == 0 else -side, heavy)
 				caster.last_arc = arc
-				Sfx.play(sound, -7.0, caster.global_position, 0.8 if heavy else 1.0))
+				Sfx.play(sound, -6.0, caster.global_position, 0.82 if cast.finisher else 1.0))
 	else:
 		Sfx.play(sound, -5.0, caster.global_position)
 	if bolt:

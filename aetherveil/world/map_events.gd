@@ -94,7 +94,7 @@ func _announce(event: StringName) -> void:
 	get_tree().call_group(&"service_listener", &"warn", NAMES[event][0], NAMES[event][1])
 	CameraShake.shake(self, 0.3)
 	Sfx.play(&"warn", -2.0)
-	Sfx.play(&"stone", 0.0, Vector2.INF, 0.5)
+	Sfx.play(&"rumble")
 
 
 @rpc("authority", "call_local", "reliable")

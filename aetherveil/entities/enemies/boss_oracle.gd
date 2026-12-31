@@ -239,7 +239,7 @@ func _look() -> void:
 func _judged() -> void:
 	get_tree().call_group(&"service_listener", &"warn", "¡Juicio del Cénit! Corre al refugio", REFUGE)
 	Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position - Vector2(0, 90), 190.0, Color("#ffe07a"), 1.6, self, true)
-	Sfx.play(&"warn", 2.0)
+	Sfx.play(&"crystal_oracle_charge", 3.0)
 
 
 @rpc("authority", "call_local", "reliable")

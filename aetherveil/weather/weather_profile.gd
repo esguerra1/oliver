@@ -21,7 +21,6 @@ extends Resource
 @export_range(-1.0, 1.0, 0.05) var wind: float = 0.1
 
 @export_group("Sonido (volumen 0 a 1)")
-@export_range(0.0, 1.0, 0.01) var forest_volume: float = 0.0
 @export_range(0.0, 1.0, 0.01) var rain_volume: float = 0.0
 @export_range(0.0, 1.0, 0.01) var wind_volume: float = 0.0
 

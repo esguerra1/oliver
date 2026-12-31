@@ -50,13 +50,13 @@ show_area = false
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("s")
 id = &"staff_basic"
+sound = &"staff_basic"
 display_name = "Destello"
 icon = &"basic_staff"
 cooldown = 0.38
 lock_time = 0.12
 cast_range = 200.0
 bolt = true
-sound = &"spell"
 combo = Array[ExtResource("t")]([SubResource("r0"), SubResource("r1"), SubResource("r2")])
 
 [sub_resource type="Resource" id="r4"]
@@ -74,6 +74,7 @@ fx = &"needles"
 [sub_resource type="Resource" id="r5"]
 script = ExtResource("s")
 id = &"needle_rain"
+sound = &"needle_rain"
 display_name = "Lluvia de Agujas"
 icon = &"staff_1"
 description = "Ocho agujas de cristal caen sobre la zona."
@@ -81,7 +82,6 @@ cooldown = 7.0
 lock_time = 0.3
 cast_range = 220.0
 action = &"shout"
-sound = &"spell_2"
 repeats = 8
 interval = 0.11
 scatter = 48.0
@@ -103,13 +103,13 @@ show_area = false
 [sub_resource type="Resource" id="r7"]
 script = ExtResource("s")
 id = &"vital_bond"
+sound = &"vital_bond"
 display_name = "Vínculo Vital"
 icon = &"staff_2"
 description = "Curas a los aliados cercanos y a ti, y golpeas alrededor."
 cooldown = 10.0
 lock_time = 0.3
 action = &"cast"
-sound = &"gem_2"
 heal = 26.0
 support_radius = 130.0
 telegraph = SubResource("r6")

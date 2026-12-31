@@ -70,7 +70,7 @@ func _cast() -> void:
 	ui.player.visual.facing = ui.player.aim_direction
 	ui.player.play_gesture(&"use")
 	_line.cast(CAST_TIME)
-	Sfx.play(&"dash", -10.0, Vector2.INF, 1.3)
+	Sfx.play(&"reel")
 
 
 func _process(delta: float) -> void:
@@ -95,12 +95,12 @@ func _process(delta: float) -> void:
 				# Toques de mentira: el corcho tiembla, pero no se hunde.
 				_nibble = randf_range(0.7, 1.6)
 				_line.nibble()
-				Sfx.play(&"click", -12.0, Vector2.INF, 0.7)
+				Sfx.play(&"click", -8.0, Vector2.INF, 0.7)
 			if _left <= 0.0:
 				step = Step.BITE
 				_left = FishDB.BITE
 				_line.sink(true)
-				Sfx.play(&"alert", 0.0)
+				Sfx.play(&"bite")
 				Sfx.play(&"splash", -4.0, Vector2.INF, 1.1)
 		Step.BITE:
 			if _left <= 0.0:
@@ -155,7 +155,7 @@ func _catch(perfect: bool) -> void:
 	_spot.spend()
 	_say(("¡Perfecto! " if perfect else "") + name, _icon, _color)
 	var rare: bool = got.kind != &"fish" or got.id == &"fish_gold"
-	Sfx.play(&"fanfare" if rare else &"gem_2", -4.0, Vector2.INF, 1.0 if rare else 1.2)
+	Sfx.play(&"fanfare" if rare else &"pick")
 	Fx.debris(ui.player, _line.target, &"water", 22, Vector2.UP, 1.4, 10.0)
 	ui.player.play_gesture(&"cheer" if rare else &"pickup")
 	if rare:

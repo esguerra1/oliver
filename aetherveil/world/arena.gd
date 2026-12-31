@@ -131,7 +131,7 @@ func _announce(id: StringName, difficulty: int, extra: Dictionary) -> void:
 	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
 		Fx.pulse(player, PulseFx.Kind.GLYPH, player.global_position, 34.0, Color("#b9a4ff"), TRAVEL_TIME, player, true)
 		Fx.pulse(player, PulseFx.Kind.SWIRL, player.global_position, 40.0, Color("#8ff5e4"), TRAVEL_TIME, player)
-	Sfx.play(&"spell_2", 2.0, Vector2.INF, 0.6)
+	Sfx.play(&"travel")
 
 
 @rpc("any_peer", "call_remote", "reliable")

@@ -28,6 +28,10 @@ func refresh() -> void:
 		2: _show_marks()
 
 
+## Cada capítulo se lee en voz alta una vez.
+static var _read_aloud: int = -1
+
+
 func _waiting() -> bool:
 	return Contracts.current().any(func(contract: Dictionary) -> bool: return profile.contracts.get(contract.key, 0) >= contract.count)
 
@@ -42,6 +46,9 @@ func _show_story() -> void:
 		_list.add_child(UiKit.paragraph("Has escrito todas las páginas que tenía. Las siguientes las traerá el Velo; mientras tanto, las Grietas esperan tu mejor tiempo.", 320))
 		return
 	_list.add_child(UiKit.label(step.title, UiKit.GOLD, true))
+	if _read_aloud != profile.chapter:
+		_read_aloud = profile.chapter
+		Sfx.voice(StringName("story_%d" % profile.chapter))
 	_list.add_child(UiKit.paragraph("%s: «%s»" % [step.who, step.text], 320, UiKit.TEXT))
 	_list.add_child(HSeparator.new())
 	var done := Story.is_done(profile)

@@ -1,19 +1,23 @@
 extends Node
-## Autoload "Sfx": sonidos cortos con tono variable y música con fundido. Un nombre es una receta de SoundFx (sonido
-## fabricado) o un archivo de assets/sfx.
+## Autoload "Sfx": efectos con tono variable, voces y música con fundido. Un nombre es un archivo de assets/sfx, o varias tomas
+## (nombre_1, nombre_2…) que se alternan para no cansar. Todo lo crea tools/audio/build_audio.py.
 
 const VOICES: int = 16
 const MUSIC_DB: float = -4.0
-## Varias tomas del mismo sonido para que no canse.
-const GROUPS: Dictionary[StringName, Array] = {
-	&"swing": [&"swing_1", &"swing_2", &"swing_3"], &"hit": [&"hit_1", &"hit_2"], &"coin": [&"coin", &"coin_2"],
-	&"slime": [&"slime", &"slime_2"], &"stone": [&"stone", &"stone_2"], &"spell": [&"spell", &"spell_2"],
-	&"fire": [&"fire", &"fire_2"], &"forge": [&"forge", &"forge_2"], &"gem": [&"gem", &"gem_2"], &"ui": [&"click"],
-}
+## Lo que baja la música mientras alguien habla.
+const DUCK: float = 0.45
+const EARSHOT: float = 420.0
+const MAX_TAKES: int = 6
+## Lo que suena en cualquier pelea: se prepara durante la presentación y así no da tirones.
+const COMMON: Array[StringName] = [&"ui", &"open", &"close", &"swing", &"hit", &"hit_hard", &"punch", &"crit", &"dash", &"step", &"step_grass", &"step_sand", &"die", &"coin", &"gem", &"pick", &"heal", &"fx_slam"]
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next: int = 0
 var _streams: Dictionary[StringName, AudioStream] = {}
+var _takes: Dictionary[StringName, Array] = {}
+var _pending: Array[StringName] = []
+var _speaker: AudioStreamPlayer
+var _duck_left: float = 0.0
 var _music: AudioStreamPlayer
 var _track: StringName = &""
 ## La que suena de verdad (al cambiar, la nueva entra tras el fundido) y por dónde iba cada una.
@@ -34,6 +38,22 @@ func _ready() -> void:
 	_music.bus = &"Music"
 	_music.volume_db = -60.0
 	add_child(_music)
+	_speaker = AudioStreamPlayer.new()
+	_speaker.bus = &"Effects"
+	add_child(_speaker)
+
+
+func _process(delta: float) -> void:
+	# De uno en uno: preparar un sonido en la web cuesta unos milisegundos.
+	if not _pending.is_empty():
+		var file: StringName = _pending.pop_back()
+		var stream := _stream(file)
+		if OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(stream):
+			AudioServer.register_stream_as_sample(stream)
+	if _duck_left > 0.0:
+		_duck_left -= delta
+		if _duck_left <= 0.0:
+			_duck(1.0)
 
 
 ## `at` atenúa con la distancia a la cámara; sin él suena igual en todas partes.
@@ -46,21 +66,73 @@ func play(sound: StringName, volume_db: float = 0.0, at: Vector2 = Vector2.INF, 
 	if at != Vector2.INF:
 		var camera := get_viewport().get_camera_2d()
 		var distance := camera.get_screen_center_position().distance_to(at) if camera != null else 0.0
-		if distance > 420.0:
+		if distance > EARSHOT:
 			return
 		volume_db -= distance / 24.0
 	# En plena batalla no hay sitio para todo: lo más flojo se calla antes de pisar lo importante.
 	if volume_db < -8.0 and _busy_voices() > VOICES - 4:
 		return
-	var file: StringName = GROUPS[sound].pick_random() if GROUPS.has(sound) else sound
-	if not _streams.has(file):
-		_streams[file] = SoundFx.stream(file) if SoundFx.has(file) else load("res://assets/sfx/%s.ogg" % file)
+	var takes := _takes_of(sound)
+	if takes.is_empty():
+		return
 	var voice := _voices[_next]
 	_next = (_next + 1) % VOICES
-	voice.stream = _streams[file]
+	voice.stream = _stream(takes.pick_random())
+	voice.stop()
 	voice.volume_db = volume_db - 5.0
 	voice.pitch_scale = pitch * randf_range(0.93, 1.07)
 	voice.play()
+
+
+## Una frase (assets/voice). Solo habla uno a la vez y la música baja mientras tanto. `at`: quien está lejos no se oye.
+func voice(line: StringName, at: Vector2 = Vector2.INF) -> void:
+	var path := "res://assets/voice/%s.ogg" % line
+	if not ResourceLoader.exists(path):
+		return
+	if at != Vector2.INF:
+		var camera := get_viewport().get_camera_2d()
+		if camera != null and camera.get_screen_center_position().distance_to(at) > EARSHOT * 0.7:
+			return
+	_speaker.stream = load(path)
+	_speaker.play()
+	_duck_left = _speaker.stream.get_length()
+	_duck(DUCK)
+
+
+## Deja listos estos sonidos poco a poco, antes de que hagan falta.
+func warm(sounds: Array[StringName]) -> void:
+	for sound in sounds:
+		for take: StringName in _takes_of(sound):
+			if not _streams.has(take):
+				_pending.append(take)
+
+
+func _takes_of(sound: StringName) -> Array:
+	if not _takes.has(sound):
+		var found: Array[StringName] = []
+		if ResourceLoader.exists("res://assets/sfx/%s.ogg" % sound):
+			found.append(sound)
+		else:
+			for i in range(1, MAX_TAKES + 1):
+				if ResourceLoader.exists("res://assets/sfx/%s_%d.ogg" % [sound, i]):
+					found.append(StringName("%s_%d" % [sound, i]))
+		if found.is_empty():
+			push_warning("Falta el sonido %s" % sound)
+		_takes[sound] = found
+	return _takes[sound]
+
+
+func _stream(file: StringName) -> AudioStream:
+	if not _streams.has(file):
+		_streams[file] = load("res://assets/sfx/%s.ogg" % file)
+	return _streams[file]
+
+
+func _duck(amount: float) -> void:
+	if WebShell.available():
+		WebShell.music_volume(Settings.music * Settings.music * amount)
+	else:
+		_music.volume_linear = db_to_linear(MUSIC_DB) * amount
 
 
 func _busy_voices() -> int:

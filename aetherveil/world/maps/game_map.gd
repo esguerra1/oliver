@@ -8,7 +8,9 @@ const FADED: float = 0.38
 @export var bounds: Rect2
 ## Puntos de interés por nombre (campamento, monolitos, santuario): los usarán misiones, jefe y puntos de aparición.
 @export var map_id: StringName = &"grove"
-@export var music: StringName = &"grove"
+@export var music: StringName = &"explore_grove"
+## Pisada: &"step" (piedra), &"step_grass" o &"step_sand".
+@export var steps: StringName = &"step"
 @export var peaceful: bool = false
 ## Suelo peligroso: &"lava" quema a quien la pisa; &"quicksand" frena y arrastra hacia el centro de `pits` (x, y, radio);
 ## &"water" frena un poco (y a los Gálidos los acelera); &"crystal" está pulido y resbala.
@@ -72,6 +74,11 @@ static func is_living_ground(context: Node, at: Vector2) -> bool:
 
 static func of(context: Node) -> GameMap:
 	return context.get_tree().get_first_node_in_group(&"game_map") as GameMap
+
+
+## Cómo suena pisar este mapa.
+func step_sound(ground: StringName) -> StringName:
+	return &"step_water" if ground == &"water" else steps
 
 
 ## Qué suelo peligroso hay en un punto; "" si ninguno. La máscara guarda una muestra cada 4 píxeles.

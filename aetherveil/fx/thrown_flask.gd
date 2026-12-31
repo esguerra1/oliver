@@ -43,7 +43,7 @@ func _burst() -> void:
 	Fx.light(self, _to, SPORE, 1.4, 0.3)
 	Fx.debris(self, _to, &"spore", 26, Vector2.ZERO, 1.6)
 	Fx.debris(self, _to, &"dust", 10, Vector2.ZERO, 1.2)
-	Sfx.play(&"slime", 0.0, _to, 0.8)
+	Sfx.play(&"flask", 0.0, _to)
 	_landed.call()
 	queue_free()
 

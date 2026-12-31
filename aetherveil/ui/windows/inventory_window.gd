@@ -222,7 +222,7 @@ func _click_item(item: ItemInstance, otherwise: Callable) -> void:
 	if _rune != &"":
 		var hole := maxi(0, item.runes.find(&""))
 		if profile.socket_rune(item, hole, _rune):
-			Sfx.play(&"gem", 0.0)
+			Sfx.play(&"rune")
 			ui.sparkle(get_global_mouse_position(), ItemDB.RUNES[_rune].color)
 		else:
 			ui.notice("Ese objeto no tiene huecos de runa")

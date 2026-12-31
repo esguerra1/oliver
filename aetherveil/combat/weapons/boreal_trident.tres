@@ -50,6 +50,7 @@ show_area = false
 [sub_resource type="Resource" id="basic"]
 script = ExtResource("s")
 id = &"trident_basic"
+sound = &"trident_basic"
 display_name = "Estocada"
 icon = &"boreal_trident"
 cooldown = 0.42
@@ -73,6 +74,7 @@ show_area = false
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("s")
 id = &"boreal_whirl"
+sound = &"boreal_whirl"
 display_name = "Remolino Boreal"
 icon = &"t_dash"
 description = "Un torbellino de nieve que atrae y frena."
@@ -86,7 +88,6 @@ follows_caster = true
 zone_element = &"water"
 zone_time = 3.0
 zone_radius = 60.0
-sound = &"swing"
 telegraph = SubResource("t1")
 
 [sub_resource type="Resource" id="t2"]
@@ -107,6 +108,7 @@ show_area = false
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("s")
 id = &"arctic_thrust"
+sound = &"arctic_thrust"
 display_name = "Estocada Ártica"
 icon = &"nexus_salt"
 description = "Cruzas la línea enemiga y la dejas congelada."
@@ -115,7 +117,6 @@ lock_time = 0.35
 cast_range = 150.0
 motion = 2
 action = &"thrust"
-sound = &"gem"
 telegraph = SubResource("t2")
 
 [resource]

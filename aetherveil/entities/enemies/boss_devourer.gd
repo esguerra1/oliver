@@ -130,7 +130,7 @@ func _entrance() -> void:
 		Fx.debris(self, at, &"dust", 4, Vector2.ZERO, 1.4, 2.0)
 		CameraShake.shake(self, 0.16)
 		if i % 3 == 0:
-			Sfx.play(&"stone", -3.0, at, 0.5)
+			Sfx.play(&"rumble", -3.0, at)
 		if not await _beat(0.14):
 			return
 	visual.show()

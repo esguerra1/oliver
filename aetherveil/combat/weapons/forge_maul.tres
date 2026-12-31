@@ -42,6 +42,7 @@ fx = &"slam"
 [sub_resource type="Resource" id="basic"]
 script = ExtResource("s")
 id = &"maul_basic"
+sound = &"maul_basic"
 display_name = "Mazazo"
 icon = &"forge_maul"
 cooldown = 0.66
@@ -50,7 +51,6 @@ cast_range = 34.0
 slash = true
 step_force = 110.0
 action_speed = 0.75
-sound = &"swing_3"
 combo = Array[ExtResource("t")]([SubResource("c0"), SubResource("c1"), SubResource("c2")])
 
 [sub_resource type="Resource" id="t1"]
@@ -70,6 +70,7 @@ damage_type = 1
 [sub_resource type="Resource" id="s1"]
 script = ExtResource("s")
 id = &"forge_echo"
+sound = &"forge_echo"
 display_name = "Réplica de Fragua"
 icon = &"axe_1"
 description = "Tres ondas de choque, cada una más ancha."
@@ -77,7 +78,6 @@ cooldown = 8.0
 lock_time = 0.55
 action = &"attack_c"
 action_speed = 0.7
-sound = &"growl"
 repeats = 3
 interval = 0.24
 grow = 0.45
@@ -100,6 +100,7 @@ damage_type = 1
 [sub_resource type="Resource" id="s2"]
 script = ExtResource("s")
 id = &"anvil"
+sound = &"anvil_leap"
 display_name = "Juicio del Yunque"
 icon = &"race_cinderforged"
 description = "Saltas y caes como un yunque al rojo."
@@ -108,7 +109,6 @@ lock_time = 0.6
 cast_range = 130.0
 motion = 1
 leap_height = 64.0
-sound = &"swing_3"
 telegraph = SubResource("t2")
 
 [resource]

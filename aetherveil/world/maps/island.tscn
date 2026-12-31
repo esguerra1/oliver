@@ -29,7 +29,8 @@ alpha_curve = SubResource("fade")
 script = ExtResource("1")
 bounds = Rect2(-480, -360, 960, 760)
 map_id = &"island"
-music = &"hub"
+music = &"island"
+steps = &"step_grass"
 peaceful = true
 landmarks = Dictionary[StringName, Vector2]({
 &"camp": Vector2(0, 170)

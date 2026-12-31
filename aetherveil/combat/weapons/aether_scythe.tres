@@ -44,6 +44,7 @@ show_area = false
 [sub_resource type="Resource" id="r3"]
 script = ExtResource("s")
 id = &"scythe_basic"
+sound = &"scythe_basic"
 display_name = "Barrido"
 icon = &"basic_scythe"
 cooldown = 0.34
@@ -67,6 +68,7 @@ show_area = false
 [sub_resource type="Resource" id="r5"]
 script = ExtResource("s")
 id = &"harvest"
+sound = &"harvest"
 display_name = "Cosecha"
 icon = &"scythe_1"
 description = "Gira dos veces y atrae a los enemigos hacia ti."
@@ -96,6 +98,7 @@ show_area = false
 [sub_resource type="Resource" id="r7"]
 script = ExtResource("s")
 id = &"spectral_dance"
+sound = &"spectral_dance"
 display_name = "Danza Espectral"
 icon = &"scythe_2"
 description = "Atraviesas a los enemigos como un espectro. Eres intocable mientras dura."
@@ -104,7 +107,6 @@ lock_time = 0.3
 cast_range = 125.0
 action = &"dash"
 motion = 2
-sound = &"spell"
 telegraph = SubResource("r6")
 
 [resource]

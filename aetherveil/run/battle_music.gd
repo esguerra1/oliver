@@ -28,9 +28,25 @@ func _process(delta: float) -> void:
 	if not _run.active or _place != _run.biome_id:
 		_heat = 0.0
 		_place = _run.biome_id
+		if _run.active:
+			_warm()
 	if not _run.active:
 		return
 	Sfx.music(track())
+
+
+## Lo del jefe y los enemigos de esta mazmorra, listo antes de encontrarlos.
+func _warm() -> void:
+	var sounds: Array[StringName] = []
+	for part: String in ["roar", "charge", "cry", "death"]:
+		sounds.append(StringName("%s_%s" % [_run.biome.boss, part]))
+	for stone: Dictionary in _run.biome.monoliths.values():
+		for wave: Array in stone.waves:
+			for who: StringName in wave:
+				var cry := EnemyData.DB[StringName(String(who).trim_suffix("!"))].cry
+				if cry not in sounds:
+					sounds.append(cry)
+	Sfx.warm(sounds)
 
 
 ## La que toca ahora.

@@ -11,10 +11,8 @@
 [ext_resource type="Texture2D" path="res://assets/weather/spore.png" id="spore"]
 [ext_resource type="Texture2D" path="res://assets/weather/shard.png" id="shard"]
 [ext_resource type="Texture2D" path="res://assets/weather/glint.png" id="glint"]
-[ext_resource type="AudioStream" path="res://assets/audio/forest.wav" id="a_forest"]
-[ext_resource type="AudioStream" path="res://assets/audio/rain.wav" id="a_rain"]
-[ext_resource type="AudioStream" path="res://assets/audio/wind.wav" id="a_wind"]
-[ext_resource type="AudioStream" path="res://assets/audio/thunder.wav" id="a_thunder"]
+[ext_resource type="AudioStream" path="res://assets/ambience/rain.ogg" id="a_rain"]
+[ext_resource type="AudioStream" path="res://assets/ambience/wind.ogg" id="a_wind"]
 
 [sub_resource type="Gradient" id="fade_g"]
 offsets = PackedFloat32Array(0, 0.15, 0.8, 1)
@@ -322,18 +320,16 @@ color = Color(0.86, 0.9, 1, 0)
 
 [node name="Ambience" type="Node" parent="."]
 
-[node name="Forest" type="AudioStreamPlayer" parent="Ambience"]
-stream = ExtResource("a_forest")
+[node name="Place" type="AudioStreamPlayer" parent="Ambience"]
+bus = &"Effects"
 
 [node name="Rain" type="AudioStreamPlayer" parent="Ambience"]
 stream = ExtResource("a_rain")
+bus = &"Effects"
 
 [node name="Wind" type="AudioStreamPlayer" parent="Ambience"]
 stream = ExtResource("a_wind")
-
-[node name="Thunder" type="AudioStreamPlayer" parent="Ambience"]
-stream = ExtResource("a_thunder")
-volume_db = -4.0
+bus = &"Effects"
 
 [node name="StormLightning" type="Node" parent="." node_paths=PackedStringArray("controller")]
 script = ExtResource("2")

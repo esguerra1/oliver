@@ -575,7 +575,7 @@ func preview_hit(hit: HitInfo) -> void:
 	if blocks(hit):
 		visual.shake(0.08)
 		Fx.debris(self, body_center() + facing * data.radius, &"spark", 7, facing, 1.0)
-		Sfx.play(&"stone", -4.0, global_position, 1.7)
+		Sfx.play(&"hit_hard", 0.0, global_position, 1.3)
 		return
 	var away := hit.push_direction(global_position)
 	var heavy := absf(hit.knockback) >= 180.0 or hit.stun >= 0.3
@@ -749,7 +749,7 @@ func _act(clip: StringName, seconds: float) -> void:
 @rpc("authority", "call_local", "reliable")
 func _strike() -> void:
 	visual.play(&"strike")
-	Sfx.play(&"swing", -10.0, global_position, 0.8)
+	Sfx.play(&"swing_heavy", -6.0, global_position)
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -783,7 +783,7 @@ func _broken(text: String) -> void:
 	Fx.debris(self, global_position, data.material, 16, Vector2.ZERO, 1.6, data.bar_height * 0.5)
 	Fx.light(self, body_center(), Color("#ffb35c"), 1.6, 0.4)
 	CameraShake.shake(self, 0.35, global_position, 360.0)
-	Sfx.play(&"stone_2", 0.0, global_position, 1.3)
+	Sfx.play(&"guard_break", 0.0, global_position)
 
 
 ## Bloque de hielo: azul y quieto hasta que se rompe.
@@ -795,7 +795,7 @@ func _frozen(seconds: float) -> void:
 		if is_inside_tree():
 			visual.modulate = Color.WHITE
 			Fx.debris(self, global_position, &"ice", 18, Vector2.ZERO, 1.3, 14.0)
-			Sfx.play(&"gem", -4.0, global_position, 0.7))
+			Sfx.play(&"freeze_break", 0.0, global_position))
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -805,7 +805,7 @@ func _crashed(normal: Vector2, wall: bool) -> void:
 	Fx.debris(self, global_position, &"dust", 8, normal, 1.8, 6.0)
 	Fx.debris(self, global_position, data.material, 5, normal, 1.1)
 	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, body_center() - normal * data.radius, 14.0, Color.WHITE, 0.14)
-	Sfx.play(&"stone", -6.0, global_position, 1.2)
+	Sfx.play(&"wall_hit", 0.0, global_position)
 
 
 func _on_landed(speed: float) -> void:

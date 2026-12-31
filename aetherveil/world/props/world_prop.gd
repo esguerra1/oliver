@@ -245,7 +245,7 @@ func _break(away: Vector2) -> void:
 	queue_redraw()
 	Fx.debris(self, global_position, &"bark", 18, away, 1.3, 14.0)
 	Fx.debris(self, global_position, &"dust", 6, Vector2.ZERO, 1.6, 2.0)
-	Sfx.play(&"wood", -2.0, global_position)
+	Sfx.play(&"break", -4.0, global_position)
 	RunRewards.prop_broken(self)
 
 

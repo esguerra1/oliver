@@ -116,10 +116,10 @@ func _ready() -> void:
 	profile.leveled_up.connect(_on_level_up)
 	profile.story_ready.connect(func(step: Dictionary) -> void:
 		notice("Historia: «%s» cumplido. Habla con Lyra." % step.title, UiKit.GOLD)
-		Sfx.play(&"fanfare", -4.0))
+		Sfx.play(&"fanfare", -2.0))
 	profile.contract_done.connect(func(contract: Dictionary) -> void:
 		notice("Contrato cumplido: %s" % (contract.text % contract.count), Color("#8df0a0"))
-		Sfx.play(&"gem_2", 0.0))
+		Sfx.play(&"contract"))
 
 
 func _full() -> Control:

@@ -210,13 +210,13 @@ func _spark(other: Enemy, source: PlayerController, origin: Vector2, damage: flo
 @rpc("authority", "call_local", "unreliable")
 func _ray(from: Vector2, to: Vector2) -> void:
 	StormArc.spawn(self, from, to, true)
-	Sfx.play(&"gem_2", -14.0, to, randf_range(1.6, 1.9))
+	Sfx.play(&"fx_flash", -3.0, to, 1.3)
 
 
 @rpc("authority", "call_local", "unreliable")
 func _arc(from: Vector2, to: Vector2) -> void:
 	StormArc.spawn(self, from, to)
-	Sfx.play(&"thunder", -12.0, to, randf_range(1.7, 2.0))
+	Sfx.play(&"hit_electric", -2.0, to, 1.2)
 
 
 ## Estela Ardiente: la pide el dueño al esquivar.

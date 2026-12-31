@@ -17,6 +17,7 @@ knockback = 190.0
 [resource]
 script = ExtResource("s")
 id = &"race_cinderforged"
+sound = &"race_cinderforged"
 icon = &"race_cinderforged"
 lock_time = 0.3
 telegraph = SubResource("r0")
@@ -30,4 +31,3 @@ zone_time = 5.0
 zone_radius = 58.0
 cooldown = 14.0
 action = &"shout"
-sound = &"fire"

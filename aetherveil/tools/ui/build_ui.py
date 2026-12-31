@@ -1,4 +1,4 @@
-"""Prepara iconos, efectos, sonidos y marcos de la interfaz. Requiere: pip install pillow numpy
+"""Prepara iconos, efectos y marcos de la interfaz. Requiere: pip install pillow numpy
 
   python3 tools/ui/build_ui.py CARPETA_PACKS
 
@@ -37,11 +37,6 @@ ICONS = dict(
 FX = dict(hit='10_weaponhit', magic='5_magickahit', fire='16_sunburn', frost='19_freezing', spore='17_felspell', casting='4_casting',
           nebula='12_nebula', phantom='14_phantom', circle='8_protectioncircle', flame='6_flamelash', vortex='13_vortex', midnight='18_midnight')
 
-SFX80 = dict(swing_1='blade_01', swing_2='blade_02', swing_3='blade_03', hit_1='creature_hurt_01', hit_2='creature_hurt_02', die='creature_die_01', roar='creature_roar_02', growl='creature_monster_03',
-             slime='creature_slime_02', slime_2='creature_slime_04', coin='item_coins_01', coin_2='item_coins_03', gem='item_gem_02', gem_2='item_gem_04', pick='item_misc_03', stone='stones_02', stone_2='stones_04',
-             spell='spell_01', spell_2='spell_02', fire='spell_fire_03', fire_2='spell_fire_06', forge='metal_02', forge_2='metal_03', ui='misc_01', open='book_02', close='book_04', lock='lock_02', wood='wood_03', chain='chain_02')
-
-
 def small(im, size):
     """Reducción por áreas con borde limpio: los iconos pequeños del HUD."""
     a = np.asarray(im.convert('RGBA')).astype(float)
@@ -68,8 +63,6 @@ def packs():
         n = im.width // 100
         a = np.asarray(im)[..., 3].reshape(im.height // 100, 100, n, 100).any((1, 3)).reshape(-1)
         print('fx', name, n, 'x', im.height // 100, 'cuadros', int(np.nonzero(a)[0].max()) + 1)
-    for name, file in SFX80.items():
-        shutil.copy(glob.glob(os.path.join(PACKS, '80-cc0-rpg-sfx', 'x_*', file + '.ogg'))[0], os.path.join(ROOT, 'sfx', name + '.ogg'))
 
 
 def weapons():
@@ -193,7 +186,7 @@ def frames():
 
 
 if __name__ == '__main__':
-    for f in ('icons', 'ui', 'sfx', 'vfx'):
+    for f in ('icons', 'ui', 'vfx'):
         os.makedirs(os.path.join(ROOT, f), exist_ok=True)
     frames()
     if PACKS:

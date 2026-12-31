@@ -11,6 +11,7 @@ func _ready() -> void:
 	_catalog()
 	_sources()
 	_old_save()
+	_sounds()
 	main = preload("res://main.tscn").instantiate()
 	add_child(main)
 	var p := SaveManager.profile
@@ -137,6 +138,62 @@ func _toasts() -> void:
 	home.beds[0] = { "crop": &"wheat", "planted": 0, "watered": 0, "fertilized": false }
 	await wait(3.3)
 	check(ui._toasts._cards.any(func(c: Dictionary) -> bool: return c.text == "Cultivo listo en tu Isla"), "avisa cuando madura un cultivo")
+
+
+## Todo lo que el juego pide que suene existe: nombres sueltos en el código, habilidades, criaturas, jefes, zonas y frases.
+func _sounds() -> void:
+	var lost: Dictionary[String, bool] = {}
+	var need := func(kind: String, id: String) -> void:
+		if not ResourceLoader.exists("res://assets/%s/%s.ogg" % [kind, id]) and not (kind == "sfx" and ResourceLoader.exists("res://assets/sfx/%s_1.ogg" % id)):
+			lost["%s/%s" % [kind, id]] = true
+	var call := RegEx.create_from_string("Sfx\\.play\\((.*)")
+	var word := RegEx.create_from_string("&\"(\\w+)\"")
+	for path in _scripts("res://"):
+		for line in call.search_all(FileAccess.get_file_as_string(path)):
+			# Hasta el volumen: lo que va detrás no son nombres de sonido. Lo que compara (in, ==) tampoco.
+			for part in line.get_string(1).get_slice(", ", 0 if " in [" not in line.get_string(1) else 9).split(" if "):
+				var found := word.search(part)
+				if found != null and "==" not in part.get_slice("&", 0):
+					need.call("sfx", found.get_string(1))
+	for weapon: WeaponData in ItemDB.WEAPONS.values():
+		for skill: SkillData in [weapon.basic_attack, weapon.skill_1, weapon.focus_skill, weapon.skill_2]:
+			if skill is AreaSkill:
+				need.call("sfx", String((skill as AreaSkill).sound))
+	for race: RaceData in RaceDB.RACES.values():
+		for skill: SkillData in [race.active_skill, race.skill_2, race.ultimate]:
+			if skill is AreaSkill:
+				need.call("sfx", String((skill as AreaSkill).sound))
+		need.call("sfx", "hurt_%s" % race.id)
+		need.call("voice", "ult_%s" % race.id)
+	for enemy: EnemyData in EnemyData.DB.values():
+		need.call("sfx", String(enemy.cry))
+	for sound in Sfx.COMMON:
+		need.call("sfx", String(sound))
+	for id: StringName in Biomes.ALL:
+		for part: String in ["roar", "charge", "cry", "death"]:
+			need.call("sfx", "%s_%s" % [Biomes.ALL[id].boss, part])
+		for track: String in ["explore", "fight", "boss"]:
+			need.call("music", "%s_%s" % [track, id])
+	for place: String in ["grove", "cinder", "dunes", "sunken", "quartz", "hub", "island", "home", "rain", "wind"]:
+		need.call("ambience", place)
+	for track: String in ["menu", "hub", "island", "victory"]:
+		need.call("music", track)
+	for line in VoiceLines.LINES:
+		need.call("voice", String(line))
+	for i in Story.STEPS.size():
+		need.call("voice", "story_%d" % i)
+	check(lost.is_empty(), "todo lo que suena existe %s" % ", ".join(lost.keys()))
+
+
+func _scripts(folder: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for file in DirAccess.get_files_at(folder):
+		if file.ends_with(".gd"):
+			out.append(folder.path_join(file))
+	for inner in DirAccess.get_directories_at(folder):
+		if inner not in ["tests", "tools", "addons", "assets"]:
+			out.append_array(_scripts(folder.path_join(inner)))
+	return out
 
 
 func _press() -> void:

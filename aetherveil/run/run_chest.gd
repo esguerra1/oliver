@@ -58,7 +58,7 @@ func _open(player: PlayerController) -> void:
 	var echo := RunDirector.of(self).echo_level()
 	Fx.debris(self, at, &"gold", 60 if golden else 24, Vector2.ZERO, 2.2 if golden else 1.6, 10.0)
 	Fx.light(self, at - Vector2(0, 10), Color("#ffd98a"), 4.0 if golden else 2.0, 0.6)
-	Sfx.play(&"open", 0.0, at)
+	Sfx.play(&"chest_gold" if golden else &"chest", 0.0, at)
 	if golden:
 		Sfx.play(&"fanfare", -2.0)
 		CameraShake.shake(self, 0.3)

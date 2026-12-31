@@ -6,6 +6,7 @@ extends Control
 
 const BAR: float = 30.0
 const PAN_TIME: float = 1.0
+const QUOTE_TIME: float = 3.4
 
 var ui: GameUi
 var playing: bool = false
@@ -15,6 +16,9 @@ var _card: float = 0.0
 var _name: String = ""
 var _epithet: String = ""
 var _tone: Color = UiKit.GOLD
+## Lo que está diciendo el jefe, por si se juega sin sonido.
+var _quote: String = ""
+var _quote_left: float = 0.0
 var _fallen: float = -1.0
 var _time: float = 0.0
 var _camera: CameraShake
@@ -47,7 +51,7 @@ func present(boss: Boss) -> void:
 	var tween := create_tween()
 	tween.tween_property(_camera, ^"global_position", boss.global_position - Vector2(0, 46), PAN_TIME).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	Sfx.music(StringName("boss_%s" % ui.arena.run.biome_id))
-	Sfx.play(&"alert", 2.0)
+	Sfx.play(&"alert")
 	await get_tree().create_timer(Boss.REVEAL_AT + 0.35).timeout
 	if id != _run_id or not playing:
 		return
@@ -75,10 +79,15 @@ func finish() -> void:
 			camera.held = false)
 
 
+func quote(text: String) -> void:
+	_quote = "«%s»" % text
+	_quote_left = QUOTE_TIME
+
+
 ## Cartel de victoria.
 func fallen() -> void:
 	_fallen = 0.0
-	Sfx.play(&"gem_2", 3.0, Vector2.INF, 0.5)
+	Sfx.play(&"boss_fallen")
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -93,9 +102,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not playing and _bars <= 0.0 and _fallen < 0.0:
+	if not playing and _bars <= 0.0 and _fallen < 0.0 and _quote_left <= 0.0:
 		return
 	_time += delta
+	_quote_left -= delta
 	_bars = move_toward(_bars, 1.0 if playing else 0.0, delta * 2.6)
 	if _fallen >= 0.0:
 		_fallen += delta
@@ -122,6 +132,11 @@ func _draw() -> void:
 		draw_rect(Rect2(size.x * 0.5 - 2, y + 3, 4, 3), Color(_tone, _card))
 		_line(y, _name, Color(Color("#fff4dc"), _card), true)
 		_line(y + 17, _epithet, Color(_tone, _card))
+	if _quote_left > 0.0:
+		var shown := clampf(minf(_quote_left, QUOTE_TIME - _quote_left) * 4.0, 0.0, 1.0)
+		var y := BAR + 24.0 if playing else 92.0
+		_shade(y - 13.0, 19.0, 0.7 * shown)
+		_line(y, _quote, Color(Color("#fff4dc"), shown))
 	if playing and _time > 1.6:
 		_line(size.y - 10.0, "Toca para saltar" if TouchControls.active else "Pulsa una tecla para saltar", Color(UiKit.DIM, 0.45 + 0.25 * sin(_time * 4.0)))
 	if _fallen >= 0.0:

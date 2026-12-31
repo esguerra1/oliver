@@ -38,7 +38,7 @@ func _choose(id: StringName) -> void:
 	ui.notice("Bendición: %s" % Boons.ALL[id].name, Color("#8ff5e4"))
 	if is_instance_valid(ui.player):
 		ui.player.show_buff.rpc(Color("#8ff5e4"))
-	Sfx.play(&"gem_2", 0.0)
+	Sfx.play(&"boon")
 	close_requested.emit()
 
 

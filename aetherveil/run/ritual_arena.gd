@@ -319,7 +319,7 @@ func _sync(state: Array) -> void:
 		Step.ACTIVE: _on_closed()
 		Step.DONE: _on_survived(before == Step.ACTIVE)
 		Step.REST:
-			Sfx.play(&"die", -2.0, global_position, 0.7)
+			Sfx.play(&"ritual_end", 0.0, global_position)
 			_tell("El ritual se apaga…", UiKit.DIM)
 	_redraw()
 	changed.emit()
@@ -337,8 +337,7 @@ func _on_closed() -> void:
 	Fx.pulse(self, PulseFx.Kind.RING, global_position, RADIUS + 30.0, _color, 0.7, null, true)
 	Fx.light(self, global_position, _color, 4.0, 0.8)
 	CameraShake.shake(self, 0.5, global_position, 500.0)
-	Sfx.play(&"warn", 0.0)
-	Sfx.play(&"stone", 2.0, Vector2.INF, 0.5)
+	Sfx.play(&"ritual")
 
 
 func _on_survived(fresh: bool) -> void:

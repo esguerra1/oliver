@@ -115,7 +115,7 @@ func warn(windup: float) -> void:
 	_alarm = 0.9
 	hop()
 	if owner_player.is_local():
-		Sfx.play(&"lock", -2.0, Vector2.INF, 1.7)
+		Sfx.play(&"warn", -2.0, Vector2.INF, 1.3)
 		get_tree().call_group(&"hud", &"alarm")
 
 

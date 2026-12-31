@@ -148,10 +148,10 @@ func _charge_water(warn: float, live: float) -> void:
 	map.electrify(warn, live)
 	get_tree().call_group(&"service_listener", &"warn", "¡El agua se carga! Sube a la piedra", SHOCK)
 	Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 210.0, SHOCK, warn, self, true)
-	Sfx.play(&"warn", 2.0)
+	Sfx.play(&"salt_leviathan_charge", 3.0)
 	if await _beat(warn):
 		Fx.impact(self, &"volt", global_position, 190.0)
-		Sfx.play(&"thunder", 5.0, Vector2.INF, 0.8)
+		Sfx.play(&"thunder", 2.0)
 
 
 @rpc("authority", "call_local", "reliable")

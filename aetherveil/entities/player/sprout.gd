@@ -28,7 +28,7 @@ static func plant(caster: PlayerController, at: Vector2, params: TelegraphParams
 	Fx.under(caster).add_child(sprout)
 	Fx.debris(caster, at, &"moss", 10, Vector2.ZERO, 1.0, 2.0)
 	Fx.debris(caster, at, &"spore", 10, Vector2.ZERO, 1.2, 8.0)
-	Sfx.play(&"slime", -6.0, at, 1.4)
+	Sfx.play(&"pluck", -2.0, at)
 
 
 func _physics_process(delta: float) -> void:

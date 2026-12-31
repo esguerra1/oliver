@@ -44,7 +44,11 @@ La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuel
 
 ## Sonido
 Toda acción suena. Lo repetido lleva 2–3 variantes o el tono algo cambiado. Lo raro y lo peligroso tienen sonido propio, y la música baja
-cuando importan.
+cuando importan. Todo sale de `tools/audio/catalog.py` (descripción, duración y volumen); añade ahí el sonido nuevo y crea solo ese:
+`python3 tools/audio/build_audio.py CARPETA nombre` (gasta créditos de ElevenLabs: unos 10 por segundo de efecto y 750 por minuto de música).
+Cada habilidad suena con su propio id, cada enemigo con `cry_<id>`, cada jefe con `<id>_roar|charge|cry|death` y cada impacto con `fx_<estilo>`.
+Las frases van en `core/voice_lines.gd` y siempre se leen también en pantalla. No se pueden escuchar desde aquí: comprueba duración, arranque y
+volumen, y pide a la persona que las oiga.
 
 ## Interfaz
 A 480x270 y con el pulgar: botones grandes en las esquinas, lo importante sin abrir ventanas, y cada toque responde al momento. Contempla

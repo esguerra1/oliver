@@ -147,6 +147,8 @@ func _check_phase() -> void:
 	_state_left = BossRules.CHANGE_TIME[spawner.difficulty if spawner != null else 0]
 	_act.rpc(&"roar", minf(1.2, _state_left))
 	_shout.rpc()
+	if wanted == 3:
+		_speak.rpc("rage")
 	_on_phase(wanted)
 
 
@@ -197,7 +199,7 @@ func _entrance() -> void:
 	for i in 8:
 		Fx.debris(self, global_position + Vector2.from_angle(TAU * i / 8.0) * 60.0, data.material, 8, Vector2.ZERO, 1.6, 4.0)
 		CameraShake.shake(self, 0.22)
-		Sfx.play(&"stone_2", -4.0, global_position, 0.5 + i * 0.04)
+		Sfx.play(&"rumble", -4.0, global_position, 0.8 + i * 0.05)
 		if not await _beat(0.2):
 			return
 	visual.reappear()
@@ -222,6 +224,8 @@ func _introduce() -> void:
 	visual.show()
 	visual.play(&"roar", 1.4)
 	_shout()
+	if await _beat(0.9):
+		_speak("intro")
 
 
 ## Espera sin riesgo: false si el jefe ya no está.
@@ -403,6 +407,20 @@ func _pick_target() -> void:
 	super()
 
 
+## Cada jefe tiene los suyos: <id>_roar, _charge, _cry y _death.
+func _sound(part: String) -> StringName:
+	return StringName("%s_%s" % [data.id, part])
+
+
+@rpc("authority", "call_local", "reliable")
+func _speak(part: String) -> void:
+	for id: StringName in Biomes.ALL:
+		if Biomes.ALL[id].boss == data.id:
+			var line := StringName("boss_%s_%s" % [id, part])
+			Sfx.voice(line)
+			get_tree().call_group(&"boss_cinema", &"quote", VoiceLines.text(line))
+
+
 # --- Lo que se ve -----------------------------------------------------------------------------------
 
 @rpc("authority", "call_local", "reliable")
@@ -411,7 +429,7 @@ func _shout() -> void:
 	Fx.debris(self, global_position, data.material, 40, Vector2.ZERO, 3.0, 60.0)
 	Fx.debris(self, global_position, &"dust", 20, Vector2.ZERO, 3.0, 2.0)
 	CameraShake.shake(self, 0.9, global_position, 620.0)
-	Sfx.play(&"roar", 5.0, global_position, 0.7)
+	Sfx.play(_sound("roar"), 0.0, global_position)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -425,7 +443,7 @@ func _glow(seconds: float, title: String) -> void:
 	charge_name = title
 	Fx.pulse(self, PulseFx.Kind.CONVERGE, body_center(), 130.0, GLOW, seconds, self, true)
 	Fx.light(self, body_center(), GLOW, 2.4, seconds)
-	Sfx.play(&"warn", 0.0, global_position, 0.8)
+	Sfx.play(_sound("charge"), 0.0, global_position)
 	get_tree().call_group(&"service_listener", &"guide", &"posture")
 
 
@@ -437,7 +455,7 @@ func _shatter() -> void:
 	Fx.debris(self, body_center(), &"spark", 36, Vector2.ZERO, 2.4, 30.0)
 	Fx.debris(self, body_center(), data.material, 24, Vector2.ZERO, 2.0, 30.0)
 	CameraShake.shake(self, 0.8, global_position, 620.0)
-	Sfx.play(&"stone_2", 4.0, global_position, 0.6)
+	Sfx.play(&"guard_break", 3.0, global_position, 0.8)
 
 
 ## Aviso (seconds > 0) o comienzo del Frenesí de Éter.
@@ -450,7 +468,7 @@ func _frenzy(seconds: float) -> void:
 	get_tree().call_group(&"service_listener", &"warn", "¡Frenesí de Éter!", Color("#ff5a8a"))
 	Fx.pulse(self, PulseFx.Kind.SWIRL, global_position, 120.0, Color("#ff5a8a"), 1.4, self)
 	Fx.pulse(self, PulseFx.Kind.RING, global_position, 200.0, Color("#ff5a8a"), 0.9, null, true)
-	Sfx.play(&"roar", 3.0, global_position, 0.9)
+	Sfx.play(_sound("roar"), 0.0, global_position, 1.15)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -477,6 +495,8 @@ func _enraged() -> void:
 func _death(push: Vector2) -> void:
 	super(push)
 	CameraShake.shake(self, 1.0, global_position, 900.0)
+	Sfx.play(_sound("death"))
+	_speak("fall")
 	for i in 10:
 		await get_tree().create_timer(0.12).timeout
 		if not is_inside_tree():

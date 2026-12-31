@@ -59,7 +59,7 @@ func refresh() -> void:
 			profile.food = _picked
 			profile.track(&"eat")
 			profile.changed.emit()
-			Sfx.play(&"slime", -4.0, Vector2.INF, 1.6)
+			Sfx.play(&"eat")
 			ui.eat_effect(), not eaten))
 	_side.add_child(HSeparator.new())
 	if _page == 1:

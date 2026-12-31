@@ -43,7 +43,7 @@ func refresh() -> void:
 					describe_text(node.name, "Rango %d/%d\n%s%s" % [rank, Talents.RANKS, Stats.describe_all(now), "\n\nFaltan %d puntos en %s" % [need, info.name] if need > 0 else ""], info.color))
 			slot.clicked.connect(func(_button: int) -> void:
 				if profile.learn(branch, index):
-					Sfx.play(&"gem_2", -2.0)
+					Sfx.play(&"talent")
 					ui.sparkle(get_global_mouse_position(), info.color)
 				else:
 					Sfx.play(&"lock", -6.0))

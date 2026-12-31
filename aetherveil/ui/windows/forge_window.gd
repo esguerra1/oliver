@@ -162,7 +162,7 @@ func _show_runes() -> void:
 			var there := _picked.runes[i]
 			holes.add_child(UiKit.big_button("Engarzar" if there == &"" else "Cambiar %s" % ItemDB.RUNES[there].display_name.trim_prefix("Runa de "), func() -> void:
 				if profile.socket_rune(_picked, i, _rune):
-					Sfx.play(&"gem", 0.0)
+					Sfx.play(&"rune")
 					ui.sparkle(get_global_mouse_position(), ItemDB.RUNES[_rune].color, 24)
 					refresh(), owned > 0))
 		_action.add_child(holes)

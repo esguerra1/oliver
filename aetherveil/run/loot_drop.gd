@@ -122,7 +122,7 @@ func _collect(player: PlayerController) -> void:
 			Sfx.play(&"gem", -6.0)
 		&"orb":
 			# La XP ya la contó el servidor: el orbe solo enseña adónde va.
-			Sfx.play(&"gem", -14.0, Vector2.INF, randf_range(1.5, 1.8))
+			Sfx.play(&"orb", 0.0, Vector2.INF, randf_range(0.95, 1.15))
 		&"treat":
 			profile.treats += 1
 			profile.changed.emit()
@@ -131,7 +131,7 @@ func _collect(player: PlayerController) -> void:
 		&"rune":
 			profile.add_rune(drop.rune)
 			player.notice.emit("Has encontrado: %s" % ItemDB.RUNES[drop.rune].display_name)
-			Sfx.play(&"gem_2", -3.0)
+			Sfx.play(&"rune")
 		&"item":
 			var item: ItemInstance = drop.item
 			if not profile.add_item(item):
@@ -140,7 +140,7 @@ func _collect(player: PlayerController) -> void:
 			Sfx.play(&"pick", 0.0)
 			if item.rarity >= ItemDB.Rarity.EPIC:
 				Fx.buff(player, item.color())
-				Sfx.play(&"gem_2", 0.0, Vector2.INF, 0.8)
+				Sfx.play(&"rare")
 		&"material":
 			profile.add_material(drop.id, drop.amount)
 			FloatingText.spawn(player, player.global_position - Vector2(0, 56), "+%d %s" % [drop.amount, EconomyManager.info(drop.id).name], FloatingText.Style.INFO, _color)

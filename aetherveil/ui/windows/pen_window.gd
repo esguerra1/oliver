@@ -53,11 +53,11 @@ func _show_care() -> void:
 				_cheer(info.color, 1.7), not full and profile.treats > 0),
 		UiKit.big_button("Dejar aquí" if profile.pet == _picked else "Llevar conmigo", func() -> void:
 			profile.call_pet(_picked)
-			Sfx.play(&"pick", -2.0, Vector2.INF, 1.3))]))
+			Sfx.play(&"pet"))]))
 
 
 func _cheer(color: Color, pitch: float) -> void:
-	Sfx.play(&"slime", -3.0, Vector2.INF, pitch)
+	Sfx.play(&"pet_eat", 0.0, Vector2.INF, pitch)
 	ui.sparkle(get_global_mouse_position(), color, 14)
 	ui.sparkle(get_global_mouse_position(), Color("#ff6b8f"), 14)
 
@@ -82,5 +82,5 @@ func _collect(amount: int) -> void:
 	profile.changed.emit()
 	var words := Salvage.describe(haul) + (", +%d golosinas" % treats if treats > 0 else "")
 	ui.notice("Te han traído %s" % words.trim_prefix(", ") if words != "" else "Solo han traído una piedra bonita", Color("#8df0a0"))
-	Sfx.play(&"gem_2", -2.0)
+	Sfx.play(&"money")
 	ui.sparkle(get_global_mouse_position(), Color("#8df0a0"), 24)

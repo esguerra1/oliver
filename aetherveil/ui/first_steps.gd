@@ -60,7 +60,7 @@ func opened(service: StringName) -> void:
 func _next() -> void:
 	step += 1
 	_pop = 1.0
-	Sfx.play(&"gem_2", -6.0)
+	Sfx.play(&"contract", -4.0)
 
 
 func finish() -> void:

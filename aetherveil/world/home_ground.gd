@@ -235,14 +235,14 @@ func _tend(player: PlayerController, i: int) -> void:
 func _pour(at: Vector2) -> void:
 	Fx.debris(self, at, &"water", 22, Vector2.ZERO, 0.9, 26.0)
 	Fx.pulse(self, PulseFx.Kind.SPLASH, at, 26.0, Color("#8fd8ff"), 0.5, null, true)
-	Sfx.play(&"splash", -6.0, at, 1.3)
+	Sfx.play(&"water_pour", 0.0, at)
 
 
 func _shine(at: Vector2) -> void:
 	Fx.pulse(self, PulseFx.Kind.RING, at, 46.0, Color("#ffd84a"), 0.6, null, true)
 	Fx.debris(self, at, &"gold", 28, Vector2.ZERO, 1.5, 20.0)
 	Fx.light(self, at, Color("#ffd84a"), 1.8, 0.6)
-	Sfx.play(&"fanfare", -8.0, at, 1.3)
+	Sfx.play(&"rare", -2.0, at)
 
 
 # --- Compañía -----------------------------------------------------------------------------------------
@@ -251,7 +251,7 @@ func _caress(player: PlayerController, animal: PenPet) -> void:
 	var counted := SaveManager.profile.caress(animal._id)
 	player.visual.play_action(&"use")
 	animal.love()
-	Sfx.play(&"pick", -4.0, animal.global_position, 1.5)
+	Sfx.play(&"pet", 0.0, animal.global_position)
 	if counted:
 		player.notice.emit("%s te quiere un poco más" % PetDB.ALL[animal._id].name)
 	else:
@@ -271,7 +271,7 @@ func _sleep(player: PlayerController) -> void:
 	if profile.rested:
 		player.notice.emit("Ya estás Bien Descansado: +10% de experiencia en la próxima incursión")
 		return
-	Sfx.play(&"gem", -6.0, Vector2.INF, 0.6)
+	Sfx.play(&"sleep")
 	get_tree().call_group(&"service_listener", &"pass_through", func() -> void:
 		if not is_instance_valid(player):
 			return
@@ -353,7 +353,7 @@ func _dress(at: Vector2) -> void:
 func _walk(player: PlayerController, enter: bool) -> void:
 	if not is_instance_valid(_room):
 		return
-	Sfx.play(&"open" if enter else &"close", -2.0)
+	Sfx.play(&"door_open" if enter else &"door_close")
 	get_tree().call_group(&"service_listener", &"pass_through", func() -> void:
 		if not is_instance_valid(player) or not is_instance_valid(_room):
 			return

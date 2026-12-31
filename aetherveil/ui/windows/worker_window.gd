@@ -73,7 +73,7 @@ func _show_contract() -> void:
 		var haul := Workers.collect(profile.home)
 		for id in haul:
 			profile.add_material(id, haul[id])
-		Sfx.play(&"gem_2", 0.0)
+		Sfx.play(&"money")
 		ui.sparkle(get_global_mouse_position(), UiKit.GOLD, 26)
 		ui.notice("Te trae %s" % Salvage.describe(haul), UiKit.BETTER)))
 

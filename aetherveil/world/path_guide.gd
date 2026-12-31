@@ -29,7 +29,7 @@ static func lead(player: PlayerController, arena: Arena) -> bool:
 	guide._player = player
 	guide._goal = spot
 	Fx.under(player).add_child(guide)
-	Sfx.play(&"gem", -4.0)
+	Sfx.play(&"guide")
 	return true
 
 
@@ -47,6 +47,8 @@ static func goal(player: PlayerController, arena: Arena) -> Vector2:
 
 
 static func _service(player: PlayerController, id: StringName) -> Vector2:
+	if not player.is_inside_tree():
+		return Vector2.INF
 	for node: Interactable in player.get_tree().get_nodes_in_group(Interactable.GROUP):
 		if node.service == id:
 			return node.global_position

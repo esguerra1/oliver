@@ -89,7 +89,7 @@ func _show_beds() -> VBoxContainer:
 		UiKit.big_button("Regar todo", func() -> void:
 			for i: int in dry:
 				home.water(i)
-			Sfx.play(&"splash", -6.0, Vector2.INF, 1.3)
+			Sfx.play(&"water_pour")
 			ui.sparkle(get_global_mouse_position(), Color("#7fc8ff"), 18), not dry.is_empty()),
 		UiKit.big_button("Abonar", func() -> void:
 			for i: int in poor:

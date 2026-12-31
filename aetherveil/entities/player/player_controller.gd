@@ -585,12 +585,12 @@ func _feel_ground(delta: float) -> void:
 		var burn := max_health() * (0.025 if race.id == &"cinderforged" else 0.06)
 		_server_apply_damage.rpc_id(SERVER_ID, burn, HitInfo.DamageType.ELEMENTAL, "", global_position)
 		Fx.debris(self, global_position, &"ember", 10, Vector2.ZERO, 1.0, 4.0)
-		Sfx.play(&"fire", -8.0, global_position, 1.3)
+		Sfx.play(&"hit_fire", 3.0, global_position)
 	elif _ground == &"water" and _burn_left <= 0.0 and GameMap.of(self).is_live() and not is_invulnerable() and life_state == LifeState.ALIVE:
 		_burn_left = 0.5
 		_server_apply_damage.rpc_id(SERVER_ID, max_health() * 0.07, HitInfo.DamageType.ELEMENTAL, "", global_position)
 		Fx.debris(self, global_position, &"spark", 12, Vector2.ZERO, 1.2, 6.0)
-		Sfx.play(&"thunder", -8.0, global_position, 1.6)
+		Sfx.play(&"hit_electric", 3.0, global_position)
 	elif _ground == &"water" and _burn_left <= 0.0 and is_moving:
 		_burn_left = 0.14
 		Fx.debris(self, global_position, &"water", 3, -velocity.normalized(), 0.6, 2.0)
@@ -835,6 +835,7 @@ func _server_request_ultimate(weapon: int, target: Vector2) -> void:
 func _play_ultimate(weapon: int, origin: Vector2, target: Vector2) -> void:
 	if multiplayer.get_remote_sender_id() == SERVER_ID:
 		Fx.ultimate_cast(self, race.color)
+		Sfx.voice(StringName("ult_%s" % race.id), global_position)
 		visual.flash(0.12, race.color.lightened(0.5))
 		visual.squash(Vector2(0.75, 1.3))
 		if is_local():
@@ -976,7 +977,7 @@ func _show_hurt(amount: float, absorbed: float, origin: Vector2) -> void:
 	if absorbed > 0.0:
 		Fx.debris(self, global_position, &"ice", 8, away, 1.0, 18.0)
 		FloatingText.spawn(self, at - Vector2(0, 20), "-%d" % ceili(absorbed), FloatingText.Style.INFO, Color("#9fd8ff"))
-		Sfx.play(&"gem", -4.0, global_position, 0.7)
+		Sfx.play(&"shield_hit", 0.0, global_position)
 	if amount <= 0.0:
 		return
 	hurt.emit(amount)
@@ -988,7 +989,8 @@ func _show_hurt(amount: float, absorbed: float, origin: Vector2) -> void:
 		visual.play_action(&"hurt")
 	Fx.debris(self, global_position, &"blood", clampi(int(amount / 3.0), 4, 14), away, 1.0, 16.0)
 	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, at, 18.0, Color("#ff8a8a"), 0.16)
-	Sfx.play(&"hit", -3.0, global_position, 0.7)
+	Sfx.play(&"hit", -5.0, global_position, 0.8)
+	Sfx.play(StringName("hurt_%s" % race.id), 0.0, global_position)
 	if is_local():
 		RunTally.hurt += amount
 		Settings.buzz(clampi(int(amount * 1.5), 25, 70))
@@ -1003,7 +1005,7 @@ func _show_perfect_dodge() -> void:
 	Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 34.0, Color("#ffffff"), 0.3, self)
 	Fx.light(self, global_position - Vector2(0, 16), Color("#8ff5e4"), 1.6, 0.35)
 	FloatingText.spawn(self, global_position - Vector2(0, 52), "¡Esquiva perfecta!", FloatingText.Style.REACTION)
-	Sfx.play(&"gem_2", 0.0, global_position, 1.5)
+	Sfx.play(&"perfect", 0.0, global_position)
 	if multiplayer.is_server():
 		add_ultimate_charge(8.0)
 
@@ -1067,7 +1069,7 @@ func _show_shield() -> void:
 	if is_instance_valid(_shield_fx):
 		return
 	_shield_fx = Fx.pulse(self, PulseFx.Kind.SHIELD, global_position, 24.0, Color("#d8b48a") if _stone_left > 0.0 else Color("#9fd8ff"), 30.0, self)
-	Sfx.play(&"gem", -3.0, global_position, 0.8)
+	Sfx.play(&"shield", 0.0, global_position)
 
 
 # --- Consumibles ------------------------------------------------------------------------------------
@@ -1130,7 +1132,7 @@ func _throw(id: StringName, target: Vector2) -> void:
 	var info: Dictionary = ItemDB.CONSUMABLES[id].throw
 	var valid: bool = multiplayer.is_server() and target.distance_to(global_position) < info.range + 40.0 and _may_consume()
 	visual.play_action(&"drink")
-	Sfx.play(&"dash", -6.0, global_position, 1.3)
+	Sfx.play(&"throw", 0.0, global_position)
 	ThrownFlask.spawn(self, ItemDB.CONSUMABLES[id].iconKey, global_position - Vector2(0, 16), target, info.flight, info.radius, func() -> void:
 		if valid and is_inside_tree():
 			_burst(info, target))
@@ -1158,18 +1160,18 @@ func _consume(id: StringName) -> void:
 	if info.has("shield"):
 		_stone_left = info.time
 	visual.play_action(&"drink")
-	Sfx.play(&"slime", -4.0, global_position, 1.5)
+	Sfx.play(&"drink", 0.0, global_position)
 	get_tree().create_timer(0.32).timeout.connect(func() -> void:
 		if not is_inside_tree() or life_state != LifeState.ALIVE:
 			return
 		if info.has("shield"):
 			Fx.debris(self, global_position, &"stone", 14, Vector2.ZERO, 0.7)
 			Fx.pulse(self, PulseFx.Kind.CRACKS, global_position, 26.0, Color("#d8b48a"), 0.5, null, true)
-			Sfx.play(&"stone", -4.0, global_position, 1.2)
+			Sfx.play(&"shield", 0.0, global_position)
 		elif not info.stats.is_empty():
 			Fx.buff(self, Color("#ff9a3d"))
 			Fx.debris(self, global_position, &"ember", 18, Vector2.ZERO, 0.9)
-			Sfx.play(&"fire", -6.0, global_position, 1.3)
+			Sfx.play(&"elixir", 0.0, global_position)
 		elif info.has("ult"):
 			Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 36.0, Color("#8d9bff"), 0.5, self)
 			Fx.buff(self, Color("#8d9bff"))
@@ -1281,7 +1283,7 @@ func _pet_bubble() -> void:
 		_pet.hop()
 		Fx.pulse(self, PulseFx.Kind.RING, _pet.global_position - Vector2(0, 10), 16.0, Color("#7fe6f5"), 0.4)
 	Fx.pulse(self, PulseFx.Kind.SHIELD, global_position, 20.0, Color("#7fe6f5"), 0.8, self)
-	Sfx.play(&"slime", -8.0, global_position, 1.8)
+	Sfx.play(&"shield", -4.0, global_position, 1.3)
 
 
 func _server_process(delta: float) -> void:
@@ -1454,6 +1456,7 @@ func _update_visuals(delta: float) -> void:
 		if layer != null:
 			visual.spawn_ghost(layer, trail_color, 0.3)
 			Fx.debris(self, global_position, &"dust", 1, Vector2.ZERO, 0.6, 1.0)
+	Sfx.play(GameMap.of(self).step_sound(_ground) if GameMap.of(self) != null else &"step", 0.0 if is_local() else -5.0, global_position)
 
 
 func _visual_state() -> StringName:
@@ -1473,11 +1476,12 @@ func _show_weapon(_index: int, weapon: WeaponData) -> void:
 		visual.play_action(&"swap")
 		Fx.debris(self, global_position, &"ether", 8, Vector2.ZERO, 0.8, 20.0)
 		Fx.light(self, global_position - Vector2(0, 20), weapon.color, 0.7, 0.25)
-		Sfx.play(&"chain", -8.0, global_position, 1.3)
+		Sfx.play(&"equip_weapon", -2.0, global_position)
 
 
 func _on_stepped() -> void:
 	Fx.debris(self, global_position, &"dust", 2, -velocity.normalized() if is_local() else Vector2.ZERO, 0.6, 1.0)
+	Sfx.play(GameMap.of(self).step_sound(_ground) if GameMap.of(self) != null else &"step", 0.0 if is_local() else -5.0, global_position)
 
 
 ## El Nexo del pecho brilla con el color de su rareza.

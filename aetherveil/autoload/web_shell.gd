@@ -42,6 +42,10 @@ func set_playing(playing: bool, code: String = "", host: bool = false) -> void:
 		_shell.setPlaying(playing, code, host)
 
 
+func available() -> bool:
+	return _shell != null
+
+
 ## Devuelve false fuera del navegador: allí la música la toca Godot.
 func music(track: StringName) -> bool:
 	if _shell == null:

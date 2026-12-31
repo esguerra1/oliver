@@ -35,7 +35,7 @@ func show_card(kind: StringName, tag: String, text: String, extra: String) -> vo
 	_cards.push_front({ "kind": kind, "tag": tag, "text": text, "extra": extra, "left": time, "total": time, "slide": 0.0 })
 	if _cards.size() > 3:
 		_cards.pop_back()
-	Sfx.play(&"pick" if kind in [&"invite", &"request"] else &"ui", -2.0, Vector2.INF, 1.25)
+	Sfx.play(&"social" if kind in [&"invite", &"request"] else &"ui")
 
 
 ## ¿Cae ese toque en un aviso? Los controles táctiles lo preguntan antes de hacerlo suyo.

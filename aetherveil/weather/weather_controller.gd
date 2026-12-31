@@ -26,11 +26,14 @@ const INDOORS := Color(0.86, 0.76, 0.74)
 @onready var spores: GPUParticles2D = $Emitters/Spores
 @onready var fog: ColorRect = $FogLayer/Fog
 @onready var flash: ColorRect = $LightningLayer/Flash
-@onready var forest_audio: AudioStreamPlayer = $Ambience/Forest
+@onready var place_audio: AudioStreamPlayer = $Ambience/Place
 @onready var rain_audio: AudioStreamPlayer = $Ambience/Rain
 @onready var wind_audio: AudioStreamPlayer = $Ambience/Wind
-@onready var thunder_audio: AudioStreamPlayer = $Ambience/Thunder
 
+## Dentro de casa, la lluvia y el viento se oyen de lejos.
+const INDOORS_VOLUME: float = 0.3
+
+var _place: StringName = &""
 var _flash_tween: Tween
 var _amounts: Dictionary[GPUParticles2D, int] = {}
 
@@ -41,8 +44,8 @@ func _ready() -> void:
 	_fit_quality()
 	Settings.quality_changed.connect(func(_tier: int, _by_itself: bool) -> void: _fit_quality())
 	flash.color.a = 0.0
-	for player: AudioStreamPlayer in [forest_audio, rain_audio, wind_audio]:
-		_make_loop(player.stream as AudioStreamWAV)
+	for player: AudioStreamPlayer in [rain_audio, wind_audio]:
+		(player.stream as AudioStreamOggVorbis).loop = true
 
 
 func _process(_delta: float) -> void:
@@ -72,9 +75,11 @@ func _process(_delta: float) -> void:
 		material.set_shader_parameter(&"wind", WeatherManager.wind)
 		material.set_shader_parameter(&"world_offset", view_center.round())
 
-	_set_volume(forest_audio, WeatherManager.forest_volume)
-	_set_volume(rain_audio, WeatherManager.rain_volume)
-	_set_volume(wind_audio, WeatherManager.wind_volume)
+	var outside := INDOORS_VOLUME if WeatherManager.indoors else 1.0
+	_set_place()
+	_set_volume(place_audio, 1.0 - 0.6 * maxf(WeatherManager.rain_volume, WeatherManager.wind_volume) * outside)
+	_set_volume(rain_audio, WeatherManager.rain_volume * outside)
+	_set_volume(wind_audio, WeatherManager.wind_volume * outside)
 
 
 ## Relámpago en pantalla con trueno y sacudida leve.
@@ -85,8 +90,7 @@ func flash_lightning(shake: float = 0.35, at: Vector2 = Vector2.ZERO, reach: flo
 	_flash_tween = create_tween()
 	_flash_tween.tween_interval(flash_time * 0.4)
 	_flash_tween.tween_property(flash, ^"color:a", 0.0, flash_time * 0.6)
-	thunder_audio.pitch_scale = randf_range(0.85, 1.1)
-	thunder_audio.play()
+	Sfx.play(&"thunder")
 	CameraShake.shake(self, shake, at, reach)
 
 
@@ -109,15 +113,26 @@ func _set_density(emitter: GPUParticles2D, amount: float) -> void:
 
 ## Crossfade: los volúmenes ya vienen interpolados; un sonido inaudible se detiene.
 func _set_volume(player: AudioStreamPlayer, volume: float) -> void:
-	if volume <= 0.005:
+	if volume <= 0.005 or player.stream == null:
 		if player.playing:
 			player.stop()
 		return
-	player.volume_db = linear_to_db(volume)
+	# Solo cuando se nota: tocarlo en cada fotograma puede cerrar el motor de escritorio mientras mezcla.
+	if absf(player.volume_linear - volume) > 0.01:
+		player.volume_linear = volume
 	if not player.playing:
 		player.play()
 
 
-func _make_loop(stream: AudioStreamWAV) -> void:
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_end = int(stream.get_length() * stream.mix_rate)
+## El fondo del lugar (assets/ambience/<mapa>.ogg): cambia al viajar y al entrar en casa.
+func _set_place() -> void:
+	var map := GameMap.of(self)
+	var place: StringName = &"home" if WeatherManager.indoors else map.map_id if map != null else &""
+	if place == _place:
+		return
+	_place = place
+	place_audio.stop()
+	var file := "res://assets/ambience/%s.ogg" % place
+	place_audio.stream = load(file) if ResourceLoader.exists(file) else null
+	if place_audio.stream != null:
+		(place_audio.stream as AudioStreamOggVorbis).loop = true

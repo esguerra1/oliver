@@ -88,5 +88,5 @@ func _make(recipe: Dictionary) -> void:
 			profile.add_rune(rune)
 			ui.notice("Obtienes: %s" % ItemDB.RUNES[rune].display_name, ItemDB.RUNES[rune].color)
 	profile.changed.emit()
-	Sfx.play(&"splash", -4.0)
+	Sfx.play(&"craft")
 	ui.sparkle(get_global_mouse_position(), Color("#8ff5e4"), 20)

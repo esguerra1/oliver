@@ -28,7 +28,7 @@ func bind(system: RelicSystem) -> void:
 		folded = false
 		_pop = 1.0
 		ui.guide(&"relics")
-		Sfx.play(&"fanfare", -10.0, Vector2.INF, 1.25))
+		Sfx.play(&"relic", -4.0))
 
 
 func _process(delta: float) -> void:
@@ -93,7 +93,7 @@ func _take(i: int) -> void:
 	_pop = 1.0
 	ui.notice("Reliquia: %s" % Relics.title(id, SaveManager.profile.relics.get(id, 1)), Relics.ALL[id].color)
 	ui.player.show_buff.rpc(Relics.ALL[id].color)
-	Sfx.play(&"gem_2", -2.0)
+	Sfx.play(&"rare")
 
 
 func _redeal() -> void:

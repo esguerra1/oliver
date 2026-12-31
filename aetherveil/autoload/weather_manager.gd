@@ -28,7 +28,7 @@ const TRANSITION_TIME: float = 4.0
 ## Propiedades que se interpolan; se llaman igual aquí y en WeatherProfile.
 const _BLENDED: Array[StringName] = [
 	&"tint", &"fog_color", &"fog_density", &"rain", &"snow", &"spores", &"sand", &"ash", &"prism", &"wind",
-	&"forest_volume", &"rain_volume", &"wind_volume",
+	&"rain_volume", &"wind_volume",
 ]
 
 ## Duración de cada clima en la rotación, en segundos (mínimo, máximo).
@@ -49,7 +49,6 @@ var sand: float = 0.0
 var ash: float = 0.0
 var prism: float = 0.0
 var wind: float = 0.0
-var forest_volume: float = 0.0
 var rain_volume: float = 0.0
 var wind_volume: float = 0.0
 
