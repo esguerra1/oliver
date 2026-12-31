@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pruebas del juego, a la vez y cada una en su propia red:   tools/test/run.sh [game maps net home cloud weather biomes progress v4 gate social rejoin]
+# Pruebas del juego, a la vez y cada una en su propia red:   tools/test/run.sh [game maps net home cloud weather biomes progress v4 gate relay social rejoin]
 # Resume cada una y sale con 1 si algo falla. Con todas tarda cerca de un minuto.
 . "$(dirname "$0")/env.sh"
 L=$VELO_TMP/log; export L
@@ -20,11 +20,13 @@ biomes() { for k in cinder dunes sunken quartz; do solo "FAST='--fixed-fps 60' o
 progress() { solo 'FAST="--fixed-fps 60" one progress 90 progress_smoke --no-save'; }
 v4() { solo 'FAST="--fixed-fps 60" one v4 90 v4_smoke --no-save'; }
 gate() { solo 'FAST="--fixed-fps 60" one gate 100 gate_smoke --no-save'; }
+relay() { solo 'one relay 60 relay_smoke --no-save' & solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--relay=ws://127.0.0.1:9101/mqtt"
+	one far_host 45 net_smoke --far-host --race=cinderforged $A & P=$!; one far_guest 45 net_smoke --far-join --race=noctalid $A; wait $P; kill $B' & wait; }
 social() { solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--relay=ws://127.0.0.1:9101/mqtt --no-save"
 	one social_ana 85 social_smoke $A --who=ana --hub & P1=$!; sleep 1; one social_beto 85 social_smoke $A --who=beto --join=127.0.0.1 & P2=$!
 	one social_carla 85 social_smoke $A --who=carla; wait $P1 $P2; kill $B'; }
 rejoin() { solo 'tests/rejoin_smoke.sh > "$L/t_rejoin.txt" 2>&1; echo "salida=$?" >> "$L/t_rejoin.txt"'; }
-for t in ${*:-game maps net home cloud weather biomes progress v4 gate social rejoin}; do $t & done; wait
+for t in ${*:-game maps net home cloud weather biomes progress v4 gate relay social rejoin}; do $t & done; wait
 bad=0
 for f in "$L"/t_*.txt; do
 	code=$(grep -o 'salida=.*' "$f" | cut -d= -f2); [ "$code" = 0 ] && ! grep -q FALLA "$f" || bad=1

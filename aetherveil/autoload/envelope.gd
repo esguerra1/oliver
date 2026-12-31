@@ -11,8 +11,13 @@ static func topic(secret: String) -> String:
 
 
 static func seal(secret: String, data: Dictionary) -> PackedByteArray:
+	return cover(secret, JSON.stringify(data).to_utf8_buffer())
+
+
+## Lo mismo con bytes cualesquiera.
+static func cover(secret: String, data: PackedByteArray) -> PackedByteArray:
 	var key := ("clave:" + secret).sha256_buffer()
-	var plain := JSON.stringify(data).to_utf8_buffer()
+	var plain := data.duplicate()
 	var pad := 16 - plain.size() % 16
 	for i in pad:
 		plain.append(pad)
@@ -28,22 +33,27 @@ static func seal(secret: String, data: Dictionary) -> PackedByteArray:
 
 ## Vacío si no es para esta clave, está cortado o no es lo que esperamos.
 static func open(secret: String, raw: PackedByteArray) -> Dictionary:
-	if raw.size() < 48 or raw.size() > LIMIT or raw.size() % 16 != 0:
+	if raw.size() > LIMIT:
 		return {}
+	var plain := uncover(secret, raw)
+	var parser := JSON.new()
+	if plain.is_empty() or parser.parse(plain.get_string_from_utf8()) != OK or not parser.data is Dictionary:
+		return {}
+	return parser.data
+
+
+static func uncover(secret: String, raw: PackedByteArray) -> PackedByteArray:
+	if raw.size() < 48 or raw.size() > MqttLink.MAX_PACKET or raw.size() % 16 != 0:
+		return PackedByteArray()
 	var key := ("clave:" + secret).sha256_buffer()
 	if _sign(key, raw.slice(16)) != raw.slice(0, 16):
-		return {}
+		return PackedByteArray()
 	var aes := AESContext.new()
 	aes.start(AESContext.MODE_CBC_DECRYPT, key, raw.slice(16, 32))
 	var plain := aes.update(raw.slice(32))
 	aes.finish()
 	var pad := plain[plain.size() - 1]
-	if pad < 1 or pad > 16:
-		return {}
-	var parser := JSON.new()
-	if parser.parse(plain.slice(0, plain.size() - pad).get_string_from_utf8()) != OK or not parser.data is Dictionary:
-		return {}
-	return parser.data
+	return plain.slice(0, plain.size() - pad) if pad >= 1 and pad <= 16 else PackedByteArray()
 
 
 static func _sign(key: PackedByteArray, body: PackedByteArray) -> PackedByteArray:

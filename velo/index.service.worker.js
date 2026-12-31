@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798661148|7429179';
+const CACHE_VERSION = '1798683289|5383148';
 /** @type {string} */
 const CACHE_PREFIX = 'Velo de Éter (Ae-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;

@@ -14,7 +14,6 @@ signal chatted(channel: StringName, author: String, text: String, peer: int)
 signal alerted(kind: StringName, tag: String, text: String, extra: String)
 signal room_wanted(code: String)
 
-const RELAYS: Array[String] = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"]
 const MAX_REQUESTS: int = 20
 const COOLDOWN: float = 1.0
 const PRESENCE_EVERY: float = 40.0
@@ -87,12 +86,12 @@ func introduce() -> void:
 	if tag() == "" and _profile().player_name != "":
 		_profile().social.tag = "%s#%04d" % [_profile().player_name.replace("#", ""), randi_range(1, 9999)]
 		_keep()
-	if tag() == "" or not _links.is_empty() or not SaveManager.enabled and _relays() == RELAYS:
+	if tag() == "" or not _links.is_empty() or not SaveManager.enabled and MqttLink.relays() == MqttLink.RELAYS:
 		return
 	# El buzón del servidor PeerJS va por el puerto 443, que ninguna red cierra; los MQTT son el respaldo.
 	_listening = tag()
 	var ways: Array[Node] = [MailLink.new(tag())]
-	for url in _relays():
+	for url in MqttLink.relays():
 		ways.append(MqttLink.new(url))
 	for link in ways:
 		add_child(link)
@@ -117,17 +116,6 @@ func _change_person() -> void:
 		live.clear()
 	introduce()
 	changed.emit()
-
-
-static func _relays() -> Array[String]:
-	for arg in OS.get_cmdline_user_args():
-		if arg.begins_with("--relay="):
-			return [arg.trim_prefix("--relay=")]
-	if OS.has_feature("web"):
-		var custom: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('relevo')", true)
-		if custom is String and custom.begins_with("ws://localhost"):
-			return [custom]
-	return RELAYS
 
 
 func is_online() -> bool:

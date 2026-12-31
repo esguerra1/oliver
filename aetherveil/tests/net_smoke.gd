@@ -2,6 +2,7 @@ extends Node
 ## Prueba de red con procesos reales:
 ##   godot --headless --path . res://tests/net_smoke.tscn -- --host --race=cinderforged
 ##   godot --headless --path . res://tests/net_smoke.tscn -- --join=127.0.0.1 --race=noctalid
+## Con --far-host y --far-join van por el relevo MQTT de --relay=, como quien no logra conexión directa.
 ## Ambos salen con código 0 si todo pasa.
 
 var main: Main
@@ -11,10 +12,13 @@ var is_host: bool
 
 func _ready() -> void:
 	# Sin cajas que suelten monedas: las cuentas del comercio deben cuadrar al céntimo.
-	is_host = "--host" in OS.get_cmdline_user_args()
+	var args := OS.get_cmdline_user_args()
+	is_host = "--host" in args or "--far-host" in args
 	get_tree().create_timer(60.0).timeout.connect(func() -> void: _finish("tiempo agotado"))
 	main = preload("res://main.tscn").instantiate()
 	add_child(main)
+	if "--far-host" in args or "--far-join" in args:
+		_connect_far()
 	if is_host:
 		main.arena.run.spawning = false # sin enemigos de por medio
 	await until(func() -> bool: return players().size() == 2, "se ven los 2 jugadores")
@@ -28,6 +32,21 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	WorldProp.breaking = false
+
+
+func _connect_far() -> void:
+	var hub := RelayHub.new()
+	add_child(hub)
+	var key := "0123456789abcdef0123456789abcdef"
+	var peer := RoomPeer.server() if is_host else RoomPeer.client(77)
+	if is_host:
+		peer.offer_line(hub.add_line(77, key, true))
+		Arena.start_map = &"grove"
+	else:
+		peer.use_line(hub.add_line(1, key, false))
+	multiplayer.multiplayer_peer = peer
+	if is_host:
+		NetworkManager.session_started.emit()
 
 
 func _host() -> void:

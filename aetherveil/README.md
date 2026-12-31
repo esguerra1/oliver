@@ -34,7 +34,8 @@ python3 tools/web/build_web.py --godot /ruta/a/godot   # exporta, protege la pá
 
 Un navegador no puede abrir puertos, así que allí el cooperativo usa **salas con código** (`WebRoom`: WebRTC, con el servidor
 público de PeerJS solo para presentarse; `PeerTalk` usa su formato exacto, que ese servidor exige). Si dos redes no se ven
-directamente se intenta por los TURN públicos de PeerJS. `?servidor=wss://…` usa otro servidor PeerJS. En escritorio se sigue jugando por IP, y ambos modos no se mezclan.
+directamente se intenta por los TURN públicos de PeerJS y, a los 7 s, toda la partida de ese invitado pasa cifrada por un relevo MQTT
+público (`RoomPeer`, `RelayLine`, `RelayHub`): más lento, pero no depende de su red. `?servidor=wss://…` usa otro servidor PeerJS. En escritorio se sigue jugando por IP, y ambos modos no se mezclan.
 
 `tools/web/velo.js` (y `WebShell` dentro del juego) evita los cierres del navegador: el gesto «atrás» abre la pausa, la pantalla no
 se apaga, y si el celular libera la memoria de vídeo la página se recarga y vuelve a la misma sala. Quien pierde al anfitrión

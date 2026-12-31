@@ -6,6 +6,7 @@ extends Node
 signal received(topic: String, body: PackedByteArray)
 signal opened
 
+const RELAYS: Array[String] = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"]
 const KEEP_ALIVE: int = 60
 const MAX_PACKET: int = 8192
 
@@ -25,6 +26,18 @@ var _waiting: float = 0.0
 
 func _init(p_url: String = "") -> void:
 	url = p_url
+
+
+## Con ?relevo=ws://localhost… se usa otro (el de las pruebas).
+static func relays() -> Array[String]:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--relay="):
+			return [arg.trim_prefix("--relay=")]
+	if OS.has_feature("web"):
+		var custom: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('relevo')", true)
+		if custom is String and custom.begins_with("ws://localhost"):
+			return [custom]
+	return RELAYS
 
 
 func subscribe(topic: String) -> void:

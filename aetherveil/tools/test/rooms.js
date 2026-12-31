@@ -1,6 +1,7 @@
 // Dos celulares emulados entran en una sala por código o enlace. Usa la compilación de export/web.
 //   node tools/test/rooms.js <caso> <puerto> [real|live]
 // casos: codigo · enlace · oculto (el anfitrión está en otra app) · mal (código erróneo y luego el bueno) · antes (el anfitrión reabre) · version (versiones distintas)
+//        relevo (las dos redes no se ven: sin conexión directa posible)
 // sin modo: servidor PeerJS local y estricto · real: el público · live: la web publicada con el servidor público
 const {chromium,devices}=require('playwright');const http=require('http'),fs=require('fs'),path=require('path');
 const ROOT=path.resolve(__dirname,'../..'),TMP=process.env.VELO_TMP||path.join(process.env.TMPDIR||'/tmp','velo'),S=path.join(TMP,'shots')+'/',D=path.join(ROOT,'export/web'),PEER=path.join(TMP,'peer/node_modules/peer');
@@ -9,14 +10,16 @@ const [,,caso='codigo',port='8200',mode='']=process.argv,P=+port,live=mode==='li
 const T={'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm','.json':'application/json','.png':'image/png','.mp3':'audio/mpeg'};
 http.createServer((q,r)=>{const f=path.join(D,q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);if(older&&/index\.pck$/.test(f)){const d=Buffer.from(fs.readFileSync(f)),i=d.indexOf('config/version')+26;d[i+d.readUInt32LE(i-4)-1]^=1;r.writeHead(200);return r.end(d)}if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(P);
 let older=false;const mk=()=>require(ROOT+'/tests/peer_strict.js')(P+1,PEER);if(!real)mk();
+const mqtt=caso==='relevo'&&!real?require('child_process').spawn('python3',[ROOT+'/tests/mqtt_stub.py',String(P+2)]):null;process.on('exit',()=>mqtt&&mqtt.kill());
 const save=(n,race)=>JSON.stringify({version:2,name:n,race,level:4,saved_at:1});
 const t0=Date.now(),say=(...x)=>console.log(caso,((Date.now()-t0)/1000).toFixed(1),...x);
 (async()=>{
 const open=async(n,race,extra='')=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-features=WebRtcHideLocalIpsWithMdns']});const c=await b.newContext({...devices['Pixel 7 landscape'],deviceScaleFactor:1,ignoreHTTPSErrors:true});const p=await c.newPage();pages.push(p);
 p.on('console',m=>{if(m.type()==='error'&&!/ERR_CONN|WebSocket conn|GL Driver/.test(m.text()))say(n,m.text().slice(0,300))});p.net=[];p.on('websocket',w=>{if(!/peerjs/.test(w.url()))return;const t=/buzon/.test(w.url())?'buzón':'sala',L=x=>p.net.push(((Date.now()-t0)/1000).toFixed(1)+' '+n+' '+t+' '+x);L('conecta');w.on('framesent',f=>/HEART/.test(f.payload)||L('> '+(String(f.payload).match(/"type":"([A-Z-]+)"/g)||['?']).pop()));w.on('framereceived',f=>L('< '+(String(f.payload).match(/"type":"([A-Z-]+)"/g)||['?']).pop()));w.on('close',()=>L('cerrada'));w.on('socketerror',e=>L('error '+e))});p.on('pageerror',e=>say(n,'PAGE',e.message));p.on('crash',()=>say(n,'CRASH'));
+if(caso==='relevo')await p.addInitScript(()=>{const R=window.RTCPeerConnection;window.RTCPeerConnection=function(c){return new R({...c,iceServers:[],iceTransportPolicy:'relay'})};window.RTCPeerConnection.prototype=R.prototype});
 await p.addInitScript(s=>{localStorage.getItem('velo.partida')||localStorage.setItem('velo.partida',s);window.__frozen=false;const raf=window.requestAnimationFrame.bind(window);let held=[];window.requestAnimationFrame=f=>window.__frozen?(held.push(f),0):raf(f);
  window.__hide=(h)=>{window.__frozen=h;Object.defineProperty(document,'visibilityState',{configurable:true,get:()=>h?'hidden':'visible'});Object.defineProperty(document,'hidden',{configurable:true,get:()=>h});document.dispatchEvent(new Event('visibilitychange'));if(!h){const x=held;held=[];x.forEach(f=>raf(f))}}},save(n,race));
-p.url0=live?'https://esguerra1.github.io/oliver/velo/?a=1'+extra:'http://localhost:'+P+'/?'+(real?'':'servidor=ws://localhost:'+(P+1)+'&')+'relevo=ws://localhost:1/x'+extra;await p.goto(p.url0);await p.waitForTimeout(LOAD);
+p.url0=live?'https://esguerra1.github.io/oliver/velo/?a=1'+extra:'http://localhost:'+P+'/?'+(real?'':'servidor=ws://localhost:'+(P+1)+'&')+(caso==='relevo'?(real?'':'relevo=ws://localhost:'+(P+2)+'/mqtt'):'relevo=ws://localhost:1/x')+extra;await p.goto(p.url0);await p.waitForTimeout(LOAD);
 const v=p.viewportSize(),k=v.height/270,ox=(v.width-480*k)/2;const cdp=await c.newCDPSession(p);
 p.tap=async(x,y,raw)=>{const q={x:(raw?0:ox)+x*k,y:y*k,id:0};await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[q]});await p.waitForTimeout(120);await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})};
 // saltar la presentación y elegir «Jugar como invitado»
@@ -28,6 +31,7 @@ if(caso==='enlace'){const g=await open('Beto','galid','&sala='+code);await g.scr
 older=caso==='version';const g=await open('Beto','galid');
 if(caso==='version'){await type(g,code);await g.waitForTimeout(6000);await g.screenshot({path:S+'s_version.png'});say('no debe entrar:',await st(g),'mira s_version.png');console.log(pages.flatMap(p=>p.net.filter(x=>/sala/.test(x))).join('\n'))}
 if(caso==='codigo'){await type(g,code.toLowerCase());say('entra en',await inside(g,25));await g.waitForTimeout(2500);await Promise.all([a.screenshot({path:S+'s_codigo_a.png'}),g.screenshot({path:S+'s_codigo_g.png'})])}
+if(caso==='relevo'){await type(g,code);say('entra en',await inside(g,45));await g.waitForTimeout(12000);say('sigue dentro',await st(a),await st(g));await Promise.all([a.screenshot({path:S+'s_relevo_a.png'}),g.screenshot({path:S+'s_relevo_g.png'})])}
 if(caso==='oculto'){await a.evaluate(()=>__hide(true));await type(g,code);await g.waitForTimeout(14000);await g.screenshot({path:S+'s_oculto.png'});say('mientras',await st(g));await a.evaluate(()=>__hide(false));say('al volver entra en',await inside(g,25));await g.waitForTimeout(1500);say(await st(a),await st(g))}
 if(caso==='mal'){await type(g,code[0]==='A'?'BBBBB':'AAAAA');await g.waitForTimeout(8500);await g.screenshot({path:S+'s_mal.png'});say('mal',await st(g));await type(g,code);say('corregido entra en',await inside(g,25))}
 if(caso==='antes'){/* el anfitrión se cae y reabre con el mismo código mientras el otro ya espera */await a.goto('about:blank');await type(g,code);await g.waitForTimeout(9000);say('esperando',await st(g));await a.goto(a.url0);await a.waitForTimeout(6500);await a.ready();await a.screenshot({path:S+'s_antes.png'});await a.tap(354,196);await a.waitForTimeout(1500);say('reabre',await st(a));say('entra en',await inside(g,25))}

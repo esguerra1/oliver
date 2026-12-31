@@ -115,10 +115,9 @@ func room_code() -> String:
 
 
 func _open_room(code: String) -> Error:
-	var peer := WebRTCMultiplayerPeer.new()
-	var error := peer.create_server()
-	if error != OK:
-		return error
+	var peer := RoomPeer.server()
+	if peer == null:
+		return ERR_CANT_CREATE
 	_close_room()
 	multiplayer.multiplayer_peer = peer
 	room = WebRoom.host(peer, code)
@@ -190,7 +189,7 @@ func _rejoin() -> void:
 			return
 		if _connect(_address) != OK:
 			continue
-		var left := 9.0
+		var left := 18.0
 		while left > 0.0 and multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTING and not (is_instance_valid(room) and room.has_failed):
 			await get_tree().create_timer(0.25).timeout
 			left -= 0.25

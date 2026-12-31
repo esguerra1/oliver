@@ -10,8 +10,8 @@ Compila antes: `python3 tools/web/build_web.py --godot "$GODOT" --no-publish`.
 
 | Qué | Orden |
 |---|---|
-| Red, llegada tarde, amigos y reconexión | `tools/test/run.sh net weather social rejoin` |
-| Entrar en una sala | `node tools/test/rooms.js codigo 8200` (también `enlace`, `oculto`, `mal`, `antes`, `version`) |
+| Red, llegada tarde, amigos y reconexión | `tools/test/run.sh net weather social rejoin relay` |
+| Entrar en una sala | `node tools/test/rooms.js codigo 8200` (también `relevo`, `enlace`, `oculto`, `mal`, `antes`, `version`) |
 | Invitar y chatear | `node tools/test/friends.js` |
 | Con el servidor público | añade `real`; con la web publicada, `rooms.js … live` |
 
@@ -23,7 +23,7 @@ No se puede probar desde aquí: relevos MQTT, TURN ni dos teléfonos en redes di
 
 ## Si «no deja entrar»
 ¿Llegan a `OPEN`? → servidor o código. ¿Hay oferta pero no respuesta? → formato, versión distinta o anfitrión en segundo plano. ¿Hay respuesta
-y no conecta? → sus redes no se ven (TURN). Pide el mensaje exacto del menú, la versión de cada uno y si usan WiFi o datos.
+y no conecta? → sus redes no se ven: a los 7 s entra por el relevo MQTT (`rooms.js relevo` lo imita). Si el aviso acaba en R1, ese celular no llegó a ningún relevo; en R2, no contestó el anfitrión. Pide el mensaje exacto del menú, la versión de cada uno y si usan WiFi o datos.
 
 ## Reglas
 - El servidor decide enemigos, botín del mundo y muertes; cada cliente, solo sus propios golpes recibidos.

@@ -3,7 +3,7 @@ extends Node
 ## Sala con código para jugar desde el navegador (celular incluido).
 ##
 ## El servidor público de PeerJS solo presenta a los jugadores: reenvía la oferta y la respuesta de WebRTC (véase PeerTalk).
-## Después cada invitado habla directamente con el anfitrión, y Godot retransmite entre invitados como con ENet.
+## Después cada invitado habla directamente con el anfitrión (o por un relevo si sus redes no se ven: véase RoomPeer), y Godot retransmite entre invitados como con ENet.
 
 signal failed(reason: String)
 ## Aún se busca la sala: qué contarle a quien espera.
@@ -22,17 +22,22 @@ const ICE: Dictionary = { "iceServers": [
 ] }
 ## Quien creó la sala puede estar aún en WhatsApp mandando el código: se le espera un buen rato.
 const JOIN_TIMEOUT: float = 90.0
+## Al final del aviso de fallo va R1 (este jugador no llegó a ningún relevo) o R2 (llegó, pero el anfitrión no contestó por él).
 ## Una vez que la sala contestó, lo que puede tardar en abrirse el camino entre los dos teléfonos.
-const LINK_TIMEOUT: float = 30.0
+const LINK_TIMEOUT: float = 40.0
+## Lo que se le da a la conexión directa antes de ir por el relevo.
+const DIRECT_TIME: float = 7.0
 const ASK_AGAIN: float = 3.0
 const HEARTBEAT: float = 5.0
 
-var peer: WebRTCMultiplayerPeer
+var peer: RoomPeer
 var code: String = ""
 var is_ready: bool = false
 var has_failed: bool = false
 ## Identifica a este jugador aunque vuelva con otro número de conexión.
 static var _who: String = "%x%x" % [randi(), randi()]
+## Salas con las que ya se vio que la conexión directa no sale: al volver no se pierde tiempo.
+static var _far: Dictionary[String, bool] = {}
 
 var _hosting: bool = false
 var _socket := WebSocketPeer.new()
@@ -52,6 +57,9 @@ var _again: float = -1.0
 var _answered: bool = false
 var _warned: float = 0.0
 var _last_ms: int = 0
+var _hub := RelayHub.new()
+var _key: String = Envelope.secret()
+var _direct_left: float = -1.0
 
 
 ## Deja solo las letras y cifras, en mayúsculas; también entiende un enlace de invitación pegado entero.
@@ -88,7 +96,7 @@ static func is_code(text: String) -> bool:
 
 
 ## Con `wanted` se vuelve a abrir la sala de antes, para que los demás la encuentren.
-static func host(p_peer: WebRTCMultiplayerPeer, wanted: String = "") -> WebRoom:
+static func host(p_peer: RoomPeer, wanted: String = "") -> WebRoom:
 	var room := WebRoom.new()
 	room._hosting = true
 	room.peer = p_peer
@@ -102,14 +110,14 @@ static func host(p_peer: WebRTCMultiplayerPeer, wanted: String = "") -> WebRoom:
 static func guest(p_code: String) -> WebRoom:
 	var room := WebRoom.new()
 	room.code = p_code
-	room.peer = WebRTCMultiplayerPeer.new()
 	var id := randi_range(2, 2147483000)
-	room.peer.create_client(id)
+	room.peer = RoomPeer.client(id)
 	room._my_id = "%s%s-%d" % [PREFIX, p_code, id]
 	return room
 
 
 func _ready() -> void:
+	add_child(_hub)
 	_connect_socket()
 
 
@@ -137,6 +145,7 @@ func _process(delta: float) -> void:
 	if _last_ms > 0 and now - _last_ms > 20000:
 		_socket.close()
 		_connect_socket()
+		_hub.renew()
 	_last_ms = now
 	_socket.poll()
 	match _socket.get_ready_state():
@@ -157,7 +166,12 @@ func _process(delta: float) -> void:
 	if not _hosting and _waiting > 0.0:
 		if peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
 			_waiting = -1.0
+			_direct_left = -1.0
 			return
+		if _direct_left > 0.0:
+			_direct_left -= delta
+			if _direct_left <= 0.0:
+				_go_far()
 		_waiting -= delta
 		_warned += delta
 		if _again > 0.0:
@@ -168,7 +182,7 @@ func _process(delta: float) -> void:
 			_warned = -9999.0
 			waiting.emit("Esperando a la sala %s… Pide a quien la creó que vuelva al juego; entrarás sin hacer nada." % code)
 		if _waiting <= 0.0:
-			_fail("La sala %s respondió, pero sus redes no se dejan conectar. Prueben los dos con la misma WiFi, o uno con datos y otro con WiFi." % code if _answered
+			_fail("La sala %s respondió, pero no se pudo entrar. Revisa tu internet y vuelve a tocar Unirse. (%s)" % [code, "R2" if _hub.is_online() else "R1"] if _answered
 					else "Nadie contesta en la sala %s: revisa el código y que quien la creó tenga el juego abierto." % code)
 
 
@@ -210,18 +224,22 @@ func _receive(text: String) -> void:
 			# Vuelve quien se cortó: su asiento viejo se libera antes de sentarlo otra vez.
 			if _hosting and _seats.has(who) and _seats[who] in multiplayer.get_peers():
 				peer.disconnect_peer(_seats[who], true)
-			elif _seats.has(who) and peer.has_peer(_seats[who]):
-				peer.remove_peer(_seats[who])
+			elif _seats.has(who):
+				peer.drop(_seats[who])
 			if _hosting and id > 1 and not _links.has(from) and multiplayer.get_peers().size() < NetworkManager.MAX_PLAYERS - 1 and not id in multiplayer.get_peers():
 				_seats[who] = id
 				_calls[from] = message.id
 				var link := _link(from, id)
 				if link != null:
 					link.set_remote_description("offer", message.sdp)
+				var key := str(meta.get("key", ""))
+				if key.length() == 32 and key.is_valid_hex_number():
+					peer.offer_line(_hub.add_line(id, key, true))
 		"ANSWER":
 			if _links.has(from) and not _answered:
 				_answered = true
 				_waiting = LINK_TIMEOUT
+				_direct_left = 0.01 if _far.has(code) else DIRECT_TIME
 				waiting.emit("Sala %s encontrada: conectando…" % code)
 				_links[from].set_remote_description("answer", message.sdp)
 		"CANDIDATE":
@@ -241,6 +259,13 @@ func _fail(reason: String) -> void:
 		failed.emit(reason)
 
 
+## Las dos redes no se ven: se entra por el relevo.
+func _go_far() -> void:
+	_far[code] = true
+	waiting.emit("Sala %s encontrada: entrando por el camino alternativo…" % code)
+	peer.use_line(_hub.add_line(1, _key, false))
+
+
 func _link(other: String, id: int) -> WebRTCPeerConnection:
 	var link := WebRTCPeerConnection.new()
 	var error := link.initialize(ICE)
@@ -248,14 +273,14 @@ func _link(other: String, id: int) -> WebRTCPeerConnection:
 		return null
 	link.session_description_created.connect(func(type: String, sdp: String) -> void:
 		link.set_local_description(type, sdp)
-		var mine := { "id": str(peer.get_unique_id()), "who": _who, "v": version() }
+		var mine := { "id": str(peer.get_unique_id()), "who": _who, "v": version(), "key": _key }
 		_send(type.to_upper(), other, PeerTalk.offer(sdp, _calls[other], mine) if type == "offer" else PeerTalk.answer(sdp, _calls[other])))
 	link.ice_candidate_created.connect(func(media: String, index: int, title: String) -> void:
 		if title != "":
 			_send("CANDIDATE", other, PeerTalk.candidate(media, index, title, _calls[other])))
 	if not _calls.has(other):
 		_calls[other] = PeerTalk.connection_id()
-	peer.add_peer(link, id)
+	peer.rtc.add_peer(link, id)
 	_links[other] = link
 	return link
 
