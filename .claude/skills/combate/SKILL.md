@@ -26,6 +26,7 @@ Parte de cómo lo hacen los RPG de acción, los juegos tipo Souls y los de horda
 - Que sea divertido, no perfecto: los enemigos no atacan todos a la vez y no acorralan fuera de la vista.
 
 ## Armas y razas
+- Los tiempos de cada golpe (preparar, estela, sostener, volver) y su tabla están en `pixel-art`. El peso se da sosteniendo el final, no alargando la estela.
 - Cada una cambia **qué haces**, no solo cuánto dañas: alcance, ritmo, movimiento y para qué momento sirve. Antes de añadir una, di en
   una frase qué hace que ninguna otra haga.
 - Al subir de poder, que cambie lo que se ve: una hoja más, un anillo más ancho.

@@ -1,0 +1,65 @@
+---
+name: pixel-art
+description: "Técnica de pixel art aplicada a los guiones que dibujan Velo de Éter: rampas de color, sombra y volumen, contornos, líneas limpias, texturas de suelo, follaje, perspectiva 3/4, y tiempos de animación con números. Úsala al escribir o retocar cualquier guion de tools/characters o tools/world, o si un dibujo se ve plano, sucio, borroso, ruidoso o a cuadros."
+---
+
+# Técnica
+
+Aquí nadie dibuja a mano: los guiones de `tools/characters` y `tools/world` colocan formas y las pasan a píxeles. Estas reglas se aplican **en el guion**, para que
+mejore toda la hoja a la vez. Qué dibujar lo dice `identidad-visual`.
+
+## Color
+- Una rampa va de oscuro a claro con pasos de **claridad parecidos**. La claridad manda sobre el color: si la claridad está bien, el tono perdona.
+- El tono **gira** en cada paso: hacia azul o violeta en la sombra, hacia amarillo en la luz. 5–20 grados por paso; más de 20 se ve raro.
+- El color más vivo va en el **medio**. Al aclarar baja la saturación; mucho color y mucha luz a la vez quema la vista.
+- Los cambios no hacen zigzag: si el paso crece, sigue creciendo.
+- Con pocas tonalidades, el gris ligeramente teñido une colores que no casan. Blanco puro solo en brillos y magia; negro puro, nunca.
+- Nuestro formato: cuatro tonos y la línea, `nombre='#sombra #base #luz #brillo #linea'`. La cuarta es brillo: en poca superficie.
+
+## Volumen y luz
+- La luz viene de **arriba a la izquierda** en todo el juego (`figure.py`, `build_props.py`, `build_grove.py`); las sombras caen a la derecha y abajo.
+- Primero decide qué **grupos** de formas están en luz y cuáles en sombra; después el detalle. Una cara plana lleva un solo tono.
+- *Almohada*: sombra pareja por todo el borde. Quita volumen. Se arregla moviendo la luz, no añadiendo tonos.
+- *Bandas*: dos franjas del mismo largo pegadas y paralelas. Se ve a escalones; desplaza o acorta una.
+- Segunda luz: solo un borde fino en el lado de sombra, con el color de la zona (lava, éter). Integra al personaje con el sitio.
+- La sombra en el suelo pega las cosas al mundo: corta (menos de una casilla), igual de larga para lo alto y lo bajo.
+
+## Línea y manchas
+- Líneas limpias: escalones regulares (1:1, 2:1, 3:1). En una curva, los tramos crecen y menguan en orden: 5-3-2-1-1-2-3-5; un tramo suelto se ve como mella.
+- Píxeles sueltos fuera: cada mancha tiene forma propia. Un píxel solo vale para un brillo.
+- Dentro del dibujo, la línea es el tono oscuro del propio material; fuera, la tinta `#2e1824`.
+- Suavizado: a mano, dentro y en curvas largas. Nunca en el borde exterior, porque el fondo cambia. Tampoco escalado ni rotación libre de un dibujo.
+
+## Suelos
+- Que no se vea la repetición: peso repartido, manchas de tamaño parecido que cruzan el borde de la casilla. Una mancha única delata el patrón.
+- Pocos colores. **Alterna textura y calma**: los huecos lisos dejan respirar y hacen ver a quien pelea. Dos texturas cargadas no van juntas.
+- Arriba de un muro, claro; el frente, oscuro. Ladrillo del frente más bajo que el de arriba. Una variante rota de vez en cuando.
+- Arena: eses largas e irregulares; muy conectadas parecen fideos. Agua: red de gotas con líneas finas cortadas, brillo y sombra dos píxeles más abajo.
+- Las rocas usan tonos del suelo donde están. Si no, flotan.
+
+## Árboles y matas
+Un **ramo** de hojas iguales en forma y tamaño, en tres claridades, repetido por capas según la luz: oscuro abajo a la derecha, claro arriba a la izquierda.
+4–5 colores. Si la copa no queda bien, el fallo está en el ramo.
+
+## Perspectiva 3/4
+Lo horizontal se ve algo desde arriba y lo vertical de frente, con la **misma inclinación en todo** (`SIN`, `COS` en `figure.py`). Una pieza con otra inclinación
+canta más que un mal color.
+
+## Animar un golpe
+Referencia por dibujo, en milisegundos (preparar · estela ×3 · seguir · volver):
+| Arma | Tiempos | Total |
+|---|---|---|
+| Espada | 100 · 50 50 50 · 100 · 50 | 400 |
+| Lanza | 200 · 50 50 50 · 150 · 50 | 550 |
+| Martillo | 250 · 50 50 50 (con rebote) · 300 · 100 | 800 |
+
+- La estela es siempre **corta y rápida**; el peso está en preparar y en **sostener el final**. Nunca estela al preparar ni al volver.
+- Estela con picos y ángulos pega; redonda, acaricia. Un degradado en ella suaviza sin añadir dibujos.
+- Al parar, pásate un píxel y vuelve. Exagera: alarga brazo y arma en el punto máximo.
+- En quien juega, preparar es breve: la respuesta manda. Hoy van de 0,05 s (colmillos) a 0,2–0,3 s (mazo). En enemigos, al revés: que se vea venir.
+- Si solo hay sitio para pocos dibujos, gasta en las poses clave y rellena con pelo, tela y estela.
+- Fuego: seis dibujos de 0,1 s; una ese que se parte en eses pequeñas.
+
+## Acabar
+Mira a tamaño de juego, no ampliado; en gris; en negro; sobre el suelo **más parecido** a su color; y en movimiento con `tools/test/capture.sh`. Cambia el
+guion y vuelve a generar: la imagen no se retoca. Nada de otros se copia; se aprende el método.

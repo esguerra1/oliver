@@ -6,6 +6,7 @@ description: "Crear o mejorar mazmorras, mapas, enemigos y jefes de Velo de Éte
 # Zonas, enemigos y jefes
 
 ## La zona
+0. Su cara propia sale de `identidad-visual`: una pieza principal que se vea de lejos y un color que solo salga aquí.
 1. **Una idea que se juega**, no solo un color: la lava quema, la arena frena. Si se quita el decorado y la zona se juega igual que
    otra, falta la idea.
 2. **Recorrido**: entrada tranquila → camino principal legible con un hito visible → dos monolitos en cualquier orden → jefe. Los

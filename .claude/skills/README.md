@@ -9,6 +9,9 @@ El método está adaptado de [Claude Code Game Studios](https://github.com/donch
 | `combate` | guías de género action-rpg, soulslike, character-action y survivors-like |
 | `progresion` | guías action-rpg, action-roguelite, co-op, mmo y pet-raising; game-designer |
 | `arte-y-efectos` | dirección de arte, technical-artist, sound-designer y ux-designer |
+| `identidad-visual` | arte del propio juego, medido con `medir_arte.py`; Dead Cells (Motion Twin) y Hyper Light Drifter |
+| `pixel-art` | Pixelblog 1, 9, 20, 21, 43, 44, 45 y 56 (slynyrd.com), Pixel Parmesan, curso de Les Forges en OpenGameArt, charla de Mariel Cartwright |
+| `programacion` | documentación de Godot 4.4, GDQuest, Gaffer On Games (snapshot interpolation) |
 | `nueva-zona` | team-level, team-combat, reglas de IA |
 | `revisar-balance` | balance-check |
 | `probar-online` | security-audit, reglas de red |

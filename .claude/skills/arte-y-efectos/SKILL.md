@@ -5,6 +5,8 @@ description: "Arte pixel, animaciones, partículas, luz, clima, sonido e interfa
 
 # Arte, efectos y sonido
 
+Qué dibujar y con qué cara propia: `identidad-visual`. Cómo dibujarlo bien: `pixel-art`. Aquí, cómo se junta todo en el juego.
+
 ## Antes de dibujar, una línea de cada cosa
 Emoción de la zona · formas (redondas para lo amable, puntas para el peligro) · paleta con papeles (jugador, amenaza, suelo, acento) ·
 **un detalle propio** que no tenga ninguna otra zona.
@@ -38,6 +40,11 @@ La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuel
 - Todo lo quieto respira: antorchas, hierba, agua, mascotas, personajes en espera.
 
 ## Efectos y clima
+- Cada efecto tiene **una parte principal** (dónde pega: clara, de borde nítido, con movimiento fuerte) y partes secundarias (chispas, humo: más pequeñas,
+  apagadas y transparentes). Si todo brilla, no se lee nada.
+- La forma dice el alcance de verdad: lo que se ve es lo que golpea. En un proyectil, lo más claro es **la punta**.
+- Impacto visual = impacto en el juego. Un golpe básico no puede llenar la pantalla. Ni blanco ni negro puros en zonas grandes: se confunden con la interfaz.
+- Tiempos: entra en 1–2 dibujos, golpea y se va en curva, rápido al principio y suave al final. Lo que ya no hace daño se apaga enseguida.
 - Cada golpe deja polvo, chispas o trozos **del material** golpeado. Todo entra y sale; nada aparece ni desaparece de golpe.
 - El clima se mueve en capas (cerca y lejos) y toca el suelo y al personaje: ceniza, arena, nieve.
 - Cada efecto tiene presupuesto. En gráficos bajos hay menos partículas, pero los avisos se ven igual. Mide con `rendimiento`.

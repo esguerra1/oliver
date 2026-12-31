@@ -22,7 +22,7 @@ partes se entrega entera; si algo queda fuera, se dice.
 ## 2. Construir
 - Reglas primero (datos y servidor), luego cómo se ve y suena, al final la interfaz.
 - Cada acción se nota: anticipación, golpe, partículas, sonido y número. Nada aparece de golpe ni termina en seco.
-- Según lo que toque: `combate`, `progresion`, `arte-y-efectos`, `nueva-zona`, y `revisar-balance` si cambian números.
+- Según lo que toque: `programacion` (siempre que haya código), `identidad-visual` y `pixel-art` (antes de dibujar), `combate`, `progresion`, `arte-y-efectos`, `nueva-zona`, y `revisar-balance` si cambian números.
 - Todo lo nuevo que se guarda pasa por `PlayerProfile` con valores por defecto y validación, y una partida vieja sigue cargando.
 
 ## 3. Comprobar
