@@ -11,7 +11,8 @@ Publicar cambia el juego que ya usa la gente. Hazlo si la petición es que la me
 2. `tools/test/run.sh` entero. Con un fallo no se publica: ni saltar la prueba ni aflojarla.
 3. `python3 tools/web/build_web.py --godot "$GODOT"` compila y copia a `../velo`.
    Si cambió algún dibujo o su nombre: `python3 tools/review/build_review.py --godot "$GODOT"` pone al día la página de revisar.
-4. Sobre esa compilación: `node tools/test/rooms.js codigo 8200 real`, `node tools/test/friends.js real` y `tools/test/soak.sh`.
+4. Sobre esa compilación: `node tools/test/rooms.js codigo 8200 real`, `node tools/test/friends.js real`, `node tools/test/sound.js` (que el sonido
+   llega al altavoz: medirlo dentro del juego no basta) y `tools/test/soak.sh`.
 5. Actualiza `README.md` si cambió algo que cuenta. Haz el commit de `aetherveil/` y `velo/` juntos.
 6. `tools/test/publish.sh` avanza `main` sin reescribirlo y espera a que la web sirva los mismos archivos.
 7. Última prueba en vivo: `node tools/test/rooms.js codigo 8200 live`.

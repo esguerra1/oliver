@@ -1456,7 +1456,6 @@ func _update_visuals(delta: float) -> void:
 		if layer != null:
 			visual.spawn_ghost(layer, trail_color, 0.3)
 			Fx.debris(self, global_position, &"dust", 1, Vector2.ZERO, 0.6, 1.0)
-	Sfx.play(GameMap.of(self).step_sound(_ground) if GameMap.of(self) != null else &"step", 0.0 if is_local() else -5.0, global_position)
 
 
 func _visual_state() -> StringName:

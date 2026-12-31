@@ -21,6 +21,7 @@ func _ready() -> void:
 	await _first_visit()
 	main._host(&"hub")
 	await wait(2.0)
+	await _quiet()
 	await _hud()
 	await _toasts()
 	await _press()
@@ -136,8 +137,12 @@ func _toasts() -> void:
 	var home := SaveManager.profile.home
 	home.levels[&"farm"] = 1
 	home.beds[0] = { "crop": &"wheat", "planted": 0, "watered": 0, "fertilized": false }
-	await wait(3.3)
-	check(ui._toasts._cards.any(func(c: Dictionary) -> bool: return c.text == "Cultivo listo en tu Isla"), "avisa cuando madura un cultivo")
+	# La huerta se mira cada 3 s y el aviso dura 2: hay que estar atento todo ese rato.
+	var told := false
+	for i in 14:
+		await wait(0.25)
+		told = told or ui._toasts._cards.any(func(c: Dictionary) -> bool: return c.text == "Cultivo listo en tu Isla")
+	check(told, "avisa cuando madura un cultivo")
 
 
 ## Todo lo que el juego pide que suene existe: nombres sueltos en el código, habilidades, criaturas, jefes, zonas y frases.
@@ -183,6 +188,15 @@ func _sounds() -> void:
 	for i in Story.STEPS.size():
 		need.call("voice", "story_%d" % i)
 	check(lost.is_empty(), "todo lo que suena existe %s" % ", ".join(lost.keys()))
+
+
+## Quieto no suena nada seguido: un efecto en cada fotograma deja sin sitio a todos los demás.
+func _quiet() -> void:
+	await wait(1.0)
+	var before := Sfx._last_played.duplicate()
+	await wait(0.5)
+	var noisy := Sfx._last_played.keys().filter(func(sound: StringName) -> bool: return Sfx._last_played[sound] != before.get(sound, 0))
+	check(noisy.size() <= 1 and not noisy.any(func(sound: StringName) -> bool: return sound.begins_with("step")), "en reposo no se repite ningún sonido %s" % str(noisy))
 
 
 func _scripts(folder: String) -> PackedStringArray:

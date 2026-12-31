@@ -130,12 +130,18 @@
 		if (element.paused) element.play().catch(() => { /* falta el primer toque: se reintenta ahí */ });
 	};
 	const fade = (value, seconds) => { const now = audio.currentTime; gain.gain.cancelScheduledValues(now); gain.gain.setValueAtTime(gain.gain.value, now); gain.gain.linearRampToValueAtTime(value, now + seconds); };
+	// El único canal de sonido de la página: lo usan la música y los efectos del motor.
+	let output = null;
+	Velo.sound = () => output ??= new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' });
+	// Safari solo deja empezar (o volver tras una llamada) dentro de un toque de verdad.
+	const wakeSound = () => { if (output && output.state !== 'running') output.resume().catch(() => {}); };
+	for (const kind of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(kind, wakeSound, true);
 	Velo.music = (name) => {
 		if (name === track) return;
 		const first = track === '';
 		track = name;
 		if (!audio) {
-			audio = new AudioContext({ latencyHint: 'playback' });
+			audio = Velo.sound();
 			element = new Audio();
 			element.loop = true;
 			// La nueva sube cuando de verdad empieza a sonar, con la anterior ya en silencio.
@@ -158,7 +164,7 @@
 			sound();
 		}, first ? 0 : 450);
 	};
-	Velo.musicVolume = (value) => { volume = value * 0.65; if (audio && !turning) fade(volume, 0.1); };
+	Velo.musicVolume = (value) => { volume = value * 0.8; if (audio && !turning) fade(volume, 0.1); };
 	for (const kind of ['pointerup', 'touchend', 'keydown']) addEventListener(kind, () => { if (audio && element.src) sound(); }, true);
 	document.addEventListener('visibilitychange', () => { if (!audio || !element.src) return; if (document.visibilityState === 'hidden') element.pause(); else sound(); });
 
