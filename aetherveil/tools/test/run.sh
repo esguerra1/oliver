@@ -20,7 +20,7 @@ biomes() { for k in cinder dunes sunken quartz; do solo "FAST='--fixed-fps 60' o
 progress() { solo 'FAST="--fixed-fps 60" one progress 90 progress_smoke --no-save'; }
 v4() { solo 'FAST="--fixed-fps 60" one v4 90 v4_smoke --no-save'; }
 gate() { solo 'FAST="--fixed-fps 60" one gate 100 gate_smoke --no-save'; }
-relay() { solo 'one relay 60 relay_smoke --no-save' & solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--relay=ws://127.0.0.1:9101/mqtt"
+relay() { solo 'one relay 60 relay_smoke --no-save' & solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--no-save --relay=ws://127.0.0.1:9101/mqtt"
 	one far_host 45 net_smoke --far-host --race=cinderforged $A & P=$!; one far_guest 45 net_smoke --far-join --race=noctalid $A; wait $P; kill $B' & wait; }
 social() { solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--relay=ws://127.0.0.1:9101/mqtt --no-save"
 	one social_ana 85 social_smoke $A --who=ana --hub & P1=$!; sleep 1; one social_beto 85 social_smoke $A --who=beto --join=127.0.0.1 & P2=$!
