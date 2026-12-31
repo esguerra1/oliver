@@ -17,3 +17,7 @@ Publicar cambia el juego que ya usa la gente. Hazlo si la petición es que la me
 8. Recuerda a la persona que **todos** los que jueguen juntos cierren y abran el juego, y que comprueben la versión en el menú.
 
 Si algo sale mal en vivo: arréglalo con un commit nuevo o revierte el último (`git revert`), y vuelve a publicar. Nunca forzar `main`.
+
+## Que a todos les llegue la versión nueva
+La página pide `index.js`, `.pck` y `.wasm` con su huella (`?v=`) y el service worker abre siempre el `index.html` de la red. Si tocas eso en
+`build_web.py`, prueba con un navegador que ya tenga la versión anterior guardada: abrir, publicar, abrir otra vez.

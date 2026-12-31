@@ -5,6 +5,10 @@
 	const write = (key, value) => { try { value === null ? localStorage.removeItem(key) : localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* modo privado */ } };
 	const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone === true;
 	const touch = navigator.maxTouchPoints > 0;
+	// Los pone build_web.py: { archivo: huella }.
+	const STAMPS = /*HUELLAS*/{};
+	const load = window.fetch.bind(window);
+	window.fetch = (what, options) => load(STAMPS[what] ? what + '?v=' + STAMPS[what] : what, options);
 	const Velo = window.Velo = { playing: false, back: null, hide: null, last: '', keepWindowed: false };
 	let lock = null;
 
@@ -92,9 +96,21 @@
 		} catch (e) { if (e.name === 'AbortError') return; }
 		try { await navigator.clipboard.writeText(url); } catch (e) { prompt('Copia este enlace:', url); }
 	};
-	// Versión nueva: el service worker pregunta antes de recargar; en plena partida se espera a la próxima vez.
+	// ¿Hay una versión más nueva que esta página? En plena partida no se toca nada.
+	let looked = Date.now();
+	const refresh = async () => {
+		looked = Date.now();
+		try {
+			const text = await (await load(location.pathname, { cache: 'no-cache' })).text();
+			const mine = STAMPS['index.pck'];
+			if (Velo.playing || !text.includes('index.pck') || text.includes(mine) || sessionStorage.getItem('velo.vieja') === mine) return;
+			sessionStorage.setItem('velo.vieja', mine);
+			location.reload();
+		} catch (e) { /* sin red */ }
+	};
+	document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !Velo.playing && Date.now() - looked > 60000) refresh(); });
 	if (navigator.serviceWorker) navigator.serviceWorker.addEventListener('message', (event) => {
-		if (event.data === 'velo.version' && event.ports[0]) { event.ports[0].postMessage('ok'); if (!Velo.playing) location.reload(); }
+		if (event.data === 'velo.version' && event.ports[0]) { event.ports[0].postMessage('ok'); refresh(); }
 	});
 	// La música suena en un <audio> que lee a trozos: descomprimida dentro del motor ocupaba 25 MB por pista.
 	let audio = null, element = null, gain = null, volume = 1, track = '', swap = 0;

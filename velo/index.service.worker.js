@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798683289|5383148';
+const CACHE_VERSION = '1798684303|4510489';
 /** @type {string} */
 const CACHE_PREFIX = 'Velo de Éter (Ae-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
@@ -14,14 +14,14 @@ const OFFLINE_URL = 'index.offline.html';
 const ENSURE_CROSSORIGIN_ISOLATION_HEADERS = false;
 // Files that will be cached on load.
 /** @type {string[]} */
-const CACHED_FILES = ["index.html","index.js","index.offline.html","index.icon.png","index.apple-touch-icon.png","index.audio.worklet.js","index.audio.position.worklet.js"];
+const CACHED_FILES = ["index.html","index.js?v=b856584b28","index.offline.html","index.icon.png","index.apple-touch-icon.png","index.audio.worklet.js","index.audio.position.worklet.js"];
 // Files that we might not want the user to preload, and will only be cached on first load.
 /** @type {string[]} */
-const CACHEABLE_FILES = ["index.wasm","index.pck"];
+const CACHEABLE_FILES = ["index.wasm?v=84b45cdf6d","index.pck?v=a543169c5a"];
 const FULL_CACHE = CACHED_FILES.concat(CACHEABLE_FILES);
 
 self.addEventListener('install', (event) => {
-	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES.map((name) => new Request(name, { cache: 'reload' }))))).then(() => self.skipWaiting());
+	event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CACHED_FILES.map((name) => new Request(name, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -29,7 +29,7 @@ self.addEventListener('activate', (event) => {
 		function (keys) {
 			// Remove old caches.
 			const old = keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME);
-			return Promise.all(old.map((key) => caches.delete(key))).then(() => self.clients.claim()).then(() => (old.length > 0 ? announce() : null));
+			return keep(old).then(() => Promise.all(old.map((key) => caches.delete(key)))).then(() => self.clients.claim()).then(() => (old.length > 0 ? announce() : null));
 		}
 	).then(function () {
 		// Enable navigation preload if available.
@@ -106,6 +106,10 @@ self.addEventListener(
 				// Try to use cache first
 				const cache = await caches.open(CACHE_NAME);
 				if (isNavigate) {
+					const latest = await newest(event.request.url);
+					if (latest) return latest;
+					const saved = await cache.match('index.html');
+					if (saved) return saved;
 					// Check if we have full cache during HTML page request.
 					/** @type {Response[]} */
 					const fullCache = await Promise.all(FULL_CACHE.map((name) => cache.match(name)));
@@ -165,6 +169,28 @@ self.addEventListener('message', (event) => {
 	});
 });
 
+
+async function newest(url) {
+	const stop = new AbortController();
+	const timer = setTimeout(() => stop.abort(), 5000);
+	try {
+		const response = await fetch(url, { cache: 'no-cache', signal: stop.signal });
+		return response.ok ? response : null;
+	} catch (e) {
+		return null;
+	} finally {
+		clearTimeout(timer);
+	}
+}
+
+// Lo que no cambió de una versión a otra (el motor, 29 MB) pasa a la copia nueva.
+async function keep(old) {
+	const cache = await caches.open(CACHE_NAME);
+	for (const key of old) for (const name of CACHEABLE_FILES) {
+		const found = await (await caches.open(key)).match(name);
+		if (found) await cache.put(name, found);
+	}
+}
 
 // Versión nueva: la página decide cuándo recargar; las antiguas, que no contestan, se recargan solas.
 async function announce() {
