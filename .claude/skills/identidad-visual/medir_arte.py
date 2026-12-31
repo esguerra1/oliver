@@ -12,9 +12,21 @@ name = lambda f: os.path.basename(f)[:-4]
 light = lambda c: (np.asarray(c, float) @ [.2126, .7152, .0722]) / 255
 
 
+RACES = ('mycelid', 'cinderforged', 'noctalid', 'galid')          # el orden de Appearance.RACE_ORDER
+TRAIT = dict(zip(RACES, ('7a1f3d b0304a dd5250 ff8f6b 4d1430', 'd8431f f4752a ffab3d ffe27a 8a2018', '5b2a86 8a3fc0 b968ec e6a8ff 38195a', '1c8fa8 2fc6d2 7ff2ea e0fffa 125a78')))
+HEAD = [int(v) for v in re.search(r'AT[^(]*\(\[(\d+), (\d+)', open(ROOT + 'entities/player/head_anchors.gd').read()).groups()]
+
+
 def first(f):
-    im = Image.open(f).convert('RGBA')
-    return im.crop((0, 0, im.height // 5, im.height // 5))
+    """el primer dibujo, de frente. A las razas les pone su cabeza de siempre (sombrero, llamas, orejas o corona), sin ojos"""
+    im = Image.open(f).convert('RGBA'); k = im.height // 5; im = im.crop((0, 0, k, k))
+    if name(f) in RACES:
+        x = RACES.index(name(f)) * 9 * 48
+        hat = np.array(Image.open(ROOT + 'assets/characters/appearance.png').convert('RGBA').crop((x, 0, x + 48, 48)))
+        for i, c in enumerate(TRAIT[name(f)].split()):
+            hat[(hat == (255, 0, i, 255)).all(2)] = (*bytes.fromhex(c), 255)
+        hat = Image.fromarray(hat); im.alpha_composite(hat, (HEAD[0] - 24, HEAD[1] - 30))                     # Appearance.ANCHOR
+    return im
 
 
 def shape(im):

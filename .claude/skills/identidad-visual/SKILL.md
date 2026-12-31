@@ -38,13 +38,13 @@ La persona decide: si cambia uno, cámbialo aquí. No los presentes como elegido
 
 ## Medir antes de opinar
 `python3 .claude/skills/identidad-visual/medir_arte.py lamina.png` compara siluetas, contraste de los suelos y rampas de color, y deja una lámina en color, gris
-y negro. Mírala siempre: los números señalan, el ojo decide. Las razas salen sin arma ni peinado.
+y negro. Mírala siempre: los números señalan, el ojo decide. Las razas salen con su cabeza de siempre y sin arma.
 
 ## Qué pulir primero (medido en la 6.2.0, sin tocar todavía)
 De más a menos ganancia. Al terminar uno, vuelve a medir y bórralo de aquí.
-1. **Las cuatro razas comparten cuerpo**: siluetas iguales entre 0,80 y 0,92. Es lo que más se mira. A cada una, su exageración: sombrero de seta ancho,
-   hombros de roca con brasas, melena o cuernos de hielo, capucha y capa con puntas.
-2. **Gólem Gálido y Gólem de Magma son el mismo dibujo** (1,00). Darles espalda, brazos y andar distintos.
+1. **Gólem Gálido y Gólem de Magma son el mismo dibujo** (1,00). Darles espalda, brazos y andar distintos.
+2. **Las razas comparten cuerpo**: la cabeza las separa (seta, llama, orejas), pero de cuello para abajo son iguales; Gálido y Noctálido llegan a 0,89 y la
+   corona de hielo es la que menos se lee. Hombros de roca, capa con puntas, falda de hielo ancha, hombreras de seta: una exageración por cuerpo.
 3. **Desierto de Cristal**: su suelo tiene el contraste más alto (0,53) y usa los colores del éter. Oscurecer y juntar tonos en el cristal del suelo; que
    brille solo lo que importa.
 4. **La isla** se ve de otro juego: manchas lisas, sin textura, bordes ni motivos. Hierba con densidad que cambia, orillas y raíces.
