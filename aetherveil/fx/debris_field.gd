@@ -116,23 +116,21 @@ func gather(target: Node2D, from: Vector2, material: StringName, amount: int, sp
 		_push(bit)
 
 
-## Rompe el fotograma actual de un sprite en sus propios píxeles: la muerte del enemigo. `small` es su hoja reducida
-## (tools/characters/build_shatter.py): leer la grande desde la tarjeta gráfica daba tirones y llenaba la memoria.
-func shatter(sprite: Sprite2D, small: Image, direction: Vector2, force: float = 1.0, step: int = 3) -> void:
-	if sprite.texture == null or small == null:
+## Rompe un dibujo en sus propios píxeles: la muerte del enemigo. `small` es su hoja reducida (tools/characters/build_shatter.py
+## y build_bosses.py): leer la grande desde la tarjeta gráfica daba tirones y llenaba la memoria. `cut`: esquina en la hoja
+## reducida y tamaño real del dibujo. `offset`: de los pies a su esquina.
+func shatter(ground: Vector2, small: Image, cut: Rect2i, offset: Vector2, flip: bool, direction: Vector2, force: float = 1.0, step: int = 3) -> void:
+	if small == null:
 		return
 	if Settings.light:
 		step *= 2
-	var cell := Vector2i(sprite.texture.get_width() / sprite.hframes, sprite.texture.get_height() / sprite.vframes)
-	var corner := sprite.frame_coords * Vector2i((Vector2(cell) / SHATTER_STEP).ceil())
-	var ground := sprite.global_position
-	for y in range(0, cell.y, step):
-		for x in range(0, cell.x, step):
-			var color := small.get_pixel(corner.x + x / SHATTER_STEP, corner.y + y / SHATTER_STEP)
+	for y in range(0, cut.size.y, step):
+		for x in range(0, cut.size.x, step):
+			var color := small.get_pixel(cut.position.x + x / SHATTER_STEP, cut.position.y + y / SHATTER_STEP)
 			if color.a < 0.5 or _bits.size() >= _limit():
 				continue
-			var local := Vector2(x, y) - Vector2(cell) * 0.5 + sprite.offset
-			if sprite.flip_h:
+			var local := Vector2(x, y) + offset
+			if flip:
 				local.x = -local.x
 			var bit := Bit.new()
 			bit.at = ground + Vector2(local.x, randf_range(-3.0, 3.0))

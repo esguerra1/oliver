@@ -4,8 +4,13 @@ extends Control
 
 const PORTRAIT: Texture2D = preload("res://assets/ui/portrait.png")
 const BAR: Texture2D = preload("res://assets/ui/bar.png")
-## Línea de las monedas, justo debajo del minimapa.
-const INFO_Y: float = 89.0
+## Línea de las monedas, justo debajo del minimapa. Lo demás de esa columna (Eco, red) va detrás, línea a línea.
+const INFO_Y: float = 93.0
+## A la izquierda de los botones y el minimapa: ahí acaba el recuadro del objetivo.
+const GOAL_RIGHT: float = 101.0
+const GOAL_WIDE: float = 150.0
+## Arriba en el centro, solo el jefe: hueco que dejan el retrato y los botones.
+const BOSS_TOP: float = 19.0
 const SLOTS: Array[Array] = [[WeaponData.Slot.SKILL_1, "E"], [WeaponData.Slot.SKILL_2, "R"], [WeaponData.Slot.RACE, "C"]]
 const ECHO_COLORS: Array[Color] = [Color("#6fd6c8"), Color("#9adf6a"), Color("#ffd24a"), Color("#ff8a3d"), Color("#ff4a5e")]
 
@@ -18,8 +23,6 @@ var _alarm: float = 0.0
 var _health_lag: float = 1.0
 var _health_shown: float = 1.0
 var _boss_health: float = 0.0
-var _boss_hits: float = 0.0
-var _boss_hits_left: float = 0.0
 var _boss_flash: float = 0.0
 var _boss_lag: float = 1.0
 var _boss_shown: float = 0.0
@@ -36,6 +39,11 @@ var _echo_pop: float = 0.0
 var _relic_shown: float = 0.0
 var _echo_level: int = 0
 var _head: AtlasTexture
+## Hasta dónde llega lo ya dibujado: columna izquierda, columna derecha y recuadro del objetivo.
+var _left_y: float = 60.0
+var _icons_wide: float = 0.0
+var _right_y: float = INFO_Y
+var _goal_end: float = 0.0
 
 
 func _ready() -> void:
@@ -68,6 +76,32 @@ func bind(p_player: PlayerController) -> void:
 ## ¿Está la barra del jefe en pantalla?
 func boss_shown() -> bool:
 	return is_instance_valid(ui.arena.run.boss) and ui.arena.run.boss.is_alive()
+
+
+## Bajo el recuadro del objetivo y la barra del jefe: donde pueden ponerse los avisos.
+func center_top() -> float:
+	return maxf(_goal_end, BOSS_TOP + 30.0 if boss_shown() else 0.0) + 5.0
+
+
+## Donde acaban los iconos de la izquierda.
+func icons_end() -> float:
+	return _left_y
+
+
+## Lo que ocupa: retrato e iconos, objetivo y columna de la derecha.
+func zones() -> Array[Rect2]:
+	var out: Array[Rect2] = [Rect2(0, 0, 168, 42), Rect2(0, 0, 6.0 + _icons_wide, _left_y), Rect2(size.x - 80.0, 0, 80, _right_y),
+			Rect2(size.x - GOAL_RIGHT - GOAL_WIDE - 6.0, 0, GOAL_WIDE + 14.0, _goal_end)]
+	if boss_shown():
+		out.append(Rect2(size.x * 0.25, 0, size.x * 0.5, BOSS_TOP + 26.0))
+	for i in out.size():
+		out[i].position += position
+	return out
+
+
+## La pantalla entera, también lo que queda fuera de la zona segura.
+func _screen() -> Rect2:
+	return Rect2(-position, get_viewport_rect().size)
 
 
 func _process(delta: float) -> void:
@@ -105,24 +139,17 @@ func _process(delta: float) -> void:
 			var boss_ratio := run.boss.health / run.boss.max_health
 			if ui.cinema.playing:
 				boss_ratio = 0.0 # se llena al terminar la presentación
-			# Daño acumulado de la racha, como contador junto al nombre.
 			var lost := _boss_health - run.boss.health
 			if lost > 0.5 and _boss_health > 0.0:
-				_boss_hits += lost
-				_boss_hits_left = 1.6
 				_boss_flash = minf(0.7, _boss_flash + 0.25)
 			_boss_health = run.boss.health
-			_boss_hits_left -= delta
-			if _boss_hits_left <= 0.0:
-				_boss_hits = 0.0
 			_boss_flash = maxf(0.0, _boss_flash - delta * 4.0)
-			_boss_shown = move_toward(_boss_shown, boss_ratio, delta * (0.9 if boss_ratio > _boss_shown else 5.0))
+			_boss_shown = move_toward(_boss_shown, boss_ratio, delta * (2.4 if boss_ratio > _boss_shown else 5.0))
 			_boss_lag = maxf(_boss_shown, move_toward(_boss_lag, _boss_shown, delta * 0.18))
 		else:
 			_boss_shown = 0.0
 			_boss_lag = 0.0
 			_boss_health = 0.0
-			_boss_hits = 0.0
 	# Repintar texto cuesta: fuera de Alto, 30 veces por segundo bastan.
 	if Settings.tier == Settings.HIGH or Engine.get_process_frames() % 2 == 0:
 		queue_redraw()
@@ -206,7 +233,7 @@ func _draw_alarm() -> void:
 		return
 	var power := _alarm / 0.7 * (0.55 + 0.45 * sin(_time * 34.0))
 	for i in 5:
-		draw_rect(Rect2(Vector2.ZERO, size).grow(-i * 3.0 - 1.5), Color(1.0, 0.16, 0.25, power * (0.7 - i * 0.13)), false, 3.0)
+		draw_rect(_screen().grow(-i * 3.0 - 1.5), Color(1.0, 0.16, 0.25, power * (0.7 - i * 0.13)), false, 3.0)
 
 
 func _draw_player() -> void:
@@ -283,30 +310,33 @@ func _powers() -> int:
 
 
 func _draw_powers() -> void:
-	var x := 6.0
+	_icons_wide = 0.0
+	var at := Vector2(6, 60)
 	for id in SaveManager.profile.boons:
-		_power(x, ItemDB.icon(Boons.ALL[id].icon, true), UiKit.GOLD)
-		x += 17.0
+		at = _power(at, ItemDB.icon(Boons.ALL[id].icon, true), UiKit.GOLD, "")
 	for id: StringName in SaveManager.profile.relics:
-		_power(x, ItemDB.icon(Relics.ALL[id].icon, true), Relics.ALL[id].color)
 		var left := ui.arena.relics.time_left(id)
 		var tier: int = SaveManager.profile.relics[id]
-		if left > 0.0:
-			_text(Vector2(x + 16, 74), str(ceili(left)), UiKit.GOLD, 1.0)
-		elif tier > 1:
-			_text(Vector2(x + 16, 74), str(tier), UiKit.GOLD, 1.0)
-		x += 17.0
+		at = _power(at, ItemDB.icon(Relics.ALL[id].icon, true), Relics.ALL[id].color, str(ceili(left)) if left > 0.0 else str(tier) if tier > 1 else "")
+	_left_y = 62.0 if _powers() == 0 else at.y + 21.0
 
 
-func _power(x: float, icon: Texture2D, color: Color) -> void:
-	draw_rect(Rect2(x, 57, 16, 16), UiKit.INK)
-	draw_rect(Rect2(x + 1, 58, 14, 14), color)
-	draw_rect(Rect2(x + 2, 59, 12, 12), Color("#1d1730"))
-	draw_texture_rect(icon, Rect2(x + 1, 58, 14, 14), false)
+## Icono y, a su derecha, su número: así ninguno pisa al de al lado. Devuelve dónde va el siguiente.
+func _power(at: Vector2, icon: Texture2D, color: Color, number: String) -> Vector2:
+	var wide := 16.0 + (CrispText.width(number) + 2.0 if number != "" else 0.0)
+	if at.x > 6.0 and at.x + wide > size.x * 0.5 - 68.0:
+		at = Vector2(6, at.y + 19.0)
+	draw_rect(Rect2(at, Vector2(16, 16)), UiKit.INK)
+	draw_rect(Rect2(at + Vector2.ONE, Vector2(14, 14)), color)
+	draw_rect(Rect2(at + Vector2(2, 2), Vector2(12, 12)), Color("#1d1730"))
+	draw_texture_rect(icon, Rect2(at + Vector2.ONE, Vector2(14, 14)), false)
+	_text(at + Vector2(17, 12), number, UiKit.GOLD)
+	_icons_wide = maxf(_icons_wide, at.x + wide)
+	return at + Vector2(wide + 4.0, 0)
 
 
 func _draw_allies() -> void:
-	var y := 62.0 if _powers() == 0 else 78.0
+	var y := _left_y
 	for node in get_tree().get_nodes_in_group(&"players"):
 		var ally := node as PlayerController
 		if ally == player:
@@ -352,6 +382,7 @@ func _draw_purse() -> void:
 		edge -= CrispText.width(text) + 14.0
 		draw_texture_rect(ItemDB.icon(info.iconKey, true), Rect2(edge, at.y - 10, 12, 12), false)
 		edge -= 5.0
+	_right_y = INFO_Y + 13.0
 
 
 ## 12500 → 12.5k: en la esquina no hace falta más.
@@ -363,39 +394,46 @@ func _draw_run() -> void:
 	if ui.arena == null:
 		return
 	var run := ui.arena.run
-	_draw_goal(run)
-	if run.is_rift():
-		_draw_rift(run)
+	var fighting := boss_shown() and not ui.cinema.playing
+	_draw_goal(run, fighting)
 	var host_away := not multiplayer.is_server() and NetworkManager.is_away(1)
 	if host_away:
-		_text(Vector2(size.x * 0.5, 62), "Esperando al anfitrión…", Color("#ffb35c") if fmod(_time, 1.0) < 0.6 else UiKit.DIM, 0.5)
+		_text(Vector2(size.x * 0.5, center_top() + 10.0), "Esperando al anfitrión…", Color("#ffb35c") if fmod(_time, 1.0) < 0.6 else UiKit.DIM, 0.5)
 	if NetworkManager.room_code() != "" and not run.active:
-		_text(Vector2(size.x * 0.5, 12), ("Sala: %s" if NetworkManager.room.is_ready else "Sala: %s (conectando…)") % NetworkManager.room_code(), Color("#8ff5e4"), 0.5)
+		_text(Vector2(size.x * 0.5, 14), ("Sala: %s" if NetworkManager.room.is_ready else "Sala: %s (conectando…)") % NetworkManager.room_code(), Color("#8ff5e4"), 0.5)
 	if not run.active:
 		var dps := DamageNumbers.dps()
 		if dps > 0.0:
-			_text(Vector2(size.x - 6, INFO_Y + 26), "%d DPS" % roundi(dps), Color("#ff9a3d"), 1.0, true)
+			_right_y += 4.0
+			_text(Vector2(size.x - 6, _right_y), "%d DPS" % roundi(dps), Color("#ff9a3d"), 1.0, true)
+			_right_y += 14.0
 		return
-	# Eco de Éter: color, nombre y muescas; no depende solo del color.
+	_draw_echo(run)
+	if fighting:
+		_draw_boss(run.boss, run.biome.boss_name.get_slice(",", 0))
+
+
+## Eco de Éter bajo el minimapa: nombre, color y muescas; no depende solo del color. Debajo, la barra del escuadrón: al
+## llenarse, todos eligen una reliquia.
+func _draw_echo(run: RunDirector) -> void:
+	var wide := Minimap.EXTENT.x
+	var from := size.x - 6.0 - wide
 	var color := ECHO_COLORS[run.echo_level()]
-	var pulse := 0.5 + 0.5 * sin(_time * (3.0 + run.echo_level() * 2.0))
-	var area := Rect2(size.x * 0.5 - 50, 8 - roundf(_echo_pop * 2.0), 100, 5)
+	_text(Vector2(size.x - 6, _right_y - roundf(_echo_pop * 2.0)), "Eco: %s" % RunDirector.ECHO_NAMES[run.echo_level()], color.lerp(Color.WHITE, _echo_pop), 1.0)
+	var area := Rect2(from, _right_y + 4.0, wide, 3)
 	if run.echo_level() >= 3:
-		draw_rect(area.grow(3), Color(color, 0.12 + 0.2 * pulse))
+		draw_rect(area.grow(2), Color(color, 0.15 + 0.15 * sin(_time * (3.0 + run.echo_level() * 2.0))))
 	_bar(area, run.echo / 100.0, 0.0, color.lerp(Color.WHITE, _echo_pop), 4)
-	_text(Vector2(size.x * 0.5, 25), "Eco: %s" % RunDirector.ECHO_NAMES[run.echo_level()], color, 0.5)
-	# Barra del escuadrón: al llenarse, todos eligen una reliquia.
 	var squad := ui.arena.relics
 	if squad.level < Relics.MAX_LEVEL:
 		_relic_shown = lerpf(_relic_shown, float(squad.xp) / Relics.need(squad.level), 0.15)
-		_bar(Rect2(size.x * 0.5 - 50, 31, 100, 3), _relic_shown, 0.0, Color("#b9a4ff"))
-	if is_instance_valid(run.boss) and run.boss.is_alive() and not ui.cinema.playing:
-		_draw_boss(run.boss, run.biome.boss_name)
+		_bar(Rect2(from, _right_y + 9.0, wide, 2), _relic_shown, 0.0, Color("#b9a4ff"))
+	_right_y += 23.0
 
 
-## Qué toca hacer, a la izquierda del menú y en dos líneas como mucho: el encargo de la historia si estás en casa, o el
-## objetivo de la incursión.
-func _draw_goal(run: RunDirector) -> void:
+## Qué toca hacer, en un recuadro discreto a la izquierda de los botones: el encargo de la historia si estás en casa, o el
+## objetivo de la incursión. Con el jefe delante baja, y deja el centro para su barra.
+func _draw_goal(run: RunDirector, fighting: bool) -> void:
 	var text := run.objective()
 	var color := UiKit.TEXT
 	var step := Story.current(SaveManager.profile)
@@ -403,36 +441,45 @@ func _draw_goal(run: RunDirector) -> void:
 		var done := Story.is_done(SaveManager.profile)
 		text = "¡Listo! Habla con Lyra" if done else step.task + ("" if int(step.count) == 1 else " (%d/%d)" % [SaveManager.profile.chapter_count, step.count])
 		color = UiKit.BETTER if done else Color("#8ff5e4")
-	var right := size.x - 62.0
-	var room := right - (size.x * 0.5 + 58.0)
+	var right := size.x - GOAL_RIGHT
+	var room := GOAL_WIDE if run.active or NetworkManager.room_code() == "" else minf(GOAL_WIDE, right - size.x * 0.5 - 48.0)
 	var first := text
 	var rest := ""
 	while CrispText.width(first) > room and first.contains(" "):
 		rest = first.get_slice(" ", first.get_slice_count(" ") - 1) + (" " + rest if rest != "" else "")
 		first = first.left(first.rfind(" "))
-	_text(Vector2(right, 13), first, color, 1.0)
-	_text(Vector2(right, 25), CrispText.fit(rest, room), color, 1.0)
+	var lines: Array[Array] = [[first, color]]
+	if rest != "":
+		lines.append([CrispText.fit(rest, room), color])
+	if run.is_rift():
+		lines.append_array(_rift_lines(run))
+	var wide := 0.0
+	for line in lines:
+		wide = maxf(wide, CrispText.width(line[0]))
+	var area := Rect2(right - wide - 6.0, BOSS_TOP + 33.0 if fighting else 6.0, wide + 10.0, lines.size() * 12.0 + 4.0).abs()
+	draw_rect(area, Color(UiKit.INK, 0.5))
+	draw_rect(Rect2(area.end.x - 2.0, area.position.y, 2, area.size.y), Color(color, 0.7))
+	for i in lines.size():
+		_text(Vector2(right, area.position.y + 11.0 + i * 12.0), lines[i][0], lines[i][1], 1.0)
+	_goal_end = area.end.y
 
 
 ## Grieta: el reloj contra tu marca y las dos reglas rotas.
-func _draw_rift(run: RunDirector) -> void:
+func _rift_lines(run: RunDirector) -> Array[Array]:
 	var seconds := RunTally.seconds if run.won else Time.get_ticks_msec() / 1000.0 - RunTally.started
 	var best: float = SaveManager.profile.rift_best.get(run.difficulty, 0.0)
 	var ahead := best <= 0.0 or seconds <= best
-	_text(Vector2(size.x * 0.5, 38), "%s%s" % [RunTally.clock(seconds), " / " + RunTally.clock(best) if best > 0.0 else ""], UiKit.GOLD if ahead else Color("#ff9a8a"), 0.5, true)
-	for i in run.mods.size():
-		var info: Dictionary = Rifts.MODS[run.mods[i]]
-		_text(Vector2(size.x - 6, INFO_Y + 26.0 + i * 12.0), info.name, info.color, 1.0)
+	var lines: Array[Array] = [["%s%s" % [RunTally.clock(seconds), " / " + RunTally.clock(best) if best > 0.0 else ""], UiKit.GOLD if ahead else Color("#ff9a8a")]]
+	for id: StringName in run.mods:
+		lines.append([Rifts.MODS[id].name, Rifts.MODS[id].color])
+	return lines
 
 
-## Barra grande de jefe: abajo en PC, arriba en el móvil para no quedar bajo los pulgares.
+## Barra del jefe: arriba en el centro, y nada más allí.
 func _draw_boss(boss: Boss, title: String) -> void:
-	var wide := 300.0 if not TouchControls.active else 240.0
-	var top := 219.0 if not TouchControls.active else 51.0
-	var area := Rect2(roundf((size.x - wide) * 0.5), top, wide, 9)
-	var tone: Color = [Color("#b3202f"), Color("#d2442a"), Color("#ff3a4e")][clampi(boss.phase - 1, 0, 2)]
-	if boss.phase == 3:
-		tone = tone.lerp(Color("#ff9a6a"), 0.25 + 0.25 * sin(_time * 7.0))
+	var wide := clampf((size.x * 0.5 - 170.0) * 2.0, 140.0, 260.0)
+	var area := Rect2(roundf((size.x - wide) * 0.5), BOSS_TOP, wide, 8)
+	var tone := Color("#b3202f") if boss.phase == 1 else Color("#ff3a4e").lerp(Color("#ff9a6a"), 0.25 + 0.25 * sin(_time * 7.0))
 	tone = tone.lerp(Color.WHITE, clampf(_boss_flash, 0.0, 0.7))
 	# Marco dorado con remates.
 	draw_rect(area.grow(3), Color(UiKit.INK, 0.85))
@@ -443,19 +490,20 @@ func _draw_boss(boss: Boss, title: String) -> void:
 		var tip := Vector2(area.get_center().x + side * (wide * 0.5 + 5.0), area.get_center().y)
 		draw_colored_polygon([tip + Vector2(-6, 0), tip + Vector2(0, -6), tip + Vector2(6, 0), tip + Vector2(0, 6)], UiKit.INK)
 		draw_colored_polygon([tip + Vector2(-4, 0), tip + Vector2(0, -4), tip + Vector2(4, 0), tip + Vector2(0, 4)], Color("#e0b45c"))
-	for mark: float in Boss.PHASES:
-		draw_rect(Rect2(area.position + Vector2(roundf(wide * mark) - 1, 0), Vector2(1, 9)), UiKit.INK)
-		draw_rect(Rect2(area.position + Vector2(roundf(wide * mark), 0), Vector2(1, 9)), Color("#ffe9b8"))
+	# Donde cambia de fase.
+	var mark := area.position + Vector2(roundf(wide * BossRules.RAGE_AT), 0)
+	draw_rect(Rect2(mark - Vector2(1, 0), Vector2(1, 8)), UiKit.INK)
+	draw_rect(Rect2(mark, Vector2(1, 8)), Color("#ffe9b8"))
 	# Guardia: al vaciarla queda aturdido.
 	var charging := boss.is_charging()
 	var broken := boss.state == Enemy.State.STUN
-	var guard := Rect2(area.position + Vector2(0, 13), Vector2(wide, 5 if charging or broken else 3))
+	var guard := Rect2(area.position + Vector2(0, 12), Vector2(wide, 4 if charging or broken else 2))
 	var beat := 0.5 + 0.5 * sin(_time * 16.0)
 	draw_rect(guard.grow(2 if charging else 1), Color("#fff3b0").lerp(Boss.GLOW, beat) if charging else UiKit.INK)
 	draw_rect(guard, Color("#3a2c10"))
 	draw_rect(Rect2(guard.position, Vector2(roundf(wide * boss.poise), guard.size.y)), Color("#8ff5e4") if broken else Boss.GLOW.lerp(Color.WHITE, beat * 0.6) if charging else Boss.GLOW)
-	# En el móvil, debajo; con teclado, debajo están las habilidades.
-	var under := Vector2(size.x * 0.5, guard.end.y + 12 if TouchControls.active else top - 17.0)
+	_text(Vector2(size.x * 0.5, BOSS_TOP - 6.0), title, UiKit.GOLD, 0.5)
+	var under := Vector2(size.x * 0.5, guard.end.y + 12.0)
 	if charging:
 		_text(under, "%s · ¡Rompe su postura!" % boss.charge_name, Color.WHITE.lerp(Boss.GLOW, beat), 0.5)
 	elif broken:
@@ -464,9 +512,6 @@ func _draw_boss(boss: Boss, title: String) -> void:
 		_text(under, "Frenesí de Éter", Color("#ff7aa8"), 0.5)
 	elif boss.frenzy_in < BossRules.FRENZY_WARN:
 		_text(under, "Frenesí en %d" % ceili(maxf(0.0, boss.frenzy_in)), Color("#ff7aa8"), 0.5)
-	_text(area.position + Vector2(0, -5), title, UiKit.GOLD)
-	if _boss_hits > 0.0:
-		_text(Vector2(area.end.x, area.position.y - 5), str(roundi(_boss_hits)), Color(Color("#ffe27a"), clampf(_boss_hits_left * 2.0, 0.0, 1.0)), 1.0, true)
 
 
 ## Cuántos sois, el retardo y los fotogramas: pequeño y apagado, bajo las monedas. Se quita en Ajustes.
@@ -483,14 +528,14 @@ func _draw_link() -> void:
 			parts.append("%d ms" % trip)
 			tone = UiKit.DIM if trip < 140 else Color("#ffd45e") if trip < 240 else Color("#ff6b6b")
 	parts.append("%d FPS" % roundi(Engine.get_frames_per_second()))
-	_text(Vector2(size.x - 6, INFO_Y + 13), " · ".join(parts), Color(tone, 0.8), 1.0)
+	_text(Vector2(size.x - 6, _right_y), " · ".join(parts), Color(tone, 0.8), 1.0)
 
 
 ## Las marcas del escuadrón que quedan fuera de pantalla asoman por el borde.
 func _draw_marks() -> void:
 	for node in get_tree().get_nodes_in_group(PingMark.GROUP):
 		var mark := node as PingMark
-		var at := mark.get_global_transform_with_canvas().origin
+		var at := mark.get_global_transform_with_canvas().origin - position
 		var inside := Rect2(Vector2(18, 18), size - Vector2(36, 36))
 		if not inside.has_point(at):
 			PingMark.draw_icon(self, at.clamp(inside.position, inside.end).round(), mark.color, mark.danger)
@@ -508,7 +553,7 @@ func _draw_prompt() -> void:
 	var target := player.interactable
 	if target == null or not is_instance_valid(target) or ui.busy():
 		return
-	var screen := target.get_global_transform_with_canvas().origin + Vector2(0, -58 if target is Npc else -44) + Vector2(0, roundf(sin(_time * 5.0) * 1.5))
+	var screen := target.get_global_transform_with_canvas().origin - position + Vector2(0, -58 if target is Npc else -44) + Vector2(0, roundf(sin(_time * 5.0) * 1.5))
 	var width := CrispText.width(target.prompt)
 	var from := (screen - Vector2(width * 0.5 + 8, 0)).round()
 	draw_rect(Rect2(from, Vector2(13, 13)), UiKit.INK)
@@ -528,4 +573,4 @@ func _draw_danger() -> void:
 	if power <= 0.01:
 		return
 	for i in 6:
-		draw_rect(Rect2(Vector2(i * 2, i * 2), Vector2(size.x - i * 4, 270 - i * 4)), Color(0.9, 0.1, 0.2, power * (1.0 - i / 6.0)), false, 2.0)
+		draw_rect(_screen().grow(-i * 2.0), Color(0.9, 0.1, 0.2, power * (1.0 - i / 6.0)), false, 2.0)

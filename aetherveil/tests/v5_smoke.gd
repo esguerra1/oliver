@@ -168,7 +168,9 @@ func _boss() -> void:
 	check(band.track() == &"fight_cinder", "y aguanta un poco al acabar")
 	run._start_boss()
 	var boss := run.boss
-	check(band.track() == &"boss_cinder", "el jefe trae el suyo")
+	check(band.track() == &"", "silencio mientras el jefe despierta")
+	await wait(Boss.REVEAL_AT + 0.2)
+	check(band.track() == &"boss_cinder", "y con el rugido entra su tema")
 	for place: StringName in Biomes.ALL:
 		for kind: String in ["fight", "boss"]:
 			check(ResourceLoader.exists("res://assets/music/%s_%s.ogg" % [kind, place]) and FileAccess.file_exists("res://tools/web/music/%s_%s.mp3" % [kind, place]), "hay tema de %s en %s" % [kind, place])
@@ -220,7 +222,7 @@ func _boss() -> void:
 	boss._pick_target()
 	check(boss.target == me, "y se fija en quien reanima")
 	# Frenesí.
-	boss.phase = 3
+	boss.phase = 2
 	var calm := boss._tempo()
 	var damage := boss.damage_scale
 	boss._fight = BossRules.FRENZY_AT - 0.01

@@ -28,6 +28,16 @@ static func draw(canvas: CanvasItem, at: Vector2, text: String, color: Color = C
 	canvas.draw_string(font, from, text, HORIZONTAL_ALIGNMENT_LEFT, -1, points, color)
 
 
+## Letra menuda, para rótulos en el suelo: la de los títulos a la mitad exacta.
+static func small(canvas: CanvasItem, at: Vector2, text: String, color: Color) -> void:
+	canvas.draw_string_outline(TITLE, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE / 2, 2, Color(EDGE, color.a))
+	canvas.draw_string(TITLE, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE / 2, color)
+
+
+static func small_width(text: String) -> float:
+	return TITLE.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, TITLE_SIZE / 2).x
+
+
 ## Sin borde: solo sobre un fondo liso y claro.
 static func plain(canvas: CanvasItem, at: Vector2, text: String, color: Color) -> void:
 	canvas.draw_string(BODY, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, BODY_SIZE, color)

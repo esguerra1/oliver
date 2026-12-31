@@ -197,7 +197,7 @@ func _physics_process(delta: float) -> void:
 		_place_nodes()
 	if won or not spawning:
 		return
-	var rate := WeatherManager.ether_echo_rate() * (2.0 if has_mod(&"echo") else 1.0) * (2.0 if is_instance_valid(boss) and boss.phase == 3 else 1.0)
+	var rate := WeatherManager.ether_echo_rate() * (2.0 if has_mod(&"echo") else 1.0) * (2.0 if is_instance_valid(boss) and boss.phase == 2 else 1.0)
 	echo = minf(100.0, echo + ECHO_PER_SECOND * rate * delta)
 	EnemySpawner.of(self).echo_level = echo_level()
 	EnemySpawner.of(self).difficulty = difficulty
@@ -475,12 +475,20 @@ func open_gate() -> void:
 	Fx.light(self, GATE_AT - Vector2(0, 30), Color("#8ff5e4"), 3.0, 0.8)
 	CameraShake.shake(self, 0.5, GATE_AT, 900.0)
 	Sfx.play(&"gate")
+	if not won and boss == null:
+		get_tree().call_group(&"service_listener", &"warn", BossIntro.of(biome.boss).omen, Color("#c79bff"))
 	_gate.queue_free()
 	_gate = null
 
 
 func _build_exit() -> void:
 	_exit = Interactable.new()
+	# Sale cuando el jefe ya se ha deshecho.
+	if is_instance_valid(boss):
+		var exit := _exit
+		await get_tree().create_timer(BossRules.DEATH_TIME).timeout
+		if not is_instance_valid(exit) or exit != _exit:
+			return
 	_exit.position = Vector2(0, -610)
 	_exit.prompt = "Volver a La Raíz Flotante"
 	_exit.service = &"return"

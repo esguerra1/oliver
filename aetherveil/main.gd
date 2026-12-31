@@ -4,6 +4,7 @@ extends Node
 ##   godot --path . -- --host --race=galid          empieza en la Arboleda
 ##   godot --path . -- --hub                        empieza en La Raíz Flotante
 ##   godot --path . -- --join=127.0.0.1 --race=noctalid
+##   godot --path . -- --jefe=coloso                 prueba un jefe (BossTrial)
 
 const ARENA: PackedScene = preload("res://world/arena.tscn")
 
@@ -32,7 +33,10 @@ func _ready() -> void:
 			menu.show_status(text))
 	_show_menu(WebShell.REASONS.get(WebShell.last_closure, ""))
 	_read_arguments()
-	if WebShell.should_resume():
+	var trial := BossTrial.wanted()
+	if trial != &"":
+		add_child(BossTrial.new(trial))
+	elif WebShell.should_resume():
 		_resume.call_deferred()
 	elif OS.get_cmdline_user_args().is_empty() or "--splash" in OS.get_cmdline_user_args():
 		var splash := StudioSplash.new()
@@ -116,7 +120,8 @@ func _on_session_started() -> void:
 		menu_world.queue_free()
 		remove_child(menu_world)
 		menu_world = null
-	WebShell.set_playing(true, NetworkManager.room_code(), multiplayer.is_server())
+	if not BossTrial.on:
+		WebShell.set_playing(true, NetworkManager.room_code(), multiplayer.is_server())
 	arena = ARENA.instantiate()
 	add_child(arena)
 	ui = GameUi.new()

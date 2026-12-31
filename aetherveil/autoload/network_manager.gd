@@ -107,6 +107,14 @@ func host(port: int = DEFAULT_PORT, code: String = "") -> Error:
 	return OK
 
 
+## A solas y sin sala: nadie puede entrar.
+func alone() -> void:
+	_stop_rejoining()
+	_close_room()
+	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
+	session_started.emit()
+
+
 ## Un navegador no puede abrir puertos ni conectar por IP: allí se usan salas con código (WebRTC).
 ## La última sala (o dirección) en la que se quiso entrar.
 func wanted_room() -> String:

@@ -27,9 +27,24 @@
 	write('velo.cierre', null);
 	Velo.keep = (key, text) => { try { localStorage.setItem(key, text); } catch (e) { /* modo privado o sin espacio */ } };
 	Velo.kept = (key) => { try { return localStorage.getItem(key) || ''; } catch (e) { return ''; } };
+	// ?jefe=coloso: probar un jefe a solas (véase BossTrial).
+	Velo.trial = () => new URLSearchParams(location.search).get('jefe') || '';
 	Velo.room = () => { const room = read('velo.sala'); return JSON.stringify(room && Date.now() - room.at < 600000 ? room : {}); };
 	Velo.resume = sessionStorage.getItem('velo.volver') === '1';
 	sessionStorage.removeItem('velo.volver');
+
+	// Muesca, esquinas y barra de inicio: lo que dice env(), en partes de la ventana (izquierda, arriba, derecha, abajo).
+	let probe = null;
+	Velo.safe = () => {
+		if (!probe) {
+			if (!document.body) return '0,0,0,0';
+			probe = document.createElement('div');
+			probe.style.cssText = 'position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)';
+			document.body.appendChild(probe);
+		}
+		const edge = getComputedStyle(probe), wide = innerWidth || 1, tall = innerHeight || 1;
+		return [parseFloat(edge.paddingLeft) / wide, parseFloat(edge.paddingTop) / tall, parseFloat(edge.paddingRight) / wide, parseFloat(edge.paddingBottom) / tall].map((n) => (n || 0).toFixed(4)).join(',');
+	};
 
 	const wake = async () => {
 		try { if (Velo.playing && document.visibilityState === 'visible' && navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) { /* sin batería o sin permiso */ }

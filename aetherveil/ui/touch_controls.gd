@@ -29,6 +29,8 @@ const CANCEL_RADIUS: float = 15.0
 static var active: bool = false
 
 var ui: GameUi
+## Cuánto se ven: la presentación de un jefe los desvanece.
+var shown: float = 1.0
 
 var _stick_finger: int = -1
 var _stick_from: Vector2
@@ -137,7 +139,7 @@ static func aimable(id: StringName) -> bool:
 ## Los botones de la derecha siguen al borde de la pantalla.
 func _place(id: StringName) -> Vector2:
 	var at: Vector2 = BUTTONS[id][0]
-	return at + Vector2(size.x - 480.0, 0) if at.x > 200.0 else at
+	return at + Vector2(size.x - 480.0 - SafeArea.right, -SafeArea.bottom) if at.x > 200.0 else at
 
 
 func _press(finger: int, at: Vector2) -> void:
@@ -217,7 +219,7 @@ func _release_all() -> void:
 
 func _process(delta: float) -> void:
 	visible = active and not ui.busy()
-	modulate.a = Settings.controls
+	modulate.a = Settings.controls * shown
 	# Dentro de las ventanas el dedo hace de ratón; en combate no, o cada toque atacaría.
 	var blocked := ui.busy() or ui.dialog_open()
 	# Se deja de hacer de ratón solo cuando el dedo ya se levantó: si no, el motor lo cree puesto para siempre y, como en
@@ -298,7 +300,7 @@ func _point(info: Dictionary) -> Vector2:
 
 
 func _cancel_spot() -> Vector2:
-	return CANCEL_AT + Vector2(size.x - 480.0, 0)
+	return CANCEL_AT + Vector2(size.x - 480.0 - SafeArea.right, -SafeArea.bottom)
 
 
 ## La habilidad que se está apuntando a mano, o null.
@@ -320,9 +322,18 @@ func _show_aim() -> void:
 	ui.player.show_aim(shape, info != null and info.cancel)
 
 
+func zones() -> Array[Rect2]:
+	var out: Array[Rect2] = []
+	if active and is_instance_valid(ui.player):
+		for id: StringName in BUTTONS:
+			if _shown(id):
+				out.append(Rect2(_place(id), Vector2.ZERO).grow(BUTTONS[id][1]))
+	return out
+
+
 func _shown(id: StringName) -> bool:
 	if id == &"interact":
-		return is_instance_valid(ui.player.interactable) or ui.player.ally_to_revive() != null
+		return is_instance_valid(ui.player.interactable) or ui.player.ally_to_revive() != null or LootDrop.stuck(self) != null
 	if id in [&"use_consumable_3", &"use_consumable_4"]:
 		return SaveManager.profile.consumables.get(consumable(id), 0) > 0
 	return true
@@ -331,7 +342,7 @@ func _shown(id: StringName) -> bool:
 func _draw() -> void:
 	if not is_instance_valid(ui.player):
 		return
-	var base := _stick_from if _stick_finger >= 0 else Vector2(62, 208)
+	var base := _stick_from if _stick_finger >= 0 else Vector2(62 + SafeArea.left, 208 - SafeArea.bottom)
 	var strength := 0.55 if _stick_finger >= 0 else 0.28
 	draw_circle(base, STICK_REACH + 6.0, Color(UiKit.INK, strength * 0.8))
 	draw_arc(base, STICK_REACH + 6.0, 0, TAU, 40, Color("#8d7bd8", strength), 2.0)

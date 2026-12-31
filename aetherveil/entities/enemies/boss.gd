@@ -1,19 +1,21 @@
 class_name Boss
 extends Enemy
-## Base de los jefes: tres fases, ataques en cola, postura, reacciones (BossMind), frenesí, entrada cinematográfica y
-## muerte. Cada jefe solo escribe _next_attack(), _charged_attack(), _on_phase() y, si quiere, cómo alcanza a quien se
-## aleja (reach) y su _entrance() (lo que se ve mientras la cámara lo presenta).
+## Base de los jefes: dos fases, repertorio de ataques con enfriamiento (BossMove), postura, reacciones (BossMind),
+## frenesí, entrada cinematográfica (BossIntro) y muerte. Cada jefe solo escribe _moveset(), _charged_attack(), _on_phase()
+## y, si quiere, cómo alcanza a quien se aleja (reach), a quién llama (_minion) y su _entrance().
+## Nunca encadena dos golpes imposibles: no empieza un ataque hasta que el anterior ha caído entero y ha dejado un hueco.
 
 signal phase_changed(phase: int)
 
 const GLOW := Color("#ffd23e")
 
-const FURY_SPEED: float = 0.68
 ## Duración de la presentación (ver BossCinema): mientras tanto, ni ataca ni recibe golpes.
-const INTRO_TIME: float = 5.4
+const INTRO_TIME: float = 3.8
 ## Momento en que aparece del todo y grita.
-const REVEAL_AT: float = 2.3
-const PHASES: Array[float] = [0.70, 0.35]
+const REVEAL_AT: float = 1.9
+## Cuánto se adelanta la cámara hacia él, y lo más que se aparta del jugador.
+const LOOK: float = 0.45
+const LOOK_MOST := Vector2(54, 62)
 
 var phase: int = 1:
 	set(value):
@@ -21,10 +23,7 @@ var phase: int = 1:
 			return
 		phase = value
 		phase_changed.emit(phase)
-		if is_inside_tree() and visual != null:
-			_enraged()
 
-var _step: int = 0
 var _pause: float = 0.6
 var _queue: Array[Dictionary] = []
 
@@ -35,10 +34,18 @@ var charge_name: String = ""
 ## Cuenta atrás del Frenesí en sus últimos segundos; INF si aún no toca.
 var frenzy_in: float = INF
 var frenzied: bool = false
+## Ya ha rugido: desde ahí suena su música.
+var announced: bool = false
 
 # --- Solo en el servidor.
 var _mind := BossMind.new(self)
+var _moves: Array[BossMove] = []
+var _last: BossMove
 var _count: int = 0
+## Segundos hasta que caiga lo último que ha lanzado.
+var _threat: float = 0.0
+var _recover: float = BossRules.RECOVER
+var _help_left: float = BossRules.HELP_FIRST
 var _fight: float = 0.0
 var _unhurt: float = 0.0
 var _blind_wait: float = 0.0
@@ -48,13 +55,40 @@ var _prey_left: float = 0.0
 var _rush_left: float = 0.0
 var _rush: Vector2
 
+# --- Aspecto.
+var _hurried: bool = false
+var _smoke: float = 0.0
+
+@onready var _body: BossVisual = $Visual
+
 
 func _process(delta: float) -> void:
 	super(delta)
+	_frame_duel()
 	if charge_left > 0.0:
 		charge_left = maxf(0.0, charge_left - delta)
 		visual.modulate = Color(1.7, 1.45, 0.7).lerp(Color.WHITE, 0.5 + 0.5 * sin(charge_left * 20.0)) if charge_left > 0.0 else Color.WHITE
 	frenzy_in -= delta
+	if phase > 1 and state != State.DEAD and visual.visible and not buried():
+		_smoke -= delta
+		if _smoke <= 0.0:
+			_smoke = 0.18
+			Fx.debris(self, global_position + Vector2(randf_range(-0.8, 0.8) * data.radius, 0), &"ember", 1, Vector2.ZERO, 0.5, data.bar_height * randf_range(0.2, 0.8))
+
+
+## La cámara encuadra el duelo: se adelanta hacia el jefe para que se vean los dos.
+func _frame_duel() -> void:
+	var player := PlayerController.local(self)
+	if player == null or player.camera == null:
+		return
+	var gap := body_center() - player.global_position
+	player.camera.lookout = Vector2.ZERO if state == State.DEAD or gap.length() > 420.0 else (gap * LOOK).clamp(-LOOK_MOST, LOOK_MOST)
+
+
+func _leave_duel() -> void:
+	var player := PlayerController.local(self)
+	if player != null and player.camera != null:
+		player.camera.lookout = Vector2.ZERO
 
 
 func _think(delta: float) -> void:
@@ -72,6 +106,9 @@ func _think(delta: float) -> void:
 	if state != State.APPEAR:
 		_mind.watch(delta)
 		_age(delta)
+	_threat -= delta
+	for move in _moves:
+		move.left -= delta
 	match state:
 		State.APPEAR, State.STUN, State.RECOVER:
 			if _state_left <= 0.0:
@@ -83,7 +120,7 @@ func _think(delta: float) -> void:
 			if _state_left <= 0.0:
 				charge_left = 0.0
 				_release()
-				_state_left = 0.7 * _tempo()
+				_state_left = _recover * _tempo()
 			return
 		State.BURROW:
 			_tunnel(delta)
@@ -94,16 +131,19 @@ func _think(delta: float) -> void:
 	_check_phase()
 	if state != State.CHASE:
 		return
-	_pause -= delta
 	var gap := target.global_position - global_position
 	facing = facing.lerp(gap.normalized(), 1.0 - exp(-4.0 * delta)).normalized()
+	if _threat <= 0.0 and _queue.is_empty():
+		_pause -= delta
 	if _pause > 0.0:
 		if gap.length() > 70.0 and data.speed > 0.0:
-			_steer(gap.normalized() * data.speed * (1.5 if phase == 3 else 1.0), delta)
+			_steer(gap.normalized() * data.speed * (BossRules.RAGE_SPEED if phase > 1 else 1.0), delta)
 		return
-	_pause = 1.1 * _tempo()
+	_pause = BossRules.BREATH * _tempo()
+	_recover = BossRules.RECOVER
 	if _mind.react():
 		return
+	_reinforce()
 	_count += 1
 	if _count % BossRules.CHARGE_EVERY[phase - 1] == 0:
 		_charged_attack()
@@ -111,8 +151,27 @@ func _think(delta: float) -> void:
 		_next_attack(gap.length())
 
 
+func _next_attack(distance: float) -> void:
+	if _moves.is_empty():
+		_moves = _moveset()
+	var move := BossMove.pick(_moves, distance, phase, _last)
+	if move == null:
+		return
+	_last = move
+	move.left = move.cooldown * _tempo()
+	move.action.call()
+
+
+## Segunda fase larga: pide ayuda de vez en cuando.
+func _reinforce() -> void:
+	if phase < 2 or _minion() == &"" or _fight < _help_left:
+		return
+	_help_left = _fight + BossRules.HELP_EVERY
+	_summon(_minion(), BossRules.HELP[0 if get_tree().get_node_count_in_group(&"players") <= 1 else 1])
+
+
 func _tempo() -> float:
-	return (FURY_SPEED if phase == 3 else 1.0) * (BossRules.FRENZY_TEMPO if frenzied else 1.0)
+	return (BossRules.RAGE_TEMPO if phase > 1 else 1.0) * (BossRules.FRENZY_TEMPO if frenzied else 1.0)
 
 
 ## Segundos reales de un aviso: la furia lo acorta, pero nunca hasta que no se pueda ver venir.
@@ -135,27 +194,22 @@ func _age(delta: float) -> void:
 
 
 func _check_phase() -> void:
-	var ratio := health / max_health
-	var wanted := 1 if ratio > PHASES[0] else 2 if ratio > PHASES[1] else 3
-	if wanted <= phase:
+	if phase > 1 or health / max_health > BossRules.RAGE_AT:
 		return
-	phase = wanted
-	_step = 0
-	state = State.RECOVER
+	phase = 2
+	_help_left = _fight + BossRules.HELP_FIRST
 	_rush_left = 0.0
+	state = State.RECOVER
 	var spawner := EnemySpawner.of(self)
 	_state_left = BossRules.CHANGE_TIME[spawner.difficulty if spawner != null else 0]
-	_act.rpc(&"roar", minf(1.2, _state_left))
-	_shout.rpc()
-	if wanted == 3:
-		_speak.rpc("rage")
-	_on_phase(wanted)
+	_rage.rpc(_state_left)
+	_on_phase()
 
 
 # --- Lo que escribe cada jefe -----------------------------------------------------------------------
 
-func _next_attack(_distance: float) -> void:
-	pass
+func _moveset() -> Array[BossMove]:
+	return []
 
 
 ## El Ataque Cargado: debe empezar con _charge().
@@ -166,14 +220,14 @@ func _charged_attack() -> void:
 ## Alguien lleva un rato lejos. Por defecto, un disparo rápido y otro bajo los pies.
 func reach(player: PlayerController) -> void:
 	facing = global_position.direction_to(player.global_position)
-	_begin(&"windup", 0.8)
+	_begin(&"c", 0.8)
 	_fire(TelegraphParams.Shape.LINE, 0.8, 18.0, { "length": global_position.distance_to(player.global_position) + 40.0, "width": 24.0, "rotation": facing.angle(), "knockback": 120.0 })
 
 
 ## Dos o más pegados: un golpe grande sobre el grupo, con tiempo para abrirse.
 func scatter(at: Vector2) -> void:
 	facing = global_position.direction_to(at)
-	_begin(&"roar", 1.35)
+	_begin(&"b", 1.35)
 	_note.rpc("¡Separaos!", Color("#ff9a3c"))
 	_fire(TelegraphParams.Shape.CIRCLE, 1.35, 28.0, { "radius": 74.0, "position": at, "knockback": 300.0, "fx": &"quake", "color": Color("#ff9a3c") })
 
@@ -183,8 +237,14 @@ func far_limit() -> float:
 	return BossRules.FAR
 
 
-func _on_phase(_new_phase: int) -> void:
+## Al entrar en la segunda fase.
+func _on_phase() -> void:
 	pass
+
+
+## A quién llama si el duelo se alarga.
+func _minion() -> StringName:
+	return &""
 
 
 ## Solo con State.BURROW.
@@ -192,17 +252,33 @@ func _tunnel(_delta: float) -> void:
 	pass
 
 
-## Entrada, en todos los peers. Debe dejar `visual` a la vista antes de REVEAL_AT.
+## Entrada, en todos los peers: despierta de lo que parecía parte del suelo. Las partículas las pone BossIntroFx.
 func _entrance() -> void:
-	visual.hide()
-	Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 150.0, Color("#8df0a0"), 1.6, null, true)
-	for i in 8:
-		Fx.debris(self, global_position + Vector2.from_angle(TAU * i / 8.0) * 60.0, data.material, 8, Vector2.ZERO, 1.6, 4.0)
-		CameraShake.shake(self, 0.22)
-		Sfx.play(&"rumble", -4.0, global_position, 0.8 + i * 0.05)
-		if not await _beat(0.2):
+	_wake_up(0.0)
+
+
+## Tras `wait` segundos escondido, despierta justo a tiempo para rugir en REVEAL_AT.
+func _wake_up(wait: float) -> void:
+	if wait > 0.0:
+		visual.hide()
+		if not await _beat(wait):
 			return
-	visual.reappear()
+		visual.squash(Vector2(1.3, 0.7))
+		Fx.debris(self, global_position, data.material, 20, Vector2.ZERO, 1.4, 4.0)
+	visual.show()
+	var total := REVEAL_AT - wait
+	visual.play(&"wake", total)
+	# Aquí se le encienden el núcleo y los ojos.
+	if not await _beat(total * 0.4):
+		return
+	Fx.light(self, body_center(), BossIntro.of(data.id).glow, 2.6, 0.7)
+	visual.flash(0.05, BossIntro.of(data.id).glow)
+	Sfx.play(_sound("charge"), -4.0, global_position, 1.2)
+	for i in 3:
+		visual.shake(0.12)
+		Fx.debris(self, global_position, data.material, 7, Vector2.ZERO, 1.1, data.bar_height * 0.6)
+		if not await _beat(total * 0.14):
+			return
 
 
 # --- Presentación -----------------------------------------------------------------------------------
@@ -210,28 +286,55 @@ func _entrance() -> void:
 ## Quien entra con el jefe ya en pie no ve la presentación.
 func _arrive() -> void:
 	add_to_group(&"boss")
+	_body.stepped.connect(_stomp)
+	tree_exiting.connect(_leave_duel)
+	if phase > 1:
+		_body.burn()
 	_introduce.call_deferred()
 
 
 func _introduce() -> void:
 	if state != State.APPEAR or not is_inside_tree():
+		announced = true
 		return
 	facing = Vector2.DOWN
-	get_tree().call_group(&"boss_cinema", &"present", self)
+	get_tree().call_group(&"boss_cinema", &"play_boss_intro", BossIntro.of(data.id), self)
 	_entrance()
-	if not await _beat(REVEAL_AT):
+	var waited := await _beat(REVEAL_AT)
+	announced = true
+	if not waited:
 		return
 	visual.show()
-	visual.play(&"roar", 1.4)
+	visual.play(&"roar", 1.2)
 	_shout()
-	if await _beat(1.3):
+	if await _beat(0.7):
 		_speak("intro")
 
 
-## Espera sin riesgo: false si el jefe ya no está.
+## Se ha saltado la presentación jugando a solas: el jefe tampoco espera.
+func hurry() -> void:
+	if not multiplayer.get_peers().is_empty() or state != State.APPEAR:
+		return
+	_hurried = true
+	announced = true
+	_state_left = minf(_state_left, 0.5)
+	visual.show()
+	visual.play(&"idle")
+
+
+## Espera sin riesgo: false si el jefe ya no está o se saltó su entrada.
 func _beat(seconds: float) -> bool:
 	await get_tree().create_timer(seconds).timeout
-	return is_inside_tree() and state != State.DEAD
+	return is_inside_tree() and state != State.DEAD and not (_hurried and state == State.APPEAR)
+
+
+## Cada pisada pesa.
+func _stomp() -> void:
+	if data.burrows or buried():
+		return
+	visual.squash(Vector2(1.05, 0.95))
+	Fx.debris(self, global_position + Vector2(randf_range(-10, 10), 2), &"dust", 5, Vector2.ZERO, 1.1, 1.0)
+	CameraShake.shake(self, 0.36, global_position, 330.0)
 
 
 # --- Ataques ----------------------------------------------------------------------------------------
@@ -246,7 +349,27 @@ func _params(shape: TelegraphParams.Shape, windup: float, damage: float, options
 
 
 func _fire(shape: TelegraphParams.Shape, windup: float, damage: float, options: Dictionary) -> void:
-	_tags.append(AttackRelay.of(self).fire(_params(shape, windup, damage, options)))
+	var params := _params(shape, windup, damage, options)
+	_threat = maxf(_threat, params.windup)
+	_tags.append(AttackRelay.of(self).fire(params))
+
+
+## Orbes lentos que flotan por la arena. `ways`: ángulos.
+func _drift(ways: Array, speed: float, damage: float, options: Dictionary) -> void:
+	var blow := _params(TelegraphParams.Shape.CIRCLE, 0.0, damage, { "damage_type": HitInfo.DamageType.ELEMENTAL, "knockback": 90.0, "small": true })
+	var orbs: Array[Dictionary] = []
+	for way: float in ways:
+		var orb := options.duplicate()
+		orb.at = global_position + Vector2.from_angle(way) * data.radius
+		orb.velocity = Vector2.from_angle(way) * speed
+		orbs.append(orb)
+	_release_orbs.rpc(orbs, blow.to_dict())
+
+
+## Ángulos de un abanico centrado en `aim`, o de una vuelta entera.
+static func fan(aim: float, amount: int, degrees: float) -> Array:
+	return range(amount).map(func(i: int) -> float:
+		return aim + (TAU * i / amount if degrees >= 360.0 else deg_to_rad(degrees) * (i / maxf(amount - 1.0, 1.0) - 0.5)))
 
 
 func _begin(clip: StringName, windup: float) -> void:
@@ -269,8 +392,7 @@ func _charge(clip: StringName, title: String) -> float:
 func _dash(to: Vector2, seconds: float, high: bool = false) -> void:
 	_rush = (_inside(to) - global_position) / seconds
 	_rush_left = seconds
-	if high:
-		_leap.rpc()
+	_launch.rpc(high)
 
 
 func _inside(at: Vector2) -> Vector2:
@@ -282,17 +404,16 @@ func _living() -> Array[Node]:
 			func(player: PlayerController) -> bool: return player.life_state == PlayerController.LifeState.ALIVE)
 
 
-## Solo, basta un ayudante; en grupo, dos.
-func _helpers() -> int:
-	return 1 if get_tree().get_node_count_in_group(&"players") <= 1 else 2
-
-
 func _summon(kind: StringName, amount: int) -> void:
 	var spawner := EnemySpawner.of(self)
-	if spawner == null or spawner.alive_count() > 1 + _helpers():
+	if spawner == null or spawner.alive_count() > 2:
 		return
 	for i in amount:
-		spawner.spawn_enemy(kind, global_position + Vector2.from_angle(PI * i + 0.4) * 78.0)
+		spawner.spawn_enemy(kind, _help_spot(i, amount))
+
+
+func _help_spot(i: int, amount: int) -> Vector2:
+	return global_position + Vector2.from_angle(TAU * i / amount + 0.4) * 78.0
 
 
 func _later(seconds: float, action: Callable) -> void:
@@ -313,6 +434,9 @@ func _cancel_attack() -> void:
 	super()
 	_queue.clear()
 	_rush_left = 0.0
+	_threat = 0.0
+	if state == State.WINDUP:
+		_cut.rpc()
 
 
 # --- Postura y control ------------------------------------------------------------------------------
@@ -327,6 +451,26 @@ func _recover_poise(delta: float) -> void:
 	_prey_left -= delta
 	if _unhurt > BossRules.POSTURE_REST and not is_charging():
 		poise = minf(1.0, poise + BossRules.POSTURE_REGEN * delta)
+
+
+## Los golpes no paran su reloj: sus avisos ya están en el suelo y tienen que caer a tiempo.
+func receive_hit(hit: HitInfo) -> void:
+	super(hit)
+	_hitstop = 0.0
+
+
+## Destello, un par de píxeles de retroceso y sigue con lo suyo.
+func preview_hit(hit: HitInfo) -> void:
+	if state == State.DEAD or not visual.visible or buried():
+		return
+	var away := hit.push_direction(global_position)
+	var heavy := absf(hit.knockback) >= 180.0 or hit.stun >= 0.3
+	visual.flash(0.06 if heavy else 0.035)
+	_body.recoil(away * (1.3 if heavy else 0.7))
+	if heavy:
+		visual.shake(0.07)
+		visual.freeze(0.05)
+	Fx.hit(self, body_center() - away * data.radius * 0.5, away, hit.element, data.material, false, 1.25 if heavy else 1.0)
 
 
 func _wear(hit: HitInfo, amount: float, _crit: bool) -> void:
@@ -425,7 +569,7 @@ func _speak(part: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _shout() -> void:
-	Fx.pulse(self, PulseFx.Kind.TAUNT, global_position, 190.0, Color("#ff7a5c"), 1.1, self)
+	Fx.pulse(self, PulseFx.Kind.RING, global_position, 190.0, Color("#fff0d8"), 0.7, null, true)
 	Fx.debris(self, global_position, data.material, 40, Vector2.ZERO, 3.0, 60.0)
 	Fx.debris(self, global_position, &"dust", 20, Vector2.ZERO, 3.0, 2.0)
 	CameraShake.shake(self, 0.9, global_position, 620.0)
@@ -451,6 +595,7 @@ func _glow(seconds: float, title: String) -> void:
 func _shatter() -> void:
 	charge_left = 0.0
 	visual.modulate = Color.WHITE
+	DriftOrb.clear(self)
 	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, body_center(), 90.0, GLOW, 0.5, null, true)
 	Fx.debris(self, body_center(), &"spark", 36, Vector2.ZERO, 2.4, 30.0)
 	Fx.debris(self, body_center(), data.material, 24, Vector2.ZERO, 2.0, 30.0)
@@ -471,10 +616,33 @@ func _frenzy(seconds: float) -> void:
 	Sfx.play(_sound("roar"), 0.0, global_position, 1.15)
 
 
+func _on_state_changed() -> void:
+	super()
+	if state in [State.CHASE, State.STUN] and is_node_ready():
+		_body.settle()
+
+
+## Le han cortado el ataque.
 @rpc("authority", "call_local", "reliable")
-func _leap() -> void:
-	visual.launch(210.0)
-	visual.squash(Vector2(0.75, 1.3))
+func _cut() -> void:
+	_body.settle()
+
+
+@rpc("authority", "call_local", "reliable")
+func _release_orbs(orbs: Array, blow: Dictionary) -> void:
+	for orb: Dictionary in orbs:
+		DriftOrb.spawn(self, orb, blow)
+	Fx.light(self, body_center(), orbs[0].color, 1.6, 0.3)
+	Sfx.play(DriftOrb.LOOKS[orbs[0].look][2], -2.0, global_position, 1.1)
+
+
+## Sale lanzado: por el aire, o a ras de suelo.
+@rpc("authority", "call_local", "reliable")
+func _launch(high: bool) -> void:
+	_body.hang()
+	if high:
+		visual.launch(210.0)
+		visual.squash(Vector2(0.75, 1.3))
 	Fx.debris(self, global_position, &"dust", 14, Vector2.ZERO, 1.6, 3.0)
 
 
@@ -486,21 +654,63 @@ func _touch_down(at: Vector2) -> void:
 	CameraShake.shake(self, 0.35, at, 420.0)
 
 
-func _enraged() -> void:
-	visual.flash(0.3, Color("#ff9a5c"))
-	visual.squash(Vector2(0.8, 1.2))
+## Cambio de fase: se encoge, revienta y se le encienden el núcleo y los ojos.
+@rpc("authority", "call_local", "reliable")
+func _rage(seconds: float) -> void:
+	visual.play(&"phase", seconds)
+	Fx.pulse(self, PulseFx.Kind.CONVERGE, body_center(), 120.0, Color("#ff7a5c"), seconds * 0.45, self)
+	Sfx.play(_sound("charge"), 0.0, global_position, 1.1)
+	await get_tree().create_timer(seconds * 0.5).timeout
+	if not is_inside_tree() or state == State.DEAD:
+		return
+	_body.burn()
+	visual.flash(0.09)
+	visual.squash(Vector2(0.8, 1.25))
+	_shout()
+	_speak("rage")
+	Fx.light(self, body_center(), Color("#ff8a5c"), 3.0, 0.6)
+	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, body_center(), 80.0, Color("#ffd0a0"), 0.4)
+	Fx.debris(self, body_center(), &"ember", 46, Vector2.ZERO, 2.6, 30.0)
 
 
+func linger() -> float:
+	return BossRules.DEATH_TIME
+
+
+## Se desmorona despacio, un último fogonazo y entonces cae el botín.
 @rpc("authority", "call_local", "reliable")
 func _death(push: Vector2) -> void:
-	super(push)
+	charge_left = 0.0
+	visual.modulate = Color.WHITE
+	DriftOrb.clear(self)
+	visual.play(&"death")
+	visual.flash(0.12)
+	visual.freeze(0.16)
+	Fx.light(self, body_center(), Color.WHITE, 2.0, 0.35)
 	CameraShake.shake(self, 1.0, global_position, 900.0)
 	Sfx.play(_sound("death"))
 	_speak("fall")
-	for i in 10:
-		await get_tree().create_timer(0.12).timeout
+	RunRewards.tally(self)
+	var steps := 14
+	for i in steps:
+		await get_tree().create_timer(BossRules.LAST_FLASH / steps).timeout
 		if not is_inside_tree():
 			return
-		var at := global_position + Vector2(randf_range(-40, 40), randf_range(-14, 14))
-		Fx.debris(self, at, [data.material, &"ether"].pick_random(), 14, Vector2.ZERO, 1.8, randf_range(10, 90))
-		Fx.light(self, at - Vector2(0, 40), Color("#8ff5e4"), 1.8, 0.3)
+		var part := float(i) / steps
+		var at := global_position + Vector2(randf_range(-1.2, 1.2) * data.radius, randf_range(-12, 12))
+		visual.shake(0.08)
+		Fx.debris(self, at, data.material, 9, Vector2.ZERO, 1.3, data.bar_height * randf_range(0.2, 0.9) * (1.0 - part * 0.6))
+		Fx.debris(self, at, [&"ether", &"shadow"][i % 2], 6 + i, Vector2.ZERO, 1.0 + part, randf_range(10, 60))
+		if i % 4 == 0:
+			Fx.light(self, body_center(), Color("#8ff5e4"), 1.4 + part, 0.3)
+			CameraShake.shake(self, 0.34, global_position, 620.0)
+	visual.flash(0.14)
+	Fx.light(self, body_center(), Color.WHITE, 3.4, 0.7)
+	Fx.pulse(self, PulseFx.Kind.RING, global_position, 170.0, Color("#d9ccff"), 0.8, null, true)
+	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, body_center(), 90.0, Color.WHITE, 0.35)
+	CameraShake.shake(self, 0.8, global_position, 900.0)
+	Sfx.play(&"die", 0.0, global_position, 0.55)
+	var field := DebrisField.of(self)
+	if field != null:
+		visual.shatter(field, push.normalized() * 0.4, 0.9, 5)
+	RunRewards.spoils(self)

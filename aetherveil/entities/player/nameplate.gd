@@ -10,6 +10,10 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
+	# Durante la presentación de un jefe no estorba.
+	var me := PlayerController.local(self)
+	if me != null and me.camera != null and me.camera.held:
+		return
 	if player.display_name != "":
 		var text := "%s  %d" % [player.display_name, player.level]
 		var width := CrispText.width(text)

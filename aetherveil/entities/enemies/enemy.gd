@@ -697,7 +697,12 @@ func _die(push: Vector2) -> void:
 			# La propia Sed recorta las curas a la mitad: se pide el doble.
 			player.heal(player.max_health() * Rifts.THIRST_HEAL * 2.0)
 	_death.rpc(push)
-	get_tree().create_timer(1.6).timeout.connect(queue_free)
+	get_tree().create_timer(linger()).timeout.connect(queue_free)
+
+
+## Lo que tarda en irse del todo tras morir.
+func linger() -> float:
+	return 1.6
 
 
 ## Servidor: se va sin premio ni explosión.
@@ -826,7 +831,7 @@ func _death(push: Vector2) -> void:
 		return
 	var field := DebrisField.of(self)
 	if field != null:
-		field.shatter(visual.sprite, visual.small, push.normalized(), clampf(push.length() / 260.0, 0.5, 1.3), 4 if data.cell > 100 else 3)
+		visual.shatter(field, push.normalized(), clampf(push.length() / 260.0, 0.5, 1.3), 4 if data.cell > 100 else 3)
 	Fx.debris(self, global_position, data.material, 14, push.normalized(), 1.2)
 	Fx.debris(self, global_position, &"ether", 10, Vector2.ZERO, 1.0)
 	Fx.pulse(self, PulseFx.Kind.RING, global_position, data.radius * 4.0, Color("#d9ccff"), 0.3, null, true)

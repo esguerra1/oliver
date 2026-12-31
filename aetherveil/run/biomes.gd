@@ -10,11 +10,12 @@ const DIFFICULTIES: Array[Dictionary] = [
 	{ "name": "Cataclismo", "color": Color("#ff5a6e"), "health": 2.1, "damage": 1.55, "loot": 2.5 },
 ]
 
-## event: fenómeno del mapa (MapEvents). gather: el material que más abunda. needs: incursión que hay que haber ganado antes. weather: pesos de cada clima. set: el conjunto que cae más a menudo.
+## intro: partículas de la entrada del jefe (BossIntro). event: fenómeno del mapa (MapEvents). gather: el material que más abunda. needs: incursión que hay que haber ganado antes. weather: pesos de cada clima. set: el conjunto que cae más a menudo.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"grove": {
 		"name": "Arboleda Susurrante", "kind": "Naturaleza y esporas", "color": Color("#8ff5e4"), "needs": &"", "set": &"bark",
 		"text": "Bosque de éter tomado por las esporas. El mejor sitio para empezar.",
+		"intro": { "omen": "Las raíces respiran", "kind": &"spores", "amount": 46, "colors": ["#7ff0ff", "#b07cf0", "#cbe04a", "#ffd0e6"], "burst": [&"leaf", &"spore", &"ether", &"stone", &"moss"], "rubble": &"bark", "glow": Color("#f6ff9c") },
 		"boss": &"moss_colossus", "boss_name": "Coloso de Musgo", "epithet": "Guardián dormido del Santuario", "lair": "Santuario del Coloso", "material": &"moss",
 		"weather": { 0: 3.0, 1: 3.0, 2: 1.5, 3: 2.0, 4: 1.5 }, "event": &"bloom", "gather": &"wood",
 		"monoliths": {
@@ -32,6 +33,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"cinder": {
 		"name": "Páramo de Ceniza", "kind": "Fuego y obsidiana", "color": Color("#ff9a3d"), "needs": &"grove", "set": &"ash",
 		"text": "Pisar las grietas de lava quema. Los gólems estallan al morir y los guardias solo caen por la espalda o al atacar.",
+		"intro": { "omen": "El yunque despierta", "kind": &"embers", "amount": 52, "colors": ["#ffd45e", "#ff9a3d", "#ff5a3c"], "burst": [&"ember", &"lava", &"ash", &"stone"], "rubble": &"stone", "glow": Color("#ffb13d") },
 		"boss": &"vulcanor", "boss_name": "Vulcanor, Señor de la Fragua", "epithet": "Señor de la Fragua", "lair": "Gran Fragua", "material": &"lava",
 		"weather": { 6: 1.0 }, "event": &"eruption", "gather": &"ore",
 		"monoliths": {
@@ -49,6 +51,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"dunes": {
 		"name": "Dunas del Olvido", "kind": "Arena y tormenta", "color": Color("#ffd98a"), "needs": &"grove", "set": &"sand",
 		"text": "Las arenas movedizas te frenan y te tragan hacia el centro. Los gusanos no reciben daño bajo tierra: espera a que salgan.",
+		"intro": { "omen": "La arena se mueve", "kind": &"mist", "amount": 34, "colors": ["#e5b979", "#f5d79a", "#8ff0dc"], "burst": [&"sand", &"dust", &"stone", &"ether"], "rubble": &"sand", "glow": Color("#8ff0dc") },
 		"boss": &"dune_devourer", "boss_name": "Shar-Khet, Devorador de Dunas", "epithet": "Devorador de Dunas", "lair": "Templo Hundido en la Arena", "material": &"sand",
 		"weather": { 0: 2.0, 5: 3.0 }, "event": &"devils", "gather": &"fiber",
 		"monoliths": {
@@ -66,6 +69,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"sunken": {
 		"name": "Santuario Hundido", "kind": "Agua y ruinas", "color": Color("#7fe6f5"), "needs": &"dunes", "set": &"salt",
 		"text": "El agua frena a todos menos a los Gálidos. Cuando el Leviatán la electrifica, solo la piedra seca te salva.",
+		"intro": { "omen": "El agua se aquieta", "kind": &"mist", "amount": 38, "colors": ["#bff6ff", "#8ff5e4", "#ffffff"], "burst": [&"water", &"salt", &"steam", &"coral"], "rubble": &"water", "glow": Color("#d0fbff") },
 		"boss": &"salt_leviathan", "boss_name": "Leviatán de Sal", "epithet": "La marea que recuerda", "lair": "Fosa del Leviatán", "material": &"water",
 		"weather": { 0: 2.0, 1: 3.0, 4: 1.5 }, "event": &"tide", "gather": &"fiber",
 		"monoliths": {
@@ -84,6 +88,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"quartz": {
 		"name": "Desierto de Cristal", "kind": "Arena dorada y prismas", "color": Color("#c9a0ff"), "needs": &"sunken", "set": &"quartz",
 		"text": "El cristal pulido resbala: úsalo para coger velocidad. Los rayos rebotan en los muros y los escorpiones se aturden si chocan.",
+		"intro": { "omen": "El cristal te mira", "kind": &"shards", "amount": 40, "colors": ["#b08cf4", "#9ff0f4", "#ffe07a", "#ffffff"], "burst": [&"quartz", &"spark", &"frost"], "rubble": &"quartz", "glow": Color("#ffe07a") },
 		"boss": &"crystal_oracle", "boss_name": "Oráculo de Cristal", "epithet": "El ojo que ya vio tu derrota", "lair": "Estrado del Oráculo", "boss_at": Vector2(0, -838), "material": &"quartz",
 		"weather": { 0: 1.5, 5: 1.0, 7: 3.0 }, "event": &"prisms", "gather": &"solar",
 		"monoliths": {

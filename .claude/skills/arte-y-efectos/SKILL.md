@@ -53,6 +53,8 @@ volumen, y pide a la persona que las oiga.
 ## Interfaz
 A 480x270 y con el pulgar: botones grandes en las esquinas, lo importante sin abrir ventanas, y cada toque responde al momento. Contempla
 vacío, cargando, error y desactivado.
+- Arriba en el centro, solo la barra del jefe. El objetivo, a la izquierda de los botones; Eco y red, en columna bajo el minimapa (`_right_y` en `hud.gd`).
+- Los bordes del teléfono los da `SafeArea`: nada se coloca sin sumarlos. Un aviso que se repite solo sobra: mejor una marca en su botón.
 
 ## Dónde
 Personajes y armas en `tools/characters/`, mapas en `tools/world/`, efectos en `fx/`. Las hojas se generan con guiones: cambia el guion, no la

@@ -6,11 +6,14 @@ from PIL import Image
 
 HERE = pathlib.Path(__file__).resolve().parents[2] / "assets" / "enemies"
 STEP, COLUMNS, ROWS = 2, 28, 5
+BOSSES = {"moss_colossus", "vulcanor", "dune_devourer", "salt_leviathan", "crystal_oracle"}
 (HERE / "shatter").mkdir(exist_ok=True)
 for path in sorted(HERE.glob("*.png")):
     if path.name.startswith("pet_"):
         continue
     sheet = np.array(Image.open(path).convert("RGBA"))
+    if path.stem in BOSSES:
+        continue
     cell = sheet.shape[1] // COLUMNS
     assert cell % STEP == 0 and sheet.shape[0] == cell * ROWS, path
     out = HERE / "shatter" / path.name

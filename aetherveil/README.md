@@ -58,7 +58,10 @@ En cada incursión aparece una **Cámara de Ritual** (`RitualArena`): 30 segundo
 enemigos dan orbes y, al subir de nivel, se elige una **reliquia** (`Relics`, `RelicSystem`) que dura toda la incursión. En el muelle de
 la isla y en los charcos del Santuario se **pesca** (`FishDB`, `FishingGame`). El **aspecto** de cada raza se elige en el creador (`Appearance`).
 
-**Jefes** (`Boss`, `BossRules`, `BossMind`): cada pocos ataques sueltan un **Ataque Cargado** (brillan en dorado); golpearlos o aturdirlos en ese
+**Jefes** (`Boss`, `BossMove`, `BossRules`, `BossMind`): cinco ataques propios con enfriamiento (`_moveset()`), dos fases (al 50% de vida se enciende, va
+más rápido y sus ataques crecen) y refuerzos si el duelo se alarga. Su dibujo es `BossVisual` + `BossFrames` (hojas de `tools/characters/build_bosses.py`) y su
+entrada, `BossCinema.play_boss_intro(BossIntro)`, con los datos de `"intro"` en `Biomes`. Para probar uno a solas y sin guardar: `velo/?jefe=coloso`
+(`vulcanor`, `devorador`, `leviatan`, `oraculo`; `BossTrial`). Cada pocos ataques sueltan un **Ataque Cargado** (brillan en dorado); golpearlos o aturdirlos en ese
 momento les rompe la **postura** y caen 3 segundos. Castigan a quien se queda lejos, a los que se amontonan y a quien reanima sin protegerse. A los
 4 minutos entran en **Frenesí de Éter**.
 
@@ -171,7 +174,7 @@ Los números de cada clima están en `weather/profiles/*.tres`. Desde el código
 
 ```gdscript
 WeatherManager.weather_changed.connect(_on_weather_changed)
-WeatherManager.change_weather(WeatherManager.WeatherType.SPORE_FOG, 60.0) # solo servidor; p. ej. Fase 3 del jefe
+WeatherManager.change_weather(WeatherManager.WeatherType.SPORE_FOG, 60.0) # solo servidor; p. ej. la furia del jefe
 echo += delta * rate * WeatherManager.ether_echo_rate()
 ```
 

@@ -23,6 +23,7 @@ func _ready() -> void:
 	await wait(2.0)
 	await _quiet()
 	await _hud()
+	await _patch()
 	await _toasts()
 	await _press()
 	print("salida ", fails)
@@ -123,6 +124,66 @@ func _hud() -> void:
 	ui.close()
 	await wait(0.4)
 	check(ui._layer.get_child_count() == 0, "la ventana se va del todo tras el fundido")
+
+
+func _patch() -> void:
+	var ui: GameUi = main.ui
+	var profile := SaveManager.profile
+	# Zona segura del teléfono: nada se pega al borde.
+	var before := ui.top.button_at(ui.top.position + Vector2(ui.top.size.x - 18.0, 16.0))
+	SafeArea.put(ui.size, Vector4(0.06, 0.02, 0.06, 0.05))
+	SafeArea._wait = 99.0
+	await wait(0.1)
+	check(before == &"menu" and ui.hud.position.x == SafeArea.left and ui.top.position.y == SafeArea.top and SafeArea.left > 20.0, "la interfaz respeta la muesca")
+	check(ui.top.button_at(ui.top.position + Vector2(ui.top.size.x - 18.0, 16.0)) == &"menu", "y los botones siguen donde se ven")
+	SafeArea.put(ui.size, Vector4.ZERO)
+	await wait(0.1)
+	var spots: Array[Rect2] = []
+	for id in TopBar.BUTTONS:
+		spots.append(ui.top._spot(id))
+	spots.append(Rect2(ui.minimap.position - ui.top.position, Minimap.EXTENT))
+	for i in spots.size():
+		for j in i:
+			check(not spots[i].grow(2).intersects(spots[j].grow(2)), "botones de arriba separados")
+	# Botín en abanico: diez cosas a la vez, ningún nombre encima de otro.
+	var me := ui.player
+	var bag := profile.bag.duplicate()
+	while not profile.bag_full():
+		profile.bag.append(LootManager.roll_item(0, 5, 1, 1.0, &""))
+	var here := me.global_position + Vector2(0, 20)
+	for i in 8:
+		LootDrop.spawn(me, here, { "kind": &"item", "item": LootManager.roll_item(i % 4, 5, 1, 1.0, &"") })
+	await wait(2.2)
+	var drops := get_tree().get_nodes_in_group(LootDrop.LABELS)
+	check(drops.size() == 8, "los ocho objetos muestran su nombre (%d)" % drops.size())
+	var clash := 0
+	for i in drops.size():
+		for j in i:
+			var a := Rect2(drops[i]._label_box.position + drops[i].global_position, drops[i]._label_box.size)
+			clash += int(a.intersects(Rect2(drops[j]._label_box.position + drops[j].global_position, drops[j]._label_box.size)))
+	check(clash == 0, "y ninguno se pisa (%d)" % clash)
+	check(ScreenZones.covers(Rect2(ui.minimap.global_position + Vector2(10, 10), Vector2(20, 8))) and drops.all(func(drop: LootDrop) -> bool: return drop._label_box.size.x <= LootDrop.LABEL_WIDE + 8.0), "nombres cortos y nunca bajo el minimapa")
+	ui.banner("Arboleda Susurrante")
+	await wait(0.1)
+	check(ui._banner.position.y >= ui.hud.icons_end(), "los títulos salen por debajo de los iconos")
+	# Mochila llena: ni un aviso solo; al intentar cogerlo, uno.
+	me.server_teleport(drops[0].global_position)
+	await wait(0.6)
+	check(ui.top._hint_left <= 0.0 and LootDrop.stuck(me) != null, "con la mochila llena no avisa solo")
+	Input.action_press(&"interact")
+	await wait(0.1)
+	Input.action_release(&"interact")
+	check(ui.top._hint_left > 0.0, "avisa al intentar cogerlo")
+	await wait(2.6)
+	Input.action_press(&"interact")
+	await wait(0.1)
+	Input.action_release(&"interact")
+	check(ui.top._hint_left <= 0.0, "y solo una vez")
+	profile.bag.assign(bag)
+	for drop in drops:
+		if is_instance_valid(drop):
+			drop.queue_free()
+	await wait(0.2)
 
 
 func _toasts() -> void:

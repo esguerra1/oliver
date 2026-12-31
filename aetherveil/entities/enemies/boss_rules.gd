@@ -20,7 +20,7 @@ const BROKEN_CRIT: float = 1.35
 const BROKEN_HIT: float = 1.15
 
 # --- Ataque Cargado: cada cuántos ataques, según la fase, y aviso mínimo que siempre se respeta.
-const CHARGE_EVERY: Array[int] = [4, 4, 3]
+const CHARGE_EVERY: Array[int] = [5, 4]
 const CHARGE_WINDUP: float = 2.6
 const CHARGE_LEAST: float = 2.0
 ## Ningún otro ataque avisa con menos tiempo que esto, por muy furioso que esté.
@@ -32,9 +32,26 @@ const FAR_TIME: float = 2.4
 const CROWD: float = 46.0
 const CROWD_TIME: float = 1.6
 const PREY_TIME: float = 2.6
-const REACT_WAIT: Array[float] = [8.0, 6.5, 5.5]
+const REACT_WAIT: Array[float] = [8.0, 6.0]
 const BLIND_WAIT: float = 11.0
 const BLIND_LONGEST: float = 1.5
+
+# --- Fases: por debajo de esta parte de su vida, la segunda. Todo va más rápido y cada ataque gana algo.
+const RAGE_AT: float = 0.5
+const RAGE_TEMPO: float = 0.78
+const RAGE_SPEED: float = 1.4
+
+# --- Ritmo: tras cada ataque hay un hueco para castigarlo, y no empieza otro hasta que el suyo ha caído del todo.
+const RECOVER: float = 0.75
+const BREATH: float = 0.45
+## Refuerzos: solo en la segunda fase y si el duelo se alarga. Cuántos, a solas o en grupo.
+const HELP_FIRST: float = 16.0
+const HELP_EVERY: float = 36.0
+const HELP: Array[int] = [2, 3]
+
+# --- Muerte: segundo del último fogonazo (ahí cae el botín) y lo que tarda en irse.
+const LAST_FLASH: float = 2.1
+const DEATH_TIME: float = 3.4
 
 # --- Aguante extra: por dificultad (Normal, Corrupto, Cataclismo) y por jugadores (1 a 4).
 const HEALTH: Array[float] = [1.0, 1.2, 1.25]

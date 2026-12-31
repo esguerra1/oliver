@@ -42,6 +42,19 @@ func set_playing(playing: bool, code: String = "", host: bool = false) -> void:
 		_shell.setPlaying(playing, code, host)
 
 
+## Bordes que no se deben usar, como parte de la pantalla: izquierda, arriba, derecha y abajo.
+func safe_area() -> Vector4:
+	if _shell == null:
+		return Vector4.ZERO
+	var parts := str(_shell.safe()).split_floats(",")
+	return Vector4(parts[0], parts[1], parts[2], parts[3]) if parts.size() == 4 else Vector4.ZERO
+
+
+## Jefe que se quiere probar desde el enlace ("" si ninguno).
+func trial() -> String:
+	return str(_shell.trial()) if _shell != null else ""
+
+
 func available() -> bool:
 	return _shell != null
 

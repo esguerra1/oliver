@@ -31,7 +31,8 @@ if result.returncode or "ERROR" in result.stderr:
         sys.exit(1)
 
 page = OUT / "index.html"
-PAGE = (swap(page.read_text(), "</head>", "".join("<script>\n" + (ROOT / "tools/web" / name).read_text() + "</script>\n" for name in ("velo.js", "CloudSaveManager.js")) + "</head>"))
+# Pantalla entera también con muesca: los márgenes seguros los pone el juego (SafeArea).
+PAGE = (swap(swap(page.read_text(), "initial-scale=1.0", "initial-scale=1.0, viewport-fit=cover"), "</head>", "".join("<script>\n" + (ROOT / "tools/web" / name).read_text() + "</script>\n" for name in ("velo.js", "CloudSaveManager.js")) + "</head>"))
 
 # El motor duplica el audio entero cada vez que suena y crea un procesador por sonido: en un celular, la pestaña acababa
 # muriendo por memoria. Los búferes se pueden compartir y nadie pregunta por la posición de reproducción.

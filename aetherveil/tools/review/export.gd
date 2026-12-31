@@ -20,6 +20,15 @@ func _run() -> void:
 		"enemies": {}, "pets": {}, "bosses": {}, "races": {}, "weapons": {}, "icons": {},
 		"enemy_clips": visual.CLIPS, "sheets": load("res://fx/sheet_fx.gd").SHEETS, "body_clips": {}, "at": Array(anchors.AT), "eyes": {},
 	}
+	# Los jefes tienen hoja propia, recortada, y cinco ataques con nombre.
+	var frames: GDScript = load("res://entities/enemies/boss_frames.gd")
+	var pace: Dictionary = load("res://entities/enemies/boss_visual.gd").PACE
+	out.boss_clips = {}
+	for id: StringName in frames.CLIPS:
+		out.boss_clips[id] = [frames.CLIPS[id][0], frames.CLIPS[id][1], pace[id][0], pace[id][1]]
+	out.boss_frames = { "count": frames.COUNT, "cell": frames.CELL, "foot": frames.FOOT, "first": frames.FIRST, "act": frames.READY + frames.HIT + frames.REST, "acts": frames.ACTS, "at": {} }
+	for id: StringName in frames.AT:
+		out.boss_frames.at[id] = Array(frames.AT[id])
 	for id: StringName in db.DB:
 		out.enemies[id] = db.DB[id].title
 	for biome: Dictionary in load("res://run/biomes.gd").ALL.values():

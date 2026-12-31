@@ -5,6 +5,25 @@ extends Node2D
 const GRAVITY: float = 480.0
 const REACH: float = 44.0
 const COIN_REACH: float = 130.0
+## Abanico: lo que cae a la vez del mismo sitio se reparte en corros, de dentro afuera. Lo valioso cae más separado.
+const FAN_REACH := Vector2(30.0, 26.0)
+const FAN_MOST: float = 92.0
+const FAN_TURN: float = 2.4
+## Nombre en el suelo: más pequeño que el resto de la letra y de una palabra.
+const LABEL_WIDE: float = 70.0
+const LABEL_TALL: float = 11.0
+const LABEL_Z: int = 3
+## Aire alrededor de cada nombre y alturas que prueba, desde los pies del objeto.
+const LABEL_GAP: float = 3.0
+const LABEL_TRIES: Array[float] = [4.0, -34.0, 18.0, -48.0, 32.0, -62.0, 46.0, 60.0, 74.0, 88.0]
+const DROPS: StringName = &"loot_drops"
+const LABELS: StringName = &"loot_labels"
+
+static var _fan_at: Vector2
+static var _fan_frame: int = -1
+static var _fan_count: int = 0
+## Ya se avisó de que la mochila está llena; se olvida al hacer sitio.
+static var _told: bool = false
 
 var drop: Dictionary
 
@@ -15,7 +34,9 @@ var _age: float = 0.0
 var _pull: float = 0.0
 var _color: Color = Color.WHITE
 var _icon: Texture2D
-var _full_notice: float = 0.0
+var _label: String = ""
+var _label_box: Rect2
+var _plate: Node2D
 
 
 static func spawn(context: Node, at: Vector2, p_drop: Dictionary) -> void:
@@ -25,12 +46,58 @@ static func spawn(context: Node, at: Vector2, p_drop: Dictionary) -> void:
 	var loot := LootDrop.new()
 	loot.drop = p_drop
 	loot.position = at
-	loot._velocity = Vector2.from_angle(randf() * TAU) * randf_range(20.0, 85.0)
-	loot._vz = randf_range(110.0, 190.0)
+	loot._vz = randf_range(130.0, 190.0)
+	loot._velocity = _fan(context, at, p_drop.kind) / _flight(loot._vz, loot._z)
 	layer.add_child(loot)
 
 
+## A dónde le toca caer, contado desde el centro.
+static func _fan(context: Node, at: Vector2, kind: StringName) -> Vector2:
+	if kind in [&"amber", &"tears", &"orb"]:
+		return Vector2.from_angle(randf() * TAU) * randf_range(8.0, 46.0)
+	var frame := Engine.get_process_frames()
+	if frame != _fan_frame or at.distance_to(_fan_at) > 4.0:
+		_fan_frame = frame
+		_fan_at = at
+		_fan_count = 0
+	var way := Vector2.from_angle(_fan_count * FAN_TURN + PI * 0.5)
+	var spot := way * Vector2(1.25, 1.0) * minf(FAN_REACH.x + FAN_REACH.y * sqrt(_fan_count), FAN_MOST)
+	_fan_count += 1
+	# Contra un muro cae más cerca.
+	var nav := NavGrid.of(context)
+	while nav != null and nav.is_ready() and spot.length() > 14.0 and not nav.is_clear(at, at + spot):
+		spot *= 0.7
+	return spot
+
+
+## Segundos que avanza hasta pararse, contando los botes: cada uno le quita impulso.
+static func _flight(up: float, height: float) -> float:
+	var fall := sqrt(up * up + 2.0 * GRAVITY * height)
+	var total := (up + fall) / GRAVITY
+	var pace := 1.0
+	while fall > 60.0:
+		fall *= 0.5
+		pace *= 0.55
+		total += pace * 2.0 * fall / GRAVITY
+	return total
+
+
+## El objeto que tienes delante y no cabe en la mochila, o null.
+static func stuck(context: Node) -> LootDrop:
+	if not SaveManager.profile.bag_full():
+		_told = false
+		return null
+	var player := PlayerController.local(context)
+	if player == null:
+		return null
+	for loot: LootDrop in context.get_tree().get_nodes_in_group(LABELS):
+		if loot.global_position.distance_to(player.global_position) < REACH:
+			return loot
+	return null
+
+
 func _ready() -> void:
+	add_to_group(DROPS)
 	match drop.kind:
 		&"amber":
 			_icon = ItemDB.icon(&"coin", true)
@@ -60,7 +127,6 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
-	_full_notice -= delta
 	var player := PlayerController.local(self)
 	var near := player != null and player.life_state == PlayerController.LifeState.ALIVE and _age > 0.55 \
 			and player.global_position.distance_to(global_position) < (INF if drop.kind == &"orb" else (1.0 + player.stat(&"magnet")) * (COIN_REACH if _age > 1.2 and drop.kind in [&"amber", &"tears"] else REACH))
@@ -83,9 +149,10 @@ func _physics_process(delta: float) -> void:
 			_collect(player)
 			return
 	else:
-		if near and _full_notice <= 0.0:
-			_full_notice = 4.0
-			player.notice.emit("Bolsa llena: vende o equipa algo")
+		# Solo se avisa si intenta cogerlo a mano, y una vez.
+		if near and not _told and Input.is_action_just_pressed(&"interact"):
+			_told = true
+			get_tree().call_group(&"service_listener", &"corner", "Mochila llena")
 		_pull = 0.0
 		_vz -= GRAVITY * delta
 		_z += _vz * delta
@@ -99,6 +166,10 @@ func _physics_process(delta: float) -> void:
 			else:
 				_vz = 0.0
 				_velocity = Vector2.ZERO
+	if _label == "" and drop.kind == &"item" and _age > 0.8 and _z <= 0.0:
+		_settle_label()
+	if _plate != null:
+		_mind_screen(delta)
 	global_position += _velocity * delta
 	queue_redraw()
 
@@ -172,7 +243,44 @@ func _draw() -> void:
 		draw_texture_rect(_icon, Rect2(Vector2(-6, -12.0 - _z).round(), Vector2(12, 12)), false)
 	else:
 		draw_texture(_icon, at)
-	if drop.kind == &"item" and _z <= 1.0 and _age > 0.8:
-		var text := (drop.item as ItemInstance).title()
-		var width := CrispText.width(text)
-		CrispText.draw(self, Vector2(-roundf(width / 2), 10), text, _color)
+
+
+## Fondo tenue y filo del color de la rareza: se lee sin tapar el suelo.
+func _draw_label() -> void:
+	_plate.draw_rect(_label_box, Color(UiKit.INK, 0.62))
+	_plate.draw_rect(Rect2(_label_box.position.x, _label_box.end.y - 1.0, _label_box.size.x, 1.0), Color(_color, 0.9))
+	CrispText.small(_plate, _label_box.position + Vector2(4, 8), _label, _color)
+
+
+## Pone el nombre bajo el objeto; si ahí ya hay otro nombre u otro objeto, prueba encima y más abajo hasta que cabe solo.
+func _settle_label() -> void:
+	# En el suelo basta con qué es (Coraza, Nexo…); lo buena que es lo dice el color.
+	_label = (drop.item as ItemInstance).title().get_slice(" ", 0)
+	while CrispText.small_width(_label) > LABEL_WIDE:
+		_label = _label.left(-1)
+	var wide := CrispText.small_width(_label) + 8.0
+	var busy: Array[Rect2] = []
+	for other: LootDrop in get_tree().get_nodes_in_group(DROPS):
+		if other == self:
+			continue
+		busy.append(Rect2(other.global_position + Vector2(-9, -19), Vector2(18, 20)))
+		if other._label != "":
+			busy.append(Rect2(other._label_box.position + other.global_position, other._label_box.size).grow(LABEL_GAP))
+	for y in LABEL_TRIES:
+		_label_box = Rect2(-roundf(wide * 0.5), y, wide, LABEL_TALL)
+		var here := Rect2(_label_box.position + global_position, _label_box.size)
+		if not busy.any(func(area: Rect2) -> bool: return area.intersects(here)):
+			break
+	add_to_group(LABELS)
+	# Por encima de árboles, columnas y otros objetos.
+	_plate = Node2D.new()
+	_plate.z_index = LABEL_Z
+	_plate.draw.connect(_draw_label)
+	add_child(_plate)
+
+
+## Debajo de un botón o del minimapa no se lee: ahí se esconde, y el haz de color sigue diciendo dónde está.
+func _mind_screen(delta: float) -> void:
+	var here := get_global_transform_with_canvas()
+	var clear := not ScreenZones.covers(Rect2(here * _label_box.position, _label_box.size))
+	_plate.modulate.a = move_toward(_plate.modulate.a, 1.0 if clear and _pull <= 0.0 else 0.0, delta * 8.0)

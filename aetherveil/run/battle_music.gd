@@ -56,6 +56,9 @@ func track() -> StringName:
 	# También mientras cae: de su tema se pasa directo a la victoria.
 	if is_instance_valid(_run.boss):
 		_heat = 0.0
+		# Silencio mientras despierta: su tema entra con el rugido.
+		if not _run.boss.announced:
+			return &""
 		return StringName("boss_%s" % _run.biome_id)
 	if _fighting():
 		_heat = CALM

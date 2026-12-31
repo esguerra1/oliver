@@ -71,7 +71,7 @@ func _top() -> float:
 		return 20.0
 	if ui.relics.bottom() > 0.0:
 		return ui.relics.bottom() + 4.0
-	return 92.0 if TouchControls.active and ui.hud.boss_shown() else 54.0 if ui.arena.run.is_rift() else 38.0
+	return ui.hud.center_top()
 
 
 func _draw() -> void:

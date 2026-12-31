@@ -11,6 +11,8 @@ uniform vec4 skin_light : source_color = vec4(1.0);
 uniform bool dyed = false;
 uniform vec3 dye_from[10];
 uniform vec3 dye_to[10];
+// Contorno claro alrededor del dibujo: tu personaje se distingue sobre cualquier suelo.
+uniform vec4 rim : source_color = vec4(0.0);
 uniform float dither : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
@@ -30,6 +32,14 @@ void fragment() {
 		pixel.rgb = mix(pixel.rgb, ramp, skin);
 	}
 	pixel.rgb = mix(pixel.rgb, tint.rgb, amount);
+	if (rim.a > 0.0 && pixel.a < 0.1) {
+		vec2 px = TEXTURE_PIXEL_SIZE;
+		float near = max(max(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
+				max(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+		if (near > 0.5) {
+			pixel = rim;
+		}
+	}
 	ivec2 cell = ivec2(UV / TEXTURE_PIXEL_SIZE) % 4;
 	int index = cell.x + cell.y * 4;
 	int bayer[16] = {0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5};

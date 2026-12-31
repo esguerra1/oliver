@@ -178,7 +178,7 @@ func _doc() -> Dictionary:
 
 
 func sync() -> void:
-	if uid == "" or _busy:
+	if uid == "" or _busy or not SaveManager.enabled:
 		return
 	var doc := _doc()
 	var fresh := CloudDoc.mark(doc)

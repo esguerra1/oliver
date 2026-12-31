@@ -259,6 +259,7 @@ func _ready() -> void:
 	camera.enabled = is_local()
 	if is_local():
 		camera.make_current()
+		visual.stand_out()
 	_apply_loadout()
 	Fx.arrive.call_deferred(self, trail_color)
 

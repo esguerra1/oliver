@@ -30,8 +30,14 @@ lista de `maps` y `biomes` en `run.sh`.
 - En tres pasos, sin saltarse ninguno: **diseño** (enséñale dos o tres versiones junto al jugador, a tamaño real, y espera a que elija),
   **animación** (de uno en uno) y **pelea**. Animar un diseño que no gusta es trabajo perdido.
 - Todos los golpes se pueden esquivar.
-- Entrada cinemática corta, nombre y epíteto, y barra grande abajo.
-- Dos o tres fases que cambian lo que hay que hacer, no solo la velocidad. Cada fase enseña su ataque nuevo una vez con más aviso.
+- La presentación sigue el ritmo de Dark Souls, Elden Ring y Terraria: **presagio** al abrirse su puerta → **silencio** mientras despierta de algo que parecía
+  parte del suelo → **rugido** con la música de golpe, onda y partículas → **nombre** y epíteto → y solo entonces su **barra de vida**, que se llena.
+  Menos de 4 s, se salta con un toque y al repetir va más corta. Un jefe nuevo solo añade su `"intro"` en `Biomes`; lo demás es `BossCinema`, `BossIntroFx` y,
+  si quiere, su propio `_entrance()` (tiene `REVEAL_AT` segundos).
+- Dos fases: al 50% de vida cambia de color, va más rápido y sus ataques crecen. Que cambie lo que hay que hacer, no solo la velocidad.
+- Cinco ataques distintos (`_moveset()`, clips `a`–`e`): uno cuerpo a cuerpo, uno alrededor, uno a distancia, uno que se mueve y uno propio. Cada uno con
+  preparación, golpe y descanso. `Boss` no empieza otro hasta que el anterior ha caído entero: usa `_fire`, `_drift` y `_later` y no lo esquives.
+- Sus dibujos salen de `tools/characters/build_bosses.py`; pruébalo con `--jefe=<nombre>` (en la web, `?jefe=`), sin recorrer la mazmorra.
 - Que se pueda ganar a solas y siga siendo reto con cuatro.
 - Escribe también su `_charged_attack()` (empieza con `_charge()`, que lo hace brillar y abre su postura) y su `reach()`, lo que hace con quien se queda lejos.
   Los números comunes a todos están en `BossRules`; no los repitas en cada jefe.

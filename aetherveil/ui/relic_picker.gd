@@ -44,7 +44,7 @@ func _process(delta: float) -> void:
 
 ## Bajo la barra del jefe cuando en el celular está arriba.
 func _top() -> float:
-	return 100.0 if TouchControls.active and ui.hud.boss_shown() else TOP
+	return 104.0 if ui.hud.boss_shown() else TOP
 
 
 ## Hasta dónde llega por abajo, o 0 si no hay cartas a la vista.

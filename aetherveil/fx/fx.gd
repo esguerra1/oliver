@@ -300,6 +300,15 @@ static func impact(context: Node, style: StringName, at: Vector2, radius: float,
 				debris(context, at + Vector2.from_angle(TAU * i / 8.0 + 0.4) * radius * 0.8, &"dust", 3, Vector2.ZERO, 1.6, 2.0)
 			CameraShake.shake(context, 0.6, at, 520.0)
 			Sfx.play(&"fx_quake", 0.0, at)
+		&"dust_ring":
+			# Onda de un salto: polvo por todo el anillo.
+			for i in 14:
+				var way := Vector2.from_angle(TAU * i / 14.0)
+				debris(context, at + way * radius * 0.88, &"dust", 3, way, 1.6, 2.0)
+				debris(context, at + way * radius * 0.88, &"stone", 1, way, 0.9, 2.0)
+			pulse(context, PulseFx.Kind.RING, at, radius, Color("#ffe0b0"), 0.3, null, true)
+			CameraShake.shake(context, 0.32, at, 320.0)
+			Sfx.play(&"fx_slam", -7.0, at, 1.3)
 		&"magma":
 			impact(context, &"slam", at, radius)
 			sheet(context, &"fire", at - Vector2(0, 14), radius / 34.0, Color.WHITE, 80.0)

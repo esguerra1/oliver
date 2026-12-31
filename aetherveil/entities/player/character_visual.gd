@@ -170,6 +170,12 @@ func set_race(race_id: StringName, appearance: Dictionary = {}) -> void:
 			shader.set_shader_parameter(&"dye_to", dye.to)
 
 
+## Tu personaje: contorno claro en el cuerpo y aro bajo los pies.
+func stand_out() -> void:
+	(body.material as ShaderMaterial).set_shader_parameter(&"rim", Color(0.72, 0.97, 1.0, 0.62))
+	FootRing.wear(self)
+
+
 func set_weapon_sheet(sheet: Texture2D) -> void:
 	weapon.texture = sheet
 

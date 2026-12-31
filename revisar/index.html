@@ -129,7 +129,7 @@ function pump() {
 	}
 }
 
-const clipsOf = (item) => item.kind === 'foe' ? data.foe : item.kind === 'body' ? data.body : item.kind === 'fx' ? [['Efecto', 0, item.grid[2], item.grid[3], true]] : [['', 0, 1, 1, true]];
+const clipsOf = (item) => item.clips ? item.clips : item.kind === 'foe' ? data.foe : item.kind === 'body' ? data.body : item.kind === 'fx' ? [['Efecto', 0, item.grid[2], item.grid[3], true]] : [['', 0, 1, 1, true]];
 
 // Hojas de un dibujo, de abajo arriba. Las armas se enseñan en la mano de alguien.
 async function sheets(item) {
@@ -142,8 +142,9 @@ async function sheets(item) {
 // Recorta una animación a una tira pequeña, sin los márgenes vacíos: es lo único que se queda en memoria.
 function cut(item, art, clip, row) {
 	const [, first, count] = clip, sheet = art[0];
-	const w = item.kind === 'foe' ? sheet.width / 28 : item.kind === 'body' ? 80 : item.kind === 'fx' ? sheet.width / item.grid[0] : sheet.width;
-	const h = item.kind === 'foe' ? sheet.height / 5 : item.kind === 'body' ? 80 : item.kind === 'fx' ? sheet.height / item.grid[1] : sheet.height;
+	const boss = item.kind === 'boss' ? data.cells.at[item.id.split('/')[1]] : null;
+	const w = boss ? data.cells.cell : item.kind === 'foe' ? sheet.width / 28 : item.kind === 'body' ? 80 : item.kind === 'fx' ? sheet.width / item.grid[0] : sheet.width;
+	const h = boss ? data.cells.cell : item.kind === 'foe' ? sheet.height / 5 : item.kind === 'body' ? 80 : item.kind === 'fx' ? sheet.height / item.grid[1] : sheet.height;
 	const wrap = Math.min(count, Math.max(1, Math.floor(4000 / w)));
 	const strip = document.createElement('canvas');
 	strip.width = w * wrap; strip.height = h * Math.ceil(count / wrap);
@@ -151,6 +152,11 @@ function cut(item, art, clip, row) {
 	for (let i = 0; i < count; i++) {
 		const x = (i % wrap) * w, y = Math.floor(i / wrap) * h;
 		if (item.kind === 'fx') { pen.drawImage(sheet, (i % item.grid[0]) * w, Math.floor(i / item.grid[0]) * h, w, h, x, y, w, h); continue; }
+		if (boss) {
+			const at = (row * data.cells.count + first + i) * 6;
+			pen.drawImage(sheet, boss[at], boss[at + 1], boss[at + 2], boss[at + 3], x + w / 2 + boss[at + 4], y + data.cells.foot + boss[at + 5], boss[at + 2], boss[at + 3]);
+			continue;
+		}
 		pen.drawImage(sheet, (first + i) * w, row * h, w, h, x, y, w, h);
 		if (item.kind === 'body') {
 			const at = row * 72 + first + i;
@@ -269,7 +275,7 @@ async function open(item) {
 	$('nota').value = noteOf(item).n;
 	const at = shown.indexOf(item);
 	$('antes').disabled = at <= 0; $('luego').disabled = at < 0 || at >= shown.length - 1;
-	const moves = clipsOf(item), turns = item.kind === 'foe' || item.kind === 'body';
+	const moves = clipsOf(item), turns = ['foe', 'boss', 'body'].includes(item.kind);
 	chips($('clips'), moves.map((clip) => clip[0]), () => big.clip, (i) => { big.clip = i; recut(); });
 	chips($('lados'), SIDES, () => big.row, (i) => { big.row = i; recut(); });
 	$('clips').hidden = moves.length < 2; $('lados').hidden = !turns;

@@ -19,6 +19,7 @@ signal cancelled
 const FX_LAYER_GROUP: StringName = &"fx_layer"
 const MAX_TARGETS: int = 64
 const FLASH_TIME: float = 0.18
+const WARN_FLASH: float = 0.09
 const ARC_POINTS: int = 40
 
 var params: TelegraphParams
@@ -157,6 +158,9 @@ func _draw() -> void:
 	_draw_shape(1.0, Color(params.color, 0.16))
 	_draw_shape(fill, Color(params.color, 0.26 + 0.24 * fill))
 	var urgent := fill > 0.75 and fmod(_elapsed, 0.12) < 0.06
+	# Justo antes de caer, un fogonazo blanco: ahora.
+	if params.source_peer == 0 and params.windup - _elapsed < WARN_FLASH and CharacterVisual.flashes:
+		_draw_shape(1.0, Color(1, 1, 1, 0.62))
 	_draw_outline(Color.WHITE if urgent else Color(params.color, 0.95))
 
 

@@ -242,7 +242,7 @@ func _boss() -> void:
 	check(_hit(boss, Vector2.DOWN) == 0.0, "el jefe tampoco recibe golpes")
 	await until(func() -> bool: return not main.ui.cinema.playing, "termina sola", 6.0)
 	await wait(1.0)
-	check(not me.camera.held and me.camera.global_position.distance_to(me.global_position) < 60.0 and me.input_enabled, "la cámara y el control vuelven")
+	check(not me.camera.held and me.camera.global_position.distance_to(me.global_position) < 60.0 + Boss.LOOK_MOST.length() and me.input_enabled, "la cámara y el control vuelven")
 	check(main.ui.hud._boss_shown > 0.9, "la barra del jefe se llena")
 	var kinds := {}
 	main.arena.get_node(^"FxLayer").child_entered_tree.connect(func(node: Node) -> void:
@@ -252,19 +252,41 @@ func _boss() -> void:
 				kinds["anillo"] = true
 		elif node is SandWhirl:
 			kinds["remolino"] = true)
-	for step: Array in [[0.9, 1], [0.6, 2], [0.3, 3]]:
-		boss.health = boss.max_health * step[0]
-		for i in 90:
+	# Cada movimiento de su repertorio, en las dos fases: actúa, avisa y acaba.
+	var moves := boss._moveset()
+	check(moves.size() >= 5, "%d movimientos" % moves.size())
+	var acts := {}
+	boss._body.acted.connect(func(clip: StringName) -> void: acts[clip] = true)
+	for stage in 2:
+		if stage == 1:
+			boss.health = boss.max_health * 0.45
+			boss._pause = 99.0
+			await until(func() -> bool: return boss.phase == 2, "al 45% cambia de fase", 6.0)
+			await until(func() -> bool: return boss.state == Enemy.State.CHASE, "y se recupera", 6.0)
+			check(boss._body.burning, "con los ojos encendidos")
+		for move in moves:
+			if move.phase > boss.phase:
+				continue
+			boss._pause = 99.0
 			me.health = me.max_health()
-			if boss.state == Enemy.State.BURROW:
-				kinds["zambullida"] = true
-			if main.arena.map.is_live():
-				kinds["agua"] = true
-			await wait(0.12)
-			if me.global_position.distance_to(RunDirector.BOSS_AT) > 150.0 or (biome == &"quartz" and i % 45 == 20):
-				me.server_teleport(Vector2(0, -620))
-		check(boss.phase == step[1], "fase %d al %d%%" % [step[1], step[0] * 100])
-	var wanted: Array = ["anillo", "magma", "lava_wave", "geyser"] if biome == &"cinder" else ["anillo", "water_line", "column", "agua"] if biome == &"sunken" else ["anillo", "prism_line", "shard", "magma", "zenith"] if biome == &"quartz" else ["sand_burst", "sand", "remolino", "zambullida"]
+			me.server_teleport(Vector2(0, -620))
+			boss.target = me
+			move.action.call()
+			check(boss.state in [Enemy.State.WINDUP, Enemy.State.BURROW], "el movimiento empieza")
+			var spent := 0.0
+			while spent < 9.0 and (boss.state != Enemy.State.CHASE or not boss._queue.is_empty()):
+				me.health = me.max_health()
+				if boss.state == Enemy.State.BURROW:
+					kinds["zambullida"] = true
+				if main.arena.map.is_live():
+					kinds["agua"] = true
+				if not get_tree().get_nodes_in_group(DriftOrb.GROUP).is_empty():
+					kinds["orbes"] = true
+				await wait(0.1)
+				spent += 0.1
+			check(spent < 9.0, "y termina (%.1f s)" % spent)
+	check(acts.size() == 5, "usa sus cinco animaciones de ataque %s" % [acts.keys()])
+	var wanted: Array = ["anillo", "magma", "lava_wave", "orbes"] if biome == &"cinder" else ["water_line", "column", "agua", "orbes"] if biome == &"sunken" else ["anillo", "prism_line", "shard", "zenith", "orbes"] if biome == &"quartz" else ["sand_burst", "sand", "orbes", "zambullida"]
 	check(wanted.all(func(kind: String) -> bool: return kinds.has(kind)), "usa todos sus ataques %s" % [kinds.keys()])
 	check(boss.global_position.distance_to(RunDirector.BOSS_AT) < 190.0, "no sale de su arena")
 	# Un anillo no hiere en el hueco.

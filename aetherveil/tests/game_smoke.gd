@@ -222,18 +222,20 @@ func _run() -> void:
 	me.server_teleport(Vector2(0, -600))
 	await until(func() -> bool: return run.boss != null, "aparece el Coloso")
 	await until(func() -> bool: return run.boss.state != Enemy.State.APPEAR, "acaba su presentación", 9.0)
-	for step: Array in [[0.9, 1], [0.6, 2], [0.3, 3]]:
+	for step: Array in [[0.9, 1], [0.6, 1], [0.45, 2]]:
 		run.boss.health = run.boss.max_health * step[0]
 		for i in 25:
 			me.health = me.max_health()
 			await wait(0.2)
 		check(run.boss.phase == step[1], "fase %d al %d%%" % [step[1], step[0] * 100])
 	check(WeatherManager.current == WeatherManager.WeatherType.SPORE_FOG, "la furia trae la Tormenta de Esporas")
+	var fallen: Boss = run.boss
 	run.boss._die(Vector2.ZERO)
 	await wait(1.0)
 	check(run.won and SaveManager.profile.runs_won == 1, "victoria registrada")
 	me.server_teleport(run.boss.global_position if is_instance_valid(run.boss) else Vector2(0, -690))
-	await wait(3.0)
+	await wait(4.0)
+	check(not is_instance_valid(fallen), "el cuerpo se deshace")
 	check(EconomyManager.amount(EconomyManager.TEARS) > tears, "las lágrimas se recogen (%d)" % EconomyManager.amount(EconomyManager.TEARS))
 	main.arena.travel(&"hub")
 	await until(func() -> bool: return main.arena.in_hub(), "vuelta al hub")

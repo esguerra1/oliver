@@ -13,6 +13,10 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"account": [AccountWindow, "Tu cuenta"], &"creator": [CreatorWindow, "Tu personaje"],
 }
 
+## Títulos que cruzan la pantalla: margen a cada lado y lo más arriba que salen.
+const BANNER_SIDE: float = 104.0
+const BANNER_TOP: float = 84.0
+
 var arena: Arena
 var player: PlayerController
 var hud: Hud
@@ -37,6 +41,7 @@ var _toasts: ToastStack
 var _ripe: int = 0
 var _farm_check: float = 0.0
 var _banner: Label
+var _zones_left: float = 0.0
 var _banner_tween: Tween
 var _curtain: ColorRect
 var _sparks: Array[Dictionary] = []
@@ -85,6 +90,9 @@ func _ready() -> void:
 	_toasts.ui = self
 	add_child(_toasts)
 	_banner = UiKit.label("", UiKit.GOLD, true)
+	# La letra del cuerpo al doble: más estrecha que la de los títulos.
+	_banner.add_theme_font_override(&"font", UiKit.FONT)
+	_banner.add_theme_font_size_override(&"font_size", CrispText.BODY_SIZE * 2)
 	_banner.add_theme_color_override(&"font_outline_color", UiKit.INK)
 	_banner.add_theme_constant_override(&"outline_size", 6)
 	_banner.set_anchors_and_offsets_preset(PRESET_TOP_WIDE)
@@ -372,6 +380,15 @@ func inspect_at(at: Vector2) -> bool:
 
 func _process(delta: float) -> void:
 	_tick_sparks(delta)
+	SafeArea.update(size, delta)
+	SafeArea.fit(hud)
+	SafeArea.fit(top)
+	minimap.place()
+	_place_banner()
+	_zones_left -= delta
+	if _zones_left <= 0.0:
+		_zones_left = 0.2
+		ScreenZones.taken = hud.zones() + touch.zones() + top.zones()
 	if not is_instance_valid(player):
 		return
 	_watch_farm(delta)
@@ -390,6 +407,11 @@ func _process(delta: float) -> void:
 
 
 # --- Avisos -----------------------------------------------------------------------------------------
+
+## Aviso discreto en la esquina, junto a la mochila.
+func corner(text: String) -> void:
+	top.hint(text)
+
 
 func notice(text: String, color: Color = UiKit.TEXT, icon: StringName = &"") -> void:
 	_toasts.push(text, color, icon)
@@ -411,20 +433,32 @@ func _watch_farm(delta: float) -> void:
 
 
 ## Aviso de peligro (fenómenos del mapa, agua electrificada): letra grande del color del peligro.
+## Nada escrito encima de la presentación de un jefe.
+func hush() -> void:
+	if _banner_tween != null:
+		_banner_tween.kill()
+	_banner.modulate.a = 0.0
+	_toasts.wipe()
+
+
 func warn(text: String, color: Color) -> void:
 	_banner.add_theme_color_override(&"font_color", color)
 	banner(text, false)
+
+
+## Entre las dos columnas de la pantalla y siempre por debajo de los iconos, del objetivo y de la barra del jefe. Si no cabe
+## en una línea, usa dos.
+func _place_banner() -> void:
+	_banner.offset_left = BANNER_SIDE + SafeArea.left
+	_banner.offset_right = -BANNER_SIDE - SafeArea.right
+	_banner.offset_top = SafeArea.top + maxf(BANNER_TOP, maxf(hud.icons_end(), hud.center_top()) + 2.0)
 
 
 func banner(text: String, plain: bool = true) -> void:
 	if plain:
 		_banner.add_theme_color_override(&"font_color", UiKit.GOLD)
 	_banner.text = text
-	# Una frase larga no cabe con la letra de los títulos: pasa a la del cuerpo, al doble.
-	var long := CrispText.width(text, true) > size.x - 24.0
-	_banner.add_theme_font_override(&"font", UiKit.FONT if long else UiKit.TITLE_FONT)
-	_banner.add_theme_font_size_override(&"font_size", CrispText.BODY_SIZE * 2 if long else CrispText.TITLE_SIZE)
-	_banner.pivot_offset = Vector2(size.x * 0.5, 12)
+	_banner.pivot_offset = Vector2(_banner.size.x * 0.5, 12)
 	_banner.scale = Vector2(1.6, 0.3)
 	if _banner_tween != null:
 		_banner_tween.kill()

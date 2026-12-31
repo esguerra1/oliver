@@ -4,6 +4,7 @@ extends Control
 ## flechas de «Guiar objetivo». Sale de la misma rejilla que usan los caminos (NavGrid): no hay que dibujar nada por mapa.
 
 const EXTENT := Vector2(66, 46)
+const TOP: float = 34.0
 ## Se repinta unas pocas veces por segundo: nada en él se mueve deprisa.
 const EVERY: float = 0.12
 const LAND := Color("#4a6478")
@@ -27,7 +28,15 @@ func _ready() -> void:
 	custom_minimum_size = EXTENT
 	size = EXTENT
 	set_anchors_and_offsets_preset(PRESET_TOP_RIGHT, PRESET_MODE_KEEP_SIZE)
-	position += Vector2(-6, 30)
+	place()
+
+
+## Bajo los botones, dentro de la zona segura.
+func place() -> void:
+	offset_right = -6.0 - SafeArea.right
+	offset_left = offset_right - EXTENT.x
+	offset_top = TOP + SafeArea.top
+	offset_bottom = offset_top + EXTENT.y
 
 
 ## El mapa cambió: se vuelve a sacar el dibujo cuando la rejilla esté lista.

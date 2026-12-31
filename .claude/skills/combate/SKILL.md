@@ -21,6 +21,7 @@ Parte de cómo lo hacen los RPG de acción, los juegos tipo Souls y los de horda
 - Una pelea es una conversación: ataca, **descansa**, y ahí se le castiga. Sin hueco después del ataque no hay pelea.
 - Cada enemigo se distingue por algo que se ve: rápido, duro o que dispara. No basta con cambiarle el color.
 - Un jefe puede aguantar un golpe cargado para pillar a quien esquiva por nervios, pero solo tras haber enseñado ese ataque.
+- Todo aviso enemigo se rellena y da un fogonazo blanco justo antes de caer: ese es el momento de esquivar.
 - El último de un grupo cae con más fuerza, hay un respiro, suena la salida y aparece el premio.
 - Que sea divertido, no perfecto: los enemigos no atacan todos a la vez y no acorralan fuera de la vista.
 

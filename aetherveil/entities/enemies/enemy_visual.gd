@@ -118,27 +118,13 @@ func _process(delta: float) -> void:
 	else:
 		_time += delta * (walk_speed if _clip == &"walk" else 1.0)
 		_fall(delta)
-	var info: Array = CLIPS[_clip]
-	var step := int(_time * float(info[2]) * _speed)
-	if not info[3] and step >= int(info[1]):
-		if _clip in [&"windup", &"death"]:
-			step = int(info[1]) - 1
-		else:
-			_clip = _base
-			_time = 0.0
-			_speed = 1.0
-			info = CLIPS[_clip]
-			step = 0
-	step = step % int(info[1]) if info[3] else step
-	var sector := facing.angle() / (PI / 4.0)
-	if absf(wrapf(sector - _octant, -4.0, 4.0)) > 0.59:
-		_octant = posmod(roundi(sector), 8)
-	sprite.frame_coords = Vector2i(int(info[0]) + step, CharacterVisual.OCTANT_ROW[_octant])
-	sprite.flip_h = _octant in [3, 4, 5]
+	var step := _advance()
+	_turn()
+	_show(step)
 	var hover := sin(_age * 3.4) * 3.0 if flies and _clip != &"death" else 0.0
 	var jitter := Vector2(randf_range(-2.5, 2.5), randf_range(-1.0, 1.0)) if _shake > 0.0 else Vector2.ZERO
 	# En pleno aviso tiembla de tensión.
-	if _clip == &"windup" and step == 2:
+	if _tense(step):
 		jitter.x += sin(_age * 70.0)
 	sprite.position = (jitter - Vector2(0.0, z + hover)).round()
 	sprite.scale = _squash
@@ -146,6 +132,48 @@ func _process(delta: float) -> void:
 	shader.set_shader_parameter(&"amount", 1.0 if _flash > 0.0 else 0.0)
 	shader.set_shader_parameter(&"dither", 1.0 - _appear)
 	queue_redraw()
+
+
+## Dibujo que toca dentro del clip; al acabar uno de una pasada, vuelve al de fondo.
+func _advance() -> int:
+	var info: Array = CLIPS[_clip]
+	var step := int(_time * float(info[2]) * _speed)
+	if info[3]:
+		return step % int(info[1])
+	if step < int(info[1]):
+		return step
+	if _clip in [&"windup", &"death"]:
+		return int(info[1]) - 1
+	_clip = _base
+	_time = 0.0
+	_speed = 1.0
+	return 0
+
+
+func _turn() -> void:
+	var sector := facing.angle() / (PI / 4.0)
+	if absf(wrapf(sector - _octant, -4.0, 4.0)) > 0.59:
+		_octant = posmod(roundi(sector), 8)
+
+
+func _show(step: int) -> void:
+	sprite.frame_coords = Vector2i(int(CLIPS[_clip][0]) + step, CharacterVisual.OCTANT_ROW[_octant])
+	sprite.flip_h = mirrored()
+
+
+func mirrored() -> bool:
+	return _octant in [3, 4, 5]
+
+
+func _tense(step: int) -> bool:
+	return _clip == &"windup" and step == 2
+
+
+## Se rompe en sus propios píxeles: la muerte.
+func shatter(field: DebrisField, direction: Vector2, force: float, step: int) -> void:
+	var cell := Vector2i(sprite.texture.get_width() / COLUMNS, sprite.texture.get_height() / 5)
+	var corner := sprite.frame_coords * Vector2i((Vector2(cell) / DebrisField.SHATTER_STEP).ceil())
+	field.shatter(global_position + sprite.position, small, Rect2i(corner, cell), sprite.offset - Vector2(cell) * 0.5, mirrored(), direction, force, step)
 
 
 func _fall(delta: float) -> void:

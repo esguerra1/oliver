@@ -11,8 +11,17 @@ static var _dry: int = 0
 
 
 static func enemy_defeated(enemy: Enemy) -> void:
-	var player := PlayerController.local(enemy)
-	if player == null:
+	tally(enemy)
+	spoils(enemy)
+
+
+static func _worth(enemy: Enemy) -> float:
+	return WORTH if enemy.data.tier < 3 else 1.0
+
+
+## Experiencia y contratos: en el acto.
+static func tally(enemy: Enemy) -> void:
+	if PlayerController.local(enemy) == null:
 		return
 	var profile := SaveManager.profile
 	var data := enemy.data
@@ -21,9 +30,17 @@ static func enemy_defeated(enemy: Enemy) -> void:
 		profile.track(&"elite")
 	profile.track(StringName("kill_" + data.id))
 	RunTally.kills += 1
-	var worth := WORTH if data.tier < 3 else 1.0
-	var xp := int(data.xp * worth * (2.2 if enemy.elite else 1.0) * (1.0 + 0.05 * (enemy.enemy_level - 1)))
+	var xp := int(data.xp * _worth(enemy) * (2.2 if enemy.elite else 1.0) * (1.0 + 0.05 * (enemy.enemy_level - 1)))
 	profile.add_run_xp(xp)
+
+
+## Lo que cae al suelo.
+static func spoils(enemy: Enemy) -> void:
+	var player := PlayerController.local(enemy)
+	if player == null:
+		return
+	var data := enemy.data
+	var worth := _worth(enemy)
 	var field := DebrisField.of(enemy)
 	if field != null:
 		field.gather(player, enemy.global_position, &"ether", 6, 14.0)
