@@ -19,11 +19,12 @@ p.tap=async(x,y,menu)=>{const q={x:(menu?x+ox:x)*k,y:y*k,id:0};await cdp.send('I
 const [a,b]=await Promise.all([open('Ana#0001','Beto#0002','cinderforged'),open('Beto#0002','Ana#0001','galid')]);
 const st=p=>p.evaluate(()=>Velo.playing+' '+Velo.room());
 await a.tap(354,209,true);await a.waitForTimeout(5000);say('ana',await st(a));
-// el primer toque cierra el regalo diario, que se abre solo
+// «Saltar» la conversación de Lyra; después, el primer toque cierra el regalo diario, que se abre solo
+await a.tap(a.W/2+197,174);await a.waitForTimeout(2500);
 await a.tap(8,200);await a.waitForTimeout(700);await a.tap(a.W-17,15);await a.waitForTimeout(900);await a.screenshot({path:S+'w_menu.png'});await a.tap(a.W/2+31,92);await a.waitForTimeout(3000);await a.screenshot({path:S+'w_lista.png'});
 // el botón «Invitar» de la primera fila
 const cx=a.W/2;await a.tap(cx+133,94);await a.waitForTimeout(1800);await b.screenshot({path:S+'w_invita.png'});await a.screenshot({path:S+'w_lista2.png'});
-const bx=b.W/2;await b.tap(bx+63,14);await b.waitForTimeout(8000);say('beto',await st(b));await b.screenshot({path:S+'w_dentro.png'});
+const bx=b.W/2;await b.tap(bx+63,14);await b.waitForTimeout(8000);say('beto',await st(b));await b.screenshot({path:S+'w_dentro.png'});await b.tap(bx+197,174);await b.waitForTimeout(2500);
 // chat: abrir y escribir con el campo de la página
 await a.tap(cx+187,40);await a.waitForTimeout(500);
 await b.tap(8,200);await b.waitForTimeout(700);await b.tap(b.W-43,15);await b.waitForTimeout(900);await b.screenshot({path:S+'w_chat0.png'});await b.tap(bx-60,223);await b.waitForTimeout(600);
