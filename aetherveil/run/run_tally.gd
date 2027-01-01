@@ -9,12 +9,16 @@ static var hurt: float = 0.0
 static var falls: int = 0
 static var dodges: int = 0
 static var amber: int = 0
+## El último enemigo que le pegó: al perder se cuenta cómo ganarle.
+static var foe: StringName = &""
 static var seconds: float = 0.0
 ## "" en curso, "win" o "lose" al terminar y hasta que se enseña.
 static var result: String = ""
 ## Era una Grieta Fracturada, y si se batió la marca.
 static var rift: bool = false
 static var record: bool = false
+## Era el jefe de la semana y aún tenía premio.
+static var weekly: bool = false
 
 
 static func reset() -> void:
@@ -25,9 +29,11 @@ static func reset() -> void:
 	falls = 0
 	dodges = 0
 	amber = 0
+	foe = &""
 	result = ""
 	rift = false
 	record = false
+	weekly = false
 
 
 static func finish(victory: bool) -> void:

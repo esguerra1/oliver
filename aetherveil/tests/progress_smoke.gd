@@ -29,6 +29,7 @@ func _ready() -> void:
 	await _pets()
 	await _island()
 	await _story()
+	await _return()
 	await _save()
 	get_tree().quit(1 if fails > 0 else 0)
 
@@ -367,6 +368,37 @@ func _story() -> void:
 	check(profile.chapter == 1 and profile.currencies[EconomyManager.AMBER] == amber + 80, "cobrar da el premio y pasa de capítulo")
 	profile.rift_best.clear()
 	check(profile.record_rift(1, 300.0) and not profile.record_rift(1, 320.0) and profile.record_rift(1, 280.0) and profile.rift_best[1] == 280.0, "solo cuenta la mejor marca de Grieta")
+
+
+## Razones para volver: álbum, jefe de la semana y carta.
+func _return() -> void:
+	profile.defeated.clear()
+	var steps: Array = []
+	profile.album_step.connect(func(enemy: StringName, _prize: Dictionary) -> void: steps.append(enemy))
+	for i in 12:
+		Album.note(profile, &"sporeling")
+	Album.note(profile, &"vulcanor")
+	check(steps == [&"sporeling", &"vulcanor"] and Album.stars(profile, &"sporeling") == 1, "el álbum paga cada paso una sola vez")
+	check(EnemyData.DB.keys().all(func(id: StringName) -> bool: return Album.NOTES.has(id) and Album.portrait(id).get_image().get_used_rect().has_area()), "todos los enemigos tienen consejo y retrato")
+	profile.cleared = { &"grove": 1 }
+	profile.defeated[&"moss_colossus"] = 1
+	profile.weekly = WeeklyBoss.blank()
+	var place := WeeklyBoss.biome(profile)
+	var tears: int = profile.currencies[EconomyManager.TEARS]
+	check(Biomes.unlocked(place, profile) and not WeeklyBoss.win(profile, &"sunken") and WeeklyBoss.win(profile, place) and not WeeklyBoss.win(profile, place), "el jefe de la semana paga una vez, y solo el que toca")
+	check(profile.currencies[EconomyManager.TEARS] == tears + WeeklyBoss.PRIZE[EconomyManager.TEARS], "y paga lo que dice")
+	var again := PlayerProfile.new()
+	again.load_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
+	check(again.defeated == profile.defeated and again.found == profile.found and not again.found.is_empty() and not WeeklyBoss.waiting(again), "álbum y semana se guardan")
+	again.load_dict({ "cleared": { "cinder": 1 }, "weekly": { "week": "x", "biome": "nada" }, "defeated": { "nadie": 9, "sporeling": -4 } })
+	check(again.defeated.get(&"vulcanor", 0) == 1 and not again.defeated.has(&"nadie") and again.defeated.get(&"sporeling", 0) >= 0, "una partida antigua llega con sus jefes apuntados, y una rota se corrige")
+	profile.daily = { "day": 0, "last": Contracts.today() - 1 }
+	var usual := DailyRewards.letter(profile)
+	profile.daily.last = Contracts.today() - 6
+	var potions: int = profile.consumables[&"potion"]
+	check(usual == "" and DailyRewards.letter(profile) != "" and DailyRewards.claim(profile).has(&"potion") and profile.consumables[&"potion"] > potions and DailyRewards.letter(profile) == "", "quien vuelve tras unos días encuentra carta y un detalle")
+	await open(&"album")
+	check(await press("Piezas"), "el álbum se abre y cambia de página")
 
 
 func _save() -> void:

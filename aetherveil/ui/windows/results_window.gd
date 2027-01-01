@@ -26,6 +26,8 @@ func build() -> void:
 	if win:
 		if RunTally.rift:
 			_rift_reward()
+		if RunTally.weekly:
+			content.add_child(UiKit.row([UiKit.label("¡Jefe de la semana!", UiKit.GOLD), UiKit.space(), UiKit.price(WeeklyBoss.PRIZE, false)]))
 		var record := profile.best_time <= 0.0 or RunTally.seconds < profile.best_time
 		if record:
 			profile.best_time = RunTally.seconds
@@ -33,11 +35,22 @@ func build() -> void:
 		EconomyManager.add(EconomyManager.TEARS, RANKS[rank][1])
 		content.add_child(UiKit.label("Premio por rango: %d lágrimas de éter" % RANKS[rank][1], Color("#7fb4ff")))
 	else:
-		content.add_child(UiKit.paragraph("No pierdes nada: nivel, ámbar y objetos siguen contigo. Ponte lo nuevo en la mochila y lleva pociones.", WIDE, UiKit.DIM))
+		if EnemyData.DB.has(RunTally.foe):
+			content.add_child(UiKit.row([UiKit.picture(Album.portrait(RunTally.foe)), UiKit.paragraph("%s: %s" % [EnemyData.DB[RunTally.foe].title, Album.NOTES[RunTally.foe]], WIDE - 56.0, UiKit.TEXT)]))
+		content.add_child(UiKit.paragraph("Conservas todo lo que ganaste.", WIDE, UiKit.DIM))
+	_ahead(1)
 	RunTally.result = ""
 	RunTally.rift = false
-	_ahead(1 if win else 2)
-	content.add_child(UiKit.primary_button("Seguir", func() -> void: close_requested.emit()))
+	RunTally.weekly = false
+	if win or not multiplayer.is_server():
+		content.add_child(UiKit.primary_button("Seguir", func() -> void: close_requested.emit()))
+		return
+	var choice := ui.arena.choice
+	var again := UiKit.primary_button("Intentarlo otra vez", func() -> void:
+		ui.arena.request_travel.rpc_id(1, choice.map, choice.difficulty, choice.mods)
+		close_requested.emit())
+	again.size_flags_horizontal = SIZE_EXPAND_FILL
+	content.add_child(UiKit.row([UiKit.big_button("Ahora no", func() -> void: close_requested.emit()), again]))
 
 
 ## Con qué seguir, ahora o mañana.
@@ -45,7 +58,8 @@ func _ahead(most: int) -> void:
 	var lines := Ahead.list(profile, most)
 	if lines.is_empty():
 		return
-	content.add_child(UiKit.label("Te espera", UiKit.GOLD))
+	if RunTally.result != "lose":
+		content.add_child(UiKit.label("Te espera", UiKit.GOLD))
 	for line in lines:
 		content.add_child(UiKit.row([UiKit.icon(line.icon), UiKit.paragraph(line.text, WIDE - 30.0, UiKit.TEXT)]))
 
@@ -56,4 +70,4 @@ func _rift_reward() -> void:
 	var prize := Rifts.REWARD[level]
 	for id: StringName in prize:
 		EconomyManager.add(id, prize[id])
-	content.add_child(UiKit.row([UiKit.icon(&"rift"), UiKit.label("Grieta cerrada" + (": ¡nueva marca!" if RunTally.record else ". Marca: %s" % RunTally.clock(profile.rift_best.get(level, 0.0))), Color("#ff9ad0")), UiKit.space(), UiKit.price(prize)]))
+	content.add_child(UiKit.row([UiKit.icon(&"rift"), UiKit.label("Grieta cerrada" + (": ¡nueva marca!" if RunTally.record else ". Marca: %s" % RunTally.clock(profile.rift_best.get(level, 0.0))), Color("#ff9ad0")), UiKit.space(), UiKit.price(prize, false)]))

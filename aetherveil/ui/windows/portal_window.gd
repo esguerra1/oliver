@@ -51,11 +51,18 @@ func refresh() -> void:
 		_cards.add_child(_card(id, id == choice.map, leader))
 	var info: Dictionary = Biomes.ALL[choice.map]
 	UiKit.clear(_info)
-	_info.add_child(UiKit.row([UiKit.label(info.name, info.color), UiKit.label("· " + info.kind, UiKit.DIM), UiKit.space(), UiKit.label("Jefe: " + info.boss_name, UiKit.GOLD)]))
+	var head := UiKit.row([UiKit.label(info.name, info.color), UiKit.space()])
+	if WeeklyBoss.biome(profile) == choice.map and WeeklyBoss.waiting(profile):
+		head.add_child(UiKit.label("¡Jefe de la semana! Premio extra:", UiKit.GOLD))
+		head.add_child(UiKit.price(WeeklyBoss.PRIZE, false))
+	else:
+		head.add_child(UiKit.label("Jefe: " + info.boss_name, UiKit.GOLD))
+	_info.add_child(head)
 	_info.add_child(UiKit.paragraph(info.text, 410))
 	var best: int = profile.cleared.get(choice.map, 0)
+	var hard := Biomes.DIFFICULTIES[choice.difficulty]
 	_info.add_child(UiKit.row([UiKit.label("Conjunto: " + ItemDB.SETS[info.set].name, Color("#8ff5e4")), UiKit.space(),
-			UiKit.label("Mejor victoria: " + Biomes.DIFFICULTIES[best - 1].name if best > 0 else "Sin vencer", UiKit.DIM)]))
+			UiKit.label("Muy duro para ti: mejor con nivel %d" % hard.level, UiKit.WORSE) if profile.level < int(hard.level) else UiKit.label("Mejor victoria: " + Biomes.DIFFICULTIES[best - 1].name if best > 0 else "Sin vencer", UiKit.DIM)]))
 	_show_bottom(choice, leader, "Cruzar todos" if get_tree().get_nodes_in_group(&"players").size() > 1 else "¡Cruzar!")
 
 
@@ -101,7 +108,7 @@ func _show_rift(choice: Dictionary, leader: bool) -> void:
 	UiKit.clear(_info)
 	var best: float = profile.rift_best.get(choice.difficulty, 0.0)
 	_info.add_child(UiKit.row([UiKit.label("Contra el reloj, con dos reglas rotas", Color("#ff9ad0")), UiKit.space(), UiKit.label("Tu marca: %s" % (RunTally.clock(best) if best > 0.0 else "ninguna"), UiKit.GOLD)]))
-	var line := UiKit.row([UiKit.label("Premio extra al cerrarla:", UiKit.DIM), UiKit.price(Rifts.REWARD[choice.difficulty]), UiKit.space()])
+	var line := UiKit.row([UiKit.label("Premio extra al cerrarla:", UiKit.DIM), UiKit.price(Rifts.REWARD[choice.difficulty], false), UiKit.space()])
 	if leader:
 		line.add_child(UiKit.button("Buscar otra", _roll))
 	_info.add_child(line)
@@ -126,7 +133,7 @@ func _card(id: StringName, chosen: bool, leader: bool) -> Button:
 	picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	card.add_child(picture)
 	var needs: StringName = info.get("needs", &"")
-	var state := "Próximamente" if info.get("soon", false) else "Elegida" if chosen else "Disponible" if open else "Vence en %s" % String(Biomes.ALL[needs].name).get_slice(" ", 0)
+	var state := "Próximamente" if info.get("soon", false) else "¡Jefe semanal!" if WeeklyBoss.biome(profile) == id and WeeklyBoss.waiting(profile) else "Elegida" if chosen else "Disponible" if open else "Vence en %s" % String(Biomes.ALL[needs].name).get_slice(" ", 0)
 	for line: Array in [[String(info.name).get_slice(" ", 0), 65.0, info.color if open or chosen else UiKit.DIM], [state, 77.0, UiKit.GOLD if chosen else UiKit.DIM]]:
 		var label := UiKit.label(line[0], line[2])
 		label.clip_text = true

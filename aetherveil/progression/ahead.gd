@@ -12,6 +12,7 @@ static func list(profile: PlayerProfile, limit: int = 3) -> Array[Dictionary]:
 	_gift(profile, now, later)
 	_farm(profile, now, later)
 	_helper(profile, now, later)
+	_weekly(profile, later)
 	_gate(profile, later)
 	now.append_array(later)
 	return now.slice(0, limit)
@@ -71,6 +72,11 @@ static func _helper(profile: PlayerProfile, now: Array[Dictionary], later: Array
 		now.append(_line(&"worker", "Tu ayudante ha vuelto con materiales"))
 	elif left > 0:
 		later.append(_line(&"worker", "Tu ayudante vuelve en %s" % FarmWindow.clock(left)))
+
+
+static func _weekly(profile: PlayerProfile, later: Array[Dictionary]) -> void:
+	if WeeklyBoss.waiting(profile):
+		later.append(_line(&"tears", "Jefe de la semana: %s" % String(Biomes.ALL[WeeklyBoss.biome(profile)].boss_name).get_slice(",", 0)))
 
 
 ## La siguiente mazmorra por abrir.

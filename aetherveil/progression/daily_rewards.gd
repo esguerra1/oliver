@@ -4,11 +4,26 @@ extends RefCounted
 ## En la partida solo hay { day: casillas cobradas de esta vuelta, last: fecha del último cobro }.
 
 const DAYS: int = 7
+## Días sin entrar a partir de los que un vecino deja carta y un detalle.
+const AWAY: int = 3
+const CARE: Dictionary[StringName, int] = { &"potion": 2, &"ether": 1 }
+const LETTERS: Array[String] = [
+	"Mira: «Te guardé un sitio junto al fuego. Lleva esto, que fuera hace frío.»",
+	"Kaelen: «Tu acero sigue afilado. Lo he mirado yo. Toma, para el camino.»",
+	"Bram: «La barca sigue donde la dejaste. El río no tiene prisa, y yo tampoco.»",
+	"Lyra: «No he pasado página sin ti. Seguimos por donde íbamos.»",
+]
 
 
 static func can_claim(profile: PlayerProfile) -> bool:
 	# Comparar «distinto de» y no «mayor que»: con el reloj atrasado se cobra una vez y no se queda bloqueado.
 	return int(profile.daily.last) != Contracts.today()
+
+
+## Carta para quien vuelve tras unos días; vacía si no toca.
+static func letter(profile: PlayerProfile) -> String:
+	var last := int(profile.daily.last)
+	return LETTERS[Contracts.today() % LETTERS.size()] if can_claim(profile) and last > 0 and Contracts.today() - last >= AWAY else ""
 
 
 ## Casilla que toca (0 a 6).
@@ -36,7 +51,10 @@ static func claim(profile: PlayerProfile) -> Dictionary:
 	if not can_claim(profile):
 		return {}
 	var day := next_day(profile)
-	var prize := reward(profile, day)
+	var prize := reward(profile, day).duplicate()
+	if letter(profile) != "":
+		for id in CARE:
+			prize[id] = int(prize.get(id, 0)) + CARE[id]
 	profile.daily = { "day": (day + 1) % DAYS, "last": Contracts.today() }
 	for id: StringName in prize:
 		var amount: int = prize[id]

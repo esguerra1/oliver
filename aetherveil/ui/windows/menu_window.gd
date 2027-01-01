@@ -11,7 +11,7 @@ const MORE: Array[Array] = [
 	[&"portal", "Portal", &"portal", true], [&"inventory", "Equipo", &"chest", false, InventoryWindow.Page.WEAPONS], [&"talents", "Talentos", &"book", false],
 	[&"contracts", "Contratos", &"quest", true], [&"forge", "Forja", &"hammer", true], [&"tavern", "Taberna", &"dish", true],
 	[&"inventory", "Mascotas", &"paw", false, InventoryWindow.Page.PETS], [&"creator", "Aspecto", &"look_skin", false], [&"emotes", "Gestos", &"", false],
-	[&"guides", "Guía rápida", &"map", false], [&"account", "Cuenta", &"key", false],
+	[&"album", "Álbum", &"book", false], [&"guides", "Guía rápida", &"map", false], [&"account", "Cuenta", &"key", false],
 ]
 
 

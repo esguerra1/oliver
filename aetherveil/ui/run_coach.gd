@@ -29,7 +29,9 @@ func _process(delta: float) -> void:
 		return
 	if player.health < player.max_health() * LOW_HEALTH and SaveManager.profile.consumables.get(TouchControls.consumable(&"use_consumable_1"), 0) > 0:
 		_teach(&"potion")
-	elif player.ultimate_charge >= PlayerController.MAX_ULTIMATE:
+	else:
+		ui.settle_guide(&"potion")
+	if player.ultimate_charge >= PlayerController.MAX_ULTIMATE:
 		_teach(&"ultimate")
 	_left -= delta
 	if _left > 0.0:

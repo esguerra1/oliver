@@ -36,6 +36,11 @@ Aprendido de juegos de rol en línea; los números de aquí salen de `tools/test
 - Pelear da más que reciclar. Elegir la pieza (forja especial) cuesta más que esperar a que caiga: si no, el botín deja de emocionar.
 - Las mejoras empiezan muy baratas y se encarecen deprisa; al final hay lujos en ámbar que no dan fuerza. Un mínimo siempre a la vista: «te faltan 40».
 - No corregir de golpe al otro extremo: pasar de nadar en oro a no tener nada enfada más. Medir antes y después.
+- Razones para volver, nunca para castigar (`Album`, `WeeklyBoss`, `DailyRewards.letter`): lo que se pierde alguien que falta es nada. Los premios de
+  una sola vez se entregan solos; que haya que ir a cobrarlos es un recado.
+- Perder enseña: quién te ganó, cómo se le gana (`Album.NOTES`) y un botón para volver a entrar. Un enemigo nuevo trae su consejo y su retrato
+  (`tools/characters/build_album.py`); una prueba lo exige.
+- Ninguna ventana se abre vacía: entra con lo más útil ya elegido y, si algo se compra o aprende, un botón que lo diga.
 - La tienda dice nombre, para qué sirve, precio de menos a más y, si no alcanza, cuánto falta y de dónde sale.
 - Simula miles de tiradas antes de tocar nada; unas pocas partidas engañan.
 

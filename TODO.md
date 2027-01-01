@@ -14,5 +14,3 @@ Lo que falta y las ideas para después. Al terminar algo se quita de aquí; al o
 - Menú de pruebas: ir a cualquier zona y ser invencible. Pelear con un jefe a solas ya se puede: `velo/?jefe=coloso`.
 - Versión para tienda o Steam más adelante.
 - Pantalla de créditos dentro del juego.
-- Para volver sin obligar: jefe de la semana con su propia marca, álbum de enemigos y piezas vistas, y carta de un vecino con un detalle al volver.
-- Caer jugando a solas: una segunda oportunidad por incursión en lugar de volver a la plaza.

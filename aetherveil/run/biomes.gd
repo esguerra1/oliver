@@ -3,11 +3,11 @@ extends RefCounted
 ## Catálogo de incursiones. Una nueva es otra entrada aquí más su mapa (tools/world/build_grove.py): RunDirector, el
 ## selector del Portal, el botín y el clima leen todo de este diccionario.
 
-## Dificultad: nombre, color, y por cuánto se multiplican vida, daño y botín.
+## Dificultad: nombre, color, y por cuánto se multiplican vida, daño y botín. level: el que se aconseja.
 const DIFFICULTIES: Array[Dictionary] = [
-	{ "name": "Normal", "color": Color("#8df0a0"), "health": 1.0, "damage": 1.0, "loot": 1.0 },
-	{ "name": "Corrupto", "color": Color("#b968ec"), "health": 1.45, "damage": 1.25, "loot": 1.5 },
-	{ "name": "Cataclismo", "color": Color("#ff5a6e"), "health": 2.1, "damage": 1.55, "loot": 2.5 },
+	{ "name": "Normal", "color": Color("#8df0a0"), "health": 1.0, "damage": 1.0, "loot": 1.0, "level": 1 },
+	{ "name": "Corrupto", "color": Color("#b968ec"), "health": 1.45, "damage": 1.25, "loot": 1.5, "level": 10 },
+	{ "name": "Cataclismo", "color": Color("#ff5a6e"), "health": 2.1, "damage": 1.55, "loot": 2.5, "level": 20 },
 ]
 
 ## intro: partículas de la entrada del jefe (BossIntro). event: fenómeno del mapa (MapEvents). gather: el material que más abunda. needs: incursión que hay que haber ganado antes. weather: pesos de cada clima. set: el conjunto que cae más a menudo.

@@ -9,6 +9,7 @@ const PLAY_Y: float = 36.0
 var _alone: bool = false
 ## Abajo del todo: al pescar, el corcho queda en el centro y hay que verlo.
 var low: bool = false
+var topic: StringName
 
 
 static func create(id: StringName, done: Callable, alone: bool = false) -> GuideCard:

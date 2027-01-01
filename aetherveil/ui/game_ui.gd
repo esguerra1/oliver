@@ -10,7 +10,7 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
 	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"trouble": [RoomTrouble, "Sala"], &"daily": [DailyWindow, "Regalo diario"], &"results": [ResultsWindow, "Incursión"],
 	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
-	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"account": [AccountWindow, "Tu cuenta"], &"creator": [CreatorWindow, "Tu personaje"],
+	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"album": [AlbumWindow, "Álbum"], &"account": [AccountWindow, "Tu cuenta"], &"creator": [CreatorWindow, "Tu personaje"],
 }
 
 ## Títulos que cruzan la pantalla: margen a cada lado y lo más arriba que salen.
@@ -129,6 +129,9 @@ func _ready() -> void:
 	profile.story_ready.connect(func(step: Dictionary) -> void:
 		notice("Historia: «%s» cumplido. Habla con Lyra." % step.title, UiKit.GOLD)
 		Sfx.play(&"fanfare", -2.0))
+	profile.album_step.connect(func(enemy: StringName, prize: Dictionary) -> void:
+		var coin: StringName = prize.keys()[0]
+		notice("Álbum: %s · +%d" % [EnemyData.DB[enemy].title, prize[coin]], EconomyManager.info(coin).color, EconomyManager.info(coin).iconKey))
 	profile.contract_done.connect(func(contract: Dictionary) -> void:
 		notice("Contrato cumplido: %s" % (contract.text % contract.count), Color("#8df0a0"))
 		Sfx.play(&"contract"))
@@ -279,6 +282,7 @@ func guide(id: StringName) -> bool:
 	_drop_guide()
 	_guide = GuideCard.create(id, _drop_guide, _window != null)
 	_guide.low = id == &"fishing"
+	_guide.topic = id
 	add_child(_guide)
 	# Sin ventana delante (pesca, reliquias) se retira sola: no hay que parar de jugar para cerrarla.
 	if _window != null:
@@ -295,6 +299,12 @@ func tap_guide(at: Vector2) -> bool:
 		return false
 	_drop_guide()
 	return true
+
+
+## La retira si es la de ese tema: ya no hace falta.
+func settle_guide(id: StringName) -> void:
+	if is_instance_valid(_guide) and _guide.topic == id:
+		_drop_guide()
 
 
 func _drop_guide() -> void:

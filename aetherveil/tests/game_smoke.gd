@@ -281,6 +281,10 @@ func _run() -> void:
 	hit.damage = 9999.0
 	me._iframes_left = 0.0
 	me.receive_hit(hit)
+	await wait(0.3)
+	check(me.life_state == PlayerController.LifeState.ALIVE, "a solas, el primer golpe mortal da un segundo aliento")
+	me._iframes_left = 0.0
+	me.receive_hit(hit)
 	await until(func() -> bool: return main.arena.in_hub(), "si caen todos, vuelven al hub", 15.0)
 	await wait(0.5)
 	check(me.life_state == PlayerController.LifeState.ALIVE and me.health > 0.0, "y el jugador está en pie")

@@ -23,6 +23,7 @@ func _ready() -> void:
 	main.arena.run.spawning = false
 	await _camera()
 	await _relics()
+	await _second_breath()
 	await _ritual()
 	await _fishing()
 	_solar()
@@ -90,6 +91,22 @@ func _relics() -> void:
 	profile.relics.clear()
 	profile.relics.clear()
 	profile.changed.emit()
+
+
+## A solas en Normal, el primer golpe mortal no acaba la incursión; con alguien al lado sí te pueden levantar y no hace falta.
+func _second_breath() -> void:
+	var relics := RelicSystem.of(me)
+	relics._alone_spent = false
+	check(relics.spare(me) == RelicSystem.ALONE and relics.spare(me) == 0.0, "a solas hay un segundo aliento por incursión, no dos")
+	relics._alone_spent = false
+	RunDirector.of(me).difficulty = 1
+	check(relics.spare(me) == 0.0, "fuera de Normal no lo hay")
+	RunDirector.of(me).difficulty = 0
+	me.health = 1.0
+	me._server_apply_damage.rpc_id(1, 9999.0, HitInfo.DamageType.PHYSICAL)
+	await wait(0.2)
+	check(me.life_state == PlayerController.LifeState.ALIVE and me.health >= me.max_health() * 0.45, "y se sigue en pie con media vida")
+	me.health = me.max_health()
 
 
 func _ritual() -> void:

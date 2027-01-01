@@ -29,6 +29,12 @@ static func today() -> int:
 	return int(Time.get_unix_time_from_system() / 86400.0)
 
 
+## Las semanas empiezan en lunes.
+static func week(day: int = today()) -> int:
+	@warning_ignore("integer_division")
+	return (day + 3) / 7
+
+
 ## Lista vigente: tres diarios y uno semanal, cada uno con su clave de progreso.
 static func current(day: int = today()) -> Array[Dictionary]:
 	var rng := RandomNumberGenerator.new()
@@ -40,10 +46,9 @@ static func current(day: int = today()) -> Array[Dictionary]:
 		pick["key"] = "d%d_%s" % [day, pick.goal]
 		pick["weekly"] = false
 		list.append(pick)
-	@warning_ignore("integer_division")
-	var week := (day + 3) / 7 # las semanas empiezan en lunes
-	var big: Dictionary = WEEKLY[week % WEEKLY.size()].duplicate()
-	big["key"] = "w%d_%s" % [week, big.goal]
+	var this_week := week(day)
+	var big: Dictionary = WEEKLY[this_week % WEEKLY.size()].duplicate()
+	big["key"] = "w%d_%s" % [this_week, big.goal]
 	big["weekly"] = true
 	list.append(big)
 	return list

@@ -6,6 +6,7 @@ signal changed
 signal xp_changed(current: int, needed: int)
 signal leveled_up(level: int)
 signal contract_done(contract: Dictionary)
+signal album_step(enemy: StringName, prize: Dictionary)
 ## Encargo de la historia cumplido, a falta de cobrarlo.
 signal story_ready(step: Dictionary)
 
@@ -84,6 +85,11 @@ var seen_guides: Dictionary[StringName, bool] = {}
 ## Incursión -> mayor dificultad ganada (1 Normal, 2 Corrupto, 3 Cataclismo).
 var cleared: Dictionary[StringName, int] = {}
 var best_time: float = 0.0
+## Álbum: veces que ha vencido a cada enemigo y la mejor rareza (+1) que ha tenido de cada pieza.
+var defeated: Dictionary[StringName, int] = {}
+var found: Dictionary[StringName, int] = {}
+## Jefe de la semana (WeeklyBoss).
+var weekly: Dictionary = WeeklyBoss.blank()
 ## Bendiciones de la incursión en curso; no se guardan.
 var boons: Array[StringName] = []
 ## Cartas de Reliquia de la incursión -> nivel; tampoco se guardan.
@@ -100,6 +106,7 @@ func _init() -> void:
 		&"weapon_1": ItemInstance.create(ItemDB.LINEAGE), &"weapon_2": ItemInstance.create(&"axe"),
 		&"chest": null, &"cape": null, &"nexus": null,
 	}
+	_note_worn()
 
 
 static func clean_name(raw: String) -> String:
@@ -190,6 +197,7 @@ func add_item(item: ItemInstance) -> bool:
 	if bag_full():
 		return false
 	bag.append(item)
+	Album.note_item(self, item)
 	changed.emit()
 	return true
 
@@ -299,6 +307,7 @@ func adopt_race(id: StringName) -> void:
 	var second := gear[&"weapon_2"]
 	if level == 1 and bag.is_empty() and second.score() <= 100.0:
 		gear[&"weapon_2"] = ItemInstance.create(RaceDB.get_race(id).second_weapon)
+	_note_worn()
 	changed.emit()
 
 
@@ -487,7 +496,7 @@ func to_dict() -> Dictionary:
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
 		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "tutorialCompleted": tutorial_done, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
 		"quick": quick.map(func(id: StringName) -> String: return String(id)), "rested": rested, "daily": daily, "bonds": bonds, "caressed": caressed,
-		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "chapter": chapter, "chapter_count": chapter_count,
+		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "defeated": defeated, "found": found, "weekly": weekly, "chapter": chapter, "chapter_count": chapter_count,
 	}
 
 
@@ -595,6 +604,8 @@ func load_dict(raw: Dictionary) -> void:
 	if runs_won > 0 and cleared.is_empty():
 		cleared[&"grove"] = 1 # partidas de cuando solo existía la Arboleda
 	best_time = maxf(0.0, float(raw.get("best_time", 0.0)))
+	weekly = WeeklyBoss.restore(_dictionary(raw, "weekly"))
+	_load_album(raw)
 	materials.clear()
 	_load_counts(_dictionary(raw, "materials"), materials, EconomyManager.MATERIALS.keys())
 	home.load_dict(_dictionary(raw, "home"))
@@ -607,6 +618,28 @@ func load_dict(raw: Dictionary) -> void:
 	chapter = clampi(int(raw.get("chapter", 0)), 0, Story.STEPS.size())
 	chapter_count = maxi(0, int(raw.get("chapter_count", 0)))
 	changed.emit()
+
+
+func _note_worn() -> void:
+	for item: ItemInstance in gear.values():
+		if item != null:
+			Album.note_item(self, item)
+
+
+func _load_album(raw: Dictionary) -> void:
+	defeated.clear()
+	_load_counts(_dictionary(raw, "defeated"), defeated, EnemyData.DB.keys())
+	found.clear()
+	_load_counts(_dictionary(raw, "found"), found, ItemDB.ITEMS.keys())
+	for id in found:
+		found[id] = mini(found[id], ItemDB.RARITY_NAMES.size())
+	# Partidas de antes del álbum: lo que ya se tiene y los jefes ya vencidos cuentan.
+	for item in bag:
+		Album.note_item(self, item)
+	_note_worn()
+	for place in cleared:
+		var boss: StringName = Biomes.ALL[place].boss
+		defeated[boss] = maxi(1, defeated.get(boss, 0))
 
 
 ## Partidas de la versión 1: la mejora iba de +0 a +10 y ahora de +0 a +5 con el doble de efecto.

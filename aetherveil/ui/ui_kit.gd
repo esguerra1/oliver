@@ -301,15 +301,24 @@ static func icon(id: StringName, small: bool = true) -> TextureRect:
 	return node
 
 
-## Precio con iconos: { moneda: cantidad }. En rojo lo que no alcanza.
-static func price(cost: Dictionary) -> HBoxContainer:
+## Un dibujo a su tamaño real.
+static func picture(texture: Texture2D) -> TextureRect:
+	var node := TextureRect.new()
+	node.texture = texture
+	node.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return node
+
+
+## Precio con iconos: { moneda: cantidad }. En rojo lo que no alcanza, si es para pagar y no un premio.
+static func price(cost: Dictionary, paying: bool = true) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 3)
 	for id: StringName in cost:
 		if int(cost[id]) <= 0:
 			continue
 		row.add_child(icon(EconomyManager.info(id).iconKey))
-		row.add_child(label(str(cost[id]), EconomyManager.info(id).color if EconomyManager.amount(id) >= int(cost[id]) else Color("#ff6b6b")))
+		row.add_child(label(str(cost[id]), EconomyManager.info(id).color if not paying or EconomyManager.amount(id) >= int(cost[id]) else Color("#ff6b6b")))
 	return row
 
 

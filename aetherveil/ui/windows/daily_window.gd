@@ -9,7 +9,10 @@ func refresh() -> void:
 	UiKit.clear(content)
 	var ready := DailyRewards.can_claim(profile)
 	var today := DailyRewards.next_day(profile)
-	content.add_child(UiKit.label("Un regalo cada día que entras. Si faltas, sigues por donde ibas.", UiKit.DIM))
+	var letter := DailyRewards.letter(profile)
+	content.add_child(UiKit.label(letter if letter != "" else "Un regalo cada día que entras. Si faltas, sigues por donde ibas.", UiKit.BETTER if letter != "" else UiKit.DIM))
+	if letter != "":
+		content.add_child(UiKit.label("Además del regalo: %s." % _words(DailyRewards.CARE), UiKit.DIM))
 	var line := HBoxContainer.new()
 	for day in DailyRewards.DAYS:
 		var last := day == DailyRewards.DAYS - 1

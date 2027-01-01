@@ -18,6 +18,10 @@ const DAWN_DAMAGE: float = 0.25
 const DAWN_WAIT: float = 0.4
 ## Nexo del Fénix: vida con la que se renace.
 const PHOENIX: float = 0.30
+const ALONE: float = 0.5
+## Hasta dónde aparta a los enemigos y cuánto dura a salvo.
+const ALONE_REACH: float = 120.0
+const ALONE_SAFE: float = 2.5
 
 # --- Compartido.
 var level: int = 0
@@ -34,6 +38,7 @@ var _seen: int = 0
 
 # --- Servidor.
 var _breath_spent: Dictionary[int, bool] = {}
+var _alone_spent: bool = false
 var _phoenix_spent: Dictionary[int, bool] = {}
 var _dawn_at: Dictionary[int, int] = {}
 var _storm_at: Dictionary[int, int] = {}
@@ -60,6 +65,7 @@ func reset() -> void:
 	_giant_left = 0.0
 	_breath_spent.clear()
 	_phoenix_spent.clear()
+	_alone_spent = false
 	_aegis_left = Relics.AEGIS_EVERY
 	SaveManager.profile.relics.clear()
 	SaveManager.profile.brews.clear()
@@ -251,7 +257,8 @@ func _flame(at: Vector2) -> void:
 	AttackRelay.of(self).fire(params)
 
 
-## ¿Algo salva este golpe? Último Aliento y el Nexo del Fénix, una vez cada uno por incursión. Devuelve la parte de vida
+## ¿Algo salva este golpe? Último Aliento, el Nexo del Fénix y, a solas en Normal (nadie puede levantarte), un segundo aliento: una
+## vez cada uno por incursión. Devuelve la parte de vida
 ## con la que se sigue, o 0.
 func spare(player: PlayerController) -> float:
 	if player.relic(&"breath") > 0 and not _breath_spent.has(player.peer_id):
@@ -260,4 +267,8 @@ func spare(player: PlayerController) -> float:
 	if player.stat(&"phoenix") >= 1.0 and not _phoenix_spent.has(player.peer_id):
 		_phoenix_spent[player.peer_id] = true
 		return PHOENIX
+	var run := RunDirector.of(self)
+	if run != null and run.active and run.difficulty == 0 and not _alone_spent and get_tree().get_nodes_in_group(&"players").size() == 1:
+		_alone_spent = true
+		return ALONE
 	return 0.0

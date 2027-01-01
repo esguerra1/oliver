@@ -542,6 +542,7 @@ func _victory_fx() -> void:
 	SaveManager.profile.cleared[biome_id] = maxi(SaveManager.profile.cleared.get(biome_id, 0), difficulty + 1)
 	SaveManager.profile.track(&"boss")
 	RunTally.finish(true)
+	RunTally.weekly = WeeklyBoss.win(SaveManager.profile, biome_id)
 	if is_rift():
 		RunTally.record = SaveManager.profile.record_rift(difficulty, RunTally.seconds)
 		RunTally.rift = true

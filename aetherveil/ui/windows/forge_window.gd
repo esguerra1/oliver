@@ -101,9 +101,18 @@ func _pick(item: ItemInstance) -> void:
 	refresh()
 
 
+## Se abre con lo puesto que menos cuesta mejorar ya elegido.
+func _next_to_temper() -> ItemInstance:
+	var worn := profile.gear.values().filter(func(item: ItemInstance) -> bool: return item != null and item.upgrade < ItemDB.MAX_UPGRADE)
+	worn.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return a.upgrade_cost() < b.upgrade_cost())
+	return worn[0] if not worn.is_empty() else null
+
+
 # --- Mejorar ----------------------------------------------------------------------------------------
 
 func _show_upgrade() -> void:
+	if _picked == null:
+		_picked = _next_to_temper()
 	_items(7, func(_item: ItemInstance) -> bool: return true, _pick, func(item: ItemInstance) -> bool: return item == _picked)
 	if _picked == null:
 		_action.add_child(UiKit.paragraph("Elige una pieza para templarla: de +1 a +%d." % ItemDB.MAX_UPGRADE, SIDE))

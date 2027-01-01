@@ -96,6 +96,8 @@ func refresh() -> void:
 		Page.USE: _show_consumables()
 		Page.MATERIALS: _show_materials()
 	_show_footer()
+	if _shown == null and _rune == &"":
+		_shown = _first()
 	# Lo elegido sigue elegido aunque la ventana se rehaga (al recoger algo, al quitar una runa…).
 	if _shown != null and _rune == &"" and profile.owns(_shown):
 		_select(_shown)
@@ -104,6 +106,15 @@ func refresh() -> void:
 		_fixed = false
 		if _rune == &"":
 			describe_text("", "")
+
+
+## Armas y armaduras se abren con una pieza ya a la vista: la primera de la bolsa o, sin ninguna, lo puesto.
+func _first() -> ItemInstance:
+	if page not in [Page.WEAPONS, Page.ARMOR]:
+		return null
+	var fits := func(item: ItemInstance) -> bool: return item != null and (item.data().slot == ItemData.Slot.WEAPON) == (page == Page.WEAPONS)
+	var options := profile.bag.filter(fits) + profile.gear.values().filter(fits)
+	return options[0] if not options.is_empty() else null
 
 
 # --- Lo puesto y la suma ----------------------------------------------------------------------------

@@ -26,6 +26,7 @@ static func tally(enemy: Enemy) -> void:
 		profile.track(&"elite")
 	profile.track(StringName("kill_" + data.id))
 	RunTally.kills += 1
+	Album.note(profile, data.id)
 	var xp := int(data.xp * _worth(enemy) * (2.2 if enemy.elite else 1.0) * (1.0 + 0.05 * (enemy.enemy_level - 1)))
 	profile.add_run_xp(xp)
 

@@ -920,6 +920,9 @@ func receive_hit(hit: HitInfo) -> void:
 		_dazed_left = minf(hit.stun, MAX_DAZE)
 		_iframes_left = maxf(_iframes_left, _dazed_left + 0.15)
 		_show_daze.rpc(_dazed_left)
+	for node in get_tree().get_nodes_in_group(&"enemies") if hit.source_enemy != "" else []:
+		if node is Enemy and node.name == hit.source_enemy:
+			RunTally.foe = (node as Enemy).data.id
 	_server_apply_damage.rpc_id(SERVER_ID, hit.damage, hit.type, hit.source_enemy, hit.origin)
 
 
@@ -947,7 +950,9 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType, enemy: String
 	var spared := RelicSystem.of(self).spare(self) if health <= 0.0 else 0.0
 	if spared > 0.0:
 		health = max_health() * spared
-		_show_second_wind.rpc(spared != Relics.BREATH)
+		_show_second_wind.rpc(spared)
+		if spared == RelicSystem.ALONE:
+			_clear_around()
 	elif health <= 0.0:
 		bleedout_left = bleedout_time
 		revive_progress = 0.0
@@ -956,10 +961,13 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType, enemy: String
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _show_second_wind(phoenix: bool = false) -> void:
+func _show_second_wind(ratio: float) -> void:
 	if multiplayer.get_remote_sender_id() != SERVER_ID:
 		return
-	_iframes_left = maxf(_iframes_left, 1.6)
+	_iframes_left = maxf(_iframes_left, RelicSystem.ALONE_SAFE if ratio == RelicSystem.ALONE else 1.6)
+	var phoenix := ratio == RelicSystem.PHOENIX
+	if ratio == RelicSystem.ALONE and is_local():
+		notice.emit("¡Segundo aliento! No habrá otro")
 	Fx.revive(self)
 	FloatingText.spawn(self, global_position - Vector2(0, 56), "¡Fénix!" if phoenix else "¡Último Aliento!", FloatingText.Style.REACTION, Color("#ff9a3d") if phoenix else Color("#ffd98a"))
 	if phoenix:
@@ -1339,6 +1347,20 @@ func server_revive(ratio: float) -> void:
 		revive_progress = 0.0
 		health = max_health() * ratio
 		life_state = LifeState.ALIVE
+
+
+## El segundo aliento aparta y aturde a quien rodea: sin sitio para huir no serviría de nada.
+func _clear_around() -> void:
+	for node in get_tree().get_nodes_in_group(&"enemies"):
+		var enemy := node as Enemy # los muñecos de práctica también están en el grupo
+		if enemy != null and enemy.is_alive() and enemy.global_position.distance_to(global_position) < RelicSystem.ALONE_REACH:
+			var push := HitInfo.new()
+			push.damage = 1.0
+			push.origin = global_position
+			push.knockback = 420.0
+			push.stun = 1.5
+			push.source_peer = peer_id
+			enemy.receive_hit(push)
 
 
 ## Invisible para los enemigos hasta atacar o hasta que se acabe. Corre igual en todos los peers.
