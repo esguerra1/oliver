@@ -71,7 +71,7 @@ func _top() -> float:
 		return 20.0
 	if ui.relics.bottom() > 0.0:
 		return ui.relics.bottom() + 4.0
-	return ui.hud.center_top()
+	return maxf(ui.hud.center_top(), ui.caption.bottom() + 3.0)
 
 
 func _draw() -> void:

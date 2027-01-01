@@ -31,6 +31,11 @@ func clear() -> void:
 	queue_redraw()
 
 
+## Hasta dónde llega lo que se está diciendo; 0 si nadie habla.
+func bottom() -> float:
+	return TOP + SafeArea.top + (_rows.size() + (1 if _who != "" else 0)) * CrispText.LINE + 8.0 if _left > 0.0 else 0.0
+
+
 func _process(delta: float) -> void:
 	if _left <= 0.0:
 		return

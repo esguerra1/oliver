@@ -212,7 +212,8 @@ func _collect(player: PlayerController) -> void:
 		&"treat":
 			profile.treats += 1
 			profile.changed.emit()
-			player.notice.emit("Golosina de éter para tu mascota")
+			if Awakening.is_open(profile, &"pets"):
+				player.notice.emit("Golosina de éter para tu mascota")
 			Sfx.play(&"pick", 0.0, Vector2.INF, 1.3)
 		&"rune":
 			profile.add_rune(drop.rune)
