@@ -28,7 +28,7 @@ func _ready() -> void:
 	_gift()
 	_care()
 	await _windows()
-	check(PathGuide.goal(me, main.arena) != Vector2.INF and PathGuide.lead(me, main.arena), "guía en la plaza")
+	check(PathGuide.goal(me, main.arena) != Vector2.INF, "el minimapa sabe a dónde ir en la plaza")
 	await _boss()
 	await _trouble()
 	get_tree().quit(1 if fails > 0 else 0)

@@ -116,7 +116,6 @@ func _old_save() -> void:
 func _hud() -> void:
 	var ui: GameUi = main.ui
 	check(ui.minimap._terrain != null and ui.minimap._goal != Vector2.INF, "el minimapa tiene terreno y destino")
-	check(ui.top.button_at(ui.minimap.position + Minimap.EXTENT * 0.5) == &"guide_path", "tocar el minimapa guía al objetivo")
 	ui.open_service(&"menu", null)
 	await wait(0.5)
 	var names: Array = ui._window.find_children("*", "Button", true, false).map(func(b: Button) -> String: return b.text)
@@ -246,8 +245,19 @@ func _sounds() -> void:
 		need.call("music", track)
 	for line in VoiceLines.LINES:
 		need.call("voice", String(line))
-	for i in Story.STEPS.size():
-		need.call("voice", "story_%d" % i)
+	for step in Story.STEPS:
+		need.call("voice", "story_%s" % step.id)
+	for id in Scenes.ALL:
+		for i in Scenes.ALL[id].lines.size():
+			need.call("voice", String(Scenes.voice(id, i)))
+	for place in Memories.ALL:
+		for memory: Dictionary in Memories.ALL[place]:
+			need.call("voice", String(Memories.voice(memory)))
+	for line in HubTalk.LINES:
+		need.call("voice", String(line.id))
+	for race: StringName in Appearance.RACE_ORDER:
+		for i in Lore.VOICE.size():
+			need.call("voice", "voice_%s_%d" % [race, i + 1])
 	check(lost.is_empty(), "todo lo que suena existe %s" % ", ".join(lost.keys()))
 
 

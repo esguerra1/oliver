@@ -238,6 +238,7 @@ func _run() -> void:
 	run.spawning = true
 	var tears := EconomyManager.amount(EconomyManager.TEARS)
 	for id: StringName in run.biome.monoliths:
+		run.trials[id] = &"waves"
 		me.server_teleport(run.biome.monoliths[id].at + Vector2(0, 50))
 		await wait(0.2)
 		run._request_purify.rpc_id(1, id)

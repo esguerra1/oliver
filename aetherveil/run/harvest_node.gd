@@ -32,7 +32,10 @@ func _ready() -> void:
 	hold_time = 1.1
 	reach = 32.0
 	_sprite = Sprite2D.new()
-	_sprite.texture = load("res://assets/world/props/%s.png" % info.prop)
+	var run := RunDirector.of(self)
+	# Cada zona tiene su propio tronco, su veta y su seta; si no hay uno propio, el de siempre.
+	var own := "res://assets/world/props/%s_%s.png" % [info.prop, run.biome_id if run != null and run.active else &""]
+	_sprite.texture = load(own if ResourceLoader.exists(own) else "res://assets/world/props/%s.png" % info.prop)
 	_sprite.offset.y = WorldProp.BELOW - _sprite.texture.get_height() / 2.0
 	add_child(_sprite)
 	var glow := Sprite2D.new()
@@ -68,8 +71,8 @@ func _strike(player: PlayerController) -> void:
 func _gather(player: PlayerController) -> void:
 	enabled = false
 	set_process(false)
-	var run := RunDirector.of(self)
-	var amount := maxi(1, roundi(randi_range(2, 3) * (run.loot_scale() if run != null else 1.0)))
+	var source := RunDirector.of(self)
+	var amount := maxi(1, roundi(randi_range(2, 3) * (source.loot_scale() if source != null else 1.0)))
 	SaveManager.profile.add_material(kind, amount)
 	SaveManager.profile.track(&"gather", amount)
 	var info := EconomyManager.info(kind)

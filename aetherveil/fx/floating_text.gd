@@ -6,7 +6,7 @@ enum Style { NORMAL, CRIT, HEAL, REACTION, HURT, INFO }
 
 const COLORS: Dictionary[Style, Color] = {
 	Style.NORMAL: Color.WHITE, Style.CRIT: Color("#ffd93d"), Style.HEAL: Color("#7bf08c"),
-	Style.REACTION: Color("#7ff0ff"), Style.HURT: Color("#ff6b6b"), Style.INFO: Color("#e6ddff"),
+	Style.REACTION: Color("#7ff0ff"), Style.HURT: Color("#ff9088"), Style.INFO: Color("#e6ddff"),
 }
 
 var text: String = ""

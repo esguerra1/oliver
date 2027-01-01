@@ -79,26 +79,26 @@ size = Vector2(1440, 24)
 
 [node name="SunkenSanctuary" type="Node2D"]
 script = ExtResource("1")
-bounds = Rect2(-720, -1040, 1440, 1262)
+bounds = Rect2(-720, -1180, 1440, 1402)
 map_id = &"sunken"
 music = &"explore_sunken"
 hazard = &"water"
 hazard_mask = ExtResource("3")
 landmarks = Dictionary[StringName, Vector2]({
-&"camp": Vector2(0, 0),
-&"crossroads": Vector2(10, -262),
-&"sanctuary": Vector2(0, -670)
+&"camp": Vector2(545, 115),
+&"crossroads": Vector2(0, -335),
+&"sanctuary": Vector2(0, -710)
 })
 
 [node name="Ground" type="Sprite2D" parent="."]
-position = Vector2(-720, -1040)
+position = Vector2(-720, -1180)
 texture = ExtResource("2")
 centered = false
 
 [node name="Water" type="Sprite2D" parent="."]
 texture_filter = 1
 material = SubResource("tide")
-position = Vector2(-720, -1040)
+position = Vector2(-720, -1180)
 scale = Vector2(4, 4)
 texture = ExtResource("3")
 centered = false
@@ -125,7 +125,7 @@ process_material = SubResource("air")
 [node name="Motes0" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(-455, -285)
+position = Vector2(-500, -60)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -136,7 +136,7 @@ process_material = SubResource("m0")
 [node name="Motes1" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(455, -225)
+position = Vector2(420, -225)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -147,7 +147,7 @@ process_material = SubResource("m1")
 [node name="Motes2" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(0, -670)
+position = Vector2(0, -710)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0

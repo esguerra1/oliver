@@ -163,10 +163,7 @@ func _press(finger: int, at: Vector2) -> void:
 		return
 	var menu := ui.top.button_at(at)
 	if menu != &"":
-		if menu == &"guide_path":
-			ui.guide_path()
-		else:
-			ui.toggle(menu)
+		ui.toggle(menu)
 		return
 	if ui.steps.tap(at) or ui.tap_guide(at) or ui.relics.tap(at):
 		return

@@ -19,13 +19,14 @@ func build() -> void:
 func refresh() -> void:
 	UiKit.clear(_tabs)
 	UiKit.clear(_list)
-	_tabs.add_child(UiKit.tabs(["Historia" + (" (!)" if Story.is_done(profile) else ""), "Contratos" + (" (!)" if _waiting() else ""), "Marcas de Grieta"], page, func(i: int) -> void:
+	_tabs.add_child(UiKit.tabs(["Historia" + (" (!)" if Story.is_done(profile) else ""), "Crónica", "Contratos" + (" (!)" if _waiting() else ""), "Grietas"], page, func(i: int) -> void:
 		page = i
 		refresh()))
 	match page:
 		0: _show_story()
-		1: _show_contracts()
-		2: _show_marks()
+		1: _show_chronicle()
+		2: _show_contracts()
+		3: _show_marks()
 
 
 ## Cada capítulo se lee en voz alta una vez.
@@ -42,23 +43,27 @@ func _show_story() -> void:
 	var step := Story.current(profile)
 	_list.add_child(UiKit.label("Capítulo %d de %d" % [mini(profile.chapter + 1, Story.STEPS.size()), Story.STEPS.size()], UiKit.DIM))
 	if step.is_empty():
-		_list.add_child(UiKit.label("Leyenda del Velo", UiKit.GOLD, true))
-		_list.add_child(UiKit.paragraph("Has escrito todas las páginas que tenía. Las siguientes las traerá el Velo; mientras tanto, las Grietas esperan tu mejor tiempo.", 320))
+		_list.add_child(UiKit.label("Fin del primer arco", UiKit.GOLD, true))
+		_list.add_child(UiKit.paragraph("Lyra: «Por ahora no sé cómo sigue. Nadie lo sabe, y eso es lo bueno.» Pronto habrá capítulos nuevos.", 320))
 		return
 	_list.add_child(UiKit.label(step.title, UiKit.GOLD, true))
 	if _read_aloud != profile.chapter:
 		_read_aloud = profile.chapter
-		Sfx.voice(StringName("story_%d" % profile.chapter))
+		Sfx.hush_voice()
+		Sfx.voice(StringName("story_%s" % step.id))
 	_list.add_child(UiKit.paragraph("%s: «%s»" % [step.who, step.text], 320, UiKit.TEXT))
 	_list.add_child(HSeparator.new())
 	var done := Story.is_done(profile)
-	var count: int = step.count if done else profile.chapter_count
+	var count := Story.progress(profile)
 	_list.add_child(UiKit.label("%s%s" % [step.task, "  (%d/%d)" % [count, step.count] if int(step.count) > 1 else ""], Color("#8df0a0") if done else Color("#8ff5e4")))
 	_list.add_child(UiKit.row([UiKit.label("Recompensa:", UiKit.DIM), _reward(step.reward)]))
 	_list.add_child(UiKit.big_button("Cobrar y seguir" if done else "Aún no está hecho", func() -> void:
-		Story.claim(profile)
+		var closed := Story.claim(profile)
 		Sfx.play(&"fanfare", -2.0)
 		ui.sparkle(get_global_mouse_position(), Color("#ffe27a"), 30)
+		if closed.has("scene"):
+			ui.play_scene(closed.scene)
+			return
 		refresh(), done))
 
 
@@ -70,6 +75,31 @@ func _reward(reward: Dictionary) -> HBoxContainer:
 		line.add_child(UiKit.icon(info.iconKey))
 		line.add_child(UiKit.label("%d%s" % [reward[id], " " + info.name if extra != null else ""], info.color))
 	return line
+
+
+# --- Crónica ----------------------------------------------------------------------------------------
+
+## Lo vivido hasta ahora, para leerlo y oírlo otra vez: conversaciones y recuerdos de cada lugar.
+func _show_chronicle() -> void:
+	_list.add_child(UiKit.label("Conversaciones", UiKit.GOLD))
+	var talks := GridContainer.new()
+	talks.columns = 2
+	for id in Scenes.ALL:
+		var open := Scenes.earned(profile, id)
+		var entry := UiKit.button(Scenes.ALL[id].title if open else "?", func() -> void: ui.play_scene(id))
+		entry.custom_minimum_size = Vector2(163, 24)
+		entry.disabled = not open
+		talks.add_child(entry)
+	_list.add_child(talks)
+	for place in Memories.ALL:
+		_list.add_child(UiKit.row([UiKit.label(Biomes.title(place), Biomes.ALL[place].color), UiKit.space(), UiKit.label("Recuerdos %d de %d" % [Memories.had(profile, place), Memories.ALL[place].size()], UiKit.DIM)]))
+		for memory: Dictionary in Memories.ALL[place]:
+			if not profile.memories.has(memory.id):
+				continue
+			var words := UiKit.paragraph("%s: «%s»" % [memory.who, memory.text], 272, UiKit.TEXT)
+			_list.add_child(UiKit.row([words, UiKit.space(), UiKit.button("Oír", func() -> void:
+				Sfx.hush_voice()
+				Sfx.voice(Memories.voice(memory)))]))
 
 
 # --- Contratos ----------------------------------------------------------------------------------------

@@ -396,7 +396,7 @@ func _dash(to: Vector2, seconds: float, high: bool = false) -> void:
 
 
 func _inside(at: Vector2) -> Vector2:
-	return RunDirector.BOSS_AT + (at - RunDirector.BOSS_AT).limit_length(140.0)
+	return RunDirector.of(self).in_lair(at, 62.0)
 
 
 func _living() -> Array[Node]:
@@ -560,7 +560,8 @@ func _sound(part: String) -> StringName:
 func _speak(part: String) -> void:
 	for id: StringName in Biomes.ALL:
 		if Biomes.ALL[id].boss == data.id:
-			var line := StringName("boss_%s_%s" % [id, part])
+			# Si ya se conocen, no saluda igual.
+			var line := StringName("boss_%s_%s" % [id, "again" if part == "intro" and SaveManager.profile.cleared.has(id) else part])
 			Sfx.voice(line)
 			get_tree().call_group(&"boss_cinema", &"quote", VoiceLines.text(line))
 

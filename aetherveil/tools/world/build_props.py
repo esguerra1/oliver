@@ -35,6 +35,18 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     plank='#5a3a34 #82584a #a87a5a #d0a578 #3e2830', tile='#5a2a52 #8a4468 #b8667a #e39a94 #3c1c40', soil='#3a2630 #55383a #74504a #967060 #281a26',
     sea='#1d5a68 #2f8088 #57aca4 #a2dccb #123e50', darksea='#163c50 #225a68 #3a7f86 #6fb0a8 #0f2a3c', kelp='#2a6a3c #4f9a48 #8cc65c #d0ea90 #1b4a34', shell='#b06a86 #dc98a6 #f6c8c4 #fff0e6 #7c4668', pearl='#7fb4d6 #bfe2f2 #f2fcff #ffffff #5a86b4',
     grass='#1d5150 #2b6f62 #429078 #7fc096 #173e44').items()})
+
+
+def duller(name, sat=.76, light=.77):
+    """El mismo material, menos vivo y más hondo: para lo que hace de fondo y no debe competir con quien pelea."""
+    out = []
+    for c in F.MAT[name]:
+        grey = sum(c) / 3
+        out.append(tuple(int((grey + (q - grey) * sat) * light) for q in c))
+    return out
+
+
+F.MAT.update(amethyst=duller('aether'), turquoise=duller('glow'))
 F.NAMES[:] = list(F.MAT)
 Y0 = math.radians(0)
 
@@ -834,6 +846,37 @@ def node_fiber():
     return s.image()
 
 
+def node_bloom(leaf, flower, tall=24):
+    """Áloe: hojas carnosas en roseta y una vara en flor. Es la fibra de donde no crecen setas."""
+    def f():
+        s = Scene(80)
+        for i in range(11):
+            a = -1.35 + i * .27
+            back = i % 2
+            long = 20 - 5 * abs(a) + 2 * back
+            s.rod((a * 3, 2, 3 - back * 7), (math.sin(a) * long, 4 + math.cos(a) * long * .9, 6 - back * 10), 3.6, .7, leaf, 1 + i, .6 - back * .7, n=18)
+        for x, h in ((0, tall), (-7, tall * .74), (7, tall * .8)):
+            s.rod((x * .3, 4, 8), (x, h, 8), 1.2, 1., leaf, 20, 3, n=18)
+            for j in range(4):
+                s.ball(x + (1.8 if j % 2 else -1.8), h - 2 + j * 2.6, 9, 2.7 - j * .45, flower, 21, 5)
+        return s.image()
+    return f
+
+
+def node_anemone():
+    """Anémona: tentáculos con la punta encendida. La fibra del fondo del mar."""
+    s = Scene(80)
+    s.ball(0, 4, 0, (12, 5, 9), 'coral', 1)
+    for i in range(19):
+        a = i * 2.399963
+        d = math.sqrt((i + .5) / 19)
+        x, z = math.cos(a) * d, math.sin(a) * d
+        for j in range(16):
+            u = j / 15
+            s.ball(x * (7 + 11 * u) + 1.6 * math.sin(u * 5 + i), 6 + u * (22 - 9 * d), z * (5 + 6 * u), 2.4 - .9 * u, 'coral' if u < .78 else 'pearl', 2 + i, .4)
+    return s.image()
+
+
 def fence():
     s = Scene(64)
     for x in (-18, 0, 18):
@@ -1035,8 +1078,8 @@ def prism_lamp():
 def great_prism():
     """Corona de cristales gigantes detrás del Oráculo."""
     s = Scene(250, seed=5)
-    for i, (x, z, dx, h, w, mat) in enumerate(((0, -10, 0, 150, 17, 'aether'), (-34, -4, -16, 122, 13, 'glow'), (35, -4, 17, 128, 13, 'aether'), (-62, 4, -26, 84, 11, 'aether'), (64, 4, 26, 88, 11, 'glow'),
-                                               (-88, 10, -20, 46, 9, 'glow'), (90, 10, 20, 50, 9, 'aether'), (-17, 6, -7, 70, 8, 'gold'), (19, 6, 8, 76, 8, 'gold'))):
+    for i, (x, z, dx, h, w, mat) in enumerate(((0, -10, 0, 150, 17, 'amethyst'), (-34, -4, -16, 122, 13, 'turquoise'), (35, -4, 17, 128, 13, 'amethyst'), (-62, 4, -26, 84, 11, 'amethyst'), (64, 4, 26, 88, 11, 'turquoise'),
+                                               (-88, 10, -20, 46, 9, 'turquoise'), (90, 10, 20, 50, 9, 'amethyst'), (-17, 6, -7, 70, 8, 'gold'), (19, 6, 8, 76, 8, 'gold'))):
         for j in range(int(h * .9)):
             u = j / (h * .9)
             q = w * (1 if u < .74 else (1 - u) / .26)
@@ -1047,8 +1090,167 @@ def great_prism():
     return s.image()
 
 
-QUARTZ = dict(stone='sandst', darkstone='darksand', mossy='aether')
+QUARTZ = dict(stone='sandst', darkstone='darksand', mossy='amethyst')
 SEA = dict(stone='sea', darkstone='darksea', mossy='kelp', basalt='sea')
+# ---------------------------------------------------------------- piezas propias de un solo tramo
+def fallen_tree():
+    """Arboleda: un tronco vencido, hueco, con musgo y setas."""
+    s = Scene(130, seed=4)
+    s.rod((-40, 9, 0), (36, 8, 4), 10, 7.5, 'trunk', 1, n=60)
+    s.ball(-42, 9, 3, (3, 7, 7), 'ink', 2, 3)
+    for i in range(7):
+        a = i / 7 * 6.28
+        s.rod((-38, 9, 0), (-50 - 4 * (i % 2), 9 + math.sin(a) * 15, math.cos(a) * 9), 2.8, .9, 'trunk', 3, n=10)
+    for x, h in ((14, 17), (30, 13)):
+        s.rod((x, 12, 0), (x + 7, 12 + h, -2), 2.8, 1.2, 'trunk', 4, n=12)
+        s.crown((x + 9, 14 + h, -2), (7, 5, 6), 'leaf', 3.4, 16, part=5)
+    for i in range(20):
+        s.ball(-30 + i * 3.2, 15.5 + math.sin(i * 1.9), 3 + 3 * math.sin(i), (4, 2, 4), 'mossy', 6, .5)
+    for x, r in ((-24, 5), (-16, 3.6), (2, 4.4)):
+        s.rod((x, 16, 6), (x, 21 + r, 6), 1.6, 1.4, 'stem', 7, 1, n=6)
+        s.ball(x, 22 + r, 6, (r, r * .6, r), 'cap', 8, 1)
+    return s.image()
+
+
+def shrine_spore():
+    """Arboleda: el altar donde los vecinos dejaban ofrendas a las raíces."""
+    s = Scene(80, seed=3)
+    block(s, -17, 17, 0, 7, 11, 'darkstone', 1, 1)
+    block(s, -12, 12, 7, 15, 9, 'stone', 2, 2)
+    s.ball(0, 20, 14, (10, 3.4, 7), 'stone', 3, 40)
+    s.ball(0, 22, 16, (6, 2.2, 4.4), 'glow', 4, 60)
+    for x in (-9, 8):
+        s.rod((x, 17, 14), (x, 23, 14), 1.5, 1.4, 'stem', 5, 45, n=8)
+        s.ball(x, 25, 14, (1.2, 2.2, 1.2), 'warm', 6, 50, -.3)
+    for i in range(12):
+        s.ball(-16 + i * 3, 7 + (i % 3), 20, (2.6, 1.6, 2), 'mossy', 7, 40)
+    return s.image()
+
+
+def geyser():
+    """Páramo: respiradero de roca, con la garganta encendida."""
+    s = Scene(90, seed=2)
+    for ring, (r, h) in enumerate(((23, 3), (18, 8), (13, 13), (9, 17))):
+        for i in range(18):
+            a = i / 18 * 6.283 + ring * .3
+            s.ball(math.cos(a) * r, h * s.rng.uniform(.7, 1.05), math.sin(a) * r * .8, s.rng.uniform(4, 5.6), 'basalt' if (i + ring) % 3 else 'ash', 1 + ring)
+    s.ball(0, 18, 3, (8, 2.4, 6), 'lava', 9, 6, -.2)
+    s.ball(0, 19, 4, (4.6, 1.6, 3.4), 'warm', 10, 9, -.4)
+    for a in (.7, 2.2, 3.9, 5.3):
+        for i in range(8):
+            u = i / 7
+            s.ball(math.cos(a + .25 * math.sin(u * 5)) * (9 + 15 * u), 16 * (1 - u) + 2, abs(math.sin(a)) * (7 + 12 * u) + 2, 1.5, 'lava', 11, 4)
+    return s.image()
+
+
+def weapon_rack():
+    """Páramo: el armero del taller; las espadas siguen ahí."""
+    s = Scene(90, seed=2)
+    for x in (-24, 24):
+        s.rod((x, 0, 0), (x, 31, 0), 2.6, 2.4, 'trunk', 1, n=30)
+    for y in (12, 27):
+        s.rod((-27, y, 1), (27, y, 1), 2., 2., 'trunk', 2, .5, n=40)
+    for i, (x, long, mat) in enumerate(((-16, 30, 'stone'), (-6, 33, 'brass'), (5, 27, 'stone'), (15, 32, 'stone'))):
+        s.rod((x, 4, 4), (x + 1, 4 + long * .72, 4), 1.9, 1.7, mat, 3 + i, 4, n=34)
+        s.rod((x - 4, 5 + long * .74, 4), (x + 6, 5 + long * .74, 4), 1.4, 1.4, 'brass', 8 + i, 5, n=10)
+        s.rod((x + 1, 6 + long * .74, 4), (x + 1, long + 2, 4), 1.5, 1.5, 'cloth', 12 + i, 4, n=8)
+    return s.image()
+
+
+def ribcage():
+    """Dunas: lo que queda de un gusano que no cabía en el mapa."""
+    s = Scene(190, foot=160, seed=2)
+    for i in range(6):
+        x = -66 + i * 26
+        h = 70 - abs(i - 2.2) * 11
+        for z in (-16, 16):
+            for j in range(60):
+                t = j / 59
+                s.ball(x + 11 * math.sin(t * 2.6), h * math.sin(t * 1.85), z * (1.5 - t * 1.3), 4.6 - 2.9 * t, 'bone', 1 + i + (z > 0) * 7, 0, .35 if z < 0 else 0)
+    for i in range(20):
+        s.ball(-78 + i * 8, 3 + 1.4 * math.sin(i * .8), 0, (4.8, 4.4, 6), 'bone', 20 + i % 2)
+    for x, r in ((-60, 15), (-8, 18), (48, 16)):
+        s.ball(x, 0, 16, (r * 1.5, r * .36, 8), 'dune', 30, 12)
+    return s.image()
+
+
+def faceless():
+    """Dunas: estatua del pueblo borrado. Alguien se llevó la cara y el nombre de la placa."""
+    s = Scene(120, seed=5)
+    block(s, -15, 15, 0, 13, 11, 'sandst', 1, 1)
+    block(s, -8, 8, 4, 9, 0, 'darksand', 2, 2)
+    for i in range(34):
+        u = i / 33
+        s.ball(0, 15 + 34 * u, 8, (11.5 - 4.5 * u + 1.2 * math.sin(u * 20) * (1 - u), 2.6, 7), 'sandst', 3, 40, .1 if i % 6 else .4)
+    s.ball(0, 49, 8, (11, 4.4, 6.6), 'darksand', 4, 41)
+    for x in (-1, 1):
+        s.rod((x * 10, 47, 9), (x * 5, 35, 15), 3.4, 2.8, 'sandst', 5, 44, n=14)
+    s.ball(0, 60, 9, (7, 8.4, 6.6), 'sandst', 6, 42)
+    s.ball(0, 60, 15, (4.6, 5.8, 2), 'ink', 7, 50)
+    s.ball(0, 66, 7, (8.4, 4.6, 7), 'darksand', 8, 43)
+    for x, r in ((-13, 9), (11, 11)):
+        s.ball(x, 2, 12, (r * 1.5, r * .5, 6), 'dune', 9, 60)
+    return s.image()
+
+
+def sunken_bell():
+    """Santuario: la campana del campanario, caída y a medio hundir."""
+    s = Scene(110, seed=3)
+    for i in range(46):
+        u = i / 45
+        r = 8 + 9 * u ** .7 + 30 * max(0, u - .70) ** 1.5
+        s.ball(-16 + (1 - u) * 20 + u * 6, 8 + (1 - u) * 34 + 4, 0, (r, 2.8, r * .9), 'brass' if i not in (26, 27, 35, 36) else 'gold', 1 + (i in (26, 27, 35, 36)), 0, .1)
+    s.rod((2, 46, 0), (8, 55, 0), 3.4, 3.4, 'brass', 3, 1, n=10)
+    s.ball(-10, 8, 8, (17, 4.6, 8), 'ink', 4, 6)
+    for x, y, r in ((-20, 21, 3.6), (-14, 19, 2.6), (-2, 22, 3), (4, 27, 2.4), (-9, 30, 2)):
+        s.ball(x, y, 15, (r, r * .8, 2), 'kelp', 5, 6)
+    for x in (-32, 20, 30):
+        s.ball(x, 3, 8, (8, 6, 7), 'darksea', 6 + x % 3)
+    return s.image()
+
+
+def wreck():
+    """Santuario: la barca que no volvió."""
+    s = Scene(130, seed=3)
+    for side in (-1, 1):
+        for i in range(52):
+            t = i / 51 * 2 - 1
+            if side > 0 and .05 < t < .34:
+                continue
+            for k in range(4):
+                s.ball(t * 44, 3 + k * 4 + 9 * t * t + 3 * t, side * (15 - 4 + k * 1.6) * (1 - t * t) ** .6, (2.4, 2.6, 2.2), 'plank' if k != 3 else 'trunk', 1 + k + (side > 0) * 5, 0, .3 if side < 0 else 0)
+    for x in (-22, -6, 12):
+        s.rod((x, 10, -10), (x, 10, 10), 2, 2, 'trunk', 12, 1, n=14)
+    s.rod((-6, 6, 0), (-22, 54, -2), 2.6, 1.6, 'trunk', 13, n=44)
+    s.rod((-27, 40, -2), (-6, 46, -2), 1.5, 1.2, 'trunk', 13, n=18)
+    for i in range(9):
+        for j in range(5 - i // 3):
+            s.ball(-23 + j * 3.4 + i * .9, 39 - i * 2.8, 0, (2.6, 2.2, 1.6), 'stem', 14, 1, .2 * (i % 2))
+    for i in range(12):
+        s.ball(-38 + i * 7 + s.rng.uniform(-2, 2), 2 + s.rng.uniform(0, 3), 14, (s.rng.uniform(3, 7), s.rng.uniform(1.6, 3.4), 4), 'darksea' if i % 4 else 'kelp', 15 + i % 2, 1)
+    return s.image()
+
+
+def mirror():
+    """Cristal: un espejo en pie. El que mira no siempre es el que sale."""
+    s = Scene(110, seed=3)
+    block(s, -15, 15, 0, 7, 10, 'stone', 1, 1)
+    for i in range(60):
+        a = i / 60 * 6.283
+        s.ball(math.cos(a) * 14, 36 + math.sin(a) * 27, 10, 3.2, 'gold', 2, 40)
+    for i in range(40):
+        y = -23 + i * 46 / 39
+        w = 12 * math.sqrt(max(0, 1 - (y / 24.5) ** 2))
+        s.ball(0, 36 + y, 9, (w, 1.6, 1.6), 'glow' if (i // 5) % 3 else 'aether', 3, 38, .35 if (i // 5) % 3 else .15)
+    for i in range(22):
+        s.ball(-7 + i * .55, 24 + i * 1.3, 12, 1.1, 'frostleaf', 4, 44, -.5)
+    for x, h in ((-17, 15), (17, 20), (-11, 8)):
+        for j in range(h):
+            s.ball(x + j * .12 * (1 if x > 0 else -1), 5 + j, 18, max(.7, 3.4 * (1 - j / h) + .5), 'aether', 5, 46)
+    s.ball(0, 65, 12, (4, 4.6, 3), 'aether', 6, 46, -.3)
+    return s.image()
+
+
 PROPS = dict(
     home_bed=home_bed, fireplace=fireplace, bookshelf=bookshelf, coffer=coffer, plant=plant, stand=stand, **{'trophy_' + k: trophy(k) for k in ('grove', 'cinder', 'dunes', 'sunken', 'quartz')},
     cabin_1=cabin(1), cabin_2=cabin(2), cabin_3=cabin(3), mill=mill, bed=bed, fence=fence, alembic=alembic, sign=sign, boat=boat, nexus_heart=nexus_heart, node_wood=node_wood, node_ore=node_ore, node_fiber=node_fiber,
@@ -1056,8 +1258,8 @@ PROPS = dict(
     node_solar=node_solar, crystal_solar=crystal('gold', 72, ((0, 0, 2, 46, 7), (-11, 5, -8, 26, 5), (11, 4, 8, 30, 5))), prism_lamp=dressed(prism_lamp, **QUARTZ), great_prism=great_prism,
     rock_quartz=dressed(rock(ROCK_A, 72, 2), **QUARTZ), rock_quartz_b=dressed(rock(ROCK_B, 44, 5), **QUARTZ), rock_quartz_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **QUARTZ),
     pillar_quartz=dressed(pillar(56, False), **QUARTZ), pillar_quartz_broken=dressed(pillar(30, True), **QUARTZ), wall_quartz=dressed(wall_piece, **QUARTZ), monolith_prism=dressed(monolith('aether'), **QUARTZ), monolith_zenith=dressed(monolith('gold'), **QUARTZ),
-    crystal_violet=crystal('aether', 72, ((0, 0, -3, 44, 7), (11, 4, 9, 27, 5), (-11, 5, -9, 22, 5))), crystal_cyan=crystal('glow', 72, ((-1, 0, 3, 42, 6.5), (-11, 4, -8, 24, 5), (10, 5, 9, 28, 5))),
-    spire_violet=crystal('aether', 130, ((0, 0, 5, 96, 11), (15, 5, 14, 52, 7.5), (-14, 6, -13, 60, 8), (3, 10, -2, 30, 6))), spire_cyan=crystal('glow', 130, ((0, 0, -6, 88, 10.5), (-15, 5, -13, 48, 7.5), (13, 6, 15, 58, 8), (-3, 10, 3, 26, 6))),
+    crystal_violet=crystal('amethyst', 72, ((0, 0, -3, 44, 7), (11, 4, 9, 27, 5), (-11, 5, -9, 22, 5))), crystal_cyan=crystal('turquoise', 72, ((-1, 0, 3, 42, 6.5), (-11, 4, -8, 24, 5), (10, 5, 9, 28, 5))),
+    spire_violet=crystal('amethyst', 130, ((0, 0, 5, 96, 11), (15, 5, 14, 52, 7.5), (-14, 6, -13, 60, 8), (3, 10, -2, 30, 6))), spire_cyan=crystal('turquoise', 130, ((0, 0, -6, 88, 10.5), (-15, 5, -13, 48, 7.5), (13, 6, 15, 58, 8), (-3, 10, 3, 26, 6))),
     coral_red=coral_fan('coral', 3), coral_gold=coral_fan('warm', 8, 26), coral_violet=coral_fan('aether', 12, 34), brain_coral=brain_coral('shell', 1), kelp=kelp(4), kelp_b=kelp(9), pearl_lamp=pearl_lamp, great_shell=great_shell,
     rock_sea=dressed(rock(ROCK_A, 72, 2), **SEA), rock_sea_b=dressed(rock(ROCK_B, 44, 5), **SEA), rock_sea_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **SEA),
     pillar_sea=dressed(pillar(56, False), **SEA), pillar_sea_broken=dressed(pillar(30, True), **SEA), wall_sea=dressed(wall_piece, **SEA), monolith_tide=dressed(monolith('glow'), **SEA), monolith_pearl=dressed(monolith('pearl'), **SEA),
@@ -1079,7 +1281,15 @@ PROPS = dict(
     rock_a=rock(((0, 0, 16, 20), (15, 6, 8, 9)), 72, 2), rock_b=rock(((0, 0, 9, 10),), 44, 5), rock_big=rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9),
     crystal=crystal('glow', 64, ((-1, 0, 2, 36, 5.5), (-10, 4, -7, 19, 4), (9, 5, 8, 23, 4))), crystal_aether=crystal('aether', 64, ((0, 0, -3, 34, 5.5), (9, 4, 7, 20, 4), (-9, 5, -8, 16, 4))),
     pillar=pillar(56, False), pillar_broken=pillar(30, True), wall=wall_piece, monolith_spore=monolith('cap'), monolith_frost=monolith('glow'),
-    lantern=lantern, campfire=campfire, tent=tent, crate=crate, log=log)
+    lantern=lantern, campfire=campfire, tent=tent, crate=crate, log=log,
+    # Lo que se recoge, con el aspecto de cada sitio.
+    node_wood_cinder=dressed(node_wood, trunk='charred', glow='lava', stem='warm', leaf2='lava'), node_wood_dunes=dressed(node_wood, trunk='darksand', glow='gold', leaf2='palm'),
+    node_wood_sunken=dressed(node_wood, trunk='darksea', glow='pearl', stem='sea', leaf2='kelp'), node_wood_quartz=dressed(node_wood, trunk='darksand', glow='aether', leaf2='aether'),
+    node_ore_grove=dressed(node_ore, basalt='stone', lava='glow'), node_ore_dunes=dressed(node_ore, basalt='sandst', lava='gold'),
+    node_ore_sunken=dressed(node_ore, basalt='sea', lava='pearl'), node_ore_quartz=dressed(node_ore, basalt='darksand', lava='aether'),
+    node_fiber_cinder=dressed(node_fiber, cap='lava', stem='ash', leaf='charred', leaf2='charred'), node_fiber_dunes=node_bloom('cactus', 'coral'),
+    node_fiber_sunken=node_anemone, node_fiber_quartz=node_bloom('violetleaf', 'gold', 28),
+    fallen_tree=fallen_tree, shrine_spore=shrine_spore, geyser=geyser, weapon_rack=weapon_rack, ribcage=ribcage, faceless=faceless, sunken_bell=sunken_bell, wreck=wreck, mirror=dressed(mirror, **QUARTZ))
 
 
 if __name__ == '__main__':

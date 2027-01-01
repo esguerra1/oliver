@@ -91,17 +91,17 @@ func _ground() -> void:
 		await wait(1.2)
 		check(me.health == me.max_health(), "y fuera de ella no")
 	elif biome == &"sunken":
-		me.server_teleport(RunDirector.BOSS_AT + Vector2(0, 80))
+		me.server_teleport(RunDirector.LAIR + Vector2(0, 85))
 		await wait(0.2)
 		check(GameMap.hazard_at(self, me.global_position) == &"water", "el santuario está inundado")
-		check(GameMap.hazard_at(self, Vector2(0, -670)) == &"" and GameMap.hazard_at(self, Vector2(0, -558)) == &"", "menos las islas de piedra")
+		check(GameMap.hazard_at(self, Vector2(0, -710)) == &"" and GameMap.hazard_at(self, Vector2(0, -560)) == &"", "menos las islas de piedra")
 		me.health = me.max_health()
 		map.electrify(0.3, 5.0)
 		await wait(0.15)
 		me._iframes_left = 0.0
 		check(me.health == me.max_health(), "el aviso todavía no hiere")
 		await until(func() -> bool: return me.health < me.max_health(), "el agua electrificada quema", 2.0)
-		me.server_teleport(Vector2(0, -670))
+		me.server_teleport(Vector2(0, -710))
 		await wait(0.3)
 		me.health = me.max_health()
 		await wait(1.0)
@@ -177,6 +177,8 @@ func _foes() -> void:
 			return me._dazed_left > 0.0, "la Medusa aturde", 14.0)
 		check(bell.data.flies and me._dazed_left <= PlayerController.MAX_DAZE, "un instante")
 	elif biome == &"quartz":
+		me.server_teleport(Vector2(-10, -680))                      # el suelo ancho del Santuario: fuera hay paredes cerca
+		await wait(0.3)
 		var golem := spawn(&"prism_golem", Vector2(110, 0))
 		await until(func() -> bool: return golem.state == Enemy.State.WINDUP and golem._attack.bounces > 0, "el Gólem de Prisma prepara su rayo", 12.0)
 		check(golem._tags.size() == 3, "que rebota dos veces (%d tramos)" % golem._tags.size())
@@ -288,7 +290,7 @@ func _boss() -> void:
 	check(acts.size() == 5, "usa sus cinco animaciones de ataque %s" % [acts.keys()])
 	var wanted: Array = ["anillo", "magma", "lava_wave", "orbes"] if biome == &"cinder" else ["water_line", "column", "agua", "orbes"] if biome == &"sunken" else ["anillo", "prism_line", "shard", "zenith", "orbes"] if biome == &"quartz" else ["sand_burst", "sand", "orbes", "zambullida"]
 	check(wanted.all(func(kind: String) -> bool: return kinds.has(kind)), "usa todos sus ataques %s" % [kinds.keys()])
-	check(boss.global_position.distance_to(RunDirector.BOSS_AT) < 190.0, "no sale de su arena")
+	check(boss.global_position.distance_to(run.in_lair(boss.global_position)) < 30.0, "no sale de su arena")
 	# Un anillo no hiere en el hueco.
 	var ring := TelegraphParams.new()
 	ring.radius = 80.0

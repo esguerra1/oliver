@@ -125,6 +125,11 @@ func random_open(center: Vector2, near: float, far: float) -> Vector2:
 	return center
 
 
+## ¿Pegado a una pared? Lo que crece o se pica sale ahí, no en mitad del camino.
+func by_wall(at: Vector2) -> bool:
+	return [Vector2(30, 0), Vector2(-30, 0), Vector2(0, -30), Vector2(0, 30)].any(func(step: Vector2) -> bool: return not is_open(at + step))
+
+
 func _nearest_open(at: Vector2) -> Vector2i:
 	var cell := Vector2i((at / CELL).floor())
 	for reach in 4:

@@ -43,6 +43,21 @@ static func plain(canvas: CanvasItem, at: Vector2, text: String, color: Color) -
 	canvas.draw_string(BODY, at.round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, BODY_SIZE, color)
 
 
+## Parte el texto en renglones que caben en `room`.
+static func wrap(text: String, room: float) -> PackedStringArray:
+	var rows: PackedStringArray = []
+	var row := ""
+	for word in text.split(" ", false):
+		if row != "" and width(row + " " + word) > room:
+			rows.append(row)
+			row = word
+		else:
+			row = word if row == "" else row + " " + word
+	if row != "":
+		rows.append(row)
+	return rows
+
+
 ## Recorta con «…» lo que no quepa.
 static func fit(text: String, room: float) -> String:
 	if width(text) <= room:

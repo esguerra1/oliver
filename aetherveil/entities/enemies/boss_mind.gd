@@ -8,6 +8,9 @@ var _wait: float = 6.0
 ## Segundos que lleva lejos cada jugador.
 var _far: Dictionary[int, float] = {}
 var _crowd: float = 0.0
+## Cuántos había en pie la última vez, y segundos hasta poder burlarse otra vez.
+var _standing: int = 0
+var _gloat: float = 0.0
 
 
 func _init(boss: Boss) -> void:
@@ -18,6 +21,11 @@ func _init(boss: Boss) -> void:
 func watch(delta: float) -> void:
 	_wait -= delta
 	var living := _boss._living()
+	_gloat -= delta
+	if living.size() < _standing and _gloat <= 0.0:
+		_gloat = BossRules.GLOAT_WAIT
+		_boss._speak.rpc("kill")
+	_standing = living.size()
 	for player: PlayerController in living:
 		var gap := player.global_position.distance_to(_boss.global_position)
 		_far[player.peer_id] = _far.get(player.peer_id, 0.0) + delta if gap > _boss.far_limit() else maxf(0.0, _far.get(player.peer_id, 0.0) - delta * 2.0)

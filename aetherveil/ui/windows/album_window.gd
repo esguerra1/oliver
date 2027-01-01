@@ -69,7 +69,12 @@ func _tell_creature(id: StringName) -> void:
 	if times == 0:
 		describe_text("¿Quién será?", "Véncelo una vez para conocerlo.", UiKit.DIM)
 		return
-	describe_text(EnemyData.DB[id].title, "%s\n\nVencido: %d" % [Album.NOTES[id], times], UiKit.GOLD)
+	describe_text(EnemyData.DB[id].title, Album.NOTES[id], UiKit.GOLD)
+	if Album.stars(profile, id) > 0:
+		_tell_past(Lore.before(id))
+	else:
+		_details.add_child(UiKit.label("Su pasado: %d más" % (Album.steps(id)[0] - times), UiKit.DIM))
+	_details.add_child(UiKit.label("Vencido: %d" % times))
 	var steps := Album.steps(id)
 	for i in steps.size():
 		var done := times >= steps[i]
@@ -99,3 +104,5 @@ func _show_items() -> void:
 	var rarity: int = profile.found.get(_picked, 0) - 1
 	describe_text(piece.display_name, ("La mejor que has tenido: %s." % ItemDB.RARITY_NAMES[rarity] if rarity >= 0 else "Todavía no la has encontrado.")
 			+ ("\n\nConjunto: %s" % ItemDB.SETS[piece.set_id].name if piece.set_id != &"" else ""), ItemDB.RARITY_COLORS[rarity] if rarity >= 0 else UiKit.DIM)
+	if rarity >= 0:
+		_tell_past(Lore.item(_picked))

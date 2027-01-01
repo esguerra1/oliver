@@ -21,7 +21,10 @@ const WAVE_REST: float = 3.0
 const ECHO_PER_SECOND: float = 0.13
 const ECHO_NAMES: Array[String] = ["En calma", "Murmullo", "Resonancia", "Clamor", "Cataclismo"]
 ## El Santuario está en el mismo sitio en todos los mapas.
-const BOSS_AT := Vector2(0, -690)
+const BOSS_AT := Vector2(0, -740)
+## Su centro, y medio alto. El medio ancho de cada uno está en Biomes («lair_width»).
+const LAIR := Vector2(0, -710)
+const LAIR_TALL: float = 240.0
 
 # --- Estado compartido.
 var active: bool = false
@@ -34,6 +37,11 @@ var purified: Array[StringName] = []
 ## Monolito en plena defensa; vacío si ninguno.
 var channeling: StringName = &""
 var wave: int = 0
+## Qué pide cada monolito esta vez (MonolithTrial.ALL).
+var trials: Dictionary = {}
+## Los grupos de esta incursión, ya barajados: [dónde, quiénes]. Solo en el servidor.
+var camps: Array = []
+var trial: MonolithTrial
 var gate_open: bool = false
 var boss: Boss
 var won: bool = false
@@ -70,6 +78,8 @@ static func of(context: Node) -> RunDirector:
 func _ready() -> void:
 	add_to_group(GROUP)
 	add_sibling.call_deferred(BattleMusic.new(self))
+	trial = MonolithTrial.new(self)
+	add_sibling.call_deferred(trial)
 
 
 ## Todos los peers, al cargar un mapa.
@@ -86,6 +96,9 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 	echo = Rifts.ECHO_START if has_mod(&"echo") else 0.0
 	purified = []
 	channeling = &""
+	trial.clear()
+	trials = MonolithTrial.deal(biome.monoliths.keys(), SaveManager.profile.cleared.is_empty())
+	camps = _shuffle_camps()
 	wave = 0
 	gate_open = false
 	won = false
@@ -123,6 +136,24 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 	changed.emit()
 
 
+## Los mismos sitios con otra gente. El que guarda la escalinata no se mueve: es el más duro.
+func _shuffle_camps() -> Array:
+	var groups: Array = biome.camps.map(func(camp: Array) -> Array: return camp[1].duplicate())
+	var last: Array = groups.pop_back()
+	groups.shuffle()
+	groups.append(last)
+	var out: Array = []
+	for i in groups.size():
+		out.append([biome.camps[i][0], groups[i]])
+	return out
+
+
+## El punto del Santuario más cercano a `at` que queda a `margin` de su borde.
+func in_lair(at: Vector2, margin: float = 0.0) -> Vector2:
+	var half := Vector2(biome.lair_width, LAIR_TALL) - Vector2(margin, margin)
+	return LAIR + ((at - LAIR) / half).limit_length(1.0) * half
+
+
 func is_rift() -> bool:
 	return not mods.is_empty()
 
@@ -151,8 +182,10 @@ func objective() -> String:
 		return "¡%s ha caído! Vuelve por el portal" % biome.boss_name.get_slice(",", 0)
 	if is_instance_valid(boss) and boss.is_alive():
 		return ("Derrota a %s" % biome.boss_name.get_slice(",", 0)).replace("a Coloso", "al Coloso").replace("a Leviatán", "al Leviatán").replace("a Oráculo", "al Oráculo")
+	if channeling != &"" and trial.kind != &"waves":
+		return trial.objective()
 	if channeling != &"":
-		return "Defiende el %s: oleada %d de 3" % [biome.monoliths[channeling].name, wave]
+		return MonolithTrial.ALL[&"waves"].goal % [biome.monoliths[channeling].name, wave]
 	if _ritual.busy():
 		return "Resiste dentro del círculo: %d s" % ceili(_ritual.left)
 	if _ritual.charge > 0.0:
@@ -162,14 +195,15 @@ func objective() -> String:
 	return "Purifica los 2 monolitos" if purified.is_empty() else "Purifica el último monolito"
 
 
-## A dónde ir ahora, para «Guiar objetivo». Vector2.INF si no hay nada que señalar.
+## A dónde ir ahora, para el minimapa. Vector2.INF si no hay nada que señalar.
 func next_spot(from: Vector2) -> Vector2:
 	if won:
 		return _exit.global_position if is_instance_valid(_exit) else Vector2.INF
 	if is_instance_valid(boss) and boss.is_alive():
 		return boss.global_position
 	if channeling != &"":
-		return biome.monoliths[channeling].at
+		var spot := trial.next_spot(from)
+		return spot if spot != Vector2.INF else biome.monoliths[channeling].at as Vector2
 	if _ritual.busy() or _ritual.charge > 0.0:
 		return _ritual.global_position
 	if gate_open:
@@ -216,16 +250,17 @@ func _physics_process(delta: float) -> void:
 ## Cerca de los grupos y de los cofres, nunca en mitad del camino.
 func _place_nodes() -> void:
 	var nav := NavGrid.of(self)
-	var spots: Array = biome.camps.map(func(camp: Array) -> Vector2: return camp[0])
+	# La escalinata se deja libre.
+	var spots: Array = biome.camps.slice(0, -1).map(func(camp: Array) -> Vector2: return camp[0])
 	spots.append_array(biome.chests)
 	spots.shuffle()
 	var kinds: Array = [biome.gather, biome.gather, biome.gather, &"wood", &"ore", &"fiber"]
 	for i in kinds.size():
 		var center: Vector2 = spots[i % spots.size()]
 		var best := nav.random_open(center, 40.0, 110.0)
-		for tries in 6:
+		for tries in 60:
 			var at := nav.random_open(center, 40.0, 110.0)
-			if GameMap.hazard_at(self, at) == &"" and nodes.all(func(other: Array) -> bool: return at.distance_to(Vector2(other[0], other[1])) > 60.0):
+			if GameMap.hazard_at(self, at) == &"" and nav.by_wall(at) and nodes.all(func(other: Array) -> bool: return at.distance_to(Vector2(other[0], other[1])) > 60.0):
 				best = at
 				break
 		nodes.append([best.x, best.y, String(kinds[i])])
@@ -238,19 +273,38 @@ func _build_nodes() -> void:
 	_nodes_built = true
 	for entry: Array in nodes:
 		add_child(HarvestNode.create(StringName(entry[2]), Vector2(entry[0], entry[1])))
+	_build_memories()
+
+
+## Los recuerdos que le faltan a este jugador, cerca de los cofres y de los grupos. Cada pantalla coloca los suyos.
+func _build_memories() -> void:
+	var nav := NavGrid.of(self)
+	while not nav.is_ready():
+		await get_tree().physics_frame
+		if not is_inside_tree():
+			return
+	var spots: Array = biome.chests + biome.camps.map(func(camp: Array) -> Vector2: return camp[0])
+	var waiting := Memories.waiting(SaveManager.profile, biome_id)
+	for i in waiting.size():
+		var at := nav.random_open(spots[i % spots.size()], 50.0, 90.0)
+		for tries in 12:
+			if GameMap.hazard_at(self, at) == &"" and nodes.all(func(other: Array) -> bool: return at.distance_to(Vector2(other[0], other[1])) > 46.0):
+				break
+			at = nav.random_open(spots[i % spots.size()], 50.0, 110.0)
+		add_child(MemoryEcho.create(biome_id, waiting[i], at))
 
 
 func _wake_camps(players: Array[Node]) -> void:
 	# En plena defensa no se suma nadie de fuera.
 	if channeling != &"" or _ritual.busy() or not NavGrid.of(self).is_ready():
 		return
-	for i: int in biome.camps.size():
+	for i: int in camps.size():
 		if _woken.has(i):
 			continue
 		for player: PlayerController in players:
-			if player.global_position.distance_to(biome.camps[i][0]) < WAKE_DISTANCE:
+			if player.global_position.distance_to(camps[i][0]) < WAKE_DISTANCE:
 				_woken[i] = true
-				var group := spawn_group(biome.camps[i][1], biome.camps[i][0], 10.0, 45.0)
+				var group := spawn_group(camps[i][1], camps[i][0], 10.0, 45.0)
 				for enemy in group:
 					enemy.camped = true
 					enemy.pack = group
@@ -303,12 +357,17 @@ func _request_purify(id: StringName) -> void:
 	wave = 0
 	_wave_left = 1.0
 	_wave_enemies.clear()
+	trial.start(id, trials.get(id, &"waves"))
 	_send()
-	_channel_fx.rpc(id, 0)
+	_channel_fx.rpc(id, 0, trial.kind)
 
 
 func _run_waves(delta: float) -> void:
 	if channeling == &"":
+		return
+	if trial.kind != &"waves":
+		if trial.tick(delta):
+			purify(channeling)
 		return
 	_wave_enemies = _wave_enemies.filter(func(enemy: Variant) -> bool: return is_instance_valid(enemy) and (enemy as Enemy).is_alive())
 	if not _wave_queue.is_empty():
@@ -331,7 +390,7 @@ func _run_waves(delta: float) -> void:
 		kinds.append(kinds[0])
 	wave += 1
 	_wave_left = WAVE_REST
-	_channel_fx.rpc(channeling, wave)
+	_channel_fx.rpc(channeling, wave, &"waves")
 	_wave_queue = kinds
 	_spawn_left = 0.6
 	_send()
@@ -339,6 +398,7 @@ func _run_waves(delta: float) -> void:
 
 func purify(id: StringName) -> void:
 	channeling = &""
+	trial.dismiss()
 	wave = 0
 	if id not in purified:
 		purified.append(id)
@@ -402,7 +462,7 @@ func _check_fallen(players: Array[Node], delta: float) -> void:
 # ====================================================================================================
 
 func _state() -> Dictionary:
-	return { "echo": echo, "purified": purified, "channel": channeling, "wave": wave, "gate": gate_open, "won": won, "nodes": nodes,
+	return { "echo": echo, "purified": purified, "channel": channeling, "wave": wave, "gate": gate_open, "won": won, "nodes": nodes, "trial": trial.state(),
 			"boss": String(boss.name) if is_instance_valid(boss) else "" }
 
 
@@ -423,6 +483,7 @@ func _sync(state: Dictionary) -> void:
 		purified.assign(state.purified)
 		channeling = state.channel
 		wave = state.wave
+		trial.read(state.trial)
 		won = state.won
 		if state.boss != "" and not is_instance_valid(boss):
 			for node in get_tree().get_nodes_in_group(&"enemies"):
@@ -499,7 +560,7 @@ func _build_exit() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
-func _channel_fx(id: StringName, step: int) -> void:
+func _channel_fx(id: StringName, step: int, kind: StringName) -> void:
 	var at: Vector2 = biome.monoliths[id].at
 	var color: Color = biome.monoliths[id].color
 	Fx.pulse(self, PulseFx.Kind.GLYPH, at + Vector2(0, 20), 70.0, color, 1.2, null, true)
@@ -507,8 +568,18 @@ func _channel_fx(id: StringName, step: int) -> void:
 	Fx.light(self, at - Vector2(0, 40), color, 2.6, 0.8)
 	CameraShake.shake(self, 0.4, at, 420.0)
 	Sfx.play(&"monolith", 0.0, at)
+	if kind != &"waves":
+		FloatingText.spawn(self, at - Vector2(0, 100), MonolithTrial.ALL[kind].name, FloatingText.Style.REACTION, color)
 	if step > 0:
 		FloatingText.spawn(self, at - Vector2(0, 100), "Oleada %d" % step, FloatingText.Style.REACTION, color)
+
+
+## Alguien ha cogido una chispa.
+@rpc("authority", "call_local", "reliable")
+func _spark_fx(at: Vector2, color: Color) -> void:
+	Fx.pulse(self, PulseFx.Kind.RING, at, 34.0, color, 0.4, null, true)
+	Fx.debris(self, at - Vector2(0, 8), &"ether", 10, Vector2.ZERO, 1.2, 12.0)
+	Sfx.play(&"orb", 0.0, at, 1.2)
 
 
 @rpc("authority", "call_local", "reliable")

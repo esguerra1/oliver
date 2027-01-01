@@ -36,12 +36,16 @@ var _traveling: bool = false
 @onready var nav: NavGrid = $NavGrid
 @onready var trades: TradeManager = $Trades
 @onready var events: MapEvents = $Events
+var route: RunRoute
 @onready var home: HomeLink = $Home
 @onready var relics: RelicSystem = $Relics
 @onready var ritual: RitualArena = $Ritual
 
 
 func _ready() -> void:
+	route = RunRoute.new(run, events)
+	route.name = "Route"
+	add_child(route)
 	spawner.local_player_spawned.connect(func(player: PlayerController) -> void:
 		map.limit_camera(player.camera)
 		player.camera.settle())
@@ -175,7 +179,7 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 	add_child(map)
 	move_child(map, 0)
 	$Entities.add_child(props)
-	$Entities/Dummy.position = map.landmarks.get(&"dummy", Vector2(120, 6) if not map.peaceful else Vector2(9000, 9000))
+	$Entities/Dummy.position = map.landmarks.get(&"dummy", map.landmarks[&"camp"] + Vector2(70, -40) if not map.peaceful else Vector2(9000, 9000))
 	$Entities/Dummy2.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(-34, 40)
 	$Entities/Dummy3.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(34, 40)
 	nav.clear()
@@ -183,6 +187,7 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 	run.setup(map, difficulty, Rifts.read_mods(extra.get("mods", [])))
 	home.enter(int(extra.get("owner", 0)) if id == &"island" else 0)
 	events.reset()
+	route.reset()
 	ritual.reset()
 	$Critters.setup(id)
 	var player := PlayerController.local(self)

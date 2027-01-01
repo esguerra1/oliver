@@ -1,12 +1,12 @@
 class_name RunCoach
 extends Node
-## Acompaña a quien todavía no ha vencido ninguna mazmorra: le enseña el camino sin que lo pida y le explica cada cosa justo
-## cuando la necesita. En cuanto gana una, se calla para siempre.
+## Acompaña a quien todavía no ha vencido ninguna mazmorra: le explica cada cosa justo cuando la
+## necesita. En cuanto gana una, se calla para siempre.
 
-## Cada cuánto vuelve a salir el camino si no avanza.
+## Cada cuánto mira si toca enseñar algo.
 const EVERY: float = 9.0
 const FIRST: float = 2.0
-## Con enemigos más cerca que esto no se molesta con flechas.
+## Con enemigos más cerca que esto no se molesta.
 const CALM: float = 90.0
 const LOW_HEALTH: float = 0.45
 ## Botones que señala cada tarjeta.
@@ -41,7 +41,6 @@ func _process(delta: float) -> void:
 		return
 	_left = EVERY
 	_teach(&"monolith")
-	PathGuide.lead(player, ui.arena)
 
 
 func _teach(id: StringName) -> void:

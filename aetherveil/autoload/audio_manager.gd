@@ -102,6 +102,12 @@ func voice(line: StringName, at: Vector2 = Vector2.INF) -> void:
 	_duck(DUCK)
 
 
+## Calla a quien esté hablando.
+func hush_voice() -> void:
+	_speaker.stop()
+	_duck_left = 0.0
+
+
 ## Deja listos estos sonidos poco a poco, antes de que hagan falta.
 func warm(sounds: Array[StringName]) -> void:
 	for sound in sounds:

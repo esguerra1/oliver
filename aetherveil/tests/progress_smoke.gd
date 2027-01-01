@@ -29,6 +29,7 @@ func _ready() -> void:
 	await _pets()
 	await _island()
 	await _story()
+	_lore()
 	await _return()
 	await _save()
 	get_tree().quit(1 if fails > 0 else 0)
@@ -355,6 +356,48 @@ func _island() -> void:
 	check(me.global_position.distance_to(HomeState.PLOTS[&"cabin"].at) < 60.0 and not WeatherManager.indoors, "y se vuelve a salir")
 	main.arena.travel(&"hub")
 	await until(func() -> bool: return main.arena.in_hub() and main.arena.home.owner_peer == 0, "de vuelta a la plaza")
+
+
+## Nada entra en el juego sin su sitio en la historia, y la historia crece sin perder a nadie por el camino.
+func _lore() -> void:
+	var mute: Array[String] = []
+	for id in EnemyData.DB:
+		if Lore.before(id) == "":
+			mute.append(id)
+	for id in ItemDB.ITEMS:
+		if Lore.item(id) == "":
+			mute.append(id)
+	for id in Biomes.ALL:
+		if not Lore.PLACES.has(id) or not Memories.ALL.has(id) or not Lore.GUARDIANS.has(Biomes.ALL[id].boss) or Scenes.ALL.values().all(func(info: Dictionary) -> bool: return info.get("cleared", &"") != id):
+			mute.append(id)
+	check(mute.is_empty(), "todo enemigo, pieza y lugar tiene su historia %s" % ", ".join(mute))
+	var long: Array[String] = []
+	for id in Scenes.ALL:
+		for line: Array in Scenes.ALL[id].lines:
+			if String(line[1]).length() > 120 or not Speakers.ALL.has(line[0]):
+				long.append(line[1])
+	check(long.is_empty() and Story.STEPS.all(func(step: Dictionary) -> bool: return Speakers.ALL.has(step.who) and (not step.has("scene") or Scenes.ALL.has(step.scene))), "las frases caben y todos los que hablan existen %s" % str(long))
+	var old := PlayerProfile.new()
+	old.load_dict({ "version": 2, "chapter": 7, "cleared": { "grove": 1, "cinder": 1 } })
+	check(Story.current(old).id == &"cinder" and Scenes.waiting(old) == &"prologue" and old.scenes.has(&"after_grove"), "una partida de antes sigue por su capítulo y solo ve el prólogo")
+	old.load_dict({ "version": 2, "chapter": 15 })
+	check(Story.current(old).id == &"pages", "quien había terminado tiene capítulos nuevos")
+	old.load_dict({ "version": 2, "chapter": 2, "story_last": "roof", "scenes": {} })
+	check(Story.current(old).id == &"cinder", "manda el id del capítulo, no su número")
+	var keep := Memories.waiting(profile, &"grove")
+	var coins: int = profile.currencies[EconomyManager.FRAGMENTS]
+	check(keep.size() == Memories.PER_RUN and not Memories.keep(profile, &"grove", keep[0]).is_empty() and Memories.keep(profile, &"grove", keep[0]).is_empty(), "un recuerdo se cobra una vez")
+	check(profile.currencies[EconomyManager.FRAGMENTS] == coins + 2 and Memories.waiting(profile, &"grove")[0].id == keep[1].id, "y la próxima vez sale el siguiente")
+	RunTally.beaten = true
+	check(HubTalk.next(profile, &"forge").after == &"lost", "los vecinos comentan que perdiste")
+	RunTally.beaten = false
+	main.ui.play_scene(&"prologue")
+	check(main.ui.busy() and main.ui.story.playing(), "la conversación para el juego")
+	main.ui.story.finish()
+	check(not main.ui.busy() and profile.scenes.has(&"prologue"), "y al acabar lo devuelve")
+	var copy := PlayerProfile.new()
+	copy.load_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
+	check(copy.memories == profile.memories and copy.scenes == profile.scenes and copy.said == profile.said, "recuerdos y escenas se guardan")
 
 
 func _story() -> void:

@@ -117,7 +117,7 @@ func _tunnel(delta: float) -> void:
 		facing = gap.normalized()
 		walking = true
 		# Nunca sale de su arena.
-		var goal := RunDirector.BOSS_AT + (target.global_position - RunDirector.BOSS_AT).limit_length(135.0)
+		var goal := _inside(target.global_position)
 		velocity = global_position.direction_to(goal) * minf(TUNNEL_SPEED * (1.35 if phase > 1 else 1.0), global_position.distance_to(goal) * 6.0)
 	if _state_left > 0.0:
 		return

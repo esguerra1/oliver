@@ -6,2642 +6,2383 @@
 y_sort_enabled = true
 
 [node name="tent_0" parent="." instance=ExtResource("1")]
-position = Vector2(-96, -52)
+position = Vector2(334, 78)
 kind = &"tent"
 
 [node name="tent_1" parent="." instance=ExtResource("1")]
-position = Vector2(100, -62)
+position = Vector2(530, 68)
 kind = &"tent"
 flip = true
 
 [node name="campfire_2" parent="." instance=ExtResource("1")]
-position = Vector2(0, 38)
+position = Vector2(430, 168)
 kind = &"campfire"
 
-[node name="rock_ash_b_3" parent="." instance=ExtResource("1")]
-position = Vector2(-46, 62)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_4" parent="." instance=ExtResource("1")]
-position = Vector2(52, 60)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="crate_5" parent="." instance=ExtResource("1")]
-position = Vector2(-136, -22)
+[node name="crate_3" parent="." instance=ExtResource("1")]
+position = Vector2(572, 100)
 kind = &"crate"
 
-[node name="crate_6" parent="." instance=ExtResource("1")]
-position = Vector2(-122, -10)
-kind = &"crate"
+[node name="brazier_4" parent="." instance=ExtResource("1")]
+position = Vector2(301, 78)
+kind = &"brazier"
 
-[node name="crate_7" parent="." instance=ExtResource("1")]
-position = Vector2(142, -30)
-kind = &"crate"
+[node name="brazier_5" parent="." instance=ExtResource("1")]
+position = Vector2(-31, 75)
+kind = &"brazier"
+
+[node name="brazier_6" parent="." instance=ExtResource("1")]
+position = Vector2(-336, 21)
+kind = &"brazier"
+
+[node name="brazier_7" parent="." instance=ExtResource("1")]
+position = Vector2(-397, -133)
+kind = &"brazier"
 
 [node name="brazier_8" parent="." instance=ExtResource("1")]
-position = Vector2(-40, -92)
+position = Vector2(-332, -316)
 kind = &"brazier"
+flip = true
 
 [node name="brazier_9" parent="." instance=ExtResource("1")]
-position = Vector2(58, -98)
+position = Vector2(-155, -269)
 kind = &"brazier"
-flip = true
 
 [node name="brazier_10" parent="." instance=ExtResource("1")]
-position = Vector2(-44, -245)
-kind = &"brazier"
-
-[node name="brazier_11" parent="." instance=ExtResource("1")]
-position = Vector2(108, -291)
+position = Vector2(-47, -337)
 kind = &"brazier"
 flip = true
 
-[node name="pillar_ash_12" parent="." instance=ExtResource("1")]
+[node name="brazier_11" parent="." instance=ExtResource("1")]
+position = Vector2(84, -277)
+kind = &"brazier"
+
+[node name="brazier_12" parent="." instance=ExtResource("1")]
+position = Vector2(269, -343)
+kind = &"brazier"
+flip = true
+
+[node name="pillar_ash_13" parent="." instance=ExtResource("1")]
 position = Vector2(-64, -392)
 kind = &"pillar_ash"
 
-[node name="pillar_ash_13" parent="." instance=ExtResource("1")]
+[node name="pillar_ash_14" parent="." instance=ExtResource("1")]
 position = Vector2(64, -392)
 kind = &"pillar_ash"
 
-[node name="rock_ash_14" parent="." instance=ExtResource("1")]
-position = Vector2(148, -231)
-kind = &"rock_ash"
-
 [node name="monolith_ember_15" parent="." instance=ExtResource("1")]
-position = Vector2(-430, -382)
+position = Vector2(-490, -142)
 kind = &"monolith_ember"
 
-[node name="pillar_ash_16" parent="." instance=ExtResource("1")]
-position = Vector2(-538, -396)
-kind = &"pillar_ash"
-
-[node name="pillar_ash_broken_17" parent="." instance=ExtResource("1")]
-position = Vector2(-322, -392)
+[node name="pillar_ash_broken_16" parent="." instance=ExtResource("1")]
+position = Vector2(-382, -152)
 kind = &"pillar_ash_broken"
 
-[node name="pillar_ash_broken_18" parent="." instance=ExtResource("1")]
-position = Vector2(-534, -272)
-kind = &"pillar_ash_broken"
-
-[node name="pillar_ash_19" parent="." instance=ExtResource("1")]
-position = Vector2(-326, -268)
-kind = &"pillar_ash"
-
-[node name="wall_ash_20" parent="." instance=ExtResource("1")]
-position = Vector2(-482, -422)
+[node name="wall_ash_17" parent="." instance=ExtResource("1")]
+position = Vector2(-542, -182)
 kind = &"wall_ash"
 
-[node name="wall_ash_21" parent="." instance=ExtResource("1")]
-position = Vector2(-370, -424)
-kind = &"wall_ash"
-flip = true
-
-[node name="crystal_ember_22" parent="." instance=ExtResource("1")]
-position = Vector2(-576, -336)
+[node name="crystal_ember_18" parent="." instance=ExtResource("1")]
+position = Vector2(-636, -96)
 kind = &"crystal_ember"
 
-[node name="crystal_ember_23" parent="." instance=ExtResource("1")]
-position = Vector2(-290, -322)
+[node name="crystal_ember_19" parent="." instance=ExtResource("1")]
+position = Vector2(-350, -82)
 kind = &"crystal_ember"
 flip = true
 
-[node name="brazier_24" parent="." instance=ExtResource("1")]
-position = Vector2(-474, -242)
+[node name="brazier_20" parent="." instance=ExtResource("1")]
+position = Vector2(-534, -2)
 kind = &"brazier"
 
-[node name="brazier_25" parent="." instance=ExtResource("1")]
-position = Vector2(-384, -240)
-kind = &"brazier"
-flip = true
-
-[node name="crate_26" parent="." instance=ExtResource("1")]
-position = Vector2(-356, -374)
+[node name="crate_21" parent="." instance=ExtResource("1")]
+position = Vector2(-568, -130)
 kind = &"crate"
 
-[node name="crate_27" parent="." instance=ExtResource("1")]
-position = Vector2(-508, -370)
-kind = &"crate"
-
-[node name="monolith_obsidian_28" parent="." instance=ExtResource("1")]
-position = Vector2(470, -222)
+[node name="monolith_obsidian_22" parent="." instance=ExtResource("1")]
+position = Vector2(475, -267)
 kind = &"monolith_obsidian"
 
-[node name="pillar_ash_29" parent="." instance=ExtResource("1")]
-position = Vector2(362, -236)
-kind = &"pillar_ash"
-
-[node name="pillar_ash_broken_30" parent="." instance=ExtResource("1")]
-position = Vector2(578, -232)
+[node name="pillar_ash_broken_23" parent="." instance=ExtResource("1")]
+position = Vector2(371, -157)
 kind = &"pillar_ash_broken"
 
-[node name="pillar_ash_broken_31" parent="." instance=ExtResource("1")]
-position = Vector2(366, -112)
-kind = &"pillar_ash_broken"
-
-[node name="pillar_ash_32" parent="." instance=ExtResource("1")]
-position = Vector2(574, -108)
-kind = &"pillar_ash"
-
-[node name="wall_ash_33" parent="." instance=ExtResource("1")]
-position = Vector2(418, -262)
+[node name="wall_ash_24" parent="." instance=ExtResource("1")]
+position = Vector2(423, -307)
 kind = &"wall_ash"
 
-[node name="wall_ash_34" parent="." instance=ExtResource("1")]
-position = Vector2(530, -264)
+[node name="wall_ash_25" parent="." instance=ExtResource("1")]
+position = Vector2(535, -309)
 kind = &"wall_ash"
 flip = true
 
-[node name="crystal_obsidian_35" parent="." instance=ExtResource("1")]
-position = Vector2(324, -176)
+[node name="crystal_obsidian_26" parent="." instance=ExtResource("1")]
+position = Vector2(329, -221)
 kind = &"crystal_obsidian"
 
-[node name="crystal_obsidian_36" parent="." instance=ExtResource("1")]
-position = Vector2(610, -162)
+[node name="crystal_obsidian_27" parent="." instance=ExtResource("1")]
+position = Vector2(615, -207)
 kind = &"crystal_obsidian"
 flip = true
 
-[node name="brazier_37" parent="." instance=ExtResource("1")]
-position = Vector2(426, -82)
-kind = &"brazier"
-
-[node name="brazier_38" parent="." instance=ExtResource("1")]
-position = Vector2(516, -80)
-kind = &"brazier"
-flip = true
-
-[node name="crate_39" parent="." instance=ExtResource("1")]
-position = Vector2(544, -214)
+[node name="crate_28" parent="." instance=ExtResource("1")]
+position = Vector2(549, -259)
 kind = &"crate"
 
-[node name="crate_40" parent="." instance=ExtResource("1")]
-position = Vector2(392, -210)
-kind = &"crate"
-
-[node name="great_forge_41" parent="." instance=ExtResource("1")]
-position = Vector2(0, -834)
+[node name="great_forge_29" parent="." instance=ExtResource("1")]
+position = Vector2(0, -914)
 kind = &"great_forge"
 
-[node name="pillar_ash_broken_42" parent="." instance=ExtResource("1")]
-position = Vector2(155, -609)
+[node name="pillar_ash_broken_30" parent="." instance=ExtResource("1")]
+position = Vector2(243, -656)
 kind = &"pillar_ash_broken"
 
-[node name="pillar_ash_43" parent="." instance=ExtResource("1")]
-position = Vector2(64, -524)
+[node name="pillar_ash_31" parent="." instance=ExtResource("1")]
+position = Vector2(200, -543)
 kind = &"pillar_ash"
 
-[node name="pillar_ash_44" parent="." instance=ExtResource("1")]
-position = Vector2(-64, -524)
+[node name="pillar_ash_32" parent="." instance=ExtResource("1")]
+position = Vector2(-200, -543)
 kind = &"pillar_ash"
 
-[node name="pillar_ash_broken_45" parent="." instance=ExtResource("1")]
-position = Vector2(-155, -609)
+[node name="pillar_ash_33" parent="." instance=ExtResource("1")]
+position = Vector2(-243, -656)
+kind = &"pillar_ash"
+
+[node name="pillar_ash_broken_34" parent="." instance=ExtResource("1")]
+position = Vector2(-243, -763)
 kind = &"pillar_ash_broken"
 
-[node name="pillar_ash_46" parent="." instance=ExtResource("1")]
-position = Vector2(-155, -730)
+[node name="pillar_ash_35" parent="." instance=ExtResource("1")]
+position = Vector2(-200, -876)
 kind = &"pillar_ash"
 
-[node name="pillar_ash_47" parent="." instance=ExtResource("1")]
-position = Vector2(-64, -815)
+[node name="pillar_ash_36" parent="." instance=ExtResource("1")]
+position = Vector2(-65, -911)
 kind = &"pillar_ash"
 
-[node name="pillar_ash_broken_48" parent="." instance=ExtResource("1")]
-position = Vector2(64, -815)
+[node name="pillar_ash_broken_37" parent="." instance=ExtResource("1")]
+position = Vector2(65, -911)
 kind = &"pillar_ash_broken"
 
-[node name="pillar_ash_49" parent="." instance=ExtResource("1")]
-position = Vector2(155, -730)
+[node name="pillar_ash_38" parent="." instance=ExtResource("1")]
+position = Vector2(200, -876)
 kind = &"pillar_ash"
 
-[node name="crystal_ember_50" parent="." instance=ExtResource("1")]
-position = Vector2(-147, 144)
-kind = &"crystal_ember"
+[node name="pillar_ash_39" parent="." instance=ExtResource("1")]
+position = Vector2(243, -763)
+kind = &"pillar_ash"
 
-[node name="tree_burnt_51" parent="." instance=ExtResource("1")]
-position = Vector2(626, -668)
-kind = &"tree_burnt"
+[node name="furnace_40" parent="." instance=ExtResource("1")]
+position = Vector2(-367, -302)
+kind = &"furnace"
 
-[node name="rock_ash_big_52" parent="." instance=ExtResource("1")]
-position = Vector2(251, 214)
-kind = &"rock_ash_big"
+[node name="anvil_41" parent="." instance=ExtResource("1")]
+position = Vector2(-254, -344)
+kind = &"anvil"
 
-[node name="rock_ash_53" parent="." instance=ExtResource("1")]
-position = Vector2(361, -454)
-kind = &"rock_ash"
-flip = true
+[node name="weapon_rack_42" parent="." instance=ExtResource("1")]
+position = Vector2(-232, -232)
+kind = &"weapon_rack"
 
-[node name="tree_burnt_b_54" parent="." instance=ExtResource("1")]
-position = Vector2(-388, -588)
-kind = &"tree_burnt_b"
+[node name="crate_43" parent="." instance=ExtResource("1")]
+position = Vector2(-283, -328)
+kind = &"crate"
 
-[node name="tree_burnt_b_55" parent="." instance=ExtResource("1")]
-position = Vector2(-255, -504)
-kind = &"tree_burnt_b"
+[node name="brazier_44" parent="." instance=ExtResource("1")]
+position = Vector2(-432, -227)
+kind = &"brazier"
 
-[node name="tree_burnt_b_56" parent="." instance=ExtResource("1")]
-position = Vector2(-508, -605)
-kind = &"tree_burnt_b"
-flip = true
+[node name="anvil_45" parent="." instance=ExtResource("1")]
+position = Vector2(-290, -226)
+kind = &"anvil"
 
-[node name="tree_burnt_b_57" parent="." instance=ExtResource("1")]
-position = Vector2(-521, 67)
-kind = &"tree_burnt_b"
-flip = true
+[node name="geyser_46" parent="." instance=ExtResource("1")]
+position = Vector2(-60, 70)
+kind = &"geyser"
 
-[node name="tree_burnt_b_58" parent="." instance=ExtResource("1")]
-position = Vector2(-702, -703)
-kind = &"tree_burnt_b"
+[node name="geyser_47" parent="." instance=ExtResource("1")]
+position = Vector2(-190, 74)
+kind = &"geyser"
 
-[node name="rock_ash_59" parent="." instance=ExtResource("1")]
-position = Vector2(-406, -64)
-kind = &"rock_ash"
+[node name="brazier_48" parent="." instance=ExtResource("1")]
+position = Vector2(-76, 24)
+kind = &"brazier"
 
-[node name="tree_burnt_b_60" parent="." instance=ExtResource("1")]
-position = Vector2(302, -550)
-kind = &"tree_burnt_b"
+[node name="brazier_49" parent="." instance=ExtResource("1")]
+position = Vector2(24, 24)
+kind = &"brazier"
 
-[node name="rock_ash_b_61" parent="." instance=ExtResource("1")]
-position = Vector2(215, -1)
-kind = &"rock_ash_b"
+[node name="brazier_50" parent="." instance=ExtResource("1")]
+position = Vector2(-26, -214)
+kind = &"brazier"
 
-[node name="tree_burnt_b_62" parent="." instance=ExtResource("1")]
-position = Vector2(-458, -790)
-kind = &"tree_burnt_b"
+[node name="brazier_51" parent="." instance=ExtResource("1")]
+position = Vector2(74, -214)
+kind = &"brazier"
 
-[node name="rock_ash_63" parent="." instance=ExtResource("1")]
-position = Vector2(413, 73)
-kind = &"rock_ash"
-
-[node name="tree_burnt_64" parent="." instance=ExtResource("1")]
-position = Vector2(427, -617)
-kind = &"tree_burnt"
-
-[node name="rock_ash_b_65" parent="." instance=ExtResource("1")]
-position = Vector2(-137, -547)
+[node name="rock_ash_b_52" parent="." instance=ExtResource("1")]
+position = Vector2(-126, 0)
 kind = &"rock_ash_b"
 flip = true
 
-[node name="tree_burnt_b_66" parent="." instance=ExtResource("1")]
-position = Vector2(-91, -395)
-kind = &"tree_burnt_b"
+[node name="rock_ash_b_53" parent="." instance=ExtResource("1")]
+position = Vector2(-267, -6)
+kind = &"rock_ash_b"
+flip = true
 
-[node name="tree_burnt_b_67" parent="." instance=ExtResource("1")]
-position = Vector2(-501, -529)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_68" parent="." instance=ExtResource("1")]
-position = Vector2(365, -929)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_69" parent="." instance=ExtResource("1")]
-position = Vector2(520, -976)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_70" parent="." instance=ExtResource("1")]
-position = Vector2(654, -559)
+[node name="rock_ash_54" parent="." instance=ExtResource("1")]
+position = Vector2(-225, 13)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_big_71" parent="." instance=ExtResource("1")]
-position = Vector2(-274, -805)
-kind = &"rock_ash_big"
+[node name="rock_ash_b_55" parent="." instance=ExtResource("1")]
+position = Vector2(-146, 76)
+kind = &"rock_ash_b"
 
-[node name="rock_ash_72" parent="." instance=ExtResource("1")]
-position = Vector2(-319, -627)
-kind = &"rock_ash"
-
-[node name="tree_burnt_73" parent="." instance=ExtResource("1")]
-position = Vector2(-459, 82)
-kind = &"tree_burnt"
-
-[node name="rock_ash_big_74" parent="." instance=ExtResource("1")]
-position = Vector2(-618, 198)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="crystal_ember_75" parent="." instance=ExtResource("1")]
-position = Vector2(-347, -49)
+[node name="crystal_ember_56" parent="." instance=ExtResource("1")]
+position = Vector2(-32, 1)
 kind = &"crystal_ember"
 
-[node name="tree_burnt_76" parent="." instance=ExtResource("1")]
-position = Vector2(335, 196)
+[node name="rock_ash_b_57" parent="." instance=ExtResource("1")]
+position = Vector2(-169, 27)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_58" parent="." instance=ExtResource("1")]
+position = Vector2(40, 86)
+kind = &"rock_ash"
+
+[node name="rock_ash_b_59" parent="." instance=ExtResource("1")]
+position = Vector2(-231, 67)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_b_60" parent="." instance=ExtResource("1")]
+position = Vector2(-283, 53)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="crystal_obsidian_61" parent="." instance=ExtResource("1")]
+position = Vector2(532, -218)
+kind = &"crystal_obsidian"
+flip = true
+
+[node name="rock_ash_b_62" parent="." instance=ExtResource("1")]
+position = Vector2(428, -185)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_b_63" parent="." instance=ExtResource("1")]
+position = Vector2(286, -156)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="crystal_obsidian_64" parent="." instance=ExtResource("1")]
+position = Vector2(328, -309)
+kind = &"crystal_obsidian"
+flip = true
+
+[node name="crystal_obsidian_65" parent="." instance=ExtResource("1")]
+position = Vector2(336, -139)
+kind = &"crystal_obsidian"
+
+[node name="crystal_obsidian_66" parent="." instance=ExtResource("1")]
+position = Vector2(539, -147)
+kind = &"crystal_obsidian"
+flip = true
+
+[node name="crystal_obsidian_67" parent="." instance=ExtResource("1")]
+position = Vector2(283, -211)
+kind = &"crystal_obsidian"
+flip = true
+
+[node name="rock_ash_b_68" parent="." instance=ExtResource("1")]
+position = Vector2(379, -197)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="crystal_obsidian_69" parent="." instance=ExtResource("1")]
+position = Vector2(586, -253)
+kind = &"crystal_obsidian"
+
+[node name="crystal_obsidian_70" parent="." instance=ExtResource("1")]
+position = Vector2(356, -100)
+kind = &"crystal_obsidian"
+
+[node name="rock_ash_71" parent="." instance=ExtResource("1")]
+position = Vector2(-592, -341)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_72" parent="." instance=ExtResource("1")]
+position = Vector2(163, -429)
 kind = &"tree_burnt"
+
+[node name="rock_ash_big_73" parent="." instance=ExtResource("1")]
+position = Vector2(626, -768)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_74" parent="." instance=ExtResource("1")]
+position = Vector2(498, -572)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_b_75" parent="." instance=ExtResource("1")]
+position = Vector2(251, 210)
+kind = &"rock_ash_b"
+
+[node name="tree_burnt_b_76" parent="." instance=ExtResource("1")]
+position = Vector2(361, -531)
+kind = &"tree_burnt_b"
 
 [node name="tree_burnt_b_77" parent="." instance=ExtResource("1")]
-position = Vector2(411, -366)
+position = Vector2(-388, -680)
 kind = &"tree_burnt_b"
+flip = true
 
-[node name="rock_ash_78" parent="." instance=ExtResource("1")]
-position = Vector2(327, -3)
-kind = &"rock_ash"
+[node name="tree_burnt_b_78" parent="." instance=ExtResource("1")]
+position = Vector2(-508, -698)
+kind = &"tree_burnt_b"
+flip = true
 
-[node name="rock_ash_79" parent="." instance=ExtResource("1")]
-position = Vector2(458, -703)
+[node name="rock_ash_b_79" parent="." instance=ExtResource("1")]
+position = Vector2(-521, 47)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_80" parent="." instance=ExtResource("1")]
+position = Vector2(-702, -807)
 kind = &"rock_ash"
 flip = true
 
-[node name="tree_burnt_80" parent="." instance=ExtResource("1")]
-position = Vector2(-512, -971)
-kind = &"tree_burnt"
-
-[node name="rock_ash_b_81" parent="." instance=ExtResource("1")]
-position = Vector2(-178, -597)
-kind = &"rock_ash_b"
+[node name="rock_ash_81" parent="." instance=ExtResource("1")]
+position = Vector2(302, -637)
+kind = &"rock_ash"
 flip = true
 
 [node name="tree_burnt_b_82" parent="." instance=ExtResource("1")]
-position = Vector2(-588, -866)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_83" parent="." instance=ExtResource("1")]
-position = Vector2(558, -817)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_84" parent="." instance=ExtResource("1")]
-position = Vector2(359, -824)
+position = Vector2(-458, -904)
 kind = &"tree_burnt_b"
 
-[node name="tree_burnt_85" parent="." instance=ExtResource("1")]
-position = Vector2(-152, -863)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_86" parent="." instance=ExtResource("1")]
-position = Vector2(-551, -553)
-kind = &"tree_burnt"
-flip = true
-
-[node name="rock_ash_big_87" parent="." instance=ExtResource("1")]
-position = Vector2(-674, 64)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_b_88" parent="." instance=ExtResource("1")]
-position = Vector2(-690, -516)
+[node name="tree_burnt_b_83" parent="." instance=ExtResource("1")]
+position = Vector2(427, -711)
 kind = &"tree_burnt_b"
 
-[node name="rock_ash_big_89" parent="." instance=ExtResource("1")]
-position = Vector2(-121, -355)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_90" parent="." instance=ExtResource("1")]
-position = Vector2(-87, 173)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_91" parent="." instance=ExtResource("1")]
-position = Vector2(245, -846)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_b_92" parent="." instance=ExtResource("1")]
-position = Vector2(270, -623)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_93" parent="." instance=ExtResource("1")]
-position = Vector2(662, -722)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_big_94" parent="." instance=ExtResource("1")]
-position = Vector2(-454, -709)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_b_95" parent="." instance=ExtResource("1")]
-position = Vector2(155, 141)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="tree_burnt_b_96" parent="." instance=ExtResource("1")]
-position = Vector2(-325, -927)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_b_97" parent="." instance=ExtResource("1")]
-position = Vector2(196, -611)
-kind = &"rock_ash_b"
-
-[node name="tree_burnt_b_98" parent="." instance=ExtResource("1")]
-position = Vector2(-569, -921)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_99" parent="." instance=ExtResource("1")]
-position = Vector2(-402, 26)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_100" parent="." instance=ExtResource("1")]
-position = Vector2(206, -462)
-kind = &"rock_ash"
-
-[node name="rock_ash_big_101" parent="." instance=ExtResource("1")]
-position = Vector2(-388, -944)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_b_102" parent="." instance=ExtResource("1")]
-position = Vector2(294, -354)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_103" parent="." instance=ExtResource("1")]
-position = Vector2(614, -772)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_104" parent="." instance=ExtResource("1")]
-position = Vector2(323, -744)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_105" parent="." instance=ExtResource("1")]
-position = Vector2(-179, -933)
-kind = &"rock_ash"
-flip = true
-
-[node name="tree_burnt_b_106" parent="." instance=ExtResource("1")]
-position = Vector2(529, -857)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_107" parent="." instance=ExtResource("1")]
-position = Vector2(-112, -434)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_108" parent="." instance=ExtResource("1")]
-position = Vector2(-327, -976)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_big_109" parent="." instance=ExtResource("1")]
-position = Vector2(-648, 102)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_big_110" parent="." instance=ExtResource("1")]
-position = Vector2(627, -335)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_111" parent="." instance=ExtResource("1")]
-position = Vector2(690, 85)
-kind = &"tree_burnt"
-flip = true
-
-[node name="tree_burnt_b_112" parent="." instance=ExtResource("1")]
-position = Vector2(262, -783)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_113" parent="." instance=ExtResource("1")]
-position = Vector2(-396, -994)
-kind = &"tree_burnt"
-flip = true
-
-[node name="rock_ash_big_114" parent="." instance=ExtResource("1")]
-position = Vector2(506, -444)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_big_115" parent="." instance=ExtResource("1")]
-position = Vector2(-266, 105)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_b_116" parent="." instance=ExtResource("1")]
-position = Vector2(-671, -20)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_117" parent="." instance=ExtResource("1")]
-position = Vector2(525, -930)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_118" parent="." instance=ExtResource("1")]
-position = Vector2(-163, -416)
-kind = &"tree_burnt"
-
-[node name="rock_ash_big_119" parent="." instance=ExtResource("1")]
-position = Vector2(-223, 229)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_120" parent="." instance=ExtResource("1")]
-position = Vector2(624, -871)
-kind = &"tree_burnt"
-
-[node name="rock_ash_big_121" parent="." instance=ExtResource("1")]
-position = Vector2(-245, -941)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_b_122" parent="." instance=ExtResource("1")]
-position = Vector2(-336, -756)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_123" parent="." instance=ExtResource("1")]
-position = Vector2(345, -503)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_124" parent="." instance=ExtResource("1")]
-position = Vector2(317, -877)
-kind = &"tree_burnt"
-flip = true
-
-[node name="tree_burnt_b_125" parent="." instance=ExtResource("1")]
-position = Vector2(704, -906)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_126" parent="." instance=ExtResource("1")]
-position = Vector2(205, -966)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_127" parent="." instance=ExtResource("1")]
-position = Vector2(-232, -566)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_128" parent="." instance=ExtResource("1")]
-position = Vector2(-638, -515)
-kind = &"tree_burnt"
-
-[node name="rock_ash_big_129" parent="." instance=ExtResource("1")]
-position = Vector2(-187, -516)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_130" parent="." instance=ExtResource("1")]
-position = Vector2(-664, -202)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_131" parent="." instance=ExtResource("1")]
-position = Vector2(267, -996)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_132" parent="." instance=ExtResource("1")]
-position = Vector2(632, 201)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_133" parent="." instance=ExtResource("1")]
-position = Vector2(283, 124)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_134" parent="." instance=ExtResource("1")]
-position = Vector2(386, -21)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_135" parent="." instance=ExtResource("1")]
-position = Vector2(-497, -659)
-kind = &"rock_ash"
-
-[node name="rock_ash_136" parent="." instance=ExtResource("1")]
-position = Vector2(327, 68)
-kind = &"rock_ash"
-
-[node name="rock_ash_137" parent="." instance=ExtResource("1")]
-position = Vector2(569, -71)
-kind = &"rock_ash"
-
-[node name="rock_ash_138" parent="." instance=ExtResource("1")]
-position = Vector2(-612, -31)
-kind = &"rock_ash"
-
-[node name="tree_burnt_139" parent="." instance=ExtResource("1")]
-position = Vector2(437, 164)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_b_140" parent="." instance=ExtResource("1")]
-position = Vector2(610, -972)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_141" parent="." instance=ExtResource("1")]
-position = Vector2(-134, 241)
-kind = &"tree_burnt"
-
-[node name="rock_ash_142" parent="." instance=ExtResource("1")]
-position = Vector2(522, 175)
-kind = &"rock_ash"
-
-[node name="tree_burnt_143" parent="." instance=ExtResource("1")]
-position = Vector2(-243, -883)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_b_144" parent="." instance=ExtResource("1")]
-position = Vector2(-386, -540)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="crystal_ember_145" parent="." instance=ExtResource("1")]
-position = Vector2(650, -80)
+[node name="crystal_ember_84" parent="." instance=ExtResource("1")]
+position = Vector2(-91, -465)
 kind = &"crystal_ember"
 flip = true
 
-[node name="rock_ash_146" parent="." instance=ExtResource("1")]
-position = Vector2(133, -528)
+[node name="rock_ash_big_85" parent="." instance=ExtResource("1")]
+position = Vector2(-501, -615)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_86" parent="." instance=ExtResource("1")]
+position = Vector2(365, -1057)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_87" parent="." instance=ExtResource("1")]
+position = Vector2(520, -1109)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_b_88" parent="." instance=ExtResource("1")]
+position = Vector2(654, -648)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_89" parent="." instance=ExtResource("1")]
+position = Vector2(-274, -919)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_90" parent="." instance=ExtResource("1")]
+position = Vector2(-319, -723)
+kind = &"rock_ash"
+
+[node name="rock_ash_91" parent="." instance=ExtResource("1")]
+position = Vector2(-459, 64)
+kind = &"rock_ash"
+
+[node name="rock_ash_92" parent="." instance=ExtResource("1")]
+position = Vector2(-618, 191)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_147" parent="." instance=ExtResource("1")]
-position = Vector2(-451, -118)
+[node name="rock_ash_big_93" parent="." instance=ExtResource("1")]
+position = Vector2(411, -433)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_94" parent="." instance=ExtResource("1")]
+position = Vector2(-495, -374)
 kind = &"rock_ash"
 
-[node name="rock_ash_148" parent="." instance=ExtResource("1")]
-position = Vector2(-250, 186)
+[node name="tree_burnt_95" parent="." instance=ExtResource("1")]
+position = Vector2(458, -807)
+kind = &"tree_burnt"
+
+[node name="rock_ash_big_96" parent="." instance=ExtResource("1")]
+position = Vector2(-512, -1103)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_big_97" parent="." instance=ExtResource("1")]
+position = Vector2(-588, -988)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_98" parent="." instance=ExtResource("1")]
+position = Vector2(558, -933)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_b_99" parent="." instance=ExtResource("1")]
+position = Vector2(359, -941)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_100" parent="." instance=ExtResource("1")]
+position = Vector2(-152, -984)
+kind = &"rock_ash"
+
+[node name="rock_ash_101" parent="." instance=ExtResource("1")]
+position = Vector2(-551, -641)
 kind = &"rock_ash"
 flip = true
+
+[node name="tree_burnt_102" parent="." instance=ExtResource("1")]
+position = Vector2(-674, 44)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_b_103" parent="." instance=ExtResource("1")]
+position = Vector2(-690, -600)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_104" parent="." instance=ExtResource("1")]
+position = Vector2(-121, -421)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_105" parent="." instance=ExtResource("1")]
+position = Vector2(654, -1139)
+kind = &"rock_ash"
+
+[node name="tree_burnt_b_106" parent="." instance=ExtResource("1")]
+position = Vector2(587, -746)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_b_107" parent="." instance=ExtResource("1")]
+position = Vector2(-87, 164)
+kind = &"rock_ash_b"
+
+[node name="tree_burnt_108" parent="." instance=ExtResource("1")]
+position = Vector2(245, -965)
+kind = &"tree_burnt"
+flip = true
+
+[node name="rock_ash_big_109" parent="." instance=ExtResource("1")]
+position = Vector2(662, -828)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_b_110" parent="." instance=ExtResource("1")]
+position = Vector2(-454, -814)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_111" parent="." instance=ExtResource("1")]
+position = Vector2(-325, -1055)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_112" parent="." instance=ExtResource("1")]
+position = Vector2(370, -390)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_113" parent="." instance=ExtResource("1")]
+position = Vector2(-569, -1049)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_b_114" parent="." instance=ExtResource("1")]
+position = Vector2(-388, -1074)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_115" parent="." instance=ExtResource("1")]
+position = Vector2(294, -420)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_116" parent="." instance=ExtResource("1")]
+position = Vector2(614, -883)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_117" parent="." instance=ExtResource("1")]
+position = Vector2(323, -853)
+kind = &"tree_burnt"
+flip = true
+
+[node name="tree_burnt_b_118" parent="." instance=ExtResource("1")]
+position = Vector2(-179, -1061)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="tree_burnt_119" parent="." instance=ExtResource("1")]
+position = Vector2(529, -977)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_b_120" parent="." instance=ExtResource("1")]
+position = Vector2(-327, -1109)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_121" parent="." instance=ExtResource("1")]
+position = Vector2(-648, 85)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_122" parent="." instance=ExtResource("1")]
+position = Vector2(627, -399)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_123" parent="." instance=ExtResource("1")]
+position = Vector2(-396, -1129)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_b_124" parent="." instance=ExtResource("1")]
+position = Vector2(506, -519)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_125" parent="." instance=ExtResource("1")]
+position = Vector2(-671, -49)
+kind = &"rock_ash"
+
+[node name="tree_burnt_b_126" parent="." instance=ExtResource("1")]
+position = Vector2(525, -1058)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_127" parent="." instance=ExtResource("1")]
+position = Vector2(-223, 226)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_b_128" parent="." instance=ExtResource("1")]
+position = Vector2(624, -993)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_129" parent="." instance=ExtResource("1")]
+position = Vector2(-245, -1071)
+kind = &"rock_ash"
+
+[node name="tree_burnt_b_130" parent="." instance=ExtResource("1")]
+position = Vector2(353, -818)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_131" parent="." instance=ExtResource("1")]
+position = Vector2(570, -577)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_big_132" parent="." instance=ExtResource("1")]
+position = Vector2(-336, -866)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_133" parent="." instance=ExtResource("1")]
+position = Vector2(345, -585)
+kind = &"tree_burnt"
+flip = true
+
+[node name="tree_burnt_b_134" parent="." instance=ExtResource("1")]
+position = Vector2(317, -999)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="tree_burnt_135" parent="." instance=ExtResource("1")]
+position = Vector2(704, -1032)
+kind = &"tree_burnt"
+flip = true
+
+[node name="rock_ash_big_136" parent="." instance=ExtResource("1")]
+position = Vector2(205, -1098)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_big_137" parent="." instance=ExtResource("1")]
+position = Vector2(-638, -598)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_b_138" parent="." instance=ExtResource("1")]
+position = Vector2(284, -568)
+kind = &"rock_ash_b"
+
+[node name="tree_burnt_139" parent="." instance=ExtResource("1")]
+position = Vector2(-664, -251)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_140" parent="." instance=ExtResource("1")]
+position = Vector2(-409, -505)
+kind = &"tree_burnt"
+
+[node name="rock_ash_big_141" parent="." instance=ExtResource("1")]
+position = Vector2(267, -1132)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_b_142" parent="." instance=ExtResource("1")]
+position = Vector2(632, 195)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_big_143" parent="." instance=ExtResource("1")]
+position = Vector2(-497, -758)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_b_144" parent="." instance=ExtResource("1")]
+position = Vector2(-249, -399)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="tree_burnt_b_145" parent="." instance=ExtResource("1")]
+position = Vector2(610, -1105)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_b_146" parent="." instance=ExtResource("1")]
+position = Vector2(-134, 239)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="tree_burnt_b_147" parent="." instance=ExtResource("1")]
+position = Vector2(-243, -1007)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="tree_burnt_b_148" parent="." instance=ExtResource("1")]
+position = Vector2(-386, -626)
+kind = &"tree_burnt_b"
 
 [node name="tree_burnt_b_149" parent="." instance=ExtResource("1")]
-position = Vector2(571, 19)
+position = Vector2(650, -116)
 kind = &"tree_burnt_b"
+
+[node name="rock_ash_b_150" parent="." instance=ExtResource("1")]
+position = Vector2(-250, 179)
+kind = &"rock_ash_b"
+
+[node name="crystal_ember_151" parent="." instance=ExtResource("1")]
+position = Vector2(299, -685)
+kind = &"crystal_ember"
 flip = true
 
-[node name="rock_ash_big_150" parent="." instance=ExtResource("1")]
-position = Vector2(361, 243)
-kind = &"rock_ash_big"
-flip = true
+[node name="rock_ash_b_152" parent="." instance=ExtResource("1")]
+position = Vector2(571, -7)
+kind = &"rock_ash_b"
 
-[node name="rock_ash_big_151" parent="." instance=ExtResource("1")]
-position = Vector2(561, -593)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_b_152" parent="." instance=ExtResource("1")]
-position = Vector2(194, -807)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_153" parent="." instance=ExtResource("1")]
-position = Vector2(566, 206)
-kind = &"rock_ash"
-flip = true
+[node name="rock_ash_b_153" parent="." instance=ExtResource("1")]
+position = Vector2(361, 242)
+kind = &"rock_ash_b"
 
 [node name="tree_burnt_b_154" parent="." instance=ExtResource("1")]
-position = Vector2(-579, 250)
+position = Vector2(561, -685)
 kind = &"tree_burnt_b"
 
 [node name="rock_ash_155" parent="." instance=ExtResource("1")]
-position = Vector2(165, -408)
+position = Vector2(566, 201)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_big_156" parent="." instance=ExtResource("1")]
-position = Vector2(108, -435)
-kind = &"rock_ash_big"
-flip = true
+[node name="rock_ash_156" parent="." instance=ExtResource("1")]
+position = Vector2(651, -298)
+kind = &"rock_ash"
 
 [node name="rock_ash_157" parent="." instance=ExtResource("1")]
-position = Vector2(451, -811)
+position = Vector2(-579, 249)
 kind = &"rock_ash"
-flip = true
 
-[node name="tree_burnt_158" parent="." instance=ExtResource("1")]
+[node name="rock_ash_158" parent="." instance=ExtResource("1")]
+position = Vector2(451, -927)
+kind = &"rock_ash"
+
+[node name="rock_ash_159" parent="." instance=ExtResource("1")]
 position = Vector2(-364, 253)
-kind = &"tree_burnt"
-flip = true
-
-[node name="tree_burnt_b_159" parent="." instance=ExtResource("1")]
-position = Vector2(407, -436)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_160" parent="." instance=ExtResource("1")]
-position = Vector2(-288, -210)
 kind = &"rock_ash"
+
+[node name="tree_burnt_160" parent="." instance=ExtResource("1")]
+position = Vector2(407, -511)
+kind = &"tree_burnt"
 
 [node name="tree_burnt_b_161" parent="." instance=ExtResource("1")]
-position = Vector2(276, -84)
+position = Vector2(50, 252)
 kind = &"tree_burnt_b"
 
-[node name="rock_ash_162" parent="." instance=ExtResource("1")]
-position = Vector2(339, -625)
+[node name="tree_burnt_162" parent="." instance=ExtResource("1")]
+position = Vector2(-472, -498)
+kind = &"tree_burnt"
+
+[node name="rock_ash_163" parent="." instance=ExtResource("1")]
+position = Vector2(339, -721)
 kind = &"rock_ash"
 
-[node name="rock_ash_b_163" parent="." instance=ExtResource("1")]
-position = Vector2(473, 19)
-kind = &"rock_ash_b"
-flip = true
+[node name="tree_burnt_164" parent="." instance=ExtResource("1")]
+position = Vector2(457, -881)
+kind = &"tree_burnt"
 
-[node name="tree_burnt_b_164" parent="." instance=ExtResource("1")]
-position = Vector2(89, 210)
-kind = &"tree_burnt_b"
+[node name="rock_ash_165" parent="." instance=ExtResource("1")]
+position = Vector2(89, 206)
+kind = &"rock_ash"
 flip = true
-
-[node name="tree_burnt_b_165" parent="." instance=ExtResource("1")]
-position = Vector2(-250, 62)
-kind = &"tree_burnt_b"
 
 [node name="rock_ash_166" parent="." instance=ExtResource("1")]
-position = Vector2(-232, 1)
+position = Vector2(-482, 190)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_167" parent="." instance=ExtResource("1")]
+position = Vector2(-654, -759)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_big_168" parent="." instance=ExtResource("1")]
+position = Vector2(680, -216)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_169" parent="." instance=ExtResource("1")]
+position = Vector2(-222, -436)
 kind = &"rock_ash"
 flip = true
 
-[node name="tree_burnt_b_167" parent="." instance=ExtResource("1")]
-position = Vector2(-482, 196)
+[node name="rock_ash_170" parent="." instance=ExtResource("1")]
+position = Vector2(475, -986)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_b_171" parent="." instance=ExtResource("1")]
+position = Vector2(-334, -770)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_big_172" parent="." instance=ExtResource("1")]
+position = Vector2(-603, -399)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_big_173" parent="." instance=ExtResource("1")]
+position = Vector2(-610, -642)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_b_174" parent="." instance=ExtResource("1")]
+position = Vector2(174, 243)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_175" parent="." instance=ExtResource("1")]
+position = Vector2(674, -714)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_b_176" parent="." instance=ExtResource("1")]
+position = Vector2(-390, 192)
 kind = &"tree_burnt_b"
 
-[node name="crystal_ember_168" parent="." instance=ExtResource("1")]
-position = Vector2(195, 87)
+[node name="rock_ash_177" parent="." instance=ExtResource("1")]
+position = Vector2(-432, -551)
+kind = &"rock_ash"
+flip = true
+
+[node name="crystal_ember_178" parent="." instance=ExtResource("1")]
+position = Vector2(-325, 158)
 kind = &"crystal_ember"
 flip = true
 
-[node name="rock_ash_b_169" parent="." instance=ExtResource("1")]
-position = Vector2(-560, -187)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_big_170" parent="." instance=ExtResource("1")]
-position = Vector2(-654, -660)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_big_171" parent="." instance=ExtResource("1")]
-position = Vector2(680, -170)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_172" parent="." instance=ExtResource("1")]
-position = Vector2(475, -865)
-kind = &"rock_ash"
-
-[node name="rock_ash_173" parent="." instance=ExtResource("1")]
-position = Vector2(-334, -670)
+[node name="rock_ash_179" parent="." instance=ExtResource("1")]
+position = Vector2(-488, 117)
 kind = &"rock_ash"
 flip = true
 
-[node name="tree_burnt_174" parent="." instance=ExtResource("1")]
-position = Vector2(-610, -554)
+[node name="tree_burnt_180" parent="." instance=ExtResource("1")]
+position = Vector2(568, -1042)
 kind = &"tree_burnt"
 flip = true
 
-[node name="tree_burnt_175" parent="." instance=ExtResource("1")]
-position = Vector2(174, 244)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_176" parent="." instance=ExtResource("1")]
-position = Vector2(674, -619)
-kind = &"tree_burnt"
-
-[node name="rock_ash_big_177" parent="." instance=ExtResource("1")]
-position = Vector2(691, 145)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_178" parent="." instance=ExtResource("1")]
-position = Vector2(-390, 198)
-kind = &"tree_burnt"
-flip = true
-
-[node name="crystal_ember_179" parent="." instance=ExtResource("1")]
-position = Vector2(344, -44)
-kind = &"crystal_ember"
-
-[node name="tree_burnt_b_180" parent="." instance=ExtResource("1")]
-position = Vector2(475, -757)
+[node name="tree_burnt_b_181" parent="." instance=ExtResource("1")]
+position = Vector2(162, -996)
 kind = &"tree_burnt_b"
-
-[node name="tree_burnt_181" parent="." instance=ExtResource("1")]
-position = Vector2(-325, 167)
-kind = &"tree_burnt"
+flip = true
 
 [node name="tree_burnt_b_182" parent="." instance=ExtResource("1")]
-position = Vector2(-488, 130)
+position = Vector2(364, -440)
 kind = &"tree_burnt_b"
 
-[node name="rock_ash_big_183" parent="." instance=ExtResource("1")]
-position = Vector2(568, -915)
-kind = &"rock_ash_big"
-flip = true
+[node name="rock_ash_183" parent="." instance=ExtResource("1")]
+position = Vector2(-179, 167)
+kind = &"rock_ash"
 
-[node name="rock_ash_big_184" parent="." instance=ExtResource("1")]
-position = Vector2(162, -874)
-kind = &"rock_ash_big"
+[node name="rock_ash_184" parent="." instance=ExtResource("1")]
+position = Vector2(-404, -403)
+kind = &"rock_ash"
 
 [node name="rock_ash_185" parent="." instance=ExtResource("1")]
-position = Vector2(364, -373)
+position = Vector2(-697, -893)
 kind = &"rock_ash"
 
-[node name="rock_ash_big_186" parent="." instance=ExtResource("1")]
-position = Vector2(-179, 175)
-kind = &"rock_ash_big"
-flip = true
+[node name="tree_burnt_186" parent="." instance=ExtResource("1")]
+position = Vector2(-533, 135)
+kind = &"tree_burnt"
 
-[node name="tree_burnt_b_187" parent="." instance=ExtResource("1")]
-position = Vector2(210, -668)
-kind = &"tree_burnt_b"
-flip = true
+[node name="tree_burnt_187" parent="." instance=ExtResource("1")]
+position = Vector2(705, -405)
+kind = &"tree_burnt"
 
 [node name="tree_burnt_b_188" parent="." instance=ExtResource("1")]
-position = Vector2(-697, -781)
+position = Vector2(-663, -1076)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="rock_ash_big_189" parent="." instance=ExtResource("1")]
-position = Vector2(-266, -740)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_b_190" parent="." instance=ExtResource("1")]
-position = Vector2(-533, 147)
+[node name="tree_burnt_b_189" parent="." instance=ExtResource("1")]
+position = Vector2(-625, -282)
 kind = &"tree_burnt_b"
 
-[node name="rock_ash_big_191" parent="." instance=ExtResource("1")]
-position = Vector2(705, -341)
+[node name="rock_ash_big_190" parent="." instance=ExtResource("1")]
+position = Vector2(-331, -535)
 kind = &"rock_ash_big"
 flip = true
 
-[node name="tree_burnt_192" parent="." instance=ExtResource("1")]
-position = Vector2(-216, -698)
-kind = &"tree_burnt"
+[node name="tree_burnt_b_191" parent="." instance=ExtResource("1")]
+position = Vector2(-691, -343)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_big_192" parent="." instance=ExtResource("1")]
+position = Vector2(455, -528)
+kind = &"rock_ash_big"
 
 [node name="rock_ash_big_193" parent="." instance=ExtResource("1")]
-position = Vector2(-268, -690)
+position = Vector2(404, -1004)
 kind = &"rock_ash_big"
 flip = true
 
-[node name="tree_burnt_b_194" parent="." instance=ExtResource("1")]
-position = Vector2(-663, -946)
-kind = &"tree_burnt_b"
+[node name="rock_ash_194" parent="." instance=ExtResource("1")]
+position = Vector2(-490, -974)
+kind = &"rock_ash"
 
-[node name="tree_burnt_b_195" parent="." instance=ExtResource("1")]
-position = Vector2(-625, -229)
-kind = &"tree_burnt_b"
+[node name="rock_ash_195" parent="." instance=ExtResource("1")]
+position = Vector2(-580, -287)
+kind = &"rock_ash"
+flip = true
 
-[node name="rock_ash_big_196" parent="." instance=ExtResource("1")]
-position = Vector2(-691, -285)
+[node name="tree_burnt_196" parent="." instance=ExtResource("1")]
+position = Vector2(-585, 100)
+kind = &"tree_burnt"
+flip = true
+
+[node name="tree_burnt_197" parent="." instance=ExtResource("1")]
+position = Vector2(655, -561)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_198" parent="." instance=ExtResource("1")]
+position = Vector2(409, -626)
+kind = &"tree_burnt"
+
+[node name="rock_ash_big_199" parent="." instance=ExtResource("1")]
+position = Vector2(305, -1090)
 kind = &"rock_ash_big"
 flip = true
 
-[node name="rock_ash_big_197" parent="." instance=ExtResource("1")]
-position = Vector2(455, -452)
+[node name="tree_burnt_200" parent="." instance=ExtResource("1")]
+position = Vector2(-519, -916)
+kind = &"tree_burnt"
+flip = true
+
+[node name="rock_ash_big_201" parent="." instance=ExtResource("1")]
+position = Vector2(-476, -301)
 kind = &"rock_ash_big"
-flip = true
 
-[node name="tree_burnt_b_198" parent="." instance=ExtResource("1")]
-position = Vector2(404, -881)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_199" parent="." instance=ExtResource("1")]
-position = Vector2(641, 116)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_200" parent="." instance=ExtResource("1")]
-position = Vector2(-490, -853)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_b_201" parent="." instance=ExtResource("1")]
-position = Vector2(-580, -234)
+[node name="rock_ash_b_202" parent="." instance=ExtResource("1")]
+position = Vector2(-483, 20)
 kind = &"rock_ash_b"
 
-[node name="tree_burnt_b_202" parent="." instance=ExtResource("1")]
-position = Vector2(-360, 73)
-kind = &"tree_burnt_b"
-flip = true
+[node name="tree_burnt_203" parent="." instance=ExtResource("1")]
+position = Vector2(224, -1051)
+kind = &"tree_burnt"
 
-[node name="tree_burnt_b_203" parent="." instance=ExtResource("1")]
-position = Vector2(-585, 115)
+[node name="tree_burnt_b_204" parent="." instance=ExtResource("1")]
+position = Vector2(-626, -849)
 kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_b_204" parent="." instance=ExtResource("1")]
-position = Vector2(88, -162)
-kind = &"rock_ash_b"
 
 [node name="rock_ash_big_205" parent="." instance=ExtResource("1")]
-position = Vector2(409, -540)
+position = Vector2(621, -529)
 kind = &"rock_ash_big"
-
-[node name="tree_burnt_206" parent="." instance=ExtResource("1")]
-position = Vector2(365, -703)
-kind = &"tree_burnt"
 flip = true
 
-[node name="rock_ash_big_207" parent="." instance=ExtResource("1")]
-position = Vector2(305, -958)
+[node name="rock_ash_big_206" parent="." instance=ExtResource("1")]
+position = Vector2(-293, 246)
 kind = &"rock_ash_big"
 
-[node name="tree_burnt_208" parent="." instance=ExtResource("1")]
-position = Vector2(-519, -801)
-kind = &"tree_burnt"
+[node name="rock_ash_207" parent="." instance=ExtResource("1")]
+position = Vector2(-681, -466)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_208" parent="." instance=ExtResource("1")]
+position = Vector2(-535, -566)
+kind = &"rock_ash_big"
+flip = true
 
 [node name="tree_burnt_b_209" parent="." instance=ExtResource("1")]
-position = Vector2(358, 119)
+position = Vector2(-516, -271)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_210" parent="." instance=ExtResource("1")]
-position = Vector2(-483, 43)
-kind = &"tree_burnt"
-
-[node name="rock_ash_211" parent="." instance=ExtResource("1")]
-position = Vector2(224, -923)
+[node name="rock_ash_210" parent="." instance=ExtResource("1")]
+position = Vector2(699, 206)
 kind = &"rock_ash"
 flip = true
 
-[node name="tree_burnt_212" parent="." instance=ExtResource("1")]
-position = Vector2(-626, -741)
-kind = &"tree_burnt"
-
-[node name="rock_ash_213" parent="." instance=ExtResource("1")]
-position = Vector2(621, -452)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_214" parent="." instance=ExtResource("1")]
-position = Vector2(-293, 247)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_215" parent="." instance=ExtResource("1")]
-position = Vector2(-681, -395)
-kind = &"rock_ash"
-
-[node name="crystal_ember_216" parent="." instance=ExtResource("1")]
-position = Vector2(-277, 25)
+[node name="crystal_ember_211" parent="." instance=ExtResource("1")]
+position = Vector2(-267, -519)
 kind = &"crystal_ember"
 
-[node name="rock_ash_b_217" parent="." instance=ExtResource("1")]
-position = Vector2(-516, -220)
-kind = &"rock_ash_b"
-
-[node name="tree_burnt_b_218" parent="." instance=ExtResource("1")]
-position = Vector2(699, 210)
+[node name="tree_burnt_b_212" parent="." instance=ExtResource("1")]
+position = Vector2(432, -968)
 kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_213" parent="." instance=ExtResource("1")]
+position = Vector2(-630, -1008)
+kind = &"rock_ash_big"
 flip = true
 
-[node name="tree_burnt_b_219" parent="." instance=ExtResource("1")]
-position = Vector2(534, 57)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_220" parent="." instance=ExtResource("1")]
-position = Vector2(602, -409)
+[node name="tree_burnt_214" parent="." instance=ExtResource("1")]
+position = Vector2(395, -788)
 kind = &"tree_burnt"
+
+[node name="crystal_ember_215" parent="." instance=ExtResource("1")]
+position = Vector2(-637, -12)
+kind = &"crystal_ember"
+flip = true
+
+[node name="tree_burnt_b_216" parent="." instance=ExtResource("1")]
+position = Vector2(699, -138)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_217" parent="." instance=ExtResource("1")]
+position = Vector2(-522, -822)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_218" parent="." instance=ExtResource("1")]
+position = Vector2(-634, 137)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_big_219" parent="." instance=ExtResource("1")]
+position = Vector2(-478, -859)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_b_220" parent="." instance=ExtResource("1")]
+position = Vector2(650, -3)
+kind = &"tree_burnt_b"
+flip = true
 
 [node name="tree_burnt_b_221" parent="." instance=ExtResource("1")]
-position = Vector2(257, -542)
+position = Vector2(-566, -1111)
 kind = &"tree_burnt_b"
+flip = true
 
 [node name="tree_burnt_b_222" parent="." instance=ExtResource("1")]
-position = Vector2(-630, -885)
+position = Vector2(401, -1096)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_b_223" parent="." instance=ExtResource("1")]
-position = Vector2(-637, 14)
+[node name="rock_ash_223" parent="." instance=ExtResource("1")]
+position = Vector2(534, -433)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_b_224" parent="." instance=ExtResource("1")]
+position = Vector2(551, -361)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="rock_ash_224" parent="." instance=ExtResource("1")]
-position = Vector2(699, -100)
-kind = &"rock_ash"
-
-[node name="rock_ash_225" parent="." instance=ExtResource("1")]
-position = Vector2(-522, -717)
-kind = &"rock_ash"
-
-[node name="tree_burnt_226" parent="." instance=ExtResource("1")]
-position = Vector2(-634, 149)
-kind = &"tree_burnt"
-flip = true
-
-[node name="tree_burnt_b_227" parent="." instance=ExtResource("1")]
-position = Vector2(-478, -750)
+[node name="tree_burnt_b_225" parent="." instance=ExtResource("1")]
+position = Vector2(-688, -666)
 kind = &"tree_burnt_b"
+flip = true
 
-[node name="rock_ash_228" parent="." instance=ExtResource("1")]
-position = Vector2(650, 22)
+[node name="rock_ash_226" parent="." instance=ExtResource("1")]
+position = Vector2(-454, -408)
 kind = &"rock_ash"
 
-[node name="tree_burnt_229" parent="." instance=ExtResource("1")]
-position = Vector2(-566, -977)
+[node name="tree_burnt_227" parent="." instance=ExtResource("1")]
+position = Vector2(538, -827)
 kind = &"tree_burnt"
+
+[node name="rock_ash_big_228" parent="." instance=ExtResource("1")]
+position = Vector2(672, -53)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_b_229" parent="." instance=ExtResource("1")]
+position = Vector2(-128, 187)
+kind = &"rock_ash_b"
 flip = true
 
-[node name="tree_burnt_230" parent="." instance=ExtResource("1")]
-position = Vector2(401, -964)
-kind = &"tree_burnt"
-flip = true
+[node name="rock_ash_big_230" parent="." instance=ExtResource("1")]
+position = Vector2(446, -391)
+kind = &"rock_ash_big"
 
 [node name="tree_burnt_231" parent="." instance=ExtResource("1")]
-position = Vector2(534, -366)
+position = Vector2(-515, -1054)
 kind = &"tree_burnt"
 
-[node name="tree_burnt_232" parent="." instance=ExtResource("1")]
-position = Vector2(-688, -576)
-kind = &"tree_burnt"
-flip = true
-
-[node name="rock_ash_big_233" parent="." instance=ExtResource("1")]
-position = Vector2(538, -722)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_b_234" parent="." instance=ExtResource("1")]
-position = Vector2(672, -23)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_235" parent="." instance=ExtResource("1")]
-position = Vector2(223, -167)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_236" parent="." instance=ExtResource("1")]
-position = Vector2(244, -399)
+[node name="tree_burnt_b_232" parent="." instance=ExtResource("1")]
+position = Vector2(-645, -351)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_b_237" parent="." instance=ExtResource("1")]
-position = Vector2(-128, 193)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_238" parent="." instance=ExtResource("1")]
-position = Vector2(461, 121)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_239" parent="." instance=ExtResource("1")]
-position = Vector2(-515, -926)
+[node name="tree_burnt_233" parent="." instance=ExtResource("1")]
+position = Vector2(-700, -398)
 kind = &"tree_burnt"
 
-[node name="rock_ash_240" parent="." instance=ExtResource("1")]
-position = Vector2(-645, -292)
+[node name="rock_ash_234" parent="." instance=ExtResource("1")]
+position = Vector2(-557, 192)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_big_241" parent="." instance=ExtResource("1")]
-position = Vector2(-700, -334)
+[node name="tree_burnt_235" parent="." instance=ExtResource("1")]
+position = Vector2(-436, -334)
+kind = &"tree_burnt"
+
+[node name="rock_ash_236" parent="." instance=ExtResource("1")]
+position = Vector2(549, 250)
+kind = &"rock_ash"
+
+[node name="rock_ash_237" parent="." instance=ExtResource("1")]
+position = Vector2(-554, -427)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_238" parent="." instance=ExtResource("1")]
+position = Vector2(-276, -1107)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_239" parent="." instance=ExtResource("1")]
+position = Vector2(590, -831)
 kind = &"rock_ash_big"
+
+[node name="rock_ash_b_240" parent="." instance=ExtResource("1")]
+position = Vector2(606, 231)
+kind = &"rock_ash_b"
+
+[node name="tree_burnt_b_241" parent="." instance=ExtResource("1")]
+position = Vector2(-625, -940)
+kind = &"tree_burnt_b"
 flip = true
 
 [node name="tree_burnt_b_242" parent="." instance=ExtResource("1")]
-position = Vector2(516, 113)
+position = Vector2(503, -780)
 kind = &"tree_burnt_b"
+flip = true
 
-[node name="tree_burnt_b_243" parent="." instance=ExtResource("1")]
-position = Vector2(-212, -804)
-kind = &"tree_burnt_b"
+[node name="tree_burnt_243" parent="." instance=ExtResource("1")]
+position = Vector2(-682, -115)
+kind = &"tree_burnt"
 
 [node name="tree_burnt_b_244" parent="." instance=ExtResource("1")]
-position = Vector2(297, -404)
+position = Vector2(-640, -707)
 kind = &"tree_burnt_b"
 
 [node name="tree_burnt_b_245" parent="." instance=ExtResource("1")]
-position = Vector2(-504, -42)
+position = Vector2(-440, 214)
 kind = &"tree_burnt_b"
 flip = true
 
 [node name="tree_burnt_b_246" parent="." instance=ExtResource("1")]
-position = Vector2(-557, 198)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_247" parent="." instance=ExtResource("1")]
-position = Vector2(549, 250)
+position = Vector2(-705, 141)
 kind = &"tree_burnt_b"
 flip = true
+
+[node name="rock_ash_247" parent="." instance=ExtResource("1")]
+position = Vector2(625, -598)
+kind = &"rock_ash"
 
 [node name="rock_ash_248" parent="." instance=ExtResource("1")]
-position = Vector2(-220, 124)
+position = Vector2(6, 232)
 kind = &"rock_ash"
+
+[node name="tree_burnt_249" parent="." instance=ExtResource("1")]
+position = Vector2(607, -647)
+kind = &"tree_burnt"
 flip = true
 
-[node name="tree_burnt_b_249" parent="." instance=ExtResource("1")]
-position = Vector2(-276, -974)
+[node name="tree_burnt_b_250" parent="." instance=ExtResource("1")]
+position = Vector2(-705, -510)
 kind = &"tree_burnt_b"
-flip = true
 
-[node name="rock_ash_250" parent="." instance=ExtResource("1")]
-position = Vector2(590, -725)
+[node name="rock_ash_251" parent="." instance=ExtResource("1")]
+position = Vector2(-604, -897)
 kind = &"rock_ash"
 
-[node name="rock_ash_b_251" parent="." instance=ExtResource("1")]
-position = Vector2(-116, -186)
+[node name="rock_ash_b_252" parent="." instance=ExtResource("1")]
+position = Vector2(480, 213)
 kind = &"rock_ash_b"
 flip = true
 
-[node name="tree_burnt_b_252" parent="." instance=ExtResource("1")]
-position = Vector2(-625, -824)
-kind = &"tree_burnt_b"
-
 [node name="tree_burnt_253" parent="." instance=ExtResource("1")]
-position = Vector2(282, -30)
+position = Vector2(-398, -452)
 kind = &"tree_burnt"
 flip = true
 
-[node name="tree_burnt_b_254" parent="." instance=ExtResource("1")]
-position = Vector2(503, -679)
-kind = &"tree_burnt_b"
+[node name="tree_burnt_254" parent="." instance=ExtResource("1")]
+position = Vector2(-323, -949)
+kind = &"tree_burnt"
 
-[node name="rock_ash_big_255" parent="." instance=ExtResource("1")]
-position = Vector2(-682, -79)
+[node name="tree_burnt_255" parent="." instance=ExtResource("1")]
+position = Vector2(-628, -804)
+kind = &"tree_burnt"
+flip = true
+
+[node name="rock_ash_big_256" parent="." instance=ExtResource("1")]
+position = Vector2(703, -4)
 kind = &"rock_ash_big"
 
-[node name="tree_burnt_256" parent="." instance=ExtResource("1")]
-position = Vector2(-640, -613)
-kind = &"tree_burnt"
-flip = true
-
 [node name="tree_burnt_b_257" parent="." instance=ExtResource("1")]
-position = Vector2(-325, 115)
+position = Vector2(447, -655)
 kind = &"tree_burnt_b"
 
 [node name="rock_ash_258" parent="." instance=ExtResource("1")]
-position = Vector2(-440, 218)
+position = Vector2(365, -868)
 kind = &"rock_ash"
 flip = true
 
 [node name="tree_burnt_b_259" parent="." instance=ExtResource("1")]
-position = Vector2(582, 92)
+position = Vector2(-347, -422)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="rock_ash_260" parent="." instance=ExtResource("1")]
-position = Vector2(-705, 152)
+[node name="tree_burnt_b_260" parent="." instance=ExtResource("1")]
+position = Vector2(487, -699)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_261" parent="." instance=ExtResource("1")]
+position = Vector2(673, -767)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_b_262" parent="." instance=ExtResource("1")]
+position = Vector2(635, -172)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_263" parent="." instance=ExtResource("1")]
+position = Vector2(511, -884)
 kind = &"rock_ash"
+flip = true
 
-[node name="rock_ash_261" parent="." instance=ExtResource("1")]
-position = Vector2(625, -515)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_262" parent="." instance=ExtResource("1")]
-position = Vector2(607, -559)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_263" parent="." instance=ExtResource("1")]
-position = Vector2(-705, -435)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_264" parent="." instance=ExtResource("1")]
-position = Vector2(678, -412)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_265" parent="." instance=ExtResource("1")]
-position = Vector2(284, -707)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_big_266" parent="." instance=ExtResource("1")]
-position = Vector2(-604, -785)
+[node name="rock_ash_big_264" parent="." instance=ExtResource("1")]
+position = Vector2(-449, -727)
 kind = &"rock_ash_big"
 flip = true
 
-[node name="rock_ash_267" parent="." instance=ExtResource("1")]
-position = Vector2(480, 217)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_268" parent="." instance=ExtResource("1")]
-position = Vector2(-277, -552)
+[node name="tree_burnt_b_265" parent="." instance=ExtResource("1")]
+position = Vector2(-453, -1034)
 kind = &"tree_burnt_b"
 
-[node name="tree_burnt_269" parent="." instance=ExtResource("1")]
-position = Vector2(-323, -831)
-kind = &"tree_burnt"
+[node name="tree_burnt_b_266" parent="." instance=ExtResource("1")]
+position = Vector2(652, -920)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_267" parent="." instance=ExtResource("1")]
+position = Vector2(-374, -839)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_268" parent="." instance=ExtResource("1")]
+position = Vector2(-529, -327)
+kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_270" parent="." instance=ExtResource("1")]
-position = Vector2(-541, 3)
-kind = &"tree_burnt"
+[node name="tree_burnt_b_269" parent="." instance=ExtResource("1")]
+position = Vector2(-424, -852)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_270" parent="." instance=ExtResource("1")]
+position = Vector2(670, -978)
+kind = &"tree_burnt_b"
+flip = true
 
 [node name="rock_ash_271" parent="." instance=ExtResource("1")]
-position = Vector2(703, 21)
+position = Vector2(-691, -1025)
 kind = &"rock_ash"
 flip = true
 
 [node name="tree_burnt_b_272" parent="." instance=ExtResource("1")]
-position = Vector2(447, -566)
+position = Vector2(-305, -821)
 kind = &"tree_burnt_b"
-
-[node name="crystal_ember_273" parent="." instance=ExtResource("1")]
-position = Vector2(146, -221)
-kind = &"crystal_ember"
 flip = true
+
+[node name="rock_ash_273" parent="." instance=ExtResource("1")]
+position = Vector2(-431, -603)
+kind = &"rock_ash"
 
 [node name="rock_ash_274" parent="." instance=ExtResource("1")]
-position = Vector2(-642, -422)
+position = Vector2(-454, -1083)
 kind = &"rock_ash"
-flip = true
 
 [node name="tree_burnt_b_275" parent="." instance=ExtResource("1")]
-position = Vector2(391, -662)
+position = Vector2(-693, 200)
 kind = &"tree_burnt_b"
+flip = true
 
-[node name="rock_ash_big_276" parent="." instance=ExtResource("1")]
-position = Vector2(487, -606)
+[node name="rock_ash_b_276" parent="." instance=ExtResource("1")]
+position = Vector2(-38, 171)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_big_277" parent="." instance=ExtResource("1")]
+position = Vector2(-375, -1009)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_big_278" parent="." instance=ExtResource("1")]
+position = Vector2(652, -1056)
 kind = &"rock_ash_big"
 
-[node name="rock_ash_277" parent="." instance=ExtResource("1")]
-position = Vector2(673, -667)
+[node name="tree_burnt_279" parent="." instance=ExtResource("1")]
+position = Vector2(682, 248)
+kind = &"tree_burnt"
+flip = true
+
+[node name="tree_burnt_b_280" parent="." instance=ExtResource("1")]
+position = Vector2(515, -638)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_281" parent="." instance=ExtResource("1")]
+position = Vector2(-548, -736)
 kind = &"rock_ash"
 flip = true
 
-[node name="tree_burnt_b_278" parent="." instance=ExtResource("1")]
-position = Vector2(424, -773)
+[node name="tree_burnt_b_282" parent="." instance=ExtResource("1")]
+position = Vector2(-686, -555)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_b_279" parent="." instance=ExtResource("1")]
-position = Vector2(-449, -631)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_280" parent="." instance=ExtResource("1")]
-position = Vector2(-213, -753)
-kind = &"rock_ash"
-flip = true
-
-[node name="tree_burnt_b_281" parent="." instance=ExtResource("1")]
-position = Vector2(-453, -908)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_282" parent="." instance=ExtResource("1")]
-position = Vector2(652, -805)
+[node name="rock_ash_283" parent="." instance=ExtResource("1")]
+position = Vector2(470, -1109)
 kind = &"rock_ash"
 
-[node name="tree_burnt_b_283" parent="." instance=ExtResource("1")]
-position = Vector2(-374, -732)
+[node name="rock_ash_284" parent="." instance=ExtResource("1")]
+position = Vector2(-385, -729)
+kind = &"rock_ash"
+
+[node name="tree_burnt_b_285" parent="." instance=ExtResource("1")]
+position = Vector2(259, -1023)
 kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_big_284" parent="." instance=ExtResource("1")]
-position = Vector2(-424, -744)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_big_285" parent="." instance=ExtResource("1")]
-position = Vector2(242, -740)
-kind = &"rock_ash_big"
-flip = true
 
 [node name="tree_burnt_b_286" parent="." instance=ExtResource("1")]
-position = Vector2(-501, -109)
+position = Vector2(-485, -442)
 kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_287" parent="." instance=ExtResource("1")]
+position = Vector2(687, -865)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_288" parent="." instance=ExtResource("1")]
+position = Vector2(-285, -1030)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_289" parent="." instance=ExtResource("1")]
+position = Vector2(698, -89)
+kind = &"rock_ash_big"
 flip = true
 
-[node name="rock_ash_287" parent="." instance=ExtResource("1")]
-position = Vector2(670, -858)
+[node name="rock_ash_290" parent="." instance=ExtResource("1")]
+position = Vector2(-621, -1091)
 kind = &"rock_ash"
 
-[node name="rock_ash_big_288" parent="." instance=ExtResource("1")]
-position = Vector2(234, 130)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_289" parent="." instance=ExtResource("1")]
-position = Vector2(-607, -84)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_big_290" parent="." instance=ExtResource("1")]
-position = Vector2(-691, -900)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_big_291" parent="." instance=ExtResource("1")]
-position = Vector2(-305, -716)
-kind = &"rock_ash_big"
+[node name="tree_burnt_b_291" parent="." instance=ExtResource("1")]
+position = Vector2(606, -929)
+kind = &"tree_burnt_b"
 
 [node name="tree_burnt_292" parent="." instance=ExtResource("1")]
-position = Vector2(-431, -519)
+position = Vector2(362, -659)
 kind = &"tree_burnt"
 flip = true
 
-[node name="tree_burnt_b_293" parent="." instance=ExtResource("1")]
-position = Vector2(-454, -952)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_294" parent="." instance=ExtResource("1")]
-position = Vector2(264, 65)
+[node name="tree_burnt_293" parent="." instance=ExtResource("1")]
+position = Vector2(-552, -868)
 kind = &"tree_burnt"
 
-[node name="tree_burnt_b_295" parent="." instance=ExtResource("1")]
-position = Vector2(-693, 205)
-kind = &"tree_burnt_b"
+[node name="rock_ash_294" parent="." instance=ExtResource("1")]
+position = Vector2(-486, -548)
+kind = &"rock_ash"
+flip = true
 
-[node name="rock_ash_b_296" parent="." instance=ExtResource("1")]
-position = Vector2(-216, -41)
+[node name="rock_ash_b_295" parent="." instance=ExtResource("1")]
+position = Vector2(247, -518)
 kind = &"rock_ash_b"
+
+[node name="rock_ash_big_296" parent="." instance=ExtResource("1")]
+position = Vector2(687, -592)
+kind = &"rock_ash_big"
 flip = true
 
 [node name="rock_ash_297" parent="." instance=ExtResource("1")]
-position = Vector2(93, -503)
-kind = &"rock_ash"
-
-[node name="rock_ash_big_298" parent="." instance=ExtResource("1")]
-position = Vector2(556, -663)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_b_299" parent="." instance=ExtResource("1")]
-position = Vector2(-375, -885)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_300" parent="." instance=ExtResource("1")]
-position = Vector2(652, -928)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_301" parent="." instance=ExtResource("1")]
-position = Vector2(515, -551)
-kind = &"tree_burnt"
-flip = true
-
-[node name="rock_ash_big_302" parent="." instance=ExtResource("1")]
-position = Vector2(-548, -639)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_303" parent="." instance=ExtResource("1")]
-position = Vector2(-193, -365)
+position = Vector2(-540, 88)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_big_304" parent="." instance=ExtResource("1")]
-position = Vector2(202, -712)
+[node name="rock_ash_298" parent="." instance=ExtResource("1")]
+position = Vector2(438, -82)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_299" parent="." instance=ExtResource("1")]
+position = Vector2(620, 33)
 kind = &"rock_ash_big"
 
-[node name="tree_burnt_b_305" parent="." instance=ExtResource("1")]
-position = Vector2(395, -739)
+[node name="rock_ash_300" parent="." instance=ExtResource("1")]
+position = Vector2(483, -458)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_301" parent="." instance=ExtResource("1")]
+position = Vector2(-406, 119)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_b_302" parent="." instance=ExtResource("1")]
+position = Vector2(479, -1036)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="rock_ash_big_306" parent="." instance=ExtResource("1")]
-position = Vector2(470, -975)
+[node name="crystal_ember_303" parent="." instance=ExtResource("1")]
+position = Vector2(260, 157)
+kind = &"crystal_ember"
+
+[node name="tree_burnt_b_304" parent="." instance=ExtResource("1")]
+position = Vector2(-587, 157)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_305" parent="." instance=ExtResource("1")]
+position = Vector2(221, -405)
+kind = &"rock_ash"
+
+[node name="rock_ash_306" parent="." instance=ExtResource("1")]
+position = Vector2(-569, 42)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_big_307" parent="." instance=ExtResource("1")]
+position = Vector2(403, -576)
 kind = &"rock_ash_big"
-flip = true
 
-[node name="tree_burnt_b_307" parent="." instance=ExtResource("1")]
-position = Vector2(-544, -87)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_308" parent="." instance=ExtResource("1")]
-position = Vector2(-609, -156)
-kind = &"tree_burnt_b"
+[node name="crystal_ember_308" parent="." instance=ExtResource("1")]
+position = Vector2(32, 152)
+kind = &"crystal_ember"
 flip = true
 
 [node name="tree_burnt_b_309" parent="." instance=ExtResource("1")]
-position = Vector2(-385, -633)
+position = Vector2(-212, -1107)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="rock_ash_b_310" parent="." instance=ExtResource("1")]
-position = Vector2(396, 22)
-kind = &"rock_ash_b"
+[node name="rock_ash_310" parent="." instance=ExtResource("1")]
+position = Vector2(-568, -824)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_311" parent="." instance=ExtResource("1")]
+position = Vector2(469, -745)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_312" parent="." instance=ExtResource("1")]
+position = Vector2(564, -1111)
+kind = &"rock_ash"
 flip = true
 
-[node name="crystal_ember_311" parent="." instance=ExtResource("1")]
-position = Vector2(193, -539)
-kind = &"crystal_ember"
+[node name="rock_ash_big_313" parent="." instance=ExtResource("1")]
+position = Vector2(704, -1137)
+kind = &"rock_ash_big"
 
-[node name="tree_burnt_b_312" parent="." instance=ExtResource("1")]
-position = Vector2(-285, -904)
-kind = &"tree_burnt_b"
+[node name="rock_ash_big_314" parent="." instance=ExtResource("1")]
+position = Vector2(-402, -963)
+kind = &"rock_ash_big"
 
-[node name="tree_burnt_b_313" parent="." instance=ExtResource("1")]
-position = Vector2(609, 251)
-kind = &"tree_burnt_b"
-
-[node name="crystal_ember_314" parent="." instance=ExtResource("1")]
-position = Vector2(-218, -204)
-kind = &"crystal_ember"
-
-[node name="tree_burnt_b_315" parent="." instance=ExtResource("1")]
-position = Vector2(264, 20)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_316" parent="." instance=ExtResource("1")]
-position = Vector2(-651, -122)
+[node name="tree_burnt_315" parent="." instance=ExtResource("1")]
+position = Vector2(408, -909)
 kind = &"tree_burnt"
+flip = true
+
+[node name="tree_burnt_b_316" parent="." instance=ExtResource("1")]
+position = Vector2(498, -397)
+kind = &"tree_burnt_b"
 flip = true
 
 [node name="tree_burnt_317" parent="." instance=ExtResource("1")]
-position = Vector2(362, -569)
+position = Vector2(421, -837)
 kind = &"tree_burnt"
 
-[node name="tree_burnt_318" parent="." instance=ExtResource("1")]
-position = Vector2(-237, -653)
-kind = &"tree_burnt"
+[node name="tree_burnt_b_318" parent="." instance=ExtResource("1")]
+position = Vector2(696, -303)
+kind = &"tree_burnt_b"
 
 [node name="tree_burnt_b_319" parent="." instance=ExtResource("1")]
-position = Vector2(-552, -758)
+position = Vector2(642, -447)
 kind = &"tree_burnt_b"
-
-[node name="rock_ash_b_320" parent="." instance=ExtResource("1")]
-position = Vector2(185, -248)
-kind = &"rock_ash_b"
 flip = true
 
-[node name="tree_burnt_b_321" parent="." instance=ExtResource("1")]
-position = Vector2(258, -448)
+[node name="tree_burnt_b_320" parent="." instance=ExtResource("1")]
+position = Vector2(-192, -1012)
 kind = &"tree_burnt_b"
 
-[node name="rock_ash_b_322" parent="." instance=ExtResource("1")]
-position = Vector2(-494, -163)
-kind = &"rock_ash_b"
+[node name="rock_ash_big_321" parent="." instance=ExtResource("1")]
+position = Vector2(-635, 248)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_b_322" parent="." instance=ExtResource("1")]
+position = Vector2(-537, -979)
+kind = &"tree_burnt_b"
 flip = true
 
 [node name="rock_ash_323" parent="." instance=ExtResource("1")]
-position = Vector2(620, 55)
+position = Vector2(437, 245)
 kind = &"rock_ash"
 
-[node name="crystal_ember_324" parent="." instance=ExtResource("1")]
-position = Vector2(94, 81)
-kind = &"crystal_ember"
+[node name="tree_burnt_324" parent="." instance=ExtResource("1")]
+position = Vector2(-409, -899)
+kind = &"tree_burnt"
 flip = true
 
-[node name="tree_burnt_b_325" parent="." instance=ExtResource("1")]
-position = Vector2(483, -389)
+[node name="rock_ash_big_325" parent="." instance=ExtResource("1")]
+position = Vector2(-651, -421)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_326" parent="." instance=ExtResource("1")]
+position = Vector2(-584, -550)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_big_327" parent="." instance=ExtResource("1")]
+position = Vector2(-467, -645)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_b_328" parent="." instance=ExtResource("1")]
+position = Vector2(314, -535)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_b_326" parent="." instance=ExtResource("1")]
-position = Vector2(-406, 132)
-kind = &"tree_burnt_b"
+[node name="crystal_ember_329" parent="." instance=ExtResource("1")]
+position = Vector2(137, 186)
+kind = &"crystal_ember"
 flip = true
 
-[node name="rock_ash_327" parent="." instance=ExtResource("1")]
-position = Vector2(479, -910)
-kind = &"rock_ash"
-
-[node name="rock_ash_328" parent="." instance=ExtResource("1")]
-position = Vector2(-155, 79)
-kind = &"rock_ash"
-
-[node name="rock_ash_329" parent="." instance=ExtResource("1")]
-position = Vector2(260, 166)
-kind = &"rock_ash"
-
-[node name="crystal_ember_330" parent="." instance=ExtResource("1")]
-position = Vector2(466, -27)
-kind = &"crystal_ember"
+[node name="tree_burnt_b_330" parent="." instance=ExtResource("1")]
+position = Vector2(-310, -603)
+kind = &"tree_burnt_b"
 flip = true
 
 [node name="tree_burnt_b_331" parent="." instance=ExtResource("1")]
-position = Vector2(-569, 62)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_big_332" parent="." instance=ExtResource("1")]
-position = Vector2(403, -495)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_big_333" parent="." instance=ExtResource("1")]
-position = Vector2(698, -513)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_b_334" parent="." instance=ExtResource("1")]
-position = Vector2(-322, 7)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_335" parent="." instance=ExtResource("1")]
-position = Vector2(245, -210)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_336" parent="." instance=ExtResource("1")]
-position = Vector2(-212, -974)
-kind = &"rock_ash"
-flip = true
-
-[node name="tree_burnt_b_337" parent="." instance=ExtResource("1")]
-position = Vector2(-610, -695)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_big_338" parent="." instance=ExtResource("1")]
-position = Vector2(469, -648)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_339" parent="." instance=ExtResource("1")]
-position = Vector2(564, -977)
-kind = &"rock_ash"
-
-[node name="rock_ash_big_340" parent="." instance=ExtResource("1")]
-position = Vector2(-402, -844)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_b_341" parent="." instance=ExtResource("1")]
-position = Vector2(-265, -38)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_342" parent="." instance=ExtResource("1")]
-position = Vector2(628, -16)
-kind = &"rock_ash"
-flip = true
-
-[node name="tree_burnt_b_343" parent="." instance=ExtResource("1")]
-position = Vector2(642, -379)
+position = Vector2(-680, -943)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="rock_ash_big_344" parent="." instance=ExtResource("1")]
-position = Vector2(-192, -888)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_b_345" parent="." instance=ExtResource("1")]
-position = Vector2(-635, 249)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_346" parent="." instance=ExtResource("1")]
-position = Vector2(-537, -858)
-kind = &"tree_burnt"
-flip = true
-
-[node name="rock_ash_big_347" parent="." instance=ExtResource("1")]
-position = Vector2(-618, -971)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_348" parent="." instance=ExtResource("1")]
-position = Vector2(437, 246)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_b_349" parent="." instance=ExtResource("1")]
-position = Vector2(494, -803)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_big_350" parent="." instance=ExtResource("1")]
-position = Vector2(-409, -787)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_b_351" parent="." instance=ExtResource("1")]
-position = Vector2(-651, -355)
+[node name="tree_burnt_b_332" parent="." instance=ExtResource("1")]
+position = Vector2(-366, -583)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="rock_ash_b_352" parent="." instance=ExtResource("1")]
-position = Vector2(89, 139)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="tree_burnt_b_353" parent="." instance=ExtResource("1")]
-position = Vector2(137, 193)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_big_354" parent="." instance=ExtResource("1")]
-position = Vector2(-310, -519)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_355" parent="." instance=ExtResource("1")]
-position = Vector2(-680, -825)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_356" parent="." instance=ExtResource("1")]
-position = Vector2(-410, 85)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_big_357" parent="." instance=ExtResource("1")]
-position = Vector2(226, -122)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_b_358" parent="." instance=ExtResource("1")]
+[node name="tree_burnt_b_333" parent="." instance=ExtResource("1")]
 position = Vector2(226, 253)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_359" parent="." instance=ExtResource("1")]
-position = Vector2(-420, -676)
-kind = &"tree_burnt"
-flip = true
-
-[node name="rock_ash_360" parent="." instance=ExtResource("1")]
-position = Vector2(174, -177)
-kind = &"rock_ash"
-flip = true
-
-[node name="tree_burnt_b_361" parent="." instance=ExtResource("1")]
-position = Vector2(-326, 215)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_362" parent="." instance=ExtResource("1")]
-position = Vector2(-570, -599)
-kind = &"tree_burnt"
-flip = true
-
-[node name="rock_ash_b_363" parent="." instance=ExtResource("1")]
-position = Vector2(-63, 234)
-kind = &"rock_ash_b"
-
-[node name="tree_burnt_b_364" parent="." instance=ExtResource("1")]
-position = Vector2(-453, 156)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_365" parent="." instance=ExtResource("1")]
-position = Vector2(607, 158)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_b_366" parent="." instance=ExtResource("1")]
-position = Vector2(-448, -580)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_367" parent="." instance=ExtResource("1")]
-position = Vector2(200, 168)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_368" parent="." instance=ExtResource("1")]
-position = Vector2(-431, -22)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_369" parent="." instance=ExtResource("1")]
-position = Vector2(-462, -60)
-kind = &"tree_burnt"
-
-[node name="rock_ash_370" parent="." instance=ExtResource("1")]
-position = Vector2(-706, -222)
-kind = &"rock_ash"
-
-[node name="rock_ash_big_371" parent="." instance=ExtResource("1")]
-position = Vector2(227, -44)
+[node name="rock_ash_big_334" parent="." instance=ExtResource("1")]
+position = Vector2(-420, -777)
 kind = &"rock_ash_big"
 
-[node name="tree_burnt_b_372" parent="." instance=ExtResource("1")]
-position = Vector2(393, 147)
+[node name="tree_burnt_b_335" parent="." instance=ExtResource("1")]
+position = Vector2(-584, -764)
 kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_336" parent="." instance=ExtResource("1")]
+position = Vector2(-326, 211)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_337" parent="." instance=ExtResource("1")]
+position = Vector2(-570, -691)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_338" parent="." instance=ExtResource("1")]
+position = Vector2(-63, 232)
+kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_373" parent="." instance=ExtResource("1")]
-position = Vector2(206, -873)
-kind = &"rock_ash"
-
-[node name="tree_burnt_374" parent="." instance=ExtResource("1")]
-position = Vector2(409, 209)
+[node name="tree_burnt_339" parent="." instance=ExtResource("1")]
+position = Vector2(-453, 146)
 kind = &"tree_burnt"
 flip = true
 
-[node name="tree_burnt_b_375" parent="." instance=ExtResource("1")]
-position = Vector2(324, -681)
+[node name="tree_burnt_340" parent="." instance=ExtResource("1")]
+position = Vector2(-682, -719)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_341" parent="." instance=ExtResource("1")]
+position = Vector2(681, -261)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_b_342" parent="." instance=ExtResource("1")]
+position = Vector2(569, -998)
 kind = &"tree_burnt_b"
+
+[node name="tree_burnt_b_343" parent="." instance=ExtResource("1")]
+position = Vector2(-551, -380)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="tree_burnt_b_344" parent="." instance=ExtResource("1")]
+position = Vector2(-366, -911)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_345" parent="." instance=ExtResource("1")]
+position = Vector2(-706, -274)
+kind = &"tree_burnt"
+flip = true
+
+[node name="rock_ash_346" parent="." instance=ExtResource("1")]
+position = Vector2(435, -34)
+kind = &"rock_ash"
+
+[node name="rock_ash_347" parent="." instance=ExtResource("1")]
+position = Vector2(-630, -549)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_b_348" parent="." instance=ExtResource("1")]
+position = Vector2(206, -995)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="tree_burnt_b_349" parent="." instance=ExtResource("1")]
+position = Vector2(451, -574)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_b_350" parent="." instance=ExtResource("1")]
+position = Vector2(201, -451)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_351" parent="." instance=ExtResource("1")]
+position = Vector2(492, -945)
+kind = &"rock_ash"
+
+[node name="rock_ash_352" parent="." instance=ExtResource("1")]
+position = Vector2(324, -782)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_353" parent="." instance=ExtResource("1")]
+position = Vector2(560, -878)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_b_354" parent="." instance=ExtResource("1")]
+position = Vector2(307, -919)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_355" parent="." instance=ExtResource("1")]
+position = Vector2(-177, -434)
+kind = &"rock_ash_big"
+
+[node name="rock_ash_big_356" parent="." instance=ExtResource("1")]
+position = Vector2(-340, -669)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_b_357" parent="." instance=ExtResource("1")]
+position = Vector2(295, 236)
+kind = &"rock_ash_b"
+
+[node name="tree_burnt_b_358" parent="." instance=ExtResource("1")]
+position = Vector2(494, -839)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_359" parent="." instance=ExtResource("1")]
+position = Vector2(531, -740)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_b_360" parent="." instance=ExtResource("1")]
+position = Vector2(-612, -454)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_361" parent="." instance=ExtResource("1")]
+position = Vector2(-701, -221)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="rock_ash_362" parent="." instance=ExtResource("1")]
+position = Vector2(621, -345)
+kind = &"rock_ash"
+
+[node name="rock_ash_big_363" parent="." instance=ExtResource("1")]
+position = Vector2(-386, -544)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_b_364" parent="." instance=ExtResource("1")]
+position = Vector2(569, -406)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_365" parent="." instance=ExtResource("1")]
+position = Vector2(-218, -964)
+kind = &"rock_ash"
+flip = true
+
+[node name="tree_burnt_b_366" parent="." instance=ExtResource("1")]
+position = Vector2(613, -692)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_big_367" parent="." instance=ExtResource("1")]
+position = Vector2(424, -1043)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_b_368" parent="." instance=ExtResource("1")]
+position = Vector2(558, -522)
+kind = &"tree_burnt_b"
+
+[node name="tree_burnt_369" parent="." instance=ExtResource("1")]
+position = Vector2(130, 234)
+kind = &"tree_burnt"
+flip = true
+
+[node name="rock_ash_big_370" parent="." instance=ExtResource("1")]
+position = Vector2(-184, 251)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_371" parent="." instance=ExtResource("1")]
+position = Vector2(-481, 238)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_b_372" parent="." instance=ExtResource("1")]
+position = Vector2(-591, -597)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_373" parent="." instance=ExtResource("1")]
+position = Vector2(-265, -965)
+kind = &"rock_ash_big"
+
+[node name="tree_burnt_b_374" parent="." instance=ExtResource("1")]
+position = Vector2(-572, -939)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_b_375" parent="." instance=ExtResource("1")]
+position = Vector2(-368, 142)
+kind = &"rock_ash_b"
 flip = true
 
 [node name="tree_burnt_b_376" parent="." instance=ExtResource("1")]
-position = Vector2(688, -758)
+position = Vector2(-290, -415)
 kind = &"tree_burnt_b"
+flip = true
 
 [node name="rock_ash_big_377" parent="." instance=ExtResource("1")]
-position = Vector2(560, -767)
+position = Vector2(573, -788)
 kind = &"rock_ash_big"
 flip = true
 
-[node name="rock_ash_big_378" parent="." instance=ExtResource("1")]
-position = Vector2(307, -804)
-kind = &"rock_ash_big"
+[node name="rock_ash_378" parent="." instance=ExtResource("1")]
+position = Vector2(-674, -847)
+kind = &"rock_ash"
 
 [node name="tree_burnt_b_379" parent="." instance=ExtResource("1")]
-position = Vector2(-340, -579)
+position = Vector2(561, -632)
+kind = &"tree_burnt_b"
+
+[node name="rock_ash_big_380" parent="." instance=ExtResource("1")]
+position = Vector2(160, -1101)
+kind = &"rock_ash_big"
+flip = true
+
+[node name="tree_burnt_b_381" parent="." instance=ExtResource("1")]
+position = Vector2(-433, -676)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_b_380" parent="." instance=ExtResource("1")]
-position = Vector2(295, 238)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_381" parent="." instance=ExtResource("1")]
-position = Vector2(-701, -174)
+[node name="tree_burnt_382" parent="." instance=ExtResource("1")]
+position = Vector2(-532, 231)
 kind = &"tree_burnt"
-flip = true
-
-[node name="tree_burnt_b_382" parent="." instance=ExtResource("1")]
-position = Vector2(-561, -133)
-kind = &"tree_burnt_b"
 flip = true
 
 [node name="rock_ash_383" parent="." instance=ExtResource("1")]
-position = Vector2(481, 70)
+position = Vector2(383, -736)
 kind = &"rock_ash"
 
 [node name="tree_burnt_b_384" parent="." instance=ExtResource("1")]
-position = Vector2(-273, -606)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_b_385" parent="." instance=ExtResource("1")]
-position = Vector2(-371, -12)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_big_386" parent="." instance=ExtResource("1")]
-position = Vector2(656, 244)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_387" parent="." instance=ExtResource("1")]
-position = Vector2(-563, -38)
-kind = &"rock_ash"
-
-[node name="rock_ash_big_388" parent="." instance=ExtResource("1")]
-position = Vector2(287, -911)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_big_389" parent="." instance=ExtResource("1")]
-position = Vector2(558, -446)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="rock_ash_big_390" parent="." instance=ExtResource("1")]
-position = Vector2(130, 236)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_b_391" parent="." instance=ExtResource("1")]
-position = Vector2(448, -511)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_392" parent="." instance=ExtResource("1")]
-position = Vector2(-587, 19)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_393" parent="." instance=ExtResource("1")]
-position = Vector2(-184, 251)
+position = Vector2(-313, -993)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_b_394" parent="." instance=ExtResource("1")]
-position = Vector2(580, -865)
+[node name="tree_burnt_b_385" parent="." instance=ExtResource("1")]
+position = Vector2(-375, -794)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="rock_ash_395" parent="." instance=ExtResource("1")]
-position = Vector2(517, -9)
-kind = &"rock_ash"
-
-[node name="rock_ash_b_396" parent="." instance=ExtResource("1")]
-position = Vector2(-111, 119)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_big_397" parent="." instance=ExtResource("1")]
-position = Vector2(-584, -518)
-kind = &"rock_ash_big"
-
-[node name="tree_burnt_b_398" parent="." instance=ExtResource("1")]
-position = Vector2(-312, 61)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_399" parent="." instance=ExtResource("1")]
-position = Vector2(-572, -822)
-kind = &"tree_burnt_b"
-
-[node name="rock_ash_400" parent="." instance=ExtResource("1")]
-position = Vector2(608, -827)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_401" parent="." instance=ExtResource("1")]
-position = Vector2(-674, -739)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_402" parent="." instance=ExtResource("1")]
-position = Vector2(631, -600)
+[node name="tree_burnt_386" parent="." instance=ExtResource("1")]
+position = Vector2(477, -614)
 kind = &"tree_burnt"
 flip = true
 
-[node name="rock_ash_big_403" parent="." instance=ExtResource("1")]
-position = Vector2(579, -354)
-kind = &"rock_ash_big"
-flip = true
+[node name="rock_ash_b_387" parent="." instance=ExtResource("1")]
+position = Vector2(-285, 131)
+kind = &"rock_ash_b"
 
-[node name="rock_ash_404" parent="." instance=ExtResource("1")]
-position = Vector2(561, -545)
-kind = &"rock_ash"
-
-[node name="tree_burnt_b_405" parent="." instance=ExtResource("1")]
-position = Vector2(366, -777)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="tree_burnt_b_406" parent="." instance=ExtResource("1")]
-position = Vector2(-562, -686)
-kind = &"tree_burnt_b"
-flip = true
-
-[node name="rock_ash_407" parent="." instance=ExtResource("1")]
-position = Vector2(-353, -797)
-kind = &"rock_ash"
-flip = true
-
-[node name="tree_burnt_b_408" parent="." instance=ExtResource("1")]
-position = Vector2(404, -823)
+[node name="tree_burnt_b_388" parent="." instance=ExtResource("1")]
+position = Vector2(-613, 56)
 kind = &"tree_burnt_b"
 
-[node name="tree_burnt_409" parent="." instance=ExtResource("1")]
-position = Vector2(160, -968)
+[node name="tree_burnt_389" parent="." instance=ExtResource("1")]
+position = Vector2(324, -381)
 kind = &"tree_burnt"
-flip = true
 
-[node name="tree_burnt_b_410" parent="." instance=ExtResource("1")]
-position = Vector2(-355, -502)
+[node name="tree_burnt_b_390" parent="." instance=ExtResource("1")]
+position = Vector2(-445, -990)
 kind = &"tree_burnt_b"
 flip = true
 
-[node name="tree_burnt_b_411" parent="." instance=ExtResource("1")]
-position = Vector2(228, -576)
-kind = &"tree_burnt_b"
+[node name="rock_ash_b_391" parent="." instance=ExtResource("1")]
+position = Vector2(44, 203)
+kind = &"rock_ash_b"
+flip = true
 
-[node name="rock_ash_412" parent="." instance=ExtResource("1")]
-position = Vector2(-511, 240)
+[node name="tree_burnt_392" parent="." instance=ExtResource("1")]
+position = Vector2(-548, -524)
+kind = &"tree_burnt"
+
+[node name="tree_burnt_393" parent="." instance=ExtResource("1")]
+position = Vector2(251, -1087)
+kind = &"tree_burnt"
+
+[node name="crystal_ember_394" parent="." instance=ExtResource("1")]
+position = Vector2(503, 251)
+kind = &"crystal_ember"
+flip = true
+
+[node name="tree_burnt_b_395" parent="." instance=ExtResource("1")]
+position = Vector2(-668, -301)
+kind = &"tree_burnt_b"
+flip = true
+
+[node name="rock_ash_396" parent="." instance=ExtResource("1")]
+position = Vector2(-410, 249)
 kind = &"rock_ash"
+
+[node name="rock_ash_b_397" parent="." instance=ExtResource("1")]
+position = Vector2(-284, 154)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="crystal_ember_398" parent="." instance=ExtResource("1")]
+position = Vector2(340, -817)
+kind = &"crystal_ember"
+flip = true
+
+[node name="rock_ash_b_399" parent="." instance=ExtResource("1")]
+position = Vector2(-474, -913)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="crystal_ember_400" parent="." instance=ExtResource("1")]
+position = Vector2(686, -586)
+kind = &"crystal_ember"
+flip = true
+
+[node name="rock_ash_401" parent="." instance=ExtResource("1")]
+position = Vector2(557, -403)
+kind = &"rock_ash"
+
+[node name="rock_ash_b_402" parent="." instance=ExtResource("1")]
+position = Vector2(-45, -1123)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_b_403" parent="." instance=ExtResource("1")]
+position = Vector2(-534, -538)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_b_404" parent="." instance=ExtResource("1")]
+position = Vector2(-277, -1035)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_405" parent="." instance=ExtResource("1")]
+position = Vector2(-596, -636)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_b_406" parent="." instance=ExtResource("1")]
+position = Vector2(143, 36)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="crystal_ember_407" parent="." instance=ExtResource("1")]
+position = Vector2(-566, -963)
+kind = &"crystal_ember"
+flip = true
+
+[node name="rock_ash_b_408" parent="." instance=ExtResource("1")]
+position = Vector2(192, -1060)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_b_409" parent="." instance=ExtResource("1")]
+position = Vector2(-448, -1017)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_410" parent="." instance=ExtResource("1")]
+position = Vector2(677, -338)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_411" parent="." instance=ExtResource("1")]
+position = Vector2(-650, -434)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_b_412" parent="." instance=ExtResource("1")]
+position = Vector2(339, -541)
+kind = &"rock_ash_b"
+flip = true
 
 [node name="rock_ash_b_413" parent="." instance=ExtResource("1")]
-position = Vector2(138, 95)
+position = Vector2(-324, -35)
 kind = &"rock_ash_b"
-flip = true
 
-[node name="rock_ash_414" parent="." instance=ExtResource("1")]
-position = Vector2(-608, -650)
+[node name="rock_ash_b_414" parent="." instance=ExtResource("1")]
+position = Vector2(325, -10)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_415" parent="." instance=ExtResource("1")]
+position = Vector2(-121, -376)
 kind = &"rock_ash"
-flip = true
 
-[node name="tree_burnt_415" parent="." instance=ExtResource("1")]
-position = Vector2(595, -629)
-kind = &"tree_burnt"
+[node name="rock_ash_416" parent="." instance=ExtResource("1")]
+position = Vector2(-42, -1031)
+kind = &"rock_ash"
 
-[node name="rock_ash_big_416" parent="." instance=ExtResource("1")]
-position = Vector2(435, -915)
-kind = &"rock_ash_big"
-flip = true
-
-[node name="tree_burnt_b_417" parent="." instance=ExtResource("1")]
-position = Vector2(194, -756)
-kind = &"tree_burnt_b"
+[node name="crystal_ember_417" parent="." instance=ExtResource("1")]
+position = Vector2(-355, -552)
+kind = &"crystal_ember"
 
 [node name="rock_ash_b_418" parent="." instance=ExtResource("1")]
-position = Vector2(266, -153)
+position = Vector2(-135, -1040)
 kind = &"rock_ash_b"
-flip = true
 
 [node name="rock_ash_b_419" parent="." instance=ExtResource("1")]
-position = Vector2(559, -24)
+position = Vector2(18, -279)
 kind = &"rock_ash_b"
 flip = true
 
-[node name="tree_burnt_b_420" parent="." instance=ExtResource("1")]
-position = Vector2(-470, -2)
-kind = &"tree_burnt_b"
+[node name="rock_ash_b_420" parent="." instance=ExtResource("1")]
+position = Vector2(-439, -350)
+kind = &"rock_ash_b"
 flip = true
 
-[node name="rock_ash_421" parent="." instance=ExtResource("1")]
-position = Vector2(224, -504)
+[node name="rock_ash_b_421" parent="." instance=ExtResource("1")]
+position = Vector2(-638, -327)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_b_422" parent="." instance=ExtResource("1")]
+position = Vector2(-462, -418)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_b_423" parent="." instance=ExtResource("1")]
+position = Vector2(-412, -376)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_424" parent="." instance=ExtResource("1")]
+position = Vector2(547, 248)
 kind = &"rock_ash"
-
-[node name="rock_ash_422" parent="." instance=ExtResource("1")]
-position = Vector2(-221, -611)
-kind = &"rock_ash"
 flip = true
 
-[node name="tree_burnt_b_423" parent="." instance=ExtResource("1")]
-position = Vector2(312, 158)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_b_424" parent="." instance=ExtResource("1")]
-position = Vector2(-589, 163)
-kind = &"tree_burnt_b"
-
-[node name="tree_burnt_425" parent="." instance=ExtResource("1")]
-position = Vector2(114, -390)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_426" parent="." instance=ExtResource("1")]
-position = Vector2(-279, -856)
-kind = &"tree_burnt"
-
-[node name="tree_burnt_b_427" parent="." instance=ExtResource("1")]
-position = Vector2(260, -669)
-kind = &"tree_burnt_b"
+[node name="rock_ash_b_425" parent="." instance=ExtResource("1")]
+position = Vector2(-357, -185)
+kind = &"rock_ash_b"
 flip = true
 
-[node name="tree_burnt_428" parent="." instance=ExtResource("1")]
-position = Vector2(-625, 60)
-kind = &"tree_burnt"
+[node name="crystal_ember_426" parent="." instance=ExtResource("1")]
+position = Vector2(-492, -552)
+kind = &"crystal_ember"
 flip = true
+
+[node name="rock_ash_b_427" parent="." instance=ExtResource("1")]
+position = Vector2(14, -246)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_b_428" parent="." instance=ExtResource("1")]
+position = Vector2(477, -951)
+kind = &"rock_ash_b"
 
 [node name="rock_ash_429" parent="." instance=ExtResource("1")]
-position = Vector2(529, -624)
+position = Vector2(-378, 185)
 kind = &"rock_ash"
-flip = true
 
-[node name="tree_burnt_b_430" parent="." instance=ExtResource("1")]
-position = Vector2(-280, 153)
-kind = &"tree_burnt_b"
-flip = true
+[node name="rock_ash_430" parent="." instance=ExtResource("1")]
+position = Vector2(-603, -1138)
+kind = &"rock_ash"
 
-[node name="rock_ash_b_431" parent="." instance=ExtResource("1")]
-position = Vector2(-154, -162)
+[node name="rock_ash_431" parent="." instance=ExtResource("1")]
+position = Vector2(433, -993)
+kind = &"rock_ash"
+
+[node name="rock_ash_b_432" parent="." instance=ExtResource("1")]
+position = Vector2(-495, -1032)
 kind = &"rock_ash_b"
-flip = true
 
-[node name="tree_burnt_b_432" parent="." instance=ExtResource("1")]
-position = Vector2(441, -404)
-kind = &"tree_burnt_b"
-flip = true
+[node name="rock_ash_b_433" parent="." instance=ExtResource("1")]
+position = Vector2(-431, 186)
+kind = &"rock_ash_b"
 
-[node name="rock_ash_big_433" parent="." instance=ExtResource("1")]
-position = Vector2(563, 150)
-kind = &"rock_ash_big"
-
-[node name="rock_ash_434" parent="." instance=ExtResource("1")]
-position = Vector2(-668, -246)
-kind = &"rock_ash"
+[node name="crystal_ember_434" parent="." instance=ExtResource("1")]
+position = Vector2(523, -1141)
+kind = &"crystal_ember"
 flip = true
 
 [node name="rock_ash_b_435" parent="." instance=ExtResource("1")]
-position = Vector2(-447, -165)
+position = Vector2(304, -434)
 kind = &"rock_ash_b"
 
-[node name="tree_burnt_b_436" parent="." instance=ExtResource("1")]
-position = Vector2(168, -500)
-kind = &"tree_burnt_b"
+[node name="rock_ash_b_436" parent="." instance=ExtResource("1")]
+position = Vector2(575, -1140)
+kind = &"rock_ash_b"
 
-[node name="tree_burnt_b_437" parent="." instance=ExtResource("1")]
-position = Vector2(315, -448)
-kind = &"tree_burnt_b"
-flip = true
+[node name="rock_ash_437" parent="." instance=ExtResource("1")]
+position = Vector2(102, -1166)
+kind = &"rock_ash"
 
 [node name="rock_ash_b_438" parent="." instance=ExtResource("1")]
-position = Vector2(-204, 82)
+position = Vector2(549, -814)
 kind = &"rock_ash_b"
 flip = true
 
-[node name="tree_burnt_439" parent="." instance=ExtResource("1")]
-position = Vector2(-446, -847)
-kind = &"tree_burnt"
-
-[node name="rock_ash_440" parent="." instance=ExtResource("1")]
-position = Vector2(-368, 155)
+[node name="rock_ash_439" parent="." instance=ExtResource("1")]
+position = Vector2(-191, -1038)
 kind = &"rock_ash"
 flip = true
+
+[node name="rock_ash_b_440" parent="." instance=ExtResource("1")]
+position = Vector2(-524, -1040)
+kind = &"rock_ash_b"
 
 [node name="rock_ash_b_441" parent="." instance=ExtResource("1")]
-position = Vector2(-162, 220)
+position = Vector2(-704, -168)
 kind = &"rock_ash_b"
+flip = true
 
 [node name="rock_ash_442" parent="." instance=ExtResource("1")]
-position = Vector2(-599, -267)
+position = Vector2(291, -594)
 kind = &"rock_ash"
+flip = true
 
-[node name="rock_ash_443" parent="." instance=ExtResource("1")]
-position = Vector2(-644, -222)
-kind = &"rock_ash"
-
-[node name="crystal_ember_444" parent="." instance=ExtResource("1")]
-position = Vector2(-481, -161)
+[node name="crystal_ember_443" parent="." instance=ExtResource("1")]
+position = Vector2(-632, -660)
 kind = &"crystal_ember"
+flip = true
 
-[node name="rock_ash_b_445" parent="." instance=ExtResource("1")]
-position = Vector2(499, -945)
+[node name="rock_ash_b_444" parent="." instance=ExtResource("1")]
+position = Vector2(-572, 224)
 kind = &"rock_ash_b"
+
+[node name="crystal_ember_445" parent="." instance=ExtResource("1")]
+position = Vector2(-150, -1145)
+kind = &"crystal_ember"
+flip = true
 
 [node name="crystal_ember_446" parent="." instance=ExtResource("1")]
-position = Vector2(371, -583)
+position = Vector2(50, -426)
+kind = &"crystal_ember"
+
+[node name="rock_ash_b_447" parent="." instance=ExtResource("1")]
+position = Vector2(448, -1170)
+kind = &"rock_ash_b"
+
+[node name="crystal_ember_448" parent="." instance=ExtResource("1")]
+position = Vector2(-200, -509)
 kind = &"crystal_ember"
 flip = true
 
-[node name="rock_ash_b_447" parent="." instance=ExtResource("1")]
-position = Vector2(283, -93)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_448" parent="." instance=ExtResource("1")]
-position = Vector2(-525, -149)
-kind = &"rock_ash_b"
-
 [node name="rock_ash_b_449" parent="." instance=ExtResource("1")]
-position = Vector2(225, -747)
+position = Vector2(681, -957)
 kind = &"rock_ash_b"
 
 [node name="crystal_ember_450" parent="." instance=ExtResource("1")]
-position = Vector2(-405, 160)
+position = Vector2(458, -762)
 kind = &"crystal_ember"
-flip = true
 
-[node name="rock_ash_451" parent="." instance=ExtResource("1")]
-position = Vector2(-701, 252)
+[node name="rock_ash_b_451" parent="." instance=ExtResource("1")]
+position = Vector2(702, -184)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_b_452" parent="." instance=ExtResource("1")]
+position = Vector2(-505, -502)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_453" parent="." instance=ExtResource("1")]
+position = Vector2(-561, -844)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_b_452" parent="." instance=ExtResource("1")]
-position = Vector2(-360, -45)
+[node name="rock_ash_b_454" parent="." instance=ExtResource("1")]
+position = Vector2(-506, 187)
 kind = &"rock_ash_b"
-flip = true
-
-[node name="crystal_ember_453" parent="." instance=ExtResource("1")]
-position = Vector2(-432, -984)
-kind = &"crystal_ember"
-flip = true
-
-[node name="crystal_ember_454" parent="." instance=ExtResource("1")]
-position = Vector2(-552, -657)
-kind = &"crystal_ember"
 flip = true
 
 [node name="rock_ash_b_455" parent="." instance=ExtResource("1")]
-position = Vector2(-603, -433)
+position = Vector2(501, -501)
 kind = &"rock_ash_b"
+flip = true
 
-[node name="rock_ash_456" parent="." instance=ExtResource("1")]
-position = Vector2(171, -507)
-kind = &"rock_ash"
+[node name="rock_ash_b_456" parent="." instance=ExtResource("1")]
+position = Vector2(-676, -1082)
+kind = &"rock_ash_b"
+flip = true
 
-[node name="rock_ash_457" parent="." instance=ExtResource("1")]
-position = Vector2(-448, -892)
-kind = &"rock_ash"
+[node name="rock_ash_b_457" parent="." instance=ExtResource("1")]
+position = Vector2(-515, -344)
+kind = &"rock_ash_b"
+flip = true
 
-[node name="rock_ash_458" parent="." instance=ExtResource("1")]
-position = Vector2(-79, -216)
-kind = &"rock_ash"
+[node name="rock_ash_b_458" parent="." instance=ExtResource("1")]
+position = Vector2(-430, -992)
+kind = &"rock_ash_b"
+flip = true
 
 [node name="rock_ash_b_459" parent="." instance=ExtResource("1")]
-position = Vector2(385, -498)
+position = Vector2(607, -345)
 kind = &"rock_ash_b"
 flip = true
 
 [node name="rock_ash_b_460" parent="." instance=ExtResource("1")]
-position = Vector2(231, 133)
+position = Vector2(53, -271)
 kind = &"rock_ash_b"
 
-[node name="crystal_ember_461" parent="." instance=ExtResource("1")]
-position = Vector2(411, -10)
-kind = &"crystal_ember"
-flip = true
-
-[node name="rock_ash_b_462" parent="." instance=ExtResource("1")]
-position = Vector2(640, -46)
+[node name="rock_ash_b_461" parent="." instance=ExtResource("1")]
+position = Vector2(340, -633)
 kind = &"rock_ash_b"
 
-[node name="rock_ash_b_463" parent="." instance=ExtResource("1")]
-position = Vector2(-271, -546)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_464" parent="." instance=ExtResource("1")]
-position = Vector2(-438, -955)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_465" parent="." instance=ExtResource("1")]
-position = Vector2(562, -418)
+[node name="rock_ash_462" parent="." instance=ExtResource("1")]
+position = Vector2(-431, -956)
 kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_463" parent="." instance=ExtResource("1")]
+position = Vector2(251, 165)
+kind = &"rock_ash"
+flip = true
+
+[node name="rock_ash_464" parent="." instance=ExtResource("1")]
+position = Vector2(712, -498)
+kind = &"rock_ash"
+flip = true
+
+[node name="crystal_ember_465" parent="." instance=ExtResource("1")]
+position = Vector2(710, -658)
+kind = &"crystal_ember"
 flip = true
 
 [node name="rock_ash_b_466" parent="." instance=ExtResource("1")]
-position = Vector2(525, -694)
+position = Vector2(600, 247)
 kind = &"rock_ash_b"
 
 [node name="rock_ash_b_467" parent="." instance=ExtResource("1")]
-position = Vector2(96, -200)
+position = Vector2(-33, -52)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_b_468" parent="." instance=ExtResource("1")]
+position = Vector2(-662, -497)
 kind = &"rock_ash_b"
 flip = true
 
-[node name="rock_ash_468" parent="." instance=ExtResource("1")]
-position = Vector2(-685, -388)
+[node name="crystal_ember_469" parent="." instance=ExtResource("1")]
+position = Vector2(218, -434)
+kind = &"crystal_ember"
+
+[node name="crystal_ember_470" parent="." instance=ExtResource("1")]
+position = Vector2(263, -1045)
+kind = &"crystal_ember"
+flip = true
+
+[node name="rock_ash_b_471" parent="." instance=ExtResource("1")]
+position = Vector2(566, -546)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_472" parent="." instance=ExtResource("1")]
+position = Vector2(613, -1027)
 kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_b_469" parent="." instance=ExtResource("1")]
-position = Vector2(-462, -352)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_470" parent="." instance=ExtResource("1")]
-position = Vector2(-588, 108)
-kind = &"rock_ash_b"
-
-[node name="crystal_ember_471" parent="." instance=ExtResource("1")]
-position = Vector2(261, -825)
-kind = &"crystal_ember"
-flip = true
-
-[node name="crystal_ember_472" parent="." instance=ExtResource("1")]
-position = Vector2(547, 248)
-kind = &"crystal_ember"
 
 [node name="rock_ash_b_473" parent="." instance=ExtResource("1")]
-position = Vector2(595, -959)
+position = Vector2(289, -387)
 kind = &"rock_ash_b"
 
 [node name="crystal_ember_474" parent="." instance=ExtResource("1")]
-position = Vector2(477, -833)
+position = Vector2(-704, -34)
 kind = &"crystal_ember"
 flip = true
 
-[node name="rock_ash_b_475" parent="." instance=ExtResource("1")]
-position = Vector2(314, 58)
-kind = &"rock_ash_b"
+[node name="rock_ash_475" parent="." instance=ExtResource("1")]
+position = Vector2(340, 215)
+kind = &"rock_ash"
+flip = true
 
 [node name="crystal_ember_476" parent="." instance=ExtResource("1")]
-position = Vector2(97, -901)
+position = Vector2(685, -639)
 kind = &"crystal_ember"
+flip = true
 
-[node name="rock_ash_b_477" parent="." instance=ExtResource("1")]
-position = Vector2(305, -634)
-kind = &"rock_ash_b"
+[node name="crystal_ember_477" parent="." instance=ExtResource("1")]
+position = Vector2(-431, -678)
+kind = &"crystal_ember"
 
 [node name="rock_ash_b_478" parent="." instance=ExtResource("1")]
-position = Vector2(342, 71)
+position = Vector2(-603, -394)
 kind = &"rock_ash_b"
+flip = true
 
 [node name="rock_ash_479" parent="." instance=ExtResource("1")]
-position = Vector2(-218, -615)
+position = Vector2(-53, -1073)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_b_480" parent="." instance=ExtResource("1")]
-position = Vector2(-343, 42)
-kind = &"rock_ash_b"
-flip = true
+[node name="crystal_ember_480" parent="." instance=ExtResource("1")]
+position = Vector2(-579, -1120)
+kind = &"crystal_ember"
 
 [node name="rock_ash_b_481" parent="." instance=ExtResource("1")]
-position = Vector2(-501, -567)
+position = Vector2(-707, 70)
 kind = &"rock_ash_b"
-flip = true
 
 [node name="rock_ash_b_482" parent="." instance=ExtResource("1")]
-position = Vector2(-613, -13)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_483" parent="." instance=ExtResource("1")]
-position = Vector2(-398, -847)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_484" parent="." instance=ExtResource("1")]
-position = Vector2(-291, -728)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_485" parent="." instance=ExtResource("1")]
-position = Vector2(712, -865)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_486" parent="." instance=ExtResource("1")]
-position = Vector2(70, 185)
+position = Vector2(172, 240)
 kind = &"rock_ash_b"
 
-[node name="rock_ash_b_487" parent="." instance=ExtResource("1")]
-position = Vector2(289, -19)
-kind = &"rock_ash_b"
+[node name="rock_ash_483" parent="." instance=ExtResource("1")]
+position = Vector2(-539, -1071)
+kind = &"rock_ash"
 
-[node name="rock_ash_488" parent="." instance=ExtResource("1")]
-position = Vector2(666, -535)
+[node name="rock_ash_484" parent="." instance=ExtResource("1")]
+position = Vector2(-300, -868)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_489" parent="." instance=ExtResource("1")]
-position = Vector2(339, -375)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_490" parent="." instance=ExtResource("1")]
-position = Vector2(290, -398)
-kind = &"rock_ash"
-flip = true
-
-[node name="crystal_ember_491" parent="." instance=ExtResource("1")]
-position = Vector2(-321, -910)
+[node name="crystal_ember_485" parent="." instance=ExtResource("1")]
+position = Vector2(33, 242)
 kind = &"crystal_ember"
+
+[node name="rock_ash_486" parent="." instance=ExtResource("1")]
+position = Vector2(398, -381)
+kind = &"rock_ash"
+flip = true
+
+[node name="crystal_ember_487" parent="." instance=ExtResource("1")]
+position = Vector2(-140, -441)
+kind = &"crystal_ember"
+
+[node name="crystal_ember_488" parent="." instance=ExtResource("1")]
+position = Vector2(402, -4)
+kind = &"crystal_ember"
+flip = true
+
+[node name="rock_ash_b_489" parent="." instance=ExtResource("1")]
+position = Vector2(-625, -1160)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_b_490" parent="." instance=ExtResource("1")]
+position = Vector2(-319, -453)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_b_491" parent="." instance=ExtResource("1")]
+position = Vector2(-538, -825)
+kind = &"rock_ash_b"
 flip = true
 
 [node name="rock_ash_b_492" parent="." instance=ExtResource("1")]
-position = Vector2(380, -1025)
+position = Vector2(-385, -771)
 kind = &"rock_ash_b"
+flip = true
 
 [node name="rock_ash_b_493" parent="." instance=ExtResource("1")]
-position = Vector2(673, -450)
+position = Vector2(617, -788)
 kind = &"rock_ash_b"
 
 [node name="rock_ash_b_494" parent="." instance=ExtResource("1")]
-position = Vector2(604, -104)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="crystal_ember_495" parent="." instance=ExtResource("1")]
-position = Vector2(-684, -663)
-kind = &"crystal_ember"
-
-[node name="crystal_ember_496" parent="." instance=ExtResource("1")]
-position = Vector2(214, -507)
-kind = &"crystal_ember"
-flip = true
-
-[node name="rock_ash_b_497" parent="." instance=ExtResource("1")]
-position = Vector2(259, 234)
+position = Vector2(-283, -153)
 kind = &"rock_ash_b"
 
-[node name="rock_ash_498" parent="." instance=ExtResource("1")]
-position = Vector2(602, -880)
-kind = &"rock_ash"
-
-[node name="rock_ash_b_499" parent="." instance=ExtResource("1")]
-position = Vector2(-665, 100)
+[node name="rock_ash_b_495" parent="." instance=ExtResource("1")]
+position = Vector2(332, -1042)
 kind = &"rock_ash_b"
 
-[node name="crystal_ember_500" parent="." instance=ExtResource("1")]
-position = Vector2(461, 70)
-kind = &"crystal_ember"
-flip = true
-
-[node name="rock_ash_501" parent="." instance=ExtResource("1")]
-position = Vector2(-187, -871)
+[node name="rock_ash_496" parent="." instance=ExtResource("1")]
+position = Vector2(298, -498)
 kind = &"rock_ash"
 flip = true
 
-[node name="crystal_ember_502" parent="." instance=ExtResource("1")]
-position = Vector2(-676, 61)
+[node name="crystal_ember_497" parent="." instance=ExtResource("1")]
+position = Vector2(-407, -428)
 kind = &"crystal_ember"
 flip = true
 
-[node name="crystal_ember_503" parent="." instance=ExtResource("1")]
-position = Vector2(-249, -564)
+[node name="rock_ash_b_498" parent="." instance=ExtResource("1")]
+position = Vector2(-685, -662)
+kind = &"rock_ash_b"
+
+[node name="crystal_ember_499" parent="." instance=ExtResource("1")]
+position = Vector2(-503, -403)
 kind = &"crystal_ember"
+flip = true
+
+[node name="rock_ash_500" parent="." instance=ExtResource("1")]
+position = Vector2(-546, -896)
+kind = &"rock_ash"
+flip = true
+
+[node name="crystal_ember_501" parent="." instance=ExtResource("1")]
+position = Vector2(-497, -295)
+kind = &"crystal_ember"
+flip = true
+
+[node name="rock_ash_b_502" parent="." instance=ExtResource("1")]
+position = Vector2(-712, -1093)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_503" parent="." instance=ExtResource("1")]
+position = Vector2(-377, -587)
+kind = &"rock_ash"
+flip = true
 
 [node name="rock_ash_b_504" parent="." instance=ExtResource("1")]
-position = Vector2(556, -641)
+position = Vector2(-327, -549)
 kind = &"rock_ash_b"
 flip = true
 
-[node name="rock_ash_505" parent="." instance=ExtResource("1")]
-position = Vector2(-125, -515)
-kind = &"rock_ash"
+[node name="rock_ash_b_505" parent="." instance=ExtResource("1")]
+position = Vector2(-136, 46)
+kind = &"rock_ash_b"
 flip = true
 
 [node name="crystal_ember_506" parent="." instance=ExtResource("1")]
-position = Vector2(-447, -768)
+position = Vector2(655, -958)
 kind = &"crystal_ember"
-
-[node name="rock_ash_b_507" parent="." instance=ExtResource("1")]
-position = Vector2(574, -544)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_508" parent="." instance=ExtResource("1")]
-position = Vector2(626, -501)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_509" parent="." instance=ExtResource("1")]
-position = Vector2(644, -450)
-kind = &"rock_ash"
-
-[node name="rock_ash_510" parent="." instance=ExtResource("1")]
-position = Vector2(-478, -740)
-kind = &"rock_ash"
 flip = true
 
-[node name="crystal_ember_511" parent="." instance=ExtResource("1")]
-position = Vector2(556, -673)
+[node name="rock_ash_b_507" parent="." instance=ExtResource("1")]
+position = Vector2(-601, -910)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="rock_ash_b_508" parent="." instance=ExtResource("1")]
+position = Vector2(710, -401)
+kind = &"rock_ash_b"
+
+[node name="rock_ash_b_509" parent="." instance=ExtResource("1")]
+position = Vector2(-133, -1173)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="crystal_ember_510" parent="." instance=ExtResource("1")]
+position = Vector2(376, 211)
 kind = &"crystal_ember"
 
-[node name="rock_ash_512" parent="." instance=ExtResource("1")]
-position = Vector2(530, 56)
-kind = &"rock_ash"
+[node name="rock_ash_b_511" parent="." instance=ExtResource("1")]
+position = Vector2(675, -164)
+kind = &"rock_ash_b"
+flip = true
+
+[node name="crystal_ember_512" parent="." instance=ExtResource("1")]
+position = Vector2(-512, -1173)
+kind = &"crystal_ember"
 flip = true
 
 [node name="crystal_ember_513" parent="." instance=ExtResource("1")]
-position = Vector2(422, -631)
-kind = &"crystal_ember"
-
-[node name="crystal_ember_514" parent="." instance=ExtResource("1")]
-position = Vector2(646, -659)
+position = Vector2(-309, -931)
 kind = &"crystal_ember"
 flip = true
+
+[node name="rock_ash_b_514" parent="." instance=ExtResource("1")]
+position = Vector2(-209, -194)
+kind = &"rock_ash_b"
 
 [node name="rock_ash_b_515" parent="." instance=ExtResource("1")]
-position = Vector2(702, -141)
+position = Vector2(249, -503)
 kind = &"rock_ash_b"
 flip = true
 
-[node name="rock_ash_b_516" parent="." instance=ExtResource("1")]
-position = Vector2(226, 99)
-kind = &"rock_ash_b"
+[node name="rock_ash_516" parent="." instance=ExtResource("1")]
+position = Vector2(-91, -420)
+kind = &"rock_ash"
+flip = true
 
-[node name="rock_ash_b_517" parent="." instance=ExtResource("1")]
-position = Vector2(-138, -105)
-kind = &"rock_ash_b"
+[node name="crystal_ember_517" parent="." instance=ExtResource("1")]
+position = Vector2(-165, 186)
+kind = &"crystal_ember"
+flip = true
 
 [node name="rock_ash_b_518" parent="." instance=ExtResource("1")]
-position = Vector2(-526, -933)
+position = Vector2(-641, -821)
 kind = &"rock_ash_b"
 flip = true
 
 [node name="rock_ash_b_519" parent="." instance=ExtResource("1")]
-position = Vector2(-262, -711)
+position = Vector2(-543, -57)
 kind = &"rock_ash_b"
+flip = true
 
 [node name="rock_ash_b_520" parent="." instance=ExtResource("1")]
-position = Vector2(-154, 152)
+position = Vector2(-422, -452)
 kind = &"rock_ash_b"
+flip = true
 
-[node name="rock_ash_b_521" parent="." instance=ExtResource("1")]
-position = Vector2(-430, -870)
+[node name="crystal_ember_521" parent="." instance=ExtResource("1")]
+position = Vector2(-223, -1068)
+kind = &"crystal_ember"
+
+[node name="rock_ash_b_522" parent="." instance=ExtResource("1")]
+position = Vector2(138, -1042)
 kind = &"rock_ash_b"
+flip = true
 
-[node name="rock_ash_522" parent="." instance=ExtResource("1")]
-position = Vector2(350, -749)
+[node name="rock_ash_523" parent="." instance=ExtResource("1")]
+position = Vector2(659, -648)
 kind = &"rock_ash"
 flip = true
 
-[node name="crystal_ember_523" parent="." instance=ExtResource("1")]
-position = Vector2(637, -73)
-kind = &"crystal_ember"
-flip = true
-
-[node name="rock_ash_b_524" parent="." instance=ExtResource("1")]
-position = Vector2(-711, -988)
-kind = &"rock_ash_b"
+[node name="rock_ash_524" parent="." instance=ExtResource("1")]
+position = Vector2(-387, -395)
+kind = &"rock_ash"
 
 [node name="crystal_ember_525" parent="." instance=ExtResource("1")]
-position = Vector2(340, -546)
+position = Vector2(-619, -302)
 kind = &"crystal_ember"
 flip = true
 
-[node name="rock_ash_526" parent="." instance=ExtResource("1")]
-position = Vector2(-458, -646)
-kind = &"rock_ash"
-flip = true
+[node name="crystal_ember_526" parent="." instance=ExtResource("1")]
+position = Vector2(-415, -1139)
+kind = &"crystal_ember"
 
-[node name="rock_ash_b_527" parent="." instance=ExtResource("1")]
-position = Vector2(-201, -20)
-kind = &"rock_ash_b"
-flip = true
+[node name="rock_ash_527" parent="." instance=ExtResource("1")]
+position = Vector2(-326, -878)
+kind = &"rock_ash"
 
 [node name="rock_ash_b_528" parent="." instance=ExtResource("1")]
-position = Vector2(-462, -1009)
+position = Vector2(-648, -747)
 kind = &"rock_ash_b"
-flip = true
 
 [node name="rock_ash_529" parent="." instance=ExtResource("1")]
-position = Vector2(686, -97)
+position = Vector2(-436, -1041)
+kind = &"rock_ash"
+
+[node name="rock_ash_530" parent="." instance=ExtResource("1")]
+position = Vector2(-682, -431)
 kind = &"rock_ash"
 flip = true
 
-[node name="rock_ash_b_530" parent="." instance=ExtResource("1")]
-position = Vector2(151, -956)
+[node name="rock_ash_b_531" parent="." instance=ExtResource("1")]
+position = Vector2(-293, 185)
 kind = &"rock_ash_b"
 flip = true
 
-[node name="rock_ash_531" parent="." instance=ExtResource("1")]
-position = Vector2(574, -28)
-kind = &"rock_ash"
-flip = true
-
-[node name="crystal_ember_532" parent="." instance=ExtResource("1")]
-position = Vector2(-278, -752)
-kind = &"crystal_ember"
+[node name="rock_ash_b_532" parent="." instance=ExtResource("1")]
+position = Vector2(423, 66)
+kind = &"rock_ash_b"
 flip = true
 
 [node name="rock_ash_b_533" parent="." instance=ExtResource("1")]
-position = Vector2(571, -863)
+position = Vector2(709, -855)
 kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_534" parent="." instance=ExtResource("1")]
-position = Vector2(63, -195)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_535" parent="." instance=ExtResource("1")]
-position = Vector2(-276, -863)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="crystal_ember_536" parent="." instance=ExtResource("1")]
-position = Vector2(392, -615)
-kind = &"crystal_ember"
-
-[node name="rock_ash_b_537" parent="." instance=ExtResource("1")]
-position = Vector2(-215, -580)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_538" parent="." instance=ExtResource("1")]
-position = Vector2(489, -133)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="crystal_ember_539" parent="." instance=ExtResource("1")]
-position = Vector2(-267, -492)
-kind = &"crystal_ember"
-flip = true
-
-[node name="crystal_ember_540" parent="." instance=ExtResource("1")]
-position = Vector2(-390, -590)
-kind = &"crystal_ember"
-
-[node name="rock_ash_b_541" parent="." instance=ExtResource("1")]
-position = Vector2(-428, -91)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="crystal_ember_542" parent="." instance=ExtResource("1")]
-position = Vector2(-116, -348)
-kind = &"crystal_ember"
-
-[node name="rock_ash_543" parent="." instance=ExtResource("1")]
-position = Vector2(-256, 58)
-kind = &"rock_ash"
-flip = true
-
-[node name="crystal_ember_544" parent="." instance=ExtResource("1")]
-position = Vector2(-379, -698)
-kind = &"crystal_ember"
-flip = true
-
-[node name="rock_ash_b_545" parent="." instance=ExtResource("1")]
-position = Vector2(670, -569)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_546" parent="." instance=ExtResource("1")]
-position = Vector2(487, 92)
-kind = &"rock_ash"
-flip = true
-
-[node name="crystal_ember_547" parent="." instance=ExtResource("1")]
-position = Vector2(17, -990)
-kind = &"crystal_ember"
-
-[node name="rock_ash_b_548" parent="." instance=ExtResource("1")]
-position = Vector2(571, 7)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_549" parent="." instance=ExtResource("1")]
-position = Vector2(402, 21)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="crystal_ember_550" parent="." instance=ExtResource("1")]
-position = Vector2(-287, -933)
-kind = &"crystal_ember"
-
-[node name="rock_ash_b_551" parent="." instance=ExtResource("1")]
-position = Vector2(148, -189)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_552" parent="." instance=ExtResource("1")]
-position = Vector2(470, -15)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_553" parent="." instance=ExtResource("1")]
-position = Vector2(-563, -932)
-kind = &"rock_ash"
-
-[node name="crystal_ember_554" parent="." instance=ExtResource("1")]
-position = Vector2(502, -882)
-kind = &"crystal_ember"
-flip = true
-
-[node name="crystal_ember_555" parent="." instance=ExtResource("1")]
-position = Vector2(-296, -527)
-kind = &"crystal_ember"
-
-[node name="rock_ash_b_556" parent="." instance=ExtResource("1")]
-position = Vector2(194, -600)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_557" parent="." instance=ExtResource("1")]
-position = Vector2(611, -398)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_558" parent="." instance=ExtResource("1")]
-position = Vector2(-714, -791)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_559" parent="." instance=ExtResource("1")]
-position = Vector2(363, -451)
-kind = &"rock_ash"
-
-[node name="rock_ash_b_560" parent="." instance=ExtResource("1")]
-position = Vector2(679, -871)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_561" parent="." instance=ExtResource("1")]
-position = Vector2(473, -502)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_562" parent="." instance=ExtResource("1")]
-position = Vector2(280, 124)
-kind = &"rock_ash"
-
-[node name="rock_ash_563" parent="." instance=ExtResource("1")]
-position = Vector2(314, -105)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_564" parent="." instance=ExtResource("1")]
-position = Vector2(-377, -505)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_565" parent="." instance=ExtResource("1")]
-position = Vector2(-704, 55)
-kind = &"rock_ash"
-
-[node name="rock_ash_b_566" parent="." instance=ExtResource("1")]
-position = Vector2(-450, -930)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_567" parent="." instance=ExtResource("1")]
-position = Vector2(-285, 215)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_568" parent="." instance=ExtResource("1")]
-position = Vector2(511, 74)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_569" parent="." instance=ExtResource("1")]
-position = Vector2(-455, -850)
-kind = &"rock_ash"
-flip = true
-
-[node name="crystal_ember_570" parent="." instance=ExtResource("1")]
-position = Vector2(-655, -392)
-kind = &"crystal_ember"
-flip = true
-
-[node name="rock_ash_b_571" parent="." instance=ExtResource("1")]
-position = Vector2(-297, -890)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_572" parent="." instance=ExtResource("1")]
-position = Vector2(454, -959)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_573" parent="." instance=ExtResource("1")]
-position = Vector2(-77, -420)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_b_574" parent="." instance=ExtResource("1")]
-position = Vector2(515, -562)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_575" parent="." instance=ExtResource("1")]
-position = Vector2(-373, 164)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_576" parent="." instance=ExtResource("1")]
-position = Vector2(-363, 218)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_577" parent="." instance=ExtResource("1")]
-position = Vector2(-597, -922)
-kind = &"rock_ash"
-
-[node name="rock_ash_b_578" parent="." instance=ExtResource("1")]
-position = Vector2(-553, -998)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_579" parent="." instance=ExtResource("1")]
-position = Vector2(-471, -826)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_580" parent="." instance=ExtResource("1")]
-position = Vector2(53, -990)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_581" parent="." instance=ExtResource("1")]
-position = Vector2(-341, -850)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="rock_ash_b_582" parent="." instance=ExtResource("1")]
-position = Vector2(535, -414)
-kind = &"rock_ash_b"
-flip = true
-
-[node name="crystal_ember_583" parent="." instance=ExtResource("1")]
-position = Vector2(499, -852)
-kind = &"crystal_ember"
-flip = true
-
-[node name="crystal_ember_584" parent="." instance=ExtResource("1")]
-position = Vector2(249, -377)
-kind = &"crystal_ember"
-flip = true
-
-[node name="crystal_ember_585" parent="." instance=ExtResource("1")]
-position = Vector2(127, -1035)
-kind = &"crystal_ember"
-flip = true
-
-[node name="rock_ash_586" parent="." instance=ExtResource("1")]
-position = Vector2(540, 86)
-kind = &"rock_ash"
-flip = true
-
-[node name="rock_ash_b_587" parent="." instance=ExtResource("1")]
-position = Vector2(101, -991)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_588" parent="." instance=ExtResource("1")]
-position = Vector2(-98, -505)
-kind = &"rock_ash_b"
-
-[node name="rock_ash_b_589" parent="." instance=ExtResource("1")]
-position = Vector2(-386, -724)
-kind = &"rock_ash_b"
-flip = true

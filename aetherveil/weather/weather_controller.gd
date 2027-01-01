@@ -49,7 +49,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
-	WeatherManager.ambient_tint = DayCycle.tint()
+	WeatherManager.ambient_tint = DayCycle.tint().lerp(Color(0.30, 0.34, 0.60), DayCycle.gloom * 0.85)
 	tint.color = WeatherManager.tint * WeatherManager.ambient_tint
 	var view_center := _view_center()
 	emitters.global_position = view_center.round()

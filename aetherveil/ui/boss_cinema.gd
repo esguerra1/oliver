@@ -9,6 +9,7 @@ extends Control
 const BAR: float = 28.0
 const PAN_TIME: float = 0.8
 const BACK_TIME: float = 0.4
+## Lo menos que se ve una frase; una larga, lo que se tarda en decirla.
 const QUOTE_TIME: float = 3.0
 ## Desde cuándo se puede saltar: que no la salte el toque con el que se venía jugando.
 const SKIP_FROM: float = 0.35
@@ -31,7 +32,10 @@ var _fx: BossIntroFx
 ## Lo que está diciendo el jefe, por si se juega sin sonido.
 var _quote: String = ""
 var _quote_left: float = 0.0
+var _quote_time: float = QUOTE_TIME
 var _fallen: float = -1.0
+## Quién era de verdad (Lore.GUARDIANS).
+var _rest: String = ""
 var _time: float = 0.0
 var _camera: CameraShake
 var _pan: Tween
@@ -129,11 +133,14 @@ func finish(cut: bool = false) -> void:
 
 func quote(text: String) -> void:
 	_quote = "«%s»" % text
-	_quote_left = QUOTE_TIME
+	_quote_time = maxf(QUOTE_TIME, 1.6 + text.length() * 0.06)
+	_quote_left = _quote_time
 
 
 ## Cartel de victoria.
 func fallen() -> void:
+	ui.caption.clear()
+	_rest = Lore.rest(ui.arena.run.biome.boss)
 	await get_tree().create_timer(BossRules.LAST_FLASH).timeout
 	_fallen = 0.0
 	_quote_left = 0.0
@@ -182,7 +189,7 @@ func _draw() -> void:
 	if _card > 0.0:
 		_draw_card(ease_in)
 	if _quote_left > 0.0:
-		var shown := clampf(minf(_quote_left, QUOTE_TIME - _quote_left) * 4.0, 0.0, 1.0)
+		var shown := clampf(minf(_quote_left, _quote_time - _quote_left) * 4.0, 0.0, 1.0)
 		var y := BAR + 22.0 if playing else 84.0
 		_shade(y - 13.0, 19.0, 0.7 * shown)
 		_line(y, _quote, Color(Color("#fff4dc"), shown))
@@ -192,8 +199,9 @@ func _draw() -> void:
 	if _fallen >= 0.0:
 		var alpha := clampf(minf(_fallen * 1.6, (4.2 - _fallen) * 1.4), 0.0, 1.0)
 		var y := 104.0
-		_shade(y - 34.0, 56.0, 0.85 * alpha)
+		_shade(y - 34.0, 70.0, 0.85 * alpha)
 		_line(y, "Jefe abatido", Color(Color("#ffd98a"), alpha), true, 2)
+		_line(y + 20.0, _rest, Color(Color("#d9f7f0"), alpha * clampf((_fallen - 0.7) * 2.0, 0.0, 1.0)))
 
 
 ## Nombre letra a letra con un brillo que lo recorre, el adorno que se abre y el sobrenombre; alrededor, sus partículas.

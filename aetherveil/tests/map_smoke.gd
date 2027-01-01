@@ -22,8 +22,9 @@ func _ready() -> void:
 	query.shape.radius = 7.0
 	query.collision_mask = PhysicsLayers.WORLD
 	var space := arena.get_world_2d().direct_space_state
-	var reached: Dictionary[Vector2i, bool] = { Vector2i.ZERO: true }
-	var pending: Array[Vector2i] = [Vector2i.ZERO]
+	var start := Vector2i(map.landmarks[&"camp"] / STEP)
+	var reached: Dictionary[Vector2i, bool] = { start: true }
+	var pending: Array[Vector2i] = [start]
 	var escaped := false
 	while not pending.is_empty():
 		var cell: Vector2i = pending.pop_back()
@@ -54,6 +55,17 @@ func _ready() -> void:
 		var free := reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 9.0)
 		print("  %s  el cofre de %s está a mano" % ["OK   " if free else "FALLA", at])
 		fails += 0 if free else 1
+	# Los tramos, los grupos, los monolitos y las charcas: todo lo que Biomes coloca a mano.
+	var spots: Array = arena.run.biome.route.map(func(part: Dictionary) -> Vector2: return part.at)
+	spots.append_array(arena.run.biome.camps.map(func(camp: Array) -> Vector2: return camp[0]))
+	spots.append_array(arena.run.biome.monoliths.values().map(func(stone: Dictionary) -> Vector2: return stone.at + Vector2(0, 50)))
+	spots.append_array(arena.run.biome.get("fishing", []))
+	for part: Dictionary in arena.run.biome.route:
+		spots.append_array(part.get("along", []))
+	for at: Vector2 in spots:
+		if not reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 16.0):
+			print("  FALLA  no se puede pisar ", at)
+			fails += 1
 	print("  %s  nadie sale del mapa (%d casillas alcanzables)" % ["FALLA" if escaped else "OK   ", reached.size()])
 	fails += await _push(arena, reached)
 	get_tree().quit(1 if fails > 0 or escaped else 0)
@@ -92,5 +104,7 @@ func _push(_arena: Arena, reached: Dictionary[Vector2i, bool]) -> int:
 				if reached.has(cell + Vector2i(x, y)):
 					return false
 		return true)
+	for entry in out:
+		print("  fuera: ", entry[0].position)
 	print("  %s  %d empujones contra los muros, %d fuera" % ["OK   " if out.is_empty() else "FALLA", bodies.size(), out.size()])
 	return out.size()

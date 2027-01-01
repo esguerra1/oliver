@@ -67,12 +67,18 @@ func _process(delta: float) -> void:
 
 func _talk() -> void:
 	var line := VoiceLines.greeting(service)
+	var news := HubTalk.next(SaveManager.profile, service)
+	if not news.is_empty():
+		line = news.id
 	if _spoke or line == &"" or Time.get_ticks_msec() - _last_talk < TALK_GAP:
 		return
 	_spoke = true
 	_last_talk = Time.get_ticks_msec()
 	Sfx.voice(line, global_position)
-	SpeechBubble.say(self, VoiceLines.text(line), &"local", false)
+	SpeechBubble.say(self, VoiceLines.text(line) if news.is_empty() else String(news.text), &"local", false)
+	if not news.is_empty():
+		SaveManager.profile.said[line] = 1
+		SaveManager.mark_dirty()
 
 
 func use(player: PlayerController) -> void:

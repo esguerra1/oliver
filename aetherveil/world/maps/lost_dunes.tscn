@@ -74,21 +74,21 @@ size = Vector2(1440, 24)
 
 [node name="LostDunes" type="Node2D"]
 script = ExtResource("1")
-bounds = Rect2(-720, -1040, 1440, 1262)
+bounds = Rect2(-720, -1180, 1440, 1402)
 map_id = &"dunes"
 music = &"explore_dunes"
 steps = &"step_sand"
 hazard = &"quicksand"
 hazard_mask = ExtResource("3")
-pits = Array[Vector3]([Vector3(-300, -262, 34), Vector3(-560, -130, 38), Vector3(150, -205, 30), Vector3(300, -60, 40), Vector3(560, -280, 36), Vector3(-120, 88, 28)])
+pits = Array[Vector3]([Vector3(-380, 20, 34), Vector3(-150, -185, 34), Vector3(20, -20, 36), Vector3(235, 30, 30), Vector3(560, 90, 30), Vector3(-590, -60, 34), Vector3(500, -210, 36), Vector3(-232, -672, 38), Vector3(232, -672, 38)])
 landmarks = Dictionary[StringName, Vector2]({
-&"camp": Vector2(0, 0),
-&"crossroads": Vector2(-20, -255),
-&"sanctuary": Vector2(0, -670)
+&"camp": Vector2(-540, 70),
+&"crossroads": Vector2(0, -335),
+&"sanctuary": Vector2(0, -710)
 })
 
 [node name="Ground" type="Sprite2D" parent="."]
-position = Vector2(-720, -1040)
+position = Vector2(-720, -1180)
 texture = ExtResource("2")
 centered = false
 
@@ -114,7 +114,7 @@ process_material = SubResource("air")
 [node name="Motes0" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(-450, -190)
+position = Vector2(-345, -225)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -125,7 +125,7 @@ process_material = SubResource("m0")
 [node name="Motes1" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(440, -300)
+position = Vector2(440, 45)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -136,7 +136,7 @@ process_material = SubResource("m1")
 [node name="Motes2" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(0, -670)
+position = Vector2(0, -710)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0

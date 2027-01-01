@@ -10,6 +10,8 @@ const EDGE: Dictionary[StringName, Color] = { &"local": Color("#c79a4b"), &"part
 var _lines: PackedStringArray = []
 var _edge: Color
 var _time: float = 0.0
+## Una frase larga se queda lo que se tarda en oírla.
+var _life: float = LIFE
 var _extent: Vector2
 
 
@@ -20,6 +22,7 @@ static func say(player: Node2D, text: String, channel: StringName, chime: bool =
 	var bubble := SpeechBubble.new()
 	bubble._edge = EDGE.get(channel, EDGE[&"local"])
 	bubble._wrap(text)
+	bubble._life = maxf(LIFE, 1.8 + text.length() * 0.07)
 	bubble.z_index = 16
 	player.add_child(bubble)
 	if chime:
@@ -61,8 +64,8 @@ func _process(delta: float) -> void:
 	# Nunca sobre lo que hay escrito arriba en la pantalla.
 	position.y += maxf(0.0, TOP - (get_global_transform_with_canvas().origin.y - _extent.y))
 	scale = Vector2.ONE * minf(1.0, _time * 9.0)
-	modulate.a = clampf((LIFE - _time) * 3.0, 0.0, 1.0)
-	if _time > LIFE:
+	modulate.a = clampf((_life - _time) * 3.0, 0.0, 1.0)
+	if _time > _life:
 		queue_free()
 
 

@@ -1,6 +1,6 @@
 class_name TopBar
 extends Control
-## Arriba a la derecha: menú, chat, mochila, la brújula de «Guiar objetivo» y la nube del guardado. También la vista previa del último mensaje.
+## Arriba a la derecha: menú, chat, mochila y la nube del guardado. También la vista previa del último mensaje.
 
 signal service_wanted(id: StringName)
 
@@ -44,8 +44,6 @@ func _ready() -> void:
 
 
 func _spot(id: StringName) -> Rect2:
-	if id == &"guide_path":
-		return Rect2(Vector2(size.x - 93, 35), Vector2(16, 15))
 	return Rect2(Vector2(size.x - EDGE.x - SIDE.x - BUTTONS.find(id) * (SIDE.x + GAP), EDGE.y), SIDE)
 
 
@@ -70,9 +68,6 @@ func button_at(at: Vector2) -> StringName:
 	for id in BUTTONS:
 		if _spot(id).grow(3).has_point(at):
 			return id
-	# La brújula y el propio minimapa hacen lo mismo.
-	if _spot(&"guide_path").grow(8 if TouchControls.active else 2).has_point(at) or Rect2(Vector2(size.x - 6 - Minimap.EXTENT.x, Minimap.TOP), Minimap.EXTENT).has_point(at):
-		return &"guide_path"
 	return &""
 
 
@@ -124,12 +119,6 @@ func _draw() -> void:
 			draw_circle(dot, 4.5 + sin(_time * 5.0) * 0.5, UiKit.INK)
 			draw_circle(dot, 3.5, Color("#ff3a52"))
 			CrispText.draw(self, dot + Vector2(-1.5, 3), str(mini(waiting, 9)), Color.WHITE)
-	var spot := _spot(&"guide_path")
-	draw_rect(spot, UiKit.INK)
-	draw_rect(spot.grow(-1), Color("#8a6a2e"))
-	draw_rect(spot.grow(-2), Color("#2b2546"))
-	var nose := spot.get_center().floor() + Vector2(0.5, sin(_time * 3.0) * 0.8)
-	draw_colored_polygon([nose + Vector2(0, -4.5), nose + Vector2(4, 4), nose + Vector2(0, 2), nose + Vector2(-4, 4)], PathGuide.COLOR)
 	_draw_cloud()
 	if _hint_left > 0.0:
 		var shown := minf(1.0, _hint_left / HINT_FADE)

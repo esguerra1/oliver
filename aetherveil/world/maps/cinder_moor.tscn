@@ -86,20 +86,20 @@ size = Vector2(1440, 24)
 
 [node name="CinderMoor" type="Node2D"]
 script = ExtResource("1")
-bounds = Rect2(-720, -1040, 1440, 1262)
+bounds = Rect2(-720, -1180, 1440, 1402)
 map_id = &"cinder"
 music = &"explore_cinder"
 hazard = &"lava"
 hazard_mask = ExtResource("3")
-pits = Array[Vector3]([])
+pits = Array[Vector3]([Vector3(-380, 20, 34), Vector3(-150, -185, 34), Vector3(20, -20, 36), Vector3(235, 30, 30), Vector3(560, 90, 30), Vector3(-590, -60, 34), Vector3(500, -210, 36), Vector3(-232, -672, 38), Vector3(232, -672, 38)])
 landmarks = Dictionary[StringName, Vector2]({
-&"camp": Vector2(0, 0),
-&"crossroads": Vector2(30, -265),
-&"sanctuary": Vector2(0, -670)
+&"camp": Vector2(430, 130),
+&"crossroads": Vector2(0, -335),
+&"sanctuary": Vector2(0, -710)
 })
 
 [node name="Ground" type="Sprite2D" parent="."]
-position = Vector2(-720, -1040)
+position = Vector2(-720, -1180)
 texture = ExtResource("2")
 centered = false
 
@@ -107,7 +107,7 @@ centered = false
 modulate = Color(1, 0.45, 0.12, 0.35)
 texture_filter = 2
 material = ExtResource("6")
-position = Vector2(-720, -1040)
+position = Vector2(-720, -1180)
 scale = Vector2(4, 4)
 texture = ExtResource("3")
 centered = false
@@ -134,7 +134,7 @@ process_material = SubResource("air")
 [node name="Motes0" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(-430, -330)
+position = Vector2(-490, -90)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -145,7 +145,7 @@ process_material = SubResource("m0")
 [node name="Motes1" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(470, -170)
+position = Vector2(475, -215)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -156,7 +156,7 @@ process_material = SubResource("m1")
 [node name="Motes2" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(0, -670)
+position = Vector2(0, -710)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -167,7 +167,7 @@ process_material = SubResource("m2")
 [node name="Motes3" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(0, -40)
+position = Vector2(430, 130)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0

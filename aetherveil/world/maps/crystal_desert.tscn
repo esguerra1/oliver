@@ -74,20 +74,20 @@ size = Vector2(1440, 24)
 
 [node name="CrystalDesert" type="Node2D"]
 script = ExtResource("1")
-bounds = Rect2(-720, -1040, 1440, 1262)
+bounds = Rect2(-720, -1180, 1440, 1402)
 map_id = &"quartz"
 music = &"explore_quartz"
 steps = &"step_sand"
 hazard = &"crystal"
 hazard_mask = ExtResource("3")
 landmarks = Dictionary[StringName, Vector2]({
-&"camp": Vector2(0, 0),
-&"crossroads": Vector2(-10, -248),
-&"sanctuary": Vector2(0, -670)
+&"camp": Vector2(-560, 130),
+&"crossroads": Vector2(0, -340),
+&"sanctuary": Vector2(0, -710)
 })
 
 [node name="Ground" type="Sprite2D" parent="."]
-position = Vector2(-720, -1040)
+position = Vector2(-720, -1180)
 texture = ExtResource("2")
 centered = false
 
@@ -113,7 +113,7 @@ process_material = SubResource("air")
 [node name="Motes0" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(-445, -320)
+position = Vector2(-385, -215)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -124,7 +124,7 @@ process_material = SubResource("m0")
 [node name="Motes1" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(460, -225)
+position = Vector2(545, -70)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0
@@ -135,7 +135,7 @@ process_material = SubResource("m1")
 [node name="Motes2" type="GPUParticles2D" parent="."]
 z_index = 2
 material = ExtResource("6")
-position = Vector2(0, -670)
+position = Vector2(0, -710)
 amount = 34
 texture = ExtResource("7")
 lifetime = 6.0

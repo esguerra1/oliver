@@ -6,2492 +6,2559 @@
 y_sort_enabled = true
 
 [node name="tent_sand_0" parent="." instance=ExtResource("1")]
-position = Vector2(-96, -52)
+position = Vector2(-656, 78)
 kind = &"tent_sand"
 
-[node name="tent_sand_1" parent="." instance=ExtResource("1")]
-position = Vector2(100, -62)
-kind = &"tent_sand"
-flip = true
-
-[node name="campfire_2" parent="." instance=ExtResource("1")]
-position = Vector2(0, 38)
+[node name="campfire_1" parent="." instance=ExtResource("1")]
+position = Vector2(-560, 168)
 kind = &"campfire"
 
-[node name="rock_quartz_b_3" parent="." instance=ExtResource("1")]
-position = Vector2(-46, 62)
-kind = &"rock_quartz_b"
-
-[node name="rock_quartz_b_4" parent="." instance=ExtResource("1")]
-position = Vector2(52, 60)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="urn_5" parent="." instance=ExtResource("1")]
-position = Vector2(-136, -22)
-kind = &"urn"
-
-[node name="urn_6" parent="." instance=ExtResource("1")]
-position = Vector2(-122, -10)
-kind = &"urn"
-
-[node name="urn_7" parent="." instance=ExtResource("1")]
-position = Vector2(142, -30)
-kind = &"urn"
-
-[node name="prism_lamp_8" parent="." instance=ExtResource("1")]
-position = Vector2(-40, -92)
-kind = &"prism_lamp"
-
-[node name="prism_lamp_9" parent="." instance=ExtResource("1")]
-position = Vector2(58, -98)
+[node name="prism_lamp_2" parent="." instance=ExtResource("1")]
+position = Vector2(-565, 20)
 kind = &"prism_lamp"
 flip = true
 
-[node name="prism_lamp_10" parent="." instance=ExtResource("1")]
-position = Vector2(-84, -228)
+[node name="prism_lamp_3" parent="." instance=ExtResource("1")]
+position = Vector2(-394, -78)
 kind = &"prism_lamp"
 
-[node name="prism_lamp_11" parent="." instance=ExtResource("1")]
-position = Vector2(68, -274)
+[node name="prism_lamp_4" parent="." instance=ExtResource("1")]
+position = Vector2(-186, -45)
 kind = &"prism_lamp"
 flip = true
 
-[node name="pillar_quartz_12" parent="." instance=ExtResource("1")]
+[node name="prism_lamp_5" parent="." instance=ExtResource("1")]
+position = Vector2(-18, 99)
+kind = &"prism_lamp"
+
+[node name="prism_lamp_6" parent="." instance=ExtResource("1")]
+position = Vector2(311, 42)
+kind = &"prism_lamp"
+flip = true
+
+[node name="prism_lamp_7" parent="." instance=ExtResource("1")]
+position = Vector2(559, -174)
+kind = &"prism_lamp"
+
+[node name="pillar_quartz_8" parent="." instance=ExtResource("1")]
 position = Vector2(-64, -392)
 kind = &"pillar_quartz"
 
-[node name="pillar_quartz_13" parent="." instance=ExtResource("1")]
+[node name="pillar_quartz_9" parent="." instance=ExtResource("1")]
 position = Vector2(64, -392)
 kind = &"pillar_quartz"
 
-[node name="rock_quartz_14" parent="." instance=ExtResource("1")]
-position = Vector2(108, -214)
-kind = &"rock_quartz"
-
-[node name="monolith_prism_15" parent="." instance=ExtResource("1")]
-position = Vector2(-445, -372)
+[node name="monolith_prism_10" parent="." instance=ExtResource("1")]
+position = Vector2(-385, -267)
 kind = &"monolith_prism"
 
-[node name="pillar_quartz_16" parent="." instance=ExtResource("1")]
-position = Vector2(-553, -386)
+[node name="pillar_quartz_11" parent="." instance=ExtResource("1")]
+position = Vector2(-281, -153)
 kind = &"pillar_quartz"
 
-[node name="pillar_quartz_broken_17" parent="." instance=ExtResource("1")]
-position = Vector2(-337, -382)
-kind = &"pillar_quartz_broken"
-
-[node name="pillar_quartz_broken_18" parent="." instance=ExtResource("1")]
-position = Vector2(-549, -262)
-kind = &"pillar_quartz_broken"
-
-[node name="pillar_quartz_19" parent="." instance=ExtResource("1")]
-position = Vector2(-341, -258)
-kind = &"pillar_quartz"
-
-[node name="wall_quartz_20" parent="." instance=ExtResource("1")]
-position = Vector2(-497, -412)
+[node name="wall_quartz_12" parent="." instance=ExtResource("1")]
+position = Vector2(-437, -307)
 kind = &"wall_quartz"
 
-[node name="wall_quartz_21" parent="." instance=ExtResource("1")]
-position = Vector2(-385, -414)
+[node name="wall_quartz_13" parent="." instance=ExtResource("1")]
+position = Vector2(-325, -309)
 kind = &"wall_quartz"
 flip = true
 
-[node name="crystal_violet_22" parent="." instance=ExtResource("1")]
-position = Vector2(-591, -326)
-kind = &"crystal_violet"
-
-[node name="crystal_violet_23" parent="." instance=ExtResource("1")]
-position = Vector2(-305, -312)
+[node name="crystal_violet_14" parent="." instance=ExtResource("1")]
+position = Vector2(-245, -207)
 kind = &"crystal_violet"
 flip = true
 
-[node name="prism_lamp_24" parent="." instance=ExtResource("1")]
-position = Vector2(-489, -232)
-kind = &"prism_lamp"
-
-[node name="prism_lamp_25" parent="." instance=ExtResource("1")]
-position = Vector2(-399, -230)
-kind = &"prism_lamp"
-flip = true
-
-[node name="urn_26" parent="." instance=ExtResource("1")]
-position = Vector2(-371, -364)
+[node name="urn_15" parent="." instance=ExtResource("1")]
+position = Vector2(-311, -259)
 kind = &"urn"
 
-[node name="urn_27" parent="." instance=ExtResource("1")]
-position = Vector2(-523, -360)
+[node name="urn_16" parent="." instance=ExtResource("1")]
+position = Vector2(-463, -255)
 kind = &"urn"
 
-[node name="monolith_zenith_28" parent="." instance=ExtResource("1")]
-position = Vector2(460, -277)
+[node name="monolith_zenith_17" parent="." instance=ExtResource("1")]
+position = Vector2(545, -122)
 kind = &"monolith_zenith"
 
+[node name="wall_quartz_18" parent="." instance=ExtResource("1")]
+position = Vector2(605, -164)
+kind = &"wall_quartz"
+flip = true
+
+[node name="urn_19" parent="." instance=ExtResource("1")]
+position = Vector2(619, -114)
+kind = &"urn"
+
+[node name="urn_20" parent="." instance=ExtResource("1")]
+position = Vector2(467, -110)
+kind = &"urn"
+
+[node name="great_prism_21" parent="." instance=ExtResource("1")]
+position = Vector2(0, -952)
+kind = &"great_prism"
+
+[node name="pillar_quartz_broken_22" parent="." instance=ExtResource("1")]
+position = Vector2(256, -660)
+kind = &"pillar_quartz_broken"
+
+[node name="pillar_quartz_23" parent="." instance=ExtResource("1")]
+position = Vector2(177, -581)
+kind = &"pillar_quartz"
+
+[node name="pillar_quartz_24" parent="." instance=ExtResource("1")]
+position = Vector2(-177, -581)
+kind = &"pillar_quartz"
+
+[node name="pillar_quartz_25" parent="." instance=ExtResource("1")]
+position = Vector2(-256, -660)
+kind = &"pillar_quartz"
+
+[node name="pillar_quartz_broken_26" parent="." instance=ExtResource("1")]
+position = Vector2(-256, -759)
+kind = &"pillar_quartz_broken"
+
+[node name="pillar_quartz_27" parent="." instance=ExtResource("1")]
+position = Vector2(-177, -838)
+kind = &"pillar_quartz"
+
+[node name="pillar_quartz_28" parent="." instance=ExtResource("1")]
+position = Vector2(177, -838)
+kind = &"pillar_quartz"
+
 [node name="pillar_quartz_29" parent="." instance=ExtResource("1")]
-position = Vector2(352, -291)
+position = Vector2(256, -759)
 kind = &"pillar_quartz"
 
 [node name="pillar_quartz_broken_30" parent="." instance=ExtResource("1")]
-position = Vector2(568, -287)
+position = Vector2(455, -316)
 kind = &"pillar_quartz_broken"
 
-[node name="pillar_quartz_broken_31" parent="." instance=ExtResource("1")]
-position = Vector2(356, -167)
-kind = &"pillar_quartz_broken"
+[node name="mirror_31" parent="." instance=ExtResource("1")]
+position = Vector2(389, -338)
+kind = &"mirror"
 
 [node name="pillar_quartz_32" parent="." instance=ExtResource("1")]
-position = Vector2(564, -163)
+position = Vector2(323, -361)
 kind = &"pillar_quartz"
 
-[node name="wall_quartz_33" parent="." instance=ExtResource("1")]
-position = Vector2(408, -317)
-kind = &"wall_quartz"
+[node name="mirror_33" parent="." instance=ExtResource("1")]
+position = Vector2(242, -381)
+kind = &"mirror"
 
-[node name="wall_quartz_34" parent="." instance=ExtResource("1")]
-position = Vector2(520, -319)
-kind = &"wall_quartz"
+[node name="crystal_violet_34" parent="." instance=ExtResource("1")]
+position = Vector2(-79, 8)
+kind = &"crystal_violet"
 flip = true
 
-[node name="crystal_cyan_35" parent="." instance=ExtResource("1")]
-position = Vector2(314, -231)
-kind = &"crystal_cyan"
+[node name="rock_quartz_b_35" parent="." instance=ExtResource("1")]
+position = Vector2(268, -7)
+kind = &"rock_quartz_b"
 
 [node name="crystal_cyan_36" parent="." instance=ExtResource("1")]
-position = Vector2(600, -217)
+position = Vector2(354, 44)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="prism_lamp_37" parent="." instance=ExtResource("1")]
-position = Vector2(416, -137)
-kind = &"prism_lamp"
-
-[node name="prism_lamp_38" parent="." instance=ExtResource("1")]
-position = Vector2(506, -135)
-kind = &"prism_lamp"
-flip = true
-
-[node name="urn_39" parent="." instance=ExtResource("1")]
-position = Vector2(534, -269)
-kind = &"urn"
-
-[node name="urn_40" parent="." instance=ExtResource("1")]
-position = Vector2(382, -265)
-kind = &"urn"
-
-[node name="great_prism_41" parent="." instance=ExtResource("1")]
-position = Vector2(0, -872)
-kind = &"great_prism"
-
-[node name="pillar_quartz_broken_42" parent="." instance=ExtResource("1")]
-position = Vector2(155, -609)
-kind = &"pillar_quartz_broken"
-
-[node name="pillar_quartz_43" parent="." instance=ExtResource("1")]
-position = Vector2(64, -524)
-kind = &"pillar_quartz"
-
-[node name="pillar_quartz_44" parent="." instance=ExtResource("1")]
-position = Vector2(-64, -524)
-kind = &"pillar_quartz"
-
-[node name="pillar_quartz_broken_45" parent="." instance=ExtResource("1")]
-position = Vector2(-155, -609)
-kind = &"pillar_quartz_broken"
-
-[node name="pillar_quartz_46" parent="." instance=ExtResource("1")]
-position = Vector2(-155, -730)
-kind = &"pillar_quartz"
-
-[node name="pillar_quartz_47" parent="." instance=ExtResource("1")]
-position = Vector2(155, -730)
-kind = &"pillar_quartz"
-
-[node name="crystal_violet_48" parent="." instance=ExtResource("1")]
-position = Vector2(220, -247)
-kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_49" parent="." instance=ExtResource("1")]
-position = Vector2(503, -457)
-kind = &"rock_quartz"
-
-[node name="crystal_violet_50" parent="." instance=ExtResource("1")]
-position = Vector2(139, -550)
-kind = &"crystal_violet"
-
-[node name="crystal_violet_51" parent="." instance=ExtResource("1")]
-position = Vector2(-538, 178)
-kind = &"crystal_violet"
-
-[node name="crystal_violet_52" parent="." instance=ExtResource("1")]
-position = Vector2(-679, -31)
-kind = &"crystal_violet"
-flip = true
-
-[node name="spire_cyan_53" parent="." instance=ExtResource("1")]
-position = Vector2(543, -786)
-kind = &"spire_cyan"
-
-[node name="rock_quartz_big_54" parent="." instance=ExtResource("1")]
-position = Vector2(-276, -511)
-kind = &"rock_quartz_big"
-flip = true
-
-[node name="cactus_55" parent="." instance=ExtResource("1")]
-position = Vector2(-624, -637)
-kind = &"cactus"
-
-[node name="crystal_cyan_56" parent="." instance=ExtResource("1")]
-position = Vector2(-472, -789)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="crystal_violet_57" parent="." instance=ExtResource("1")]
-position = Vector2(-467, 236)
-kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_big_58" parent="." instance=ExtResource("1")]
-position = Vector2(-306, 64)
-kind = &"rock_quartz_big"
-flip = true
-
-[node name="rock_quartz_b_59" parent="." instance=ExtResource("1")]
-position = Vector2(132, -177)
+[node name="rock_quartz_b_37" parent="." instance=ExtResource("1")]
+position = Vector2(421, -11)
 kind = &"rock_quartz_b"
 flip = true
 
-[node name="crystal_cyan_60" parent="." instance=ExtResource("1")]
-position = Vector2(-495, -147)
+[node name="spire_violet_38" parent="." instance=ExtResource("1")]
+position = Vector2(503, -534)
+kind = &"spire_violet"
+flip = true
+
+[node name="rock_quartz_39" parent="." instance=ExtResource("1")]
+position = Vector2(-679, -62)
+kind = &"rock_quartz"
+
+[node name="crystal_cyan_40" parent="." instance=ExtResource("1")]
+position = Vector2(-698, -555)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="spire_violet_61" parent="." instance=ExtResource("1")]
-position = Vector2(545, 240)
+[node name="rock_quartz_41" parent="." instance=ExtResource("1")]
+position = Vector2(543, -899)
+kind = &"rock_quartz"
+
+[node name="crystal_violet_42" parent="." instance=ExtResource("1")]
+position = Vector2(8, 90)
+kind = &"crystal_violet"
+
+[node name="crystal_cyan_43" parent="." instance=ExtResource("1")]
+position = Vector2(-276, -594)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="cactus_44" parent="." instance=ExtResource("1")]
+position = Vector2(-53, -152)
+kind = &"cactus"
+
+[node name="crystal_cyan_45" parent="." instance=ExtResource("1")]
+position = Vector2(-624, -734)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="crystal_violet_46" parent="." instance=ExtResource("1")]
+position = Vector2(-472, -902)
+kind = &"crystal_violet"
+flip = true
+
+[node name="crystal_cyan_47" parent="." instance=ExtResource("1")]
+position = Vector2(-467, 234)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="rock_quartz_b_48" parent="." instance=ExtResource("1")]
+position = Vector2(-306, 43)
+kind = &"rock_quartz_b"
+flip = true
+
+[node name="crystal_cyan_49" parent="." instance=ExtResource("1")]
+position = Vector2(-585, -567)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_big_50" parent="." instance=ExtResource("1")]
+position = Vector2(-357, -525)
+kind = &"rock_quartz_big"
+flip = true
+
+[node name="spire_violet_51" parent="." instance=ExtResource("1")]
+position = Vector2(545, 238)
 kind = &"spire_violet"
 
-[node name="spire_cyan_62" parent="." instance=ExtResource("1")]
-position = Vector2(-381, -507)
+[node name="spire_cyan_52" parent="." instance=ExtResource("1")]
+position = Vector2(-381, -590)
 kind = &"spire_cyan"
 flip = true
 
-[node name="cactus_63" parent="." instance=ExtResource("1")]
-position = Vector2(-703, 125)
+[node name="cactus_53" parent="." instance=ExtResource("1")]
+position = Vector2(-479, -1072)
 kind = &"cactus"
 flip = true
 
-[node name="rock_quartz_64" parent="." instance=ExtResource("1")]
-position = Vector2(-479, -942)
+[node name="rock_quartz_54" parent="." instance=ExtResource("1")]
+position = Vector2(-599, -884)
 kind = &"rock_quartz"
 flip = true
+
+[node name="dry_bush_55" parent="." instance=ExtResource("1")]
+position = Vector2(-196, -537)
+kind = &"dry_bush"
+flip = true
+
+[node name="crystal_cyan_56" parent="." instance=ExtResource("1")]
+position = Vector2(691, -994)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_57" parent="." instance=ExtResource("1")]
+position = Vector2(524, -745)
+kind = &"rock_quartz"
+
+[node name="dry_bush_58" parent="." instance=ExtResource("1")]
+position = Vector2(50, 39)
+kind = &"dry_bush"
+
+[node name="rock_quartz_59" parent="." instance=ExtResource("1")]
+position = Vector2(-283, -910)
+kind = &"rock_quartz"
+
+[node name="rock_quartz_big_60" parent="." instance=ExtResource("1")]
+position = Vector2(680, -241)
+kind = &"rock_quartz_big"
+
+[node name="spire_violet_61" parent="." instance=ExtResource("1")]
+position = Vector2(248, -977)
+kind = &"spire_violet"
+
+[node name="rock_quartz_b_62" parent="." instance=ExtResource("1")]
+position = Vector2(-357, -12)
+kind = &"rock_quartz_b"
+flip = true
+
+[node name="spire_violet_63" parent="." instance=ExtResource("1")]
+position = Vector2(295, -967)
+kind = &"spire_violet"
+flip = true
+
+[node name="cactus_64" parent="." instance=ExtResource("1")]
+position = Vector2(-695, -1114)
+kind = &"cactus"
 
 [node name="crystal_cyan_65" parent="." instance=ExtResource("1")]
-position = Vector2(-599, -773)
+position = Vector2(667, -793)
 kind = &"crystal_cyan"
-flip = true
 
-[node name="rock_quartz_66" parent="." instance=ExtResource("1")]
-position = Vector2(691, -872)
-kind = &"rock_quartz"
-
-[node name="spire_cyan_67" parent="." instance=ExtResource("1")]
-position = Vector2(524, -647)
+[node name="spire_cyan_66" parent="." instance=ExtResource("1")]
+position = Vector2(548, -840)
 kind = &"spire_cyan"
 
-[node name="cactus_68" parent="." instance=ExtResource("1")]
-position = Vector2(285, -718)
+[node name="crystal_cyan_67" parent="." instance=ExtResource("1")]
+position = Vector2(566, -457)
+kind = &"crystal_cyan"
+
+[node name="spire_cyan_68" parent="." instance=ExtResource("1")]
+position = Vector2(-641, -269)
+kind = &"spire_cyan"
+
+[node name="cactus_69" parent="." instance=ExtResource("1")]
+position = Vector2(656, -337)
 kind = &"cactus"
-flip = true
 
-[node name="spire_cyan_69" parent="." instance=ExtResource("1")]
-position = Vector2(-283, -796)
-kind = &"spire_cyan"
-
-[node name="crystal_cyan_70" parent="." instance=ExtResource("1")]
-position = Vector2(680, -192)
-kind = &"crystal_cyan"
+[node name="crystal_violet_70" parent="." instance=ExtResource("1")]
+position = Vector2(-353, 63)
+kind = &"crystal_violet"
 flip = true
 
 [node name="spire_violet_71" parent="." instance=ExtResource("1")]
-position = Vector2(248, -857)
+position = Vector2(378, -75)
 kind = &"spire_violet"
-flip = true
 
-[node name="crystal_violet_72" parent="." instance=ExtResource("1")]
-position = Vector2(-357, 14)
-kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_big_73" parent="." instance=ExtResource("1")]
-position = Vector2(295, -847)
+[node name="rock_quartz_big_72" parent="." instance=ExtResource("1")]
+position = Vector2(600, -1026)
 kind = &"rock_quartz_big"
 flip = true
 
-[node name="rock_quartz_b_74" parent="." instance=ExtResource("1")]
-position = Vector2(191, -564)
-kind = &"rock_quartz_b"
-
-[node name="crystal_cyan_75" parent="." instance=ExtResource("1")]
-position = Vector2(-695, -980)
-kind = &"crystal_cyan"
-
-[node name="spire_cyan_76" parent="." instance=ExtResource("1")]
-position = Vector2(667, -691)
-kind = &"spire_cyan"
-
-[node name="crystal_cyan_77" parent="." instance=ExtResource("1")]
-position = Vector2(548, -733)
-kind = &"crystal_cyan"
-
-[node name="dry_bush_78" parent="." instance=ExtResource("1")]
-position = Vector2(441, -49)
-kind = &"dry_bush"
-
-[node name="cactus_79" parent="." instance=ExtResource("1")]
-position = Vector2(-641, -218)
-kind = &"cactus"
-
-[node name="crystal_violet_80" parent="." instance=ExtResource("1")]
-position = Vector2(-564, 110)
-kind = &"crystal_violet"
-flip = true
-
-[node name="spire_violet_81" parent="." instance=ExtResource("1")]
-position = Vector2(-353, 81)
-kind = &"spire_violet"
-
-[node name="crystal_cyan_82" parent="." instance=ExtResource("1")]
-position = Vector2(326, 30)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="rock_quartz_b_83" parent="." instance=ExtResource("1")]
-position = Vector2(378, -43)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="crystal_cyan_84" parent="." instance=ExtResource("1")]
-position = Vector2(-465, 147)
-kind = &"crystal_cyan"
-
-[node name="spire_violet_85" parent="." instance=ExtResource("1")]
-position = Vector2(600, -901)
-kind = &"spire_violet"
-flip = true
-
-[node name="cactus_86" parent="." instance=ExtResource("1")]
-position = Vector2(-620, 53)
+[node name="cactus_73" parent="." instance=ExtResource("1")]
+position = Vector2(561, -399)
 kind = &"cactus"
 flip = true
 
-[node name="crystal_violet_87" parent="." instance=ExtResource("1")]
-position = Vector2(-353, -664)
+[node name="crystal_cyan_74" parent="." instance=ExtResource("1")]
+position = Vector2(607, -552)
+kind = &"crystal_cyan"
+
+[node name="spire_violet_75" parent="." instance=ExtResource("1")]
+position = Vector2(294, -1015)
+kind = &"spire_violet"
+flip = true
+
+[node name="cactus_76" parent="." instance=ExtResource("1")]
+position = Vector2(-353, -763)
+kind = &"cactus"
+flip = true
+
+[node name="crystal_violet_77" parent="." instance=ExtResource("1")]
+position = Vector2(433, 231)
 kind = &"crystal_violet"
 
-[node name="rock_quartz_big_88" parent="." instance=ExtResource("1")]
-position = Vector2(424, 129)
-kind = &"rock_quartz_big"
+[node name="crystal_cyan_78" parent="." instance=ExtResource("1")]
+position = Vector2(158, 101)
+kind = &"crystal_cyan"
 
-[node name="rock_quartz_89" parent="." instance=ExtResource("1")]
-position = Vector2(430, 83)
+[node name="rock_quartz_79" parent="." instance=ExtResource("1")]
+position = Vector2(-511, -515)
 kind = &"rock_quartz"
 flip = true
 
-[node name="rock_quartz_big_90" parent="." instance=ExtResource("1")]
-position = Vector2(433, 233)
-kind = &"rock_quartz_big"
+[node name="crystal_cyan_80" parent="." instance=ExtResource("1")]
+position = Vector2(-130, -526)
+kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_violet_91" parent="." instance=ExtResource("1")]
-position = Vector2(158, 116)
-kind = &"crystal_violet"
-
-[node name="crystal_violet_92" parent="." instance=ExtResource("1")]
-position = Vector2(-130, -450)
+[node name="crystal_violet_81" parent="." instance=ExtResource("1")]
+position = Vector2(593, -838)
 kind = &"crystal_violet"
 flip = true
 
-[node name="rock_quartz_big_93" parent="." instance=ExtResource("1")]
-position = Vector2(593, -731)
+[node name="rock_quartz_82" parent="." instance=ExtResource("1")]
+position = Vector2(433, -608)
+kind = &"rock_quartz"
+
+[node name="rock_quartz_big_83" parent="." instance=ExtResource("1")]
+position = Vector2(605, -671)
 kind = &"rock_quartz_big"
 flip = true
 
-[node name="spire_cyan_94" parent="." instance=ExtResource("1")]
-position = Vector2(433, -524)
+[node name="cactus_84" parent="." instance=ExtResource("1")]
+position = Vector2(-530, -1098)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_85" parent="." instance=ExtResource("1")]
+position = Vector2(-218, -319)
+kind = &"cactus"
+
+[node name="crystal_violet_86" parent="." instance=ExtResource("1")]
+position = Vector2(219, -249)
+kind = &"crystal_violet"
+
+[node name="crystal_violet_87" parent="." instance=ExtResource("1")]
+position = Vector2(-368, -706)
+kind = &"crystal_violet"
+
+[node name="crystal_violet_88" parent="." instance=ExtResource("1")]
+position = Vector2(497, -927)
+kind = &"crystal_violet"
+
+[node name="crystal_violet_89" parent="." instance=ExtResource("1")]
+position = Vector2(-616, 240)
+kind = &"crystal_violet"
+
+[node name="cactus_90" parent="." instance=ExtResource("1")]
+position = Vector2(-629, -349)
+kind = &"cactus"
+
+[node name="spire_cyan_91" parent="." instance=ExtResource("1")]
+position = Vector2(173, -436)
 kind = &"spire_cyan"
+flip = true
+
+[node name="rock_quartz_big_92" parent="." instance=ExtResource("1")]
+position = Vector2(-576, -443)
+kind = &"rock_quartz_big"
+
+[node name="spire_violet_93" parent="." instance=ExtResource("1")]
+position = Vector2(195, -1122)
+kind = &"spire_violet"
+flip = true
+
+[node name="crystal_violet_94" parent="." instance=ExtResource("1")]
+position = Vector2(-439, -636)
+kind = &"crystal_violet"
 flip = true
 
 [node name="crystal_cyan_95" parent="." instance=ExtResource("1")]
-position = Vector2(605, -581)
+position = Vector2(267, -232)
 kind = &"crystal_cyan"
+
+[node name="rock_quartz_96" parent="." instance=ExtResource("1")]
+position = Vector2(-276, -1123)
+kind = &"rock_quartz"
 flip = true
 
-[node name="spire_violet_96" parent="." instance=ExtResource("1")]
-position = Vector2(-530, -966)
-kind = &"spire_violet"
-
-[node name="rock_quartz_b_97" parent="." instance=ExtResource("1")]
-position = Vector2(-218, -263)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="cactus_98" parent="." instance=ExtResource("1")]
-position = Vector2(265, 122)
+[node name="cactus_97" parent="." instance=ExtResource("1")]
+position = Vector2(-695, -630)
 kind = &"cactus"
+flip = true
 
-[node name="spire_cyan_99" parent="." instance=ExtResource("1")]
-position = Vector2(219, -200)
+[node name="spire_cyan_98" parent="." instance=ExtResource("1")]
+position = Vector2(684, -404)
+kind = &"spire_cyan"
+
+[node name="rock_quartz_big_99" parent="." instance=ExtResource("1")]
+position = Vector2(-386, -942)
+kind = &"rock_quartz_big"
+flip = true
+
+[node name="spire_cyan_100" parent="." instance=ExtResource("1")]
+position = Vector2(695, -122)
 kind = &"spire_cyan"
 flip = true
 
-[node name="rock_quartz_big_100" parent="." instance=ExtResource("1")]
-position = Vector2(-368, -612)
-kind = &"rock_quartz_big"
+[node name="crystal_cyan_101" parent="." instance=ExtResource("1")]
+position = Vector2(-240, -1002)
+kind = &"crystal_cyan"
+flip = true
 
-[node name="spire_violet_101" parent="." instance=ExtResource("1")]
-position = Vector2(497, -811)
+[node name="spire_cyan_102" parent="." instance=ExtResource("1")]
+position = Vector2(244, -1025)
+kind = &"spire_cyan"
+flip = true
+
+[node name="spire_violet_103" parent="." instance=ExtResource("1")]
+position = Vector2(458, -883)
 kind = &"spire_violet"
 flip = true
-
-[node name="crystal_violet_102" parent="." instance=ExtResource("1")]
-position = Vector2(-616, 242)
-kind = &"crystal_violet"
-flip = true
-
-[node name="crystal_cyan_103" parent="." instance=ExtResource("1")]
-position = Vector2(-629, -290)
-kind = &"crystal_cyan"
 
 [node name="rock_quartz_104" parent="." instance=ExtResource("1")]
-position = Vector2(205, -782)
+position = Vector2(-12, -211)
 kind = &"rock_quartz"
 flip = true
 
-[node name="rock_quartz_b_105" parent="." instance=ExtResource("1")]
-position = Vector2(-84, 111)
-kind = &"rock_quartz_b"
+[node name="spire_violet_105" parent="." instance=ExtResource("1")]
+position = Vector2(409, -986)
+kind = &"spire_violet"
 flip = true
 
-[node name="dry_bush_106" parent="." instance=ExtResource("1")]
-position = Vector2(555, -52)
+[node name="spire_cyan_106" parent="." instance=ExtResource("1")]
+position = Vector2(359, -467)
+kind = &"spire_cyan"
+flip = true
+
+[node name="spire_cyan_107" parent="." instance=ExtResource("1")]
+position = Vector2(664, -1115)
+kind = &"spire_cyan"
+
+[node name="crystal_cyan_108" parent="." instance=ExtResource("1")]
+position = Vector2(-405, -859)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_b_109" parent="." instance=ExtResource("1")]
+position = Vector2(-429, 178)
+kind = &"rock_quartz_b"
+
+[node name="crystal_cyan_110" parent="." instance=ExtResource("1")]
+position = Vector2(599, -330)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="dry_bush_111" parent="." instance=ExtResource("1")]
+position = Vector2(-9, 187)
 kind = &"dry_bush"
 
-[node name="rock_quartz_big_107" parent="." instance=ExtResource("1")]
-position = Vector2(195, -987)
+[node name="crystal_cyan_112" parent="." instance=ExtResource("1")]
+position = Vector2(-59, -284)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="crystal_violet_113" parent="." instance=ExtResource("1")]
+position = Vector2(527, -573)
+kind = &"crystal_violet"
+flip = true
+
+[node name="rock_quartz_114" parent="." instance=ExtResource("1")]
+position = Vector2(-405, -763)
+kind = &"rock_quartz"
+
+[node name="spire_violet_115" parent="." instance=ExtResource("1")]
+position = Vector2(-162, -1138)
+kind = &"spire_violet"
+
+[node name="spire_cyan_116" parent="." instance=ExtResource("1")]
+position = Vector2(36, 135)
+kind = &"spire_cyan"
+
+[node name="rock_quartz_big_117" parent="." instance=ExtResource("1")]
+position = Vector2(-622, -780)
+kind = &"rock_quartz_big"
+
+[node name="rock_quartz_big_118" parent="." instance=ExtResource("1")]
+position = Vector2(-336, -827)
 kind = &"rock_quartz_big"
 flip = true
 
-[node name="spire_cyan_108" parent="." instance=ExtResource("1")]
-position = Vector2(-439, -549)
-kind = &"spire_cyan"
-flip = true
-
-[node name="crystal_cyan_109" parent="." instance=ExtResource("1")]
-position = Vector2(-276, -988)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="spire_cyan_110" parent="." instance=ExtResource("1")]
-position = Vector2(-695, -543)
-kind = &"spire_cyan"
-flip = true
-
-[node name="spire_violet_111" parent="." instance=ExtResource("1")]
-position = Vector2(684, -340)
-kind = &"spire_violet"
-flip = true
-
-[node name="rock_quartz_112" parent="." instance=ExtResource("1")]
-position = Vector2(-386, -825)
-kind = &"rock_quartz"
-flip = true
-
-[node name="spire_violet_113" parent="." instance=ExtResource("1")]
-position = Vector2(695, -85)
-kind = &"spire_violet"
-flip = true
-
-[node name="spire_cyan_114" parent="." instance=ExtResource("1")]
-position = Vector2(-240, -879)
-kind = &"spire_cyan"
-flip = true
-
-[node name="spire_cyan_115" parent="." instance=ExtResource("1")]
-position = Vector2(458, -772)
-kind = &"spire_cyan"
-
-[node name="crystal_cyan_116" parent="." instance=ExtResource("1")]
-position = Vector2(409, -865)
-kind = &"crystal_cyan"
-
-[node name="cactus_117" parent="." instance=ExtResource("1")]
-position = Vector2(664, -981)
-kind = &"cactus"
-
-[node name="crystal_cyan_118" parent="." instance=ExtResource("1")]
-position = Vector2(246, -647)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="spire_cyan_119" parent="." instance=ExtResource("1")]
-position = Vector2(203, -897)
-kind = &"spire_cyan"
+[node name="crystal_violet_119" parent="." instance=ExtResource("1")]
+position = Vector2(-692, -355)
+kind = &"crystal_violet"
 
 [node name="crystal_violet_120" parent="." instance=ExtResource("1")]
-position = Vector2(-405, -750)
+position = Vector2(398, -729)
 kind = &"crystal_violet"
 
-[node name="rock_quartz_121" parent="." instance=ExtResource("1")]
-position = Vector2(-429, 185)
-kind = &"rock_quartz"
+[node name="spire_cyan_121" parent="." instance=ExtResource("1")]
+position = Vector2(441, -537)
+kind = &"spire_cyan"
+flip = true
 
 [node name="rock_quartz_big_122" parent="." instance=ExtResource("1")]
-position = Vector2(-405, -664)
+position = Vector2(-617, -675)
 kind = &"rock_quartz_big"
-flip = true
 
-[node name="crystal_violet_123" parent="." instance=ExtResource("1")]
-position = Vector2(-673, -415)
-kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_124" parent="." instance=ExtResource("1")]
-position = Vector2(-336, -721)
-kind = &"rock_quartz"
-
-[node name="spire_violet_125" parent="." instance=ExtResource("1")]
-position = Vector2(-692, -296)
+[node name="spire_violet_123" parent="." instance=ExtResource("1")]
+position = Vector2(-633, -1089)
 kind = &"spire_violet"
+flip = true
 
-[node name="spire_cyan_126" parent="." instance=ExtResource("1")]
-position = Vector2(398, -633)
-kind = &"spire_cyan"
+[node name="cactus_124" parent="." instance=ExtResource("1")]
+position = Vector2(-559, -312)
+kind = &"cactus"
+flip = true
+
+[node name="crystal_cyan_125" parent="." instance=ExtResource("1")]
+position = Vector2(-403, 109)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="cactus_126" parent="." instance=ExtResource("1")]
+position = Vector2(214, -1072)
+kind = &"cactus"
+flip = true
 
 [node name="rock_quartz_big_127" parent="." instance=ExtResource("1")]
-position = Vector2(-617, -584)
+position = Vector2(-329, -580)
 kind = &"rock_quartz_big"
+flip = true
 
-[node name="rock_quartz_big_128" parent="." instance=ExtResource("1")]
-position = Vector2(-633, -958)
-kind = &"rock_quartz_big"
+[node name="crystal_cyan_128" parent="." instance=ExtResource("1")]
+position = Vector2(459, -418)
+kind = &"crystal_cyan"
 flip = true
 
 [node name="crystal_violet_129" parent="." instance=ExtResource("1")]
-position = Vector2(-403, 123)
+position = Vector2(-307, -1057)
 kind = &"crystal_violet"
-
-[node name="crystal_violet_130" parent="." instance=ExtResource("1")]
-position = Vector2(214, -942)
-kind = &"crystal_violet"
-
-[node name="spire_cyan_131" parent="." instance=ExtResource("1")]
-position = Vector2(-329, -499)
-kind = &"spire_cyan"
 flip = true
 
-[node name="rock_quartz_big_132" parent="." instance=ExtResource("1")]
-position = Vector2(-307, -929)
-kind = &"rock_quartz_big"
+[node name="crystal_cyan_130" parent="." instance=ExtResource("1")]
+position = Vector2(-452, -839)
+kind = &"crystal_cyan"
+
+[node name="crystal_cyan_131" parent="." instance=ExtResource("1")]
+position = Vector2(332, -230)
+kind = &"crystal_cyan"
+
+[node name="crystal_cyan_132" parent="." instance=ExtResource("1")]
+position = Vector2(-393, -1055)
+kind = &"crystal_cyan"
+flip = true
 
 [node name="spire_violet_133" parent="." instance=ExtResource("1")]
-position = Vector2(-452, -732)
+position = Vector2(-624, -517)
 kind = &"spire_violet"
 flip = true
 
-[node name="cactus_134" parent="." instance=ExtResource("1")]
-position = Vector2(318, -912)
-kind = &"cactus"
-flip = true
+[node name="spire_cyan_134" parent="." instance=ExtResource("1")]
+position = Vector2(-187, -184)
+kind = &"spire_cyan"
 
-[node name="crystal_cyan_135" parent="." instance=ExtResource("1")]
-position = Vector2(648, -91)
-kind = &"crystal_cyan"
-flip = true
+[node name="crystal_violet_135" parent="." instance=ExtResource("1")]
+position = Vector2(228, -934)
+kind = &"crystal_violet"
 
 [node name="cactus_136" parent="." instance=ExtResource("1")]
-position = Vector2(-393, -927)
+position = Vector2(298, -130)
 kind = &"cactus"
+
+[node name="crystal_violet_137" parent="." instance=ExtResource("1")]
+position = Vector2(443, -952)
+kind = &"crystal_violet"
+
+[node name="spire_cyan_138" parent="." instance=ExtResource("1")]
+position = Vector2(-96, -431)
+kind = &"spire_cyan"
+
+[node name="crystal_violet_139" parent="." instance=ExtResource("1")]
+position = Vector2(-558, -189)
+kind = &"crystal_violet"
+
+[node name="spire_cyan_140" parent="." instance=ExtResource("1")]
+position = Vector2(573, -634)
+kind = &"spire_cyan"
 flip = true
 
-[node name="rock_quartz_big_137" parent="." instance=ExtResource("1")]
-position = Vector2(-624, -442)
-kind = &"rock_quartz_big"
+[node name="rock_quartz_141" parent="." instance=ExtResource("1")]
+position = Vector2(-246, 164)
+kind = &"rock_quartz"
+
+[node name="crystal_violet_142" parent="." instance=ExtResource("1")]
+position = Vector2(-520, -679)
+kind = &"crystal_violet"
 flip = true
 
-[node name="crystal_cyan_138" parent="." instance=ExtResource("1")]
-position = Vector2(-510, 140)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="rock_quartz_b_139" parent="." instance=ExtResource("1")]
-position = Vector2(503, -48)
-kind = &"rock_quartz_b"
-
-[node name="crystal_cyan_140" parent="." instance=ExtResource("1")]
-position = Vector2(443, -834)
-kind = &"crystal_cyan"
-
-[node name="crystal_cyan_141" parent="." instance=ExtResource("1")]
-position = Vector2(-558, -146)
-kind = &"crystal_cyan"
-
-[node name="crystal_cyan_142" parent="." instance=ExtResource("1")]
-position = Vector2(573, -547)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="spire_violet_143" parent="." instance=ExtResource("1")]
-position = Vector2(-447, -44)
-kind = &"spire_violet"
-flip = true
+[node name="crystal_violet_143" parent="." instance=ExtResource("1")]
+position = Vector2(-267, -395)
+kind = &"crystal_violet"
 
 [node name="spire_cyan_144" parent="." instance=ExtResource("1")]
-position = Vector2(-246, 172)
+position = Vector2(-422, -536)
 kind = &"spire_cyan"
+flip = true
 
-[node name="crystal_violet_145" parent="." instance=ExtResource("1")]
-position = Vector2(-520, -588)
-kind = &"crystal_violet"
+[node name="crystal_cyan_145" parent="." instance=ExtResource("1")]
+position = Vector2(-650, -983)
+kind = &"crystal_cyan"
 
-[node name="cactus_146" parent="." instance=ExtResource("1")]
-position = Vector2(-155, 161)
-kind = &"cactus"
+[node name="spire_violet_146" parent="." instance=ExtResource("1")]
+position = Vector2(172, -1024)
+kind = &"spire_violet"
 
 [node name="crystal_violet_147" parent="." instance=ExtResource("1")]
-position = Vector2(-246, -555)
+position = Vector2(663, -448)
 kind = &"crystal_violet"
 
-[node name="spire_cyan_148" parent="." instance=ExtResource("1")]
-position = Vector2(-475, -107)
-kind = &"spire_cyan"
-
-[node name="crystal_violet_149" parent="." instance=ExtResource("1")]
-position = Vector2(180, -156)
-kind = &"crystal_violet"
-
-[node name="dry_bush_150" parent="." instance=ExtResource("1")]
-position = Vector2(-380, -134)
-kind = &"dry_bush"
-flip = true
-
-[node name="rock_quartz_151" parent="." instance=ExtResource("1")]
-position = Vector2(-650, -862)
-kind = &"rock_quartz"
-
-[node name="crystal_violet_152" parent="." instance=ExtResource("1")]
-position = Vector2(377, 115)
-kind = &"crystal_violet"
-flip = true
-
-[node name="crystal_violet_153" parent="." instance=ExtResource("1")]
-position = Vector2(663, -379)
-kind = &"crystal_violet"
-
-[node name="spire_cyan_154" parent="." instance=ExtResource("1")]
-position = Vector2(193, 185)
-kind = &"spire_cyan"
-flip = true
-
-[node name="crystal_cyan_155" parent="." instance=ExtResource("1")]
-position = Vector2(-454, 34)
-kind = &"crystal_cyan"
-
-[node name="spire_violet_156" parent="." instance=ExtResource("1")]
-position = Vector2(-451, -888)
+[node name="spire_violet_148" parent="." instance=ExtResource("1")]
+position = Vector2(193, 178)
 kind = &"spire_violet"
 
-[node name="crystal_violet_157" parent="." instance=ExtResource("1")]
-position = Vector2(223, 106)
-kind = &"crystal_violet"
-
-[node name="spire_violet_158" parent="." instance=ExtResource("1")]
-position = Vector2(571, 99)
-kind = &"spire_violet"
-
-[node name="crystal_cyan_159" parent="." instance=ExtResource("1")]
-position = Vector2(384, 68)
+[node name="crystal_cyan_149" parent="." instance=ExtResource("1")]
+position = Vector2(-451, -1012)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_cyan_160" parent="." instance=ExtResource("1")]
-position = Vector2(-95, -165)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_big_161" parent="." instance=ExtResource("1")]
-position = Vector2(689, 89)
+[node name="rock_quartz_big_150" parent="." instance=ExtResource("1")]
+position = Vector2(-157, -454)
 kind = &"rock_quartz_big"
 
-[node name="cactus_162" parent="." instance=ExtResource("1")]
-position = Vector2(-585, -33)
+[node name="crystal_cyan_151" parent="." instance=ExtResource("1")]
+position = Vector2(571, 82)
+kind = &"crystal_cyan"
+
+[node name="cactus_152" parent="." instance=ExtResource("1")]
+position = Vector2(-587, -384)
 kind = &"cactus"
 
-[node name="rock_quartz_b_163" parent="." instance=ExtResource("1")]
-position = Vector2(-192, 67)
-kind = &"rock_quartz_b"
+[node name="crystal_cyan_153" parent="." instance=ExtResource("1")]
+position = Vector2(-95, -210)
+kind = &"crystal_cyan"
 
-[node name="rock_quartz_164" parent="." instance=ExtResource("1")]
-position = Vector2(-444, -828)
+[node name="rock_quartz_154" parent="." instance=ExtResource("1")]
+position = Vector2(689, 71)
 kind = &"rock_quartz"
 
-[node name="spire_violet_165" parent="." instance=ExtResource("1")]
-position = Vector2(-505, 20)
-kind = &"spire_violet"
-
-[node name="cactus_166" parent="." instance=ExtResource("1")]
-position = Vector2(217, -704)
-kind = &"cactus"
-
-[node name="rock_quartz_167" parent="." instance=ExtResource("1")]
-position = Vector2(345, -835)
-kind = &"rock_quartz"
-
-[node name="spire_violet_168" parent="." instance=ExtResource("1")]
-position = Vector2(562, 195)
-kind = &"spire_violet"
-
-[node name="crystal_violet_169" parent="." instance=ExtResource("1")]
-position = Vector2(-651, -719)
+[node name="crystal_violet_155" parent="." instance=ExtResource("1")]
+position = Vector2(321, -562)
 kind = &"crystal_violet"
 
-[node name="spire_cyan_170" parent="." instance=ExtResource("1")]
-position = Vector2(547, -911)
+[node name="crystal_violet_156" parent="." instance=ExtResource("1")]
+position = Vector2(-585, -64)
+kind = &"crystal_violet"
+flip = true
+
+[node name="rock_quartz_157" parent="." instance=ExtResource("1")]
+position = Vector2(-444, -945)
+kind = &"rock_quartz"
+flip = true
+
+[node name="rock_quartz_158" parent="." instance=ExtResource("1")]
+position = Vector2(315, -449)
+kind = &"rock_quartz"
+flip = true
+
+[node name="crystal_cyan_159" parent="." instance=ExtResource("1")]
+position = Vector2(345, -954)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="spire_violet_160" parent="." instance=ExtResource("1")]
+position = Vector2(-149, -397)
+kind = &"spire_violet"
+
+[node name="dry_bush_161" parent="." instance=ExtResource("1")]
+position = Vector2(217, -564)
+kind = &"dry_bush"
+
+[node name="spire_violet_162" parent="." instance=ExtResource("1")]
+position = Vector2(562, 188)
+kind = &"spire_violet"
+flip = true
+
+[node name="spire_cyan_163" parent="." instance=ExtResource("1")]
+position = Vector2(68, 192)
+kind = &"spire_cyan"
+flip = true
+
+[node name="crystal_violet_164" parent="." instance=ExtResource("1")]
+position = Vector2(-651, -824)
+kind = &"crystal_violet"
+flip = true
+
+[node name="crystal_cyan_165" parent="." instance=ExtResource("1")]
+position = Vector2(547, -1037)
+kind = &"crystal_cyan"
+
+[node name="spire_violet_166" parent="." instance=ExtResource("1")]
+position = Vector2(-132, -245)
+kind = &"spire_violet"
+
+[node name="cactus_167" parent="." instance=ExtResource("1")]
+position = Vector2(-210, -231)
+kind = &"cactus"
+
+[node name="crystal_cyan_168" parent="." instance=ExtResource("1")]
+position = Vector2(-316, 230)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_169" parent="." instance=ExtResource("1")]
+position = Vector2(-549, -771)
+kind = &"rock_quartz"
+flip = true
+
+[node name="crystal_cyan_170" parent="." instance=ExtResource("1")]
+position = Vector2(469, -1091)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="dry_bush_171" parent="." instance=ExtResource("1")]
+position = Vector2(304, -668)
+kind = &"dry_bush"
+
+[node name="rock_quartz_big_172" parent="." instance=ExtResource("1")]
+position = Vector2(-517, -968)
+kind = &"rock_quartz_big"
+
+[node name="spire_violet_173" parent="." instance=ExtResource("1")]
+position = Vector2(503, -410)
+kind = &"spire_violet"
+
+[node name="spire_cyan_174" parent="." instance=ExtResource("1")]
+position = Vector2(91, 140)
+kind = &"spire_cyan"
+flip = true
+
+[node name="spire_cyan_175" parent="." instance=ExtResource("1")]
+position = Vector2(159, -951)
 kind = &"spire_cyan"
 
-[node name="crystal_violet_171" parent="." instance=ExtResource("1")]
-position = Vector2(-132, -196)
+[node name="crystal_violet_176" parent="." instance=ExtResource("1")]
+position = Vector2(326, -53)
 kind = &"crystal_violet"
-flip = true
 
-[node name="spire_cyan_172" parent="." instance=ExtResource("1")]
-position = Vector2(-316, 232)
-kind = &"spire_cyan"
-flip = true
-
-[node name="crystal_violet_173" parent="." instance=ExtResource("1")]
-position = Vector2(-549, -671)
+[node name="crystal_violet_177" parent="." instance=ExtResource("1")]
+position = Vector2(706, 164)
 kind = &"crystal_violet"
+
+[node name="spire_violet_178" parent="." instance=ExtResource("1")]
+position = Vector2(-401, -1004)
+kind = &"spire_violet"
 flip = true
 
-[node name="crystal_cyan_174" parent="." instance=ExtResource("1")]
-position = Vector2(246, -601)
+[node name="crystal_cyan_179" parent="." instance=ExtResource("1")]
+position = Vector2(534, -362)
 kind = &"crystal_cyan"
 
-[node name="spire_violet_175" parent="." instance=ExtResource("1")]
-position = Vector2(469, -959)
-kind = &"spire_violet"
-
-[node name="cactus_176" parent="." instance=ExtResource("1")]
-position = Vector2(300, -621)
+[node name="cactus_180" parent="." instance=ExtResource("1")]
+position = Vector2(-141, -309)
 kind = &"cactus"
 
-[node name="crystal_cyan_177" parent="." instance=ExtResource("1")]
-position = Vector2(-479, 103)
+[node name="crystal_violet_181" parent="." instance=ExtResource("1")]
+position = Vector2(-561, -999)
+kind = &"crystal_violet"
+flip = true
+
+[node name="crystal_cyan_182" parent="." instance=ExtResource("1")]
+position = Vector2(-516, -852)
 kind = &"crystal_cyan"
 
-[node name="rock_quartz_178" parent="." instance=ExtResource("1")]
-position = Vector2(-517, -849)
+[node name="rock_quartz_183" parent="." instance=ExtResource("1")]
+position = Vector2(376, -772)
 kind = &"rock_quartz"
 flip = true
 
-[node name="dry_bush_179" parent="." instance=ExtResource("1")]
-position = Vector2(272, 41)
-kind = &"dry_bush"
+[node name="rock_quartz_big_184" parent="." instance=ExtResource("1")]
+position = Vector2(-55, 237)
+kind = &"rock_quartz_big"
+
+[node name="spire_cyan_185" parent="." instance=ExtResource("1")]
+position = Vector2(269, -548)
+kind = &"spire_cyan"
 flip = true
 
-[node name="crystal_cyan_180" parent="." instance=ExtResource("1")]
-position = Vector2(91, 152)
-kind = &"crystal_cyan"
-
-[node name="spire_violet_181" parent="." instance=ExtResource("1")]
-position = Vector2(159, -833)
-kind = &"spire_violet"
-
-[node name="dry_bush_182" parent="." instance=ExtResource("1")]
-position = Vector2(-185, -585)
-kind = &"dry_bush"
+[node name="rock_quartz_186" parent="." instance=ExtResource("1")]
+position = Vector2(-341, 178)
+kind = &"rock_quartz"
 flip = true
 
-[node name="dry_bush_183" parent="." instance=ExtResource("1")]
-position = Vector2(326, -23)
-kind = &"dry_bush"
-
-[node name="crystal_violet_184" parent="." instance=ExtResource("1")]
-position = Vector2(706, 173)
+[node name="crystal_violet_187" parent="." instance=ExtResource("1")]
+position = Vector2(672, -1053)
 kind = &"crystal_violet"
-
-[node name="crystal_violet_185" parent="." instance=ExtResource("1")]
-position = Vector2(-401, -881)
-kind = &"crystal_violet"
-
-[node name="spire_violet_186" parent="." instance=ExtResource("1")]
-position = Vector2(-561, -876)
-kind = &"spire_violet"
 flip = true
 
-[node name="crystal_cyan_187" parent="." instance=ExtResource("1")]
-position = Vector2(-516, -744)
-kind = &"crystal_cyan"
+[node name="rock_quartz_188" parent="." instance=ExtResource("1")]
+position = Vector2(254, -124)
+kind = &"rock_quartz"
+flip = true
 
-[node name="cactus_188" parent="." instance=ExtResource("1")]
-position = Vector2(376, -672)
+[node name="crystal_cyan_189" parent="." instance=ExtResource("1")]
+position = Vector2(680, -748)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="cactus_190" parent="." instance=ExtResource("1")]
+position = Vector2(-323, -1014)
 kind = &"cactus"
 
-[node name="dry_bush_189" parent="." instance=ExtResource("1")]
-position = Vector2(-55, 239)
-kind = &"dry_bush"
-
-[node name="crystal_violet_190" parent="." instance=ExtResource("1")]
-position = Vector2(-341, 185)
-kind = &"crystal_violet"
+[node name="cactus_191" parent="." instance=ExtResource("1")]
+position = Vector2(-589, -828)
+kind = &"cactus"
 flip = true
 
-[node name="crystal_cyan_191" parent="." instance=ExtResource("1")]
-position = Vector2(-240, 8)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="crystal_violet_192" parent="." instance=ExtResource("1")]
-position = Vector2(672, -925)
-kind = &"crystal_violet"
-
-[node name="spire_cyan_193" parent="." instance=ExtResource("1")]
-position = Vector2(-589, -722)
+[node name="spire_cyan_192" parent="." instance=ExtResource("1")]
+position = Vector2(562, -1099)
 kind = &"spire_cyan"
+flip = true
 
-[node name="rock_quartz_194" parent="." instance=ExtResource("1")]
-position = Vector2(562, -966)
+[node name="rock_quartz_193" parent="." instance=ExtResource("1")]
+position = Vector2(-304, -534)
 kind = &"rock_quartz"
+
+[node name="crystal_violet_194" parent="." instance=ExtResource("1")]
+position = Vector2(-202, 220)
+kind = &"crystal_violet"
 flip = true
 
 [node name="crystal_violet_195" parent="." instance=ExtResource("1")]
-position = Vector2(-202, 223)
+position = Vector2(672, -523)
 kind = &"crystal_violet"
 flip = true
 
-[node name="rock_quartz_196" parent="." instance=ExtResource("1")]
-position = Vector2(310, 123)
-kind = &"rock_quartz"
-flip = true
+[node name="crystal_cyan_196" parent="." instance=ExtResource("1")]
+position = Vector2(33, -275)
+kind = &"crystal_cyan"
 
-[node name="rock_quartz_b_197" parent="." instance=ExtResource("1")]
-position = Vector2(-184, -530)
-kind = &"rock_quartz_b"
-
-[node name="crystal_violet_198" parent="." instance=ExtResource("1")]
-position = Vector2(499, 87)
+[node name="crystal_violet_197" parent="." instance=ExtResource("1")]
+position = Vector2(499, 69)
 kind = &"crystal_violet"
 flip = true
 
-[node name="crystal_violet_199" parent="." instance=ExtResource("1")]
-position = Vector2(-607, -250)
-kind = &"crystal_violet"
+[node name="spire_violet_198" parent="." instance=ExtResource("1")]
+position = Vector2(-607, -305)
+kind = &"spire_violet"
 flip = true
 
-[node name="spire_cyan_200" parent="." instance=ExtResource("1")]
-position = Vector2(620, -944)
+[node name="spire_cyan_199" parent="." instance=ExtResource("1")]
+position = Vector2(620, -1074)
 kind = &"spire_cyan"
-flip = true
 
-[node name="rock_quartz_201" parent="." instance=ExtResource("1")]
-position = Vector2(-161, -899)
-kind = &"rock_quartz"
+[node name="crystal_violet_200" parent="." instance=ExtResource("1")]
+position = Vector2(-161, -1024)
+kind = &"crystal_violet"
+
+[node name="cactus_201" parent="." instance=ExtResource("1")]
+position = Vector2(357, -1091)
+kind = &"cactus"
+flip = true
 
 [node name="crystal_cyan_202" parent="." instance=ExtResource("1")]
-position = Vector2(357, -959)
+position = Vector2(637, -868)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_big_203" parent="." instance=ExtResource("1")]
+position = Vector2(-633, -34)
+kind = &"rock_quartz_big"
+flip = true
+
+[node name="rock_quartz_big_204" parent="." instance=ExtResource("1")]
+position = Vector2(655, -655)
+kind = &"rock_quartz_big"
+
+[node name="crystal_violet_205" parent="." instance=ExtResource("1")]
+position = Vector2(-643, -104)
+kind = &"crystal_violet"
+
+[node name="crystal_cyan_206" parent="." instance=ExtResource("1")]
+position = Vector2(127, 184)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="spire_cyan_203" parent="." instance=ExtResource("1")]
-position = Vector2(649, -2)
-kind = &"spire_cyan"
-
-[node name="crystal_cyan_204" parent="." instance=ExtResource("1")]
-position = Vector2(637, -759)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="rock_quartz_205" parent="." instance=ExtResource("1")]
-position = Vector2(-633, -6)
+[node name="rock_quartz_207" parent="." instance=ExtResource("1")]
+position = Vector2(-360, -437)
 kind = &"rock_quartz"
+flip = true
 
-[node name="cactus_206" parent="." instance=ExtResource("1")]
-position = Vector2(655, -566)
+[node name="cactus_208" parent="." instance=ExtResource("1")]
+position = Vector2(417, -796)
 kind = &"cactus"
-
-[node name="crystal_cyan_207" parent="." instance=ExtResource("1")]
-position = Vector2(-484, -190)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_208" parent="." instance=ExtResource("1")]
-position = Vector2(-643, -69)
-kind = &"rock_quartz"
-
-[node name="crystal_cyan_209" parent="." instance=ExtResource("1")]
-position = Vector2(252, -749)
-kind = &"crystal_cyan"
 flip = true
 
-[node name="spire_violet_210" parent="." instance=ExtResource("1")]
-position = Vector2(127, 191)
-kind = &"spire_violet"
-
-[node name="crystal_cyan_211" parent="." instance=ExtResource("1")]
-position = Vector2(417, -693)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_big_212" parent="." instance=ExtResource("1")]
-position = Vector2(-643, 117)
-kind = &"rock_quartz_big"
-flip = true
-
-[node name="rock_quartz_big_213" parent="." instance=ExtResource("1")]
-position = Vector2(-334, -798)
-kind = &"rock_quartz_big"
-
-[node name="crystal_violet_214" parent="." instance=ExtResource("1")]
-position = Vector2(-634, -502)
-kind = &"crystal_violet"
-
-[node name="crystal_cyan_215" parent="." instance=ExtResource("1")]
-position = Vector2(-306, -658)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="rock_quartz_216" parent="." instance=ExtResource("1")]
-position = Vector2(633, 95)
+[node name="rock_quartz_209" parent="." instance=ExtResource("1")]
+position = Vector2(-334, -912)
 kind = &"rock_quartz"
 flip = true
 
-[node name="rock_quartz_b_217" parent="." instance=ExtResource("1")]
-position = Vector2(175, -255)
+[node name="crystal_cyan_210" parent="." instance=ExtResource("1")]
+position = Vector2(-634, -584)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="rock_quartz_b_211" parent="." instance=ExtResource("1")]
+position = Vector2(347, -185)
 kind = &"rock_quartz_b"
 flip = true
 
-[node name="rock_quartz_218" parent="." instance=ExtResource("1")]
-position = Vector2(-350, -558)
-kind = &"rock_quartz"
+[node name="crystal_cyan_212" parent="." instance=ExtResource("1")]
+position = Vector2(633, 78)
+kind = &"crystal_cyan"
+
+[node name="crystal_violet_213" parent="." instance=ExtResource("1")]
+position = Vector2(-350, -646)
+kind = &"crystal_violet"
 flip = true
 
-[node name="rock_quartz_b_219" parent="." instance=ExtResource("1")]
-position = Vector2(140, -229)
+[node name="dry_bush_214" parent="." instance=ExtResource("1")]
+position = Vector2(140, -281)
+kind = &"dry_bush"
+
+[node name="cactus_215" parent="." instance=ExtResource("1")]
+position = Vector2(-374, -803)
+kind = &"cactus"
+flip = true
+
+[node name="crystal_violet_216" parent="." instance=ExtResource("1")]
+position = Vector2(615, 118)
+kind = &"crystal_violet"
+
+[node name="crystal_violet_217" parent="." instance=ExtResource("1")]
+position = Vector2(-300, -638)
+kind = &"crystal_violet"
+flip = true
+
+[node name="dry_bush_218" parent="." instance=ExtResource("1")]
+position = Vector2(318, 195)
+kind = &"dry_bush"
+flip = true
+
+[node name="crystal_violet_219" parent="." instance=ExtResource("1")]
+position = Vector2(-585, -621)
+kind = &"crystal_violet"
+
+[node name="crystal_cyan_220" parent="." instance=ExtResource("1")]
+position = Vector2(-701, -108)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_b_221" parent="." instance=ExtResource("1")]
+position = Vector2(-668, 219)
 kind = &"rock_quartz_b"
-
-[node name="crystal_violet_220" parent="." instance=ExtResource("1")]
-position = Vector2(-300, -551)
-kind = &"crystal_violet"
-
-[node name="crystal_violet_221" parent="." instance=ExtResource("1")]
-position = Vector2(318, 201)
-kind = &"crystal_violet"
 
 [node name="cactus_222" parent="." instance=ExtResource("1")]
-position = Vector2(-585, -535)
+position = Vector2(-677, -160)
 kind = &"cactus"
+
+[node name="rock_quartz_big_223" parent="." instance=ExtResource("1")]
+position = Vector2(678, 203)
+kind = &"rock_quartz_big"
+
+[node name="rock_quartz_224" parent="." instance=ExtResource("1")]
+position = Vector2(483, -983)
+kind = &"rock_quartz"
 flip = true
 
-[node name="crystal_violet_223" parent="." instance=ExtResource("1")]
-position = Vector2(-701, -72)
-kind = &"crystal_violet"
+[node name="rock_quartz_b_225" parent="." instance=ExtResource("1")]
+position = Vector2(100, -5)
+kind = &"rock_quartz_b"
 
-[node name="cactus_224" parent="." instance=ExtResource("1")]
-position = Vector2(-668, 222)
-kind = &"cactus"
-
-[node name="spire_cyan_225" parent="." instance=ExtResource("1")]
-position = Vector2(-677, -119)
+[node name="spire_cyan_226" parent="." instance=ExtResource("1")]
+position = Vector2(457, -821)
 kind = &"spire_cyan"
-
-[node name="cactus_226" parent="." instance=ExtResource("1")]
-position = Vector2(299, -570)
-kind = &"cactus"
 flip = true
 
 [node name="crystal_violet_227" parent="." instance=ExtResource("1")]
-position = Vector2(678, 208)
+position = Vector2(285, 236)
 kind = &"crystal_violet"
-
-[node name="crystal_cyan_228" parent="." instance=ExtResource("1")]
-position = Vector2(483, -862)
-kind = &"crystal_cyan"
 flip = true
 
-[node name="spire_cyan_229" parent="." instance=ExtResource("1")]
-position = Vector2(658, -629)
-kind = &"spire_cyan"
+[node name="spire_violet_228" parent="." instance=ExtResource("1")]
+position = Vector2(-677, -717)
+kind = &"spire_violet"
+
+[node name="crystal_violet_229" parent="." instance=ExtResource("1")]
+position = Vector2(367, 201)
+kind = &"crystal_violet"
 
 [node name="crystal_cyan_230" parent="." instance=ExtResource("1")]
-position = Vector2(457, -716)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="crystal_violet_231" parent="." instance=ExtResource("1")]
-position = Vector2(-407, -2)
-kind = &"crystal_violet"
-
-[node name="crystal_cyan_232" parent="." instance=ExtResource("1")]
-position = Vector2(285, 238)
+position = Vector2(503, -1043)
 kind = &"crystal_cyan"
 
-[node name="crystal_cyan_233" parent="." instance=ExtResource("1")]
-position = Vector2(-677, -622)
-kind = &"crystal_cyan"
-
-[node name="crystal_violet_234" parent="." instance=ExtResource("1")]
-position = Vector2(367, 206)
-kind = &"crystal_violet"
-flip = true
-
-[node name="crystal_cyan_235" parent="." instance=ExtResource("1")]
-position = Vector2(213, 38)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_236" parent="." instance=ExtResource("1")]
-position = Vector2(-197, 175)
-kind = &"rock_quartz"
-flip = true
-
-[node name="cactus_237" parent="." instance=ExtResource("1")]
-position = Vector2(-658, -796)
-kind = &"cactus"
-
-[node name="spire_cyan_238" parent="." instance=ExtResource("1")]
-position = Vector2(-261, -937)
-kind = &"spire_cyan"
-flip = true
-
-[node name="crystal_violet_239" parent="." instance=ExtResource("1")]
-position = Vector2(-597, -182)
-kind = &"crystal_violet"
-flip = true
-
-[node name="spire_violet_240" parent="." instance=ExtResource("1")]
-position = Vector2(669, -449)
+[node name="spire_violet_231" parent="." instance=ExtResource("1")]
+position = Vector2(-173, -81)
 kind = &"spire_violet"
-
-[node name="crystal_violet_241" parent="." instance=ExtResource("1")]
-position = Vector2(-121, 200)
-kind = &"crystal_violet"
-
-[node name="spire_violet_242" parent="." instance=ExtResource("1")]
-position = Vector2(515, 196)
-kind = &"spire_violet"
-
-[node name="crystal_violet_243" parent="." instance=ExtResource("1")]
-position = Vector2(-159, 102)
-kind = &"crystal_violet"
 flip = true
 
-[node name="rock_quartz_b_244" parent="." instance=ExtResource("1")]
-position = Vector2(-321, -40)
+[node name="rock_quartz_b_232" parent="." instance=ExtResource("1")]
+position = Vector2(-197, 166)
 kind = &"rock_quartz_b"
 
-[node name="spire_cyan_245" parent="." instance=ExtResource("1")]
-position = Vector2(363, -728)
+[node name="spire_cyan_233" parent="." instance=ExtResource("1")]
+position = Vector2(-658, -910)
 kind = &"spire_cyan"
 flip = true
 
-[node name="spire_violet_246" parent="." instance=ExtResource("1")]
-position = Vector2(-487, -658)
+[node name="spire_violet_234" parent="." instance=ExtResource("1")]
+position = Vector2(-261, -1066)
 kind = &"spire_violet"
 flip = true
 
-[node name="crystal_violet_247" parent="." instance=ExtResource("1")]
-position = Vector2(95, -506)
+[node name="spire_violet_235" parent="." instance=ExtResource("1")]
+position = Vector2(-533, -268)
+kind = &"spire_violet"
+flip = true
+
+[node name="rock_quartz_big_236" parent="." instance=ExtResource("1")]
+position = Vector2(689, 21)
+kind = &"rock_quartz_big"
+flip = true
+
+[node name="crystal_violet_237" parent="." instance=ExtResource("1")]
+position = Vector2(-462, -513)
 kind = &"crystal_violet"
+
+[node name="cactus_238" parent="." instance=ExtResource("1")]
+position = Vector2(-108, -47)
+kind = &"cactus"
+flip = true
+
+[node name="rock_quartz_239" parent="." instance=ExtResource("1")]
+position = Vector2(-597, -230)
+kind = &"rock_quartz"
+
+[node name="crystal_cyan_240" parent="." instance=ExtResource("1")]
+position = Vector2(-121, 194)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="rock_quartz_241" parent="." instance=ExtResource("1")]
+position = Vector2(515, 189)
+kind = &"rock_quartz"
+
+[node name="cactus_242" parent="." instance=ExtResource("1")]
+position = Vector2(363, -835)
+kind = &"cactus"
+flip = true
+
+[node name="spire_violet_243" parent="." instance=ExtResource("1")]
+position = Vector2(-487, -757)
+kind = &"spire_violet"
+
+[node name="dry_bush_244" parent="." instance=ExtResource("1")]
+position = Vector2(73, 88)
+kind = &"dry_bush"
+flip = true
+
+[node name="crystal_cyan_245" parent="." instance=ExtResource("1")]
+position = Vector2(-219, -1088)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="spire_cyan_246" parent="." instance=ExtResource("1")]
+position = Vector2(147, 232)
+kind = &"spire_cyan"
+flip = true
+
+[node name="crystal_cyan_247" parent="." instance=ExtResource("1")]
+position = Vector2(572, -756)
+kind = &"crystal_cyan"
 flip = true
 
 [node name="crystal_cyan_248" parent="." instance=ExtResource("1")]
-position = Vector2(73, 104)
+position = Vector2(-125, -101)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_violet_249" parent="." instance=ExtResource("1")]
-position = Vector2(429, 30)
-kind = &"crystal_violet"
+[node name="crystal_cyan_249" parent="." instance=ExtResource("1")]
+position = Vector2(-260, 231)
+kind = &"crystal_cyan"
 
-[node name="cactus_250" parent="." instance=ExtResource("1")]
-position = Vector2(-219, -957)
-kind = &"cactus"
-flip = true
+[node name="spire_cyan_250" parent="." instance=ExtResource("1")]
+position = Vector2(-551, -722)
+kind = &"spire_cyan"
 
-[node name="rock_quartz_251" parent="." instance=ExtResource("1")]
-position = Vector2(147, 235)
-kind = &"rock_quartz"
+[node name="dry_bush_251" parent="." instance=ExtResource("1")]
+position = Vector2(-240, 119)
+kind = &"dry_bush"
 
 [node name="rock_quartz_big_252" parent="." instance=ExtResource("1")]
-position = Vector2(572, -657)
+position = Vector2(530, -961)
 kind = &"rock_quartz_big"
+
+[node name="spire_violet_253" parent="." instance=ExtResource("1")]
+position = Vector2(638, -966)
+kind = &"spire_violet"
 flip = true
 
-[node name="rock_quartz_253" parent="." instance=ExtResource("1")]
-position = Vector2(-260, 233)
-kind = &"rock_quartz"
+[node name="crystal_violet_254" parent="." instance=ExtResource("1")]
+position = Vector2(-704, -831)
+kind = &"crystal_violet"
+flip = true
 
-[node name="cactus_254" parent="." instance=ExtResource("1")]
-position = Vector2(530, -842)
+[node name="crystal_violet_255" parent="." instance=ExtResource("1")]
+position = Vector2(-384, -389)
+kind = &"crystal_violet"
+
+[node name="crystal_violet_256" parent="." instance=ExtResource("1")]
+position = Vector2(-689, -304)
+kind = &"crystal_violet"
+flip = true
+
+[node name="cactus_257" parent="." instance=ExtResource("1")]
+position = Vector2(413, -656)
 kind = &"cactus"
 flip = true
 
-[node name="spire_violet_255" parent="." instance=ExtResource("1")]
-position = Vector2(638, -847)
-kind = &"spire_violet"
+[node name="rock_quartz_258" parent="." instance=ExtResource("1")]
+position = Vector2(571, -511)
+kind = &"rock_quartz"
+flip = true
 
-[node name="spire_cyan_256" parent="." instance=ExtResource("1")]
-position = Vector2(318, -668)
+[node name="rock_quartz_259" parent="." instance=ExtResource("1")]
+position = Vector2(399, -900)
+kind = &"rock_quartz"
+
+[node name="spire_cyan_260" parent="." instance=ExtResource("1")]
+position = Vector2(396, -1058)
 kind = &"spire_cyan"
-flip = true
-
-[node name="crystal_cyan_257" parent="." instance=ExtResource("1")]
-position = Vector2(-260, -689)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="spire_cyan_258" parent="." instance=ExtResource("1")]
-position = Vector2(-277, 134)
-kind = &"spire_cyan"
-flip = true
-
-[node name="crystal_cyan_259" parent="." instance=ExtResource("1")]
-position = Vector2(-223, -765)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="crystal_cyan_260" parent="." instance=ExtResource("1")]
-position = Vector2(-689, -250)
-kind = &"crystal_cyan"
 flip = true
 
 [node name="crystal_cyan_261" parent="." instance=ExtResource("1")]
-position = Vector2(-246, 68)
+position = Vector2(495, -658)
 kind = &"crystal_cyan"
+flip = true
 
-[node name="spire_cyan_262" parent="." instance=ExtResource("1")]
-position = Vector2(413, -567)
-kind = &"spire_cyan"
+[node name="dry_bush_262" parent="." instance=ExtResource("1")]
+position = Vector2(401, -202)
+kind = &"dry_bush"
+flip = true
 
 [node name="crystal_violet_263" parent="." instance=ExtResource("1")]
-position = Vector2(571, -436)
+position = Vector2(461, 176)
 kind = &"crystal_violet"
+flip = true
 
-[node name="crystal_cyan_264" parent="." instance=ExtResource("1")]
-position = Vector2(580, 39)
-kind = &"crystal_cyan"
+[node name="rock_quartz_big_264" parent="." instance=ExtResource("1")]
+position = Vector2(-534, -361)
+kind = &"rock_quartz_big"
+flip = true
 
-[node name="rock_quartz_265" parent="." instance=ExtResource("1")]
-position = Vector2(399, -787)
-kind = &"rock_quartz"
+[node name="rock_quartz_big_265" parent="." instance=ExtResource("1")]
+position = Vector2(635, -611)
+kind = &"rock_quartz_big"
 flip = true
 
 [node name="crystal_cyan_266" parent="." instance=ExtResource("1")]
-position = Vector2(396, -930)
+position = Vector2(-305, -18)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="spire_violet_267" parent="." instance=ExtResource("1")]
-position = Vector2(495, -569)
-kind = &"spire_violet"
-
-[node name="spire_cyan_268" parent="." instance=ExtResource("1")]
-position = Vector2(461, 183)
-kind = &"spire_cyan"
-
-[node name="crystal_violet_269" parent="." instance=ExtResource("1")]
-position = Vector2(-273, -601)
+[node name="crystal_violet_267" parent="." instance=ExtResource("1")]
+position = Vector2(-651, 173)
 kind = &"crystal_violet"
 
-[node name="spire_cyan_270" parent="." instance=ExtResource("1")]
-position = Vector2(-570, 18)
-kind = &"spire_cyan"
+[node name="rock_quartz_268" parent="." instance=ExtResource("1")]
+position = Vector2(-428, -423)
+kind = &"rock_quartz"
+flip = true
 
-[node name="cactus_271" parent="." instance=ExtResource("1")]
-position = Vector2(635, -526)
-kind = &"cactus"
+[node name="spire_violet_269" parent="." instance=ExtResource("1")]
+position = Vector2(312, -1120)
+kind = &"spire_violet"
+
+[node name="rock_quartz_270" parent="." instance=ExtResource("1")]
+position = Vector2(-211, -1042)
+kind = &"rock_quartz"
+flip = true
+
+[node name="crystal_violet_271" parent="." instance=ExtResource("1")]
+position = Vector2(701, -936)
+kind = &"crystal_violet"
+flip = true
 
 [node name="crystal_violet_272" parent="." instance=ExtResource("1")]
-position = Vector2(-305, 9)
+position = Vector2(357, -587)
 kind = &"crystal_violet"
-
-[node name="rock_quartz_273" parent="." instance=ExtResource("1")]
-position = Vector2(-651, 181)
-kind = &"rock_quartz"
-
-[node name="spire_cyan_274" parent="." instance=ExtResource("1")]
-position = Vector2(312, -985)
-kind = &"spire_cyan"
 flip = true
 
-[node name="rock_quartz_big_275" parent="." instance=ExtResource("1")]
-position = Vector2(-327, -854)
+[node name="rock_quartz_big_273" parent="." instance=ExtResource("1")]
+position = Vector2(-231, -1137)
 kind = &"rock_quartz_big"
 flip = true
 
-[node name="spire_violet_276" parent="." instance=ExtResource("1")]
-position = Vector2(701, -820)
+[node name="spire_cyan_274" parent="." instance=ExtResource("1")]
+position = Vector2(358, -141)
+kind = &"spire_cyan"
+
+[node name="cactus_275" parent="." instance=ExtResource("1")]
+position = Vector2(624, -410)
+kind = &"cactus"
+
+[node name="spire_cyan_276" parent="." instance=ExtResource("1")]
+position = Vector2(-454, -583)
+kind = &"spire_cyan"
+
+[node name="spire_violet_277" parent="." instance=ExtResource("1")]
+position = Vector2(-308, 121)
+kind = &"spire_violet"
+
+[node name="crystal_cyan_278" parent="." instance=ExtResource("1")]
+position = Vector2(-405, 56)
+kind = &"crystal_cyan"
+
+[node name="spire_violet_279" parent="." instance=ExtResource("1")]
+position = Vector2(-411, 244)
 kind = &"spire_violet"
 flip = true
 
-[node name="spire_violet_277" parent="." instance=ExtResource("1")]
-position = Vector2(-454, -501)
-kind = &"spire_violet"
+[node name="crystal_cyan_280" parent="." instance=ExtResource("1")]
+position = Vector2(267, -618)
+kind = &"crystal_cyan"
 
-[node name="spire_cyan_278" parent="." instance=ExtResource("1")]
-position = Vector2(-405, 76)
+[node name="crystal_violet_281" parent="." instance=ExtResource("1")]
+position = Vector2(-535, -566)
+kind = &"crystal_violet"
+flip = true
+
+[node name="spire_cyan_282" parent="." instance=ExtResource("1")]
+position = Vector2(690, 248)
 kind = &"spire_cyan"
 flip = true
 
-[node name="cactus_279" parent="." instance=ExtResource("1")]
-position = Vector2(-411, 245)
+[node name="crystal_violet_283" parent="." instance=ExtResource("1")]
+position = Vector2(594, 247)
+kind = &"crystal_violet"
+
+[node name="crystal_cyan_284" parent="." instance=ExtResource("1")]
+position = Vector2(351, -904)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="rock_quartz_285" parent="." instance=ExtResource("1")]
+position = Vector2(-162, -137)
+kind = &"rock_quartz"
+
+[node name="spire_cyan_286" parent="." instance=ExtResource("1")]
+position = Vector2(-692, -243)
+kind = &"spire_cyan"
+flip = true
+
+[node name="rock_quartz_287" parent="." instance=ExtResource("1")]
+position = Vector2(-171, -976)
+kind = &"rock_quartz"
+flip = true
+
+[node name="crystal_violet_288" parent="." instance=ExtResource("1")]
+position = Vector2(-578, -954)
+kind = &"crystal_violet"
+flip = true
+
+[node name="rock_quartz_289" parent="." instance=ExtResource("1")]
+position = Vector2(309, -1059)
+kind = &"rock_quartz"
+flip = true
+
+[node name="crystal_violet_290" parent="." instance=ExtResource("1")]
+position = Vector2(-553, -115)
+kind = &"crystal_violet"
+flip = true
+
+[node name="crystal_cyan_291" parent="." instance=ExtResource("1")]
+position = Vector2(-550, 223)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="cactus_292" parent="." instance=ExtResource("1")]
+position = Vector2(469, -579)
 kind = &"cactus"
 flip = true
 
-[node name="rock_quartz_big_280" parent="." instance=ExtResource("1")]
-position = Vector2(267, -532)
-kind = &"rock_quartz_big"
+[node name="spire_cyan_293" parent="." instance=ExtResource("1")]
+position = Vector2(-504, -1016)
+kind = &"spire_cyan"
 flip = true
 
-[node name="spire_violet_281" parent="." instance=ExtResource("1")]
-position = Vector2(357, 161)
-kind = &"spire_violet"
+[node name="crystal_cyan_294" parent="." instance=ExtResource("1")]
+position = Vector2(88, -234)
+kind = &"crystal_cyan"
 
-[node name="rock_quartz_282" parent="." instance=ExtResource("1")]
-position = Vector2(-398, -53)
+[node name="crystal_cyan_295" parent="." instance=ExtResource("1")]
+position = Vector2(-346, -963)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="rock_quartz_296" parent="." instance=ExtResource("1")]
+position = Vector2(-513, -405)
 kind = &"rock_quartz"
-flip = true
 
-[node name="spire_violet_283" parent="." instance=ExtResource("1")]
-position = Vector2(594, 248)
-kind = &"spire_violet"
+[node name="spire_cyan_297" parent="." instance=ExtResource("1")]
+position = Vector2(-576, -1049)
+kind = &"spire_cyan"
 
-[node name="rock_quartz_284" parent="." instance=ExtResource("1")]
-position = Vector2(351, -791)
+[node name="cactus_298" parent="." instance=ExtResource("1")]
+position = Vector2(294, -875)
+kind = &"cactus"
+
+[node name="rock_quartz_299" parent="." instance=ExtResource("1")]
+position = Vector2(-482, -621)
 kind = &"rock_quartz"
-flip = true
 
-[node name="crystal_violet_285" parent="." instance=ExtResource("1")]
-position = Vector2(-553, -79)
+[node name="crystal_violet_300" parent="." instance=ExtResource("1")]
+position = Vector2(704, 115)
 kind = &"crystal_violet"
-flip = true
-
-[node name="crystal_violet_286" parent="." instance=ExtResource("1")]
-position = Vector2(-550, 226)
-kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_big_287" parent="." instance=ExtResource("1")]
-position = Vector2(469, -498)
-kind = &"rock_quartz_big"
-flip = true
-
-[node name="spire_cyan_288" parent="." instance=ExtResource("1")]
-position = Vector2(-504, -892)
-kind = &"spire_cyan"
-
-[node name="rock_quartz_b_289" parent="." instance=ExtResource("1")]
-position = Vector2(88, -186)
-kind = &"rock_quartz_b"
-
-[node name="spire_cyan_290" parent="." instance=ExtResource("1")]
-position = Vector2(-530, -17)
-kind = &"spire_cyan"
-
-[node name="spire_violet_291" parent="." instance=ExtResource("1")]
-position = Vector2(-576, -922)
-kind = &"spire_violet"
-
-[node name="crystal_cyan_292" parent="." instance=ExtResource("1")]
-position = Vector2(294, -764)
-kind = &"crystal_cyan"
-
-[node name="spire_violet_293" parent="." instance=ExtResource("1")]
-position = Vector2(-482, -536)
-kind = &"spire_violet"
-flip = true
-
-[node name="rock_quartz_big_294" parent="." instance=ExtResource("1")]
-position = Vector2(505, 11)
-kind = &"rock_quartz_big"
-
-[node name="crystal_violet_295" parent="." instance=ExtResource("1")]
-position = Vector2(277, -929)
-kind = &"crystal_violet"
-flip = true
-
-[node name="spire_cyan_296" parent="." instance=ExtResource("1")]
-position = Vector2(653, -47)
-kind = &"spire_cyan"
-flip = true
-
-[node name="crystal_violet_297" parent="." instance=ExtResource("1")]
-position = Vector2(249, 201)
-kind = &"crystal_violet"
-
-[node name="crystal_cyan_298" parent="." instance=ExtResource("1")]
-position = Vector2(-668, 52)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="rock_quartz_b_299" parent="." instance=ExtResource("1")]
-position = Vector2(-56, 184)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="crystal_cyan_300" parent="." instance=ExtResource("1")]
-position = Vector2(445, -914)
-kind = &"crystal_cyan"
 
 [node name="rock_quartz_301" parent="." instance=ExtResource("1")]
-position = Vector2(615, -676)
+position = Vector2(-670, -668)
 kind = &"rock_quartz"
 
-[node name="crystal_cyan_302" parent="." instance=ExtResource("1")]
-position = Vector2(621, -415)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_big_303" parent="." instance=ExtResource("1")]
-position = Vector2(658, 57)
-kind = &"rock_quartz_big"
-
-[node name="rock_quartz_big_304" parent="." instance=ExtResource("1")]
-position = Vector2(-437, -610)
-kind = &"rock_quartz_big"
+[node name="crystal_violet_302" parent="." instance=ExtResource("1")]
+position = Vector2(-3, 245)
+kind = &"crystal_violet"
 flip = true
 
-[node name="rock_quartz_big_305" parent="." instance=ExtResource("1")]
-position = Vector2(-340, -963)
-kind = &"rock_quartz_big"
+[node name="dry_bush_303" parent="." instance=ExtResource("1")]
+position = Vector2(249, 196)
+kind = &"dry_bush"
 
-[node name="spire_cyan_306" parent="." instance=ExtResource("1")]
-position = Vector2(563, -604)
+[node name="spire_violet_304" parent="." instance=ExtResource("1")]
+position = Vector2(-557, -510)
+kind = &"spire_violet"
+
+[node name="cactus_305" parent="." instance=ExtResource("1")]
+position = Vector2(-217, -424)
+kind = &"cactus"
+flip = true
+
+[node name="spire_violet_306" parent="." instance=ExtResource("1")]
+position = Vector2(563, 127)
+kind = &"spire_violet"
+
+[node name="crystal_cyan_307" parent="." instance=ExtResource("1")]
+position = Vector2(-173, -262)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="dry_bush_308" parent="." instance=ExtResource("1")]
+position = Vector2(-56, 176)
+kind = &"dry_bush"
+
+[node name="cactus_309" parent="." instance=ExtResource("1")]
+position = Vector2(445, -1041)
+kind = &"cactus"
+flip = true
+
+[node name="rock_quartz_310" parent="." instance=ExtResource("1")]
+position = Vector2(615, -777)
+kind = &"rock_quartz"
+flip = true
+
+[node name="rock_quartz_311" parent="." instance=ExtResource("1")]
+position = Vector2(-188, -367)
+kind = &"rock_quartz"
+flip = true
+
+[node name="spire_cyan_312" parent="." instance=ExtResource("1")]
+position = Vector2(563, -270)
 kind = &"spire_cyan"
 flip = true
 
-[node name="rock_quartz_big_307" parent="." instance=ExtResource("1")]
-position = Vector2(-558, -825)
-kind = &"rock_quartz_big"
-
-[node name="crystal_cyan_308" parent="." instance=ExtResource("1")]
-position = Vector2(461, -634)
-kind = &"crystal_cyan"
-
-[node name="crystal_violet_309" parent="." instance=ExtResource("1")]
-position = Vector2(-436, -179)
-kind = &"crystal_violet"
-flip = true
-
-[node name="crystal_violet_310" parent="." instance=ExtResource("1")]
-position = Vector2(-587, 165)
-kind = &"crystal_violet"
-flip = true
-
-[node name="crystal_violet_311" parent="." instance=ExtResource("1")]
-position = Vector2(328, -534)
-kind = &"crystal_violet"
-
-[node name="rock_quartz_big_312" parent="." instance=ExtResource("1")]
-position = Vector2(596, -31)
-kind = &"rock_quartz_big"
-
 [node name="rock_quartz_313" parent="." instance=ExtResource("1")]
-position = Vector2(-640, -153)
+position = Vector2(-437, -703)
 kind = &"rock_quartz"
 
-[node name="crystal_violet_314" parent="." instance=ExtResource("1")]
-position = Vector2(366, -892)
+[node name="cactus_314" parent="." instance=ExtResource("1")]
+position = Vector2(-340, -1095)
+kind = &"cactus"
+
+[node name="crystal_violet_315" parent="." instance=ExtResource("1")]
+position = Vector2(-238, -558)
 kind = &"crystal_violet"
+flip = true
 
-[node name="crystal_cyan_315" parent="." instance=ExtResource("1")]
-position = Vector2(-322, -613)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_316" parent="." instance=ExtResource("1")]
-position = Vector2(-432, -92)
-kind = &"rock_quartz"
+[node name="spire_cyan_316" parent="." instance=ExtResource("1")]
+position = Vector2(115, 52)
+kind = &"spire_cyan"
 flip = true
 
 [node name="spire_violet_317" parent="." instance=ExtResource("1")]
-position = Vector2(228, 158)
+position = Vector2(563, -697)
 kind = &"spire_violet"
 
-[node name="cactus_318" parent="." instance=ExtResource("1")]
-position = Vector2(501, 251)
-kind = &"cactus"
+[node name="crystal_violet_318" parent="." instance=ExtResource("1")]
+position = Vector2(461, -731)
+kind = &"crystal_violet"
+
+[node name="rock_quartz_319" parent="." instance=ExtResource("1")]
+position = Vector2(577, -928)
+kind = &"rock_quartz"
+
+[node name="rock_quartz_b_320" parent="." instance=ExtResource("1")]
+position = Vector2(330, 240)
+kind = &"rock_quartz_b"
+
+[node name="spire_violet_321" parent="." instance=ExtResource("1")]
+position = Vector2(-640, -198)
+kind = &"spire_violet"
+
+[node name="crystal_violet_322" parent="." instance=ExtResource("1")]
+position = Vector2(366, -1016)
+kind = &"crystal_violet"
+
+[node name="crystal_violet_323" parent="." instance=ExtResource("1")]
+position = Vector2(-140, -181)
+kind = &"crystal_violet"
 flip = true
 
-[node name="spire_violet_319" parent="." instance=ExtResource("1")]
-position = Vector2(-696, -846)
-kind = &"spire_violet"
-
-[node name="crystal_cyan_320" parent="." instance=ExtResource("1")]
-position = Vector2(523, 150)
+[node name="crystal_cyan_324" parent="." instance=ExtResource("1")]
+position = Vector2(-375, 143)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_violet_321" parent="." instance=ExtResource("1")]
-position = Vector2(-223, -621)
+[node name="rock_quartz_big_325" parent="." instance=ExtResource("1")]
+position = Vector2(393, -945)
+kind = &"rock_quartz_big"
+flip = true
+
+[node name="crystal_violet_326" parent="." instance=ExtResource("1")]
+position = Vector2(83, 236)
+kind = &"crystal_violet"
+flip = true
+
+[node name="spire_cyan_327" parent="." instance=ExtResource("1")]
+position = Vector2(-7, -147)
+kind = &"spire_cyan"
+flip = true
+
+[node name="crystal_violet_328" parent="." instance=ExtResource("1")]
+position = Vector2(-448, -793)
 kind = &"crystal_violet"
 
-[node name="spire_cyan_322" parent="." instance=ExtResource("1")]
-position = Vector2(-702, -342)
-kind = &"spire_cyan"
-
-[node name="cactus_323" parent="." instance=ExtResource("1")]
-position = Vector2(524, -534)
-kind = &"cactus"
-flip = true
-
-[node name="rock_quartz_324" parent="." instance=ExtResource("1")]
-position = Vector2(401, 168)
+[node name="rock_quartz_329" parent="." instance=ExtResource("1")]
+position = Vector2(501, 251)
 kind = &"rock_quartz"
 flip = true
 
-[node name="rock_quartz_325" parent="." instance=ExtResource("1")]
-position = Vector2(-391, -708)
+[node name="rock_quartz_330" parent="." instance=ExtResource("1")]
+position = Vector2(-696, -965)
 kind = &"rock_quartz"
 flip = true
 
-[node name="spire_cyan_326" parent="." instance=ExtResource("1")]
-position = Vector2(-663, -913)
-kind = &"spire_cyan"
-flip = true
-
-[node name="rock_quartz_327" parent="." instance=ExtResource("1")]
-position = Vector2(178, -505)
+[node name="rock_quartz_331" parent="." instance=ExtResource("1")]
+position = Vector2(-396, -1107)
 kind = &"rock_quartz"
-
-[node name="cactus_328" parent="." instance=ExtResource("1")]
-position = Vector2(628, 216)
-kind = &"cactus"
-
-[node name="spire_violet_329" parent="." instance=ExtResource("1")]
-position = Vector2(-225, 131)
-kind = &"spire_violet"
-flip = true
-
-[node name="spire_cyan_330" parent="." instance=ExtResource("1")]
-position = Vector2(-543, 57)
-kind = &"spire_cyan"
-flip = true
-
-[node name="crystal_violet_331" parent="." instance=ExtResource("1")]
-position = Vector2(-282, -251)
-kind = &"crystal_violet"
 
 [node name="crystal_violet_332" parent="." instance=ExtResource("1")]
-position = Vector2(-216, -814)
+position = Vector2(-702, -407)
 kind = &"crystal_violet"
 
-[node name="rock_quartz_333" parent="." instance=ExtResource("1")]
-position = Vector2(-607, -121)
+[node name="spire_cyan_333" parent="." instance=ExtResource("1")]
+position = Vector2(524, -620)
+kind = &"spire_cyan"
+
+[node name="crystal_cyan_334" parent="." instance=ExtResource("1")]
+position = Vector2(-663, -1039)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="spire_cyan_335" parent="." instance=ExtResource("1")]
+position = Vector2(404, -422)
+kind = &"spire_cyan"
+
+[node name="crystal_cyan_336" parent="." instance=ExtResource("1")]
+position = Vector2(621, -912)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="rock_quartz_337" parent="." instance=ExtResource("1")]
+position = Vector2(628, 212)
 kind = &"rock_quartz"
 
-[node name="cactus_334" parent="." instance=ExtResource("1")]
-position = Vector2(369, -559)
+[node name="rock_quartz_338" parent="." instance=ExtResource("1")]
+position = Vector2(387, -538)
+kind = &"rock_quartz"
+
+[node name="cactus_339" parent="." instance=ExtResource("1")]
+position = Vector2(478, -361)
 kind = &"cactus"
 
-[node name="spire_violet_335" parent="." instance=ExtResource("1")]
-position = Vector2(576, -830)
-kind = &"spire_violet"
+[node name="spire_cyan_340" parent="." instance=ExtResource("1")]
+position = Vector2(-216, -930)
+kind = &"spire_cyan"
+flip = true
 
-[node name="crystal_violet_336" parent="." instance=ExtResource("1")]
-position = Vector2(-552, -777)
+[node name="crystal_violet_341" parent="." instance=ExtResource("1")]
+position = Vector2(665, -288)
 kind = &"crystal_violet"
-
-[node name="crystal_violet_337" parent="." instance=ExtResource("1")]
-position = Vector2(-103, -510)
-kind = &"crystal_violet"
-
-[node name="cactus_338" parent="." instance=ExtResource("1")]
-position = Vector2(352, -620)
-kind = &"cactus"
-
-[node name="rock_quartz_big_339" parent="." instance=ExtResource("1")]
-position = Vector2(-93, -408)
-kind = &"rock_quartz_big"
-
-[node name="spire_violet_340" parent="." instance=ExtResource("1")]
-position = Vector2(629, 148)
-kind = &"spire_violet"
-
-[node name="spire_violet_341" parent="." instance=ExtResource("1")]
-position = Vector2(-261, -741)
-kind = &"spire_violet"
 flip = true
 
 [node name="rock_quartz_big_342" parent="." instance=ExtResource("1")]
-position = Vector2(-400, -572)
+position = Vector2(-607, -161)
 kind = &"rock_quartz_big"
-
-[node name="rock_quartz_big_343" parent="." instance=ExtResource("1")]
-position = Vector2(-616, -824)
-kind = &"rock_quartz_big"
-
-[node name="rock_quartz_344" parent="." instance=ExtResource("1")]
-position = Vector2(-508, -64)
-kind = &"rock_quartz"
-
-[node name="rock_quartz_b_345" parent="." instance=ExtResource("1")]
-position = Vector2(668, -146)
-kind = &"rock_quartz_b"
-
-[node name="crystal_cyan_346" parent="." instance=ExtResource("1")]
-position = Vector2(234, 254)
-kind = &"crystal_cyan"
 flip = true
 
-[node name="cactus_347" parent="." instance=ExtResource("1")]
-position = Vector2(98, 243)
-kind = &"cactus"
-
-[node name="crystal_cyan_348" parent="." instance=ExtResource("1")]
-position = Vector2(-175, -853)
+[node name="crystal_cyan_343" parent="." instance=ExtResource("1")]
+position = Vector2(369, -648)
 kind = &"crystal_cyan"
+
+[node name="crystal_violet_344" parent="." instance=ExtResource("1")]
+position = Vector2(-233, -512)
+kind = &"crystal_violet"
 flip = true
 
-[node name="crystal_cyan_349" parent="." instance=ExtResource("1")]
-position = Vector2(-156, -949)
+[node name="crystal_cyan_345" parent="." instance=ExtResource("1")]
+position = Vector2(-552, -889)
 kind = &"crystal_cyan"
 
-[node name="rock_quartz_big_350" parent="." instance=ExtResource("1")]
-position = Vector2(335, 76)
-kind = &"rock_quartz_big"
-
-[node name="spire_violet_351" parent="." instance=ExtResource("1")]
-position = Vector2(-574, -624)
+[node name="spire_violet_346" parent="." instance=ExtResource("1")]
+position = Vector2(-533, -454)
 kind = &"spire_violet"
-
-[node name="rock_quartz_352" parent="." instance=ExtResource("1")]
-position = Vector2(246, -810)
-kind = &"rock_quartz"
 flip = true
 
-[node name="dry_bush_353" parent="." instance=ExtResource("1")]
-position = Vector2(601, -80)
-kind = &"dry_bush"
+[node name="crystal_violet_347" parent="." instance=ExtResource("1")]
+position = Vector2(-233, -365)
+kind = &"crystal_violet"
 flip = true
+
+[node name="crystal_violet_348" parent="." instance=ExtResource("1")]
+position = Vector2(332, -798)
+kind = &"crystal_violet"
+flip = true
+
+[node name="rock_quartz_big_349" parent="." instance=ExtResource("1")]
+position = Vector2(-656, -446)
+kind = &"rock_quartz_big"
+
+[node name="crystal_violet_350" parent="." instance=ExtResource("1")]
+position = Vector2(700, -885)
+kind = &"crystal_violet"
+
+[node name="rock_quartz_big_351" parent="." instance=ExtResource("1")]
+position = Vector2(665, -567)
+kind = &"rock_quartz_big"
+
+[node name="cactus_352" parent="." instance=ExtResource("1")]
+position = Vector2(705, -166)
+kind = &"cactus"
+flip = true
+
+[node name="spire_cyan_353" parent="." instance=ExtResource("1")]
+position = Vector2(-400, -661)
+kind = &"spire_cyan"
 
 [node name="crystal_violet_354" parent="." instance=ExtResource("1")]
-position = Vector2(683, -766)
+position = Vector2(606, -259)
 kind = &"crystal_violet"
-flip = true
 
 [node name="rock_quartz_big_355" parent="." instance=ExtResource("1")]
-position = Vector2(406, -979)
+position = Vector2(-166, 246)
 kind = &"rock_quartz_big"
 flip = true
 
-[node name="crystal_cyan_356" parent="." instance=ExtResource("1")]
-position = Vector2(-158, 235)
-kind = &"crystal_cyan"
+[node name="spire_violet_356" parent="." instance=ExtResource("1")]
+position = Vector2(157, 148)
+kind = &"spire_violet"
+flip = true
 
-[node name="crystal_violet_357" parent="." instance=ExtResource("1")]
-position = Vector2(703, 254)
-kind = &"crystal_violet"
+[node name="rock_quartz_big_357" parent="." instance=ExtResource("1")]
+position = Vector2(234, 254)
+kind = &"rock_quartz_big"
 flip = true
 
 [node name="crystal_cyan_358" parent="." instance=ExtResource("1")]
-position = Vector2(-363, 232)
+position = Vector2(-255, -958)
 kind = &"crystal_cyan"
 
 [node name="spire_violet_359" parent="." instance=ExtResource("1")]
-position = Vector2(569, 147)
+position = Vector2(566, -995)
 kind = &"spire_violet"
 flip = true
 
-[node name="crystal_violet_360" parent="." instance=ExtResource("1")]
-position = Vector2(606, -791)
-kind = &"crystal_violet"
-flip = true
+[node name="rock_quartz_big_360" parent="." instance=ExtResource("1")]
+position = Vector2(643, 161)
+kind = &"rock_quartz_big"
 
-[node name="crystal_violet_361" parent="." instance=ExtResource("1")]
-position = Vector2(-109, 248)
-kind = &"crystal_violet"
+[node name="dry_bush_361" parent="." instance=ExtResource("1")]
+position = Vector2(-18, 129)
+kind = &"dry_bush"
 flip = true
 
 [node name="rock_quartz_big_362" parent="." instance=ExtResource("1")]
-position = Vector2(337, 246)
+position = Vector2(627, -718)
 kind = &"rock_quartz_big"
 
-[node name="crystal_violet_363" parent="." instance=ExtResource("1")]
-position = Vector2(-427, -966)
-kind = &"crystal_violet"
-
-[node name="crystal_cyan_364" parent="." instance=ExtResource("1")]
-position = Vector2(376, 20)
+[node name="crystal_cyan_363" parent="." instance=ExtResource("1")]
+position = Vector2(-508, 207)
 kind = &"crystal_cyan"
+flip = true
 
-[node name="cactus_365" parent="." instance=ExtResource("1")]
-position = Vector2(517, -984)
+[node name="cactus_364" parent="." instance=ExtResource("1")]
+position = Vector2(302, -503)
 kind = &"cactus"
-flip = true
 
-[node name="dry_bush_366" parent="." instance=ExtResource("1")]
-position = Vector2(-103, 153)
-kind = &"dry_bush"
+[node name="spire_violet_365" parent="." instance=ExtResource("1")]
+position = Vector2(350, -700)
+kind = &"spire_violet"
 
-[node name="crystal_violet_367" parent="." instance=ExtResource("1")]
-position = Vector2(-617, -897)
+[node name="crystal_violet_366" parent="." instance=ExtResource("1")]
+position = Vector2(-156, -1080)
 kind = &"crystal_violet"
-
-[node name="rock_quartz_big_368" parent="." instance=ExtResource("1")]
-position = Vector2(-357, 131)
-kind = &"rock_quartz_big"
 flip = true
 
-[node name="spire_violet_369" parent="." instance=ExtResource("1")]
-position = Vector2(501, -734)
-kind = &"spire_violet"
-flip = true
-
-[node name="crystal_cyan_370" parent="." instance=ExtResource("1")]
-position = Vector2(206, -626)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="crystal_cyan_371" parent="." instance=ExtResource("1")]
-position = Vector2(-283, -844)
-kind = &"crystal_cyan"
-
-[node name="spire_violet_372" parent="." instance=ExtResource("1")]
-position = Vector2(-579, -970)
-kind = &"spire_violet"
-flip = true
-
-[node name="rock_quartz_big_373" parent="." instance=ExtResource("1")]
-position = Vector2(-649, -551)
-kind = &"rock_quartz_big"
-
-[node name="crystal_cyan_374" parent="." instance=ExtResource("1")]
-position = Vector2(355, -445)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="spire_violet_375" parent="." instance=ExtResource("1")]
-position = Vector2(-341, -899)
-kind = &"spire_violet"
-flip = true
-
-[node name="rock_quartz_b_376" parent="." instance=ExtResource("1")]
-position = Vector2(-190, -228)
+[node name="rock_quartz_b_367" parent="." instance=ExtResource("1")]
+position = Vector2(479, 130)
 kind = &"rock_quartz_b"
 
-[node name="spire_violet_377" parent="." instance=ExtResource("1")]
-position = Vector2(469, 139)
-kind = &"spire_violet"
-flip = true
+[node name="dry_bush_368" parent="." instance=ExtResource("1")]
+position = Vector2(169, -539)
+kind = &"dry_bush"
 
-[node name="crystal_violet_378" parent="." instance=ExtResource("1")]
-position = Vector2(-675, -182)
+[node name="cactus_369" parent="." instance=ExtResource("1")]
+position = Vector2(256, -1089)
+kind = &"cactus"
+
+[node name="crystal_violet_370" parent="." instance=ExtResource("1")]
+position = Vector2(406, -1113)
 kind = &"crystal_violet"
 
-[node name="rock_quartz_379" parent="." instance=ExtResource("1")]
-position = Vector2(539, 63)
+[node name="crystal_violet_371" parent="." instance=ExtResource("1")]
+position = Vector2(-642, -394)
+kind = &"crystal_violet"
+flip = true
+
+[node name="cactus_372" parent="." instance=ExtResource("1")]
+position = Vector2(-363, 230)
+kind = &"cactus"
+flip = true
+
+[node name="crystal_cyan_373" parent="." instance=ExtResource("1")]
+position = Vector2(-109, 248)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_374" parent="." instance=ExtResource("1")]
+position = Vector2(269, -917)
 kind = &"rock_quartz"
 
-[node name="rock_quartz_big_380" parent="." instance=ExtResource("1")]
-position = Vector2(514, -692)
-kind = &"rock_quartz_big"
+[node name="spire_cyan_375" parent="." instance=ExtResource("1")]
+position = Vector2(509, -789)
+kind = &"spire_cyan"
 flip = true
 
-[node name="crystal_violet_381" parent="." instance=ExtResource("1")]
-position = Vector2(-492, 189)
-kind = &"crystal_violet"
-
-[node name="crystal_violet_382" parent="." instance=ExtResource("1")]
-position = Vector2(-297, 186)
-kind = &"crystal_violet"
-
-[node name="crystal_violet_383" parent="." instance=ExtResource("1")]
-position = Vector2(-446, -687)
-kind = &"crystal_violet"
-
-[node name="crystal_cyan_384" parent="." instance=ExtResource("1")]
-position = Vector2(-538, -546)
+[node name="crystal_cyan_376" parent="." instance=ExtResource("1")]
+position = Vector2(-293, -854)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_violet_385" parent="." instance=ExtResource("1")]
-position = Vector2(501, -928)
-kind = &"crystal_violet"
+[node name="crystal_cyan_377" parent="." instance=ExtResource("1")]
+position = Vector2(633, 28)
+kind = &"crystal_cyan"
+
+[node name="spire_cyan_378" parent="." instance=ExtResource("1")]
+position = Vector2(517, -1119)
+kind = &"spire_cyan"
+
+[node name="rock_quartz_379" parent="." instance=ExtResource("1")]
+position = Vector2(-588, -1112)
+kind = &"rock_quartz"
+
+[node name="rock_quartz_380" parent="." instance=ExtResource("1")]
+position = Vector2(-617, -1022)
+kind = &"rock_quartz"
 flip = true
 
-[node name="cactus_386" parent="." instance=ExtResource("1")]
-position = Vector2(-661, -669)
-kind = &"cactus"
+[node name="rock_quartz_381" parent="." instance=ExtResource("1")]
+position = Vector2(501, -842)
+kind = &"rock_quartz"
+
+[node name="dry_bush_382" parent="." instance=ExtResource("1")]
+position = Vector2(203, -511)
+kind = &"dry_bush"
+
+[node name="dry_bush_383" parent="." instance=ExtResource("1")]
+position = Vector2(-594, 202)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_quartz_384" parent="." instance=ExtResource("1")]
+position = Vector2(205, -994)
+kind = &"rock_quartz"
+flip = true
+
+[node name="spire_cyan_385" parent="." instance=ExtResource("1")]
+position = Vector2(332, -96)
+kind = &"spire_cyan"
+
+[node name="dry_bush_386" parent="." instance=ExtResource("1")]
+position = Vector2(-169, -497)
+kind = &"dry_bush"
 flip = true
 
 [node name="crystal_cyan_387" parent="." instance=ExtResource("1")]
-position = Vector2(-469, -985)
+position = Vector2(294, -174)
 kind = &"crystal_cyan"
 
 [node name="rock_quartz_388" parent="." instance=ExtResource("1")]
-position = Vector2(549, 5)
+position = Vector2(-301, -952)
 kind = &"rock_quartz"
 
-[node name="spire_cyan_389" parent="." instance=ExtResource("1")]
-position = Vector2(-377, -991)
+[node name="spire_violet_389" parent="." instance=ExtResource("1")]
+position = Vector2(-491, -815)
+kind = &"spire_violet"
+flip = true
+
+[node name="crystal_violet_390" parent="." instance=ExtResource("1")]
+position = Vector2(520, 109)
+kind = &"crystal_violet"
+flip = true
+
+[node name="rock_quartz_391" parent="." instance=ExtResource("1")]
+position = Vector2(-474, -665)
+kind = &"rock_quartz"
+
+[node name="spire_cyan_392" parent="." instance=ExtResource("1")]
+position = Vector2(-297, 179)
 kind = &"spire_cyan"
-flip = true
 
-[node name="crystal_cyan_390" parent="." instance=ExtResource("1")]
-position = Vector2(-490, -705)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="crystal_violet_391" parent="." instance=ExtResource("1")]
-position = Vector2(676, -507)
-kind = &"crystal_violet"
-flip = true
-
-[node name="cactus_392" parent="." instance=ExtResource("1")]
-position = Vector2(657, 253)
-kind = &"cactus"
-
-[node name="crystal_violet_393" parent="." instance=ExtResource("1")]
-position = Vector2(253, -970)
-kind = &"crystal_violet"
+[node name="rock_quartz_393" parent="." instance=ExtResource("1")]
+position = Vector2(-100, -152)
+kind = &"rock_quartz"
 flip = true
 
 [node name="crystal_violet_394" parent="." instance=ExtResource("1")]
-position = Vector2(656, -803)
+position = Vector2(-538, -633)
 kind = &"crystal_violet"
+flip = true
 
-[node name="spire_violet_395" parent="." instance=ExtResource("1")]
-position = Vector2(-222, -715)
-kind = &"spire_violet"
+[node name="dry_bush_395" parent="." instance=ExtResource("1")]
+position = Vector2(381, 244)
+kind = &"dry_bush"
 
 [node name="crystal_cyan_396" parent="." instance=ExtResource("1")]
-position = Vector2(-205, -913)
+position = Vector2(-638, -634)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="cactus_397" parent="." instance=ExtResource("1")]
+position = Vector2(-422, -905)
+kind = &"cactus"
+flip = true
+
+[node name="cactus_398" parent="." instance=ExtResource("1")]
+position = Vector2(-671, -775)
+kind = &"cactus"
+
+[node name="rock_quartz_b_399" parent="." instance=ExtResource("1")]
+position = Vector2(-57, -239)
+kind = &"rock_quartz_b"
+flip = true
+
+[node name="crystal_cyan_400" parent="." instance=ExtResource("1")]
+position = Vector2(499, -704)
 kind = &"crystal_cyan"
 
-[node name="crystal_violet_397" parent="." instance=ExtResource("1")]
-position = Vector2(411, -742)
-kind = &"crystal_violet"
-
-[node name="rock_quartz_398" parent="." instance=ExtResource("1")]
-position = Vector2(472, 48)
-kind = &"rock_quartz"
-
-[node name="crystal_violet_399" parent="." instance=ExtResource("1")]
-position = Vector2(392, 251)
-kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_400" parent="." instance=ExtResource("1")]
-position = Vector2(700, -40)
-kind = &"rock_quartz"
-flip = true
-
-[node name="dry_bush_401" parent="." instance=ExtResource("1")]
-position = Vector2(-147, -502)
-kind = &"dry_bush"
-
-[node name="dry_bush_402" parent="." instance=ExtResource("1")]
-position = Vector2(286, -1)
-kind = &"dry_bush"
-flip = true
-
-[node name="crystal_cyan_403" parent="." instance=ExtResource("1")]
-position = Vector2(193, 233)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_404" parent="." instance=ExtResource("1")]
-position = Vector2(-606, -680)
-kind = &"rock_quartz"
-
-[node name="spire_violet_405" parent="." instance=ExtResource("1")]
-position = Vector2(-310, -759)
-kind = &"spire_violet"
-flip = true
-
-[node name="crystal_violet_406" parent="." instance=ExtResource("1")]
-position = Vector2(-257, -288)
-kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_407" parent="." instance=ExtResource("1")]
-position = Vector2(163, -922)
-kind = &"rock_quartz"
-
-[node name="spire_cyan_408" parent="." instance=ExtResource("1")]
-position = Vector2(289, 82)
+[node name="spire_cyan_401" parent="." instance=ExtResource("1")]
+position = Vector2(-318, -395)
 kind = &"spire_cyan"
 
-[node name="rock_quartz_b_409" parent="." instance=ExtResource("1")]
-position = Vector2(411, -12)
+[node name="cactus_402" parent="." instance=ExtResource("1")]
+position = Vector2(-520, -923)
+kind = &"cactus"
+
+[node name="spire_violet_403" parent="." instance=ExtResource("1")]
+position = Vector2(-450, -1113)
+kind = &"spire_violet"
+flip = true
+
+[node name="rock_quartz_b_404" parent="." instance=ExtResource("1")]
+position = Vector2(323, -621)
 kind = &"rock_quartz_b"
 flip = true
 
-[node name="crystal_violet_410" parent="." instance=ExtResource("1")]
-position = Vector2(-55, -183)
+[node name="crystal_violet_405" parent="." instance=ExtResource("1")]
+position = Vector2(645, -1017)
 kind = &"crystal_violet"
-flip = true
 
-[node name="crystal_cyan_411" parent="." instance=ExtResource("1")]
-position = Vector2(-362, -759)
+[node name="dry_bush_406" parent="." instance=ExtResource("1")]
+position = Vector2(-276, 84)
+kind = &"dry_bush"
+
+[node name="crystal_cyan_407" parent="." instance=ExtResource("1")]
+position = Vector2(705, -67)
+kind = &"crystal_cyan"
+
+[node name="crystal_cyan_408" parent="." instance=ExtResource("1")]
+position = Vector2(288, -86)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_violet_412" parent="." instance=ExtResource("1")]
-position = Vector2(-515, 253)
+[node name="crystal_violet_409" parent="." instance=ExtResource("1")]
+position = Vector2(-466, -394)
 kind = &"crystal_violet"
-
-[node name="cactus_413" parent="." instance=ExtResource("1")]
-position = Vector2(280, 166)
-kind = &"cactus"
 flip = true
 
-[node name="cactus_414" parent="." instance=ExtResource("1")]
-position = Vector2(-525, -632)
-kind = &"cactus"
+[node name="spire_cyan_410" parent="." instance=ExtResource("1")]
+position = Vector2(411, -850)
+kind = &"spire_cyan"
+
+[node name="spire_cyan_411" parent="." instance=ExtResource("1")]
+position = Vector2(-357, -866)
+kind = &"spire_cyan"
+flip = true
+
+[node name="crystal_cyan_412" parent="." instance=ExtResource("1")]
+position = Vector2(-9, -258)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_big_413" parent="." instance=ExtResource("1")]
+position = Vector2(573, -583)
+kind = &"rock_quartz_big"
+
+[node name="spire_cyan_414" parent="." instance=ExtResource("1")]
+position = Vector2(193, 222)
+kind = &"spire_cyan"
+flip = true
 
 [node name="rock_quartz_415" parent="." instance=ExtResource("1")]
-position = Vector2(-569, -578)
+position = Vector2(344, -523)
+kind = &"rock_quartz"
+
+[node name="spire_cyan_416" parent="." instance=ExtResource("1")]
+position = Vector2(452, -686)
+kind = &"spire_cyan"
+
+[node name="dry_bush_417" parent="." instance=ExtResource("1")]
+position = Vector2(-520, -147)
+kind = &"dry_bush"
+
+[node name="spire_cyan_418" parent="." instance=ExtResource("1")]
+position = Vector2(-614, -927)
+kind = &"spire_cyan"
+flip = true
+
+[node name="rock_quartz_419" parent="." instance=ExtResource("1")]
+position = Vector2(-567, -672)
 kind = &"rock_quartz"
 flip = true
 
-[node name="spire_violet_416" parent="." instance=ExtResource("1")]
-position = Vector2(204, -839)
+[node name="spire_violet_420" parent="." instance=ExtResource("1")]
+position = Vector2(-497, -1128)
 kind = &"spire_violet"
 
-[node name="rock_quartz_417" parent="." instance=ExtResource("1")]
-position = Vector2(-383, 170)
-kind = &"rock_quartz"
-flip = true
-
-[node name="rock_quartz_b_418" parent="." instance=ExtResource("1")]
-position = Vector2(-681, -112)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="dry_bush_419" parent="." instance=ExtResource("1")]
-position = Vector2(710, -975)
-kind = &"dry_bush"
-
-[node name="dry_bush_420" parent="." instance=ExtResource("1")]
-position = Vector2(-101, -365)
-kind = &"dry_bush"
-flip = true
-
-[node name="rock_quartz_b_421" parent="." instance=ExtResource("1")]
-position = Vector2(-702, -857)
-kind = &"rock_quartz_b"
-
-[node name="dry_bush_422" parent="." instance=ExtResource("1")]
-position = Vector2(502, 221)
-kind = &"dry_bush"
-flip = true
-
-[node name="crystal_cyan_423" parent="." instance=ExtResource("1")]
-position = Vector2(88, -190)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_b_424" parent="." instance=ExtResource("1")]
-position = Vector2(522, -718)
-kind = &"rock_quartz_b"
-
-[node name="rock_quartz_b_425" parent="." instance=ExtResource("1")]
-position = Vector2(366, -990)
-kind = &"rock_quartz_b"
-
-[node name="crystal_cyan_426" parent="." instance=ExtResource("1")]
-position = Vector2(-79, -496)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="dry_bush_427" parent="." instance=ExtResource("1")]
-position = Vector2(-566, 103)
-kind = &"dry_bush"
-flip = true
-
-[node name="crystal_violet_428" parent="." instance=ExtResource("1")]
-position = Vector2(413, -933)
+[node name="crystal_violet_421" parent="." instance=ExtResource("1")]
+position = Vector2(-488, -710)
 kind = &"crystal_violet"
+flip = true
+
+[node name="rock_quartz_big_422" parent="." instance=ExtResource("1")]
+position = Vector2(-284, -993)
+kind = &"rock_quartz_big"
+flip = true
+
+[node name="rock_quartz_big_423" parent="." instance=ExtResource("1")]
+position = Vector2(-600, -116)
+kind = &"rock_quartz_big"
+flip = true
+
+[node name="crystal_cyan_424" parent="." instance=ExtResource("1")]
+position = Vector2(-515, 253)
+kind = &"crystal_cyan"
+
+[node name="crystal_violet_425" parent="." instance=ExtResource("1")]
+position = Vector2(-547, -816)
+kind = &"crystal_violet"
+
+[node name="crystal_violet_426" parent="." instance=ExtResource("1")]
+position = Vector2(-624, -1137)
+kind = &"crystal_violet"
+flip = true
+
+[node name="cactus_427" parent="." instance=ExtResource("1")]
+position = Vector2(-222, -275)
+kind = &"cactus"
+
+[node name="rock_quartz_b_428" parent="." instance=ExtResource("1")]
+position = Vector2(171, -244)
+kind = &"rock_quartz_b"
+flip = true
 
 [node name="dry_bush_429" parent="." instance=ExtResource("1")]
-position = Vector2(-214, -689)
+position = Vector2(-366, -58)
 kind = &"dry_bush"
+flip = true
 
 [node name="crystal_cyan_430" parent="." instance=ExtResource("1")]
-position = Vector2(577, -413)
+position = Vector2(408, -621)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_b_431" parent="." instance=ExtResource("1")]
+position = Vector2(535, 61)
+kind = &"rock_quartz_b"
+
+[node name="rock_quartz_b_432" parent="." instance=ExtResource("1")]
+position = Vector2(-414, 60)
+kind = &"rock_quartz_b"
+
+[node name="crystal_cyan_433" parent="." instance=ExtResource("1")]
+position = Vector2(443, -886)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_cyan_431" parent="." instance=ExtResource("1")]
-position = Vector2(-622, 222)
-kind = &"crystal_cyan"
+[node name="dry_bush_434" parent="." instance=ExtResource("1")]
+position = Vector2(-564, -392)
+kind = &"dry_bush"
 flip = true
 
-[node name="crystal_violet_432" parent="." instance=ExtResource("1")]
-position = Vector2(-585, -798)
+[node name="crystal_violet_435" parent="." instance=ExtResource("1")]
+position = Vector2(368, 199)
 kind = &"crystal_violet"
-
-[node name="rock_quartz_b_433" parent="." instance=ExtResource("1")]
-position = Vector2(-671, 38)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="rock_quartz_b_434" parent="." instance=ExtResource("1")]
-position = Vector2(622, 193)
-kind = &"rock_quartz_b"
-
-[node name="crystal_cyan_435" parent="." instance=ExtResource("1")]
-position = Vector2(-415, -618)
-kind = &"crystal_cyan"
-flip = true
 
 [node name="dry_bush_436" parent="." instance=ExtResource("1")]
-position = Vector2(-170, 205)
+position = Vector2(-597, -302)
 kind = &"dry_bush"
-flip = true
 
 [node name="crystal_cyan_437" parent="." instance=ExtResource("1")]
-position = Vector2(-350, -983)
+position = Vector2(366, -1125)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="crystal_cyan_438" parent="." instance=ExtResource("1")]
+position = Vector2(-625, -67)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="crystal_violet_439" parent="." instance=ExtResource("1")]
+position = Vector2(-416, -682)
+kind = &"crystal_violet"
+
+[node name="crystal_cyan_440" parent="." instance=ExtResource("1")]
+position = Vector2(668, -640)
 kind = &"crystal_cyan"
 
-[node name="crystal_violet_438" parent="." instance=ExtResource("1")]
-position = Vector2(-586, -392)
-kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_b_439" parent="." instance=ExtResource("1")]
-position = Vector2(-280, -854)
-kind = &"rock_quartz_b"
-
-[node name="dry_bush_440" parent="." instance=ExtResource("1")]
-position = Vector2(-516, -30)
-kind = &"dry_bush"
-flip = true
-
 [node name="rock_quartz_b_441" parent="." instance=ExtResource("1")]
-position = Vector2(657, 48)
+position = Vector2(-46, -273)
 kind = &"rock_quartz_b"
 
 [node name="crystal_cyan_442" parent="." instance=ExtResource("1")]
-position = Vector2(285, -1024)
+position = Vector2(141, 93)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_violet_443" parent="." instance=ExtResource("1")]
-position = Vector2(633, -222)
-kind = &"crystal_violet"
+[node name="dry_bush_443" parent="." instance=ExtResource("1")]
+position = Vector2(-541, -820)
+kind = &"dry_bush"
 flip = true
 
-[node name="rock_quartz_b_444" parent="." instance=ExtResource("1")]
-position = Vector2(545, -426)
-kind = &"rock_quartz_b"
+[node name="crystal_cyan_444" parent="." instance=ExtResource("1")]
+position = Vector2(-529, 227)
+kind = &"crystal_cyan"
 
-[node name="rock_quartz_b_445" parent="." instance=ExtResource("1")]
-position = Vector2(-571, -237)
-kind = &"rock_quartz_b"
+[node name="crystal_violet_445" parent="." instance=ExtResource("1")]
+position = Vector2(-622, 218)
+kind = &"crystal_violet"
 flip = true
 
 [node name="rock_quartz_b_446" parent="." instance=ExtResource("1")]
-position = Vector2(332, -938)
+position = Vector2(-536, -966)
 kind = &"rock_quartz_b"
 
-[node name="crystal_cyan_447" parent="." instance=ExtResource("1")]
-position = Vector2(703, -533)
-kind = &"crystal_cyan"
-
-[node name="dry_bush_448" parent="." instance=ExtResource("1")]
-position = Vector2(-371, -824)
+[node name="dry_bush_447" parent="." instance=ExtResource("1")]
+position = Vector2(-415, -713)
 kind = &"dry_bush"
 flip = true
+
+[node name="rock_quartz_b_448" parent="." instance=ExtResource("1")]
+position = Vector2(652, -687)
+kind = &"rock_quartz_b"
 
 [node name="crystal_cyan_449" parent="." instance=ExtResource("1")]
-position = Vector2(-301, 189)
+position = Vector2(635, 152)
 kind = &"crystal_cyan"
+flip = true
 
-[node name="dry_bush_450" parent="." instance=ExtResource("1")]
-position = Vector2(471, -1034)
-kind = &"dry_bush"
+[node name="rock_quartz_b_450" parent="." instance=ExtResource("1")]
+position = Vector2(-585, -209)
+kind = &"rock_quartz_b"
+flip = true
 
 [node name="rock_quartz_b_451" parent="." instance=ExtResource("1")]
-position = Vector2(-122, -504)
+position = Vector2(-585, -562)
+kind = &"rock_quartz_b"
+
+[node name="rock_quartz_b_452" parent="." instance=ExtResource("1")]
+position = Vector2(206, -917)
 kind = &"rock_quartz_b"
 flip = true
 
-[node name="crystal_cyan_452" parent="." instance=ExtResource("1")]
-position = Vector2(-511, 2)
-kind = &"crystal_cyan"
-
-[node name="crystal_cyan_453" parent="." instance=ExtResource("1")]
-position = Vector2(-301, 151)
-kind = &"crystal_cyan"
+[node name="rock_quartz_b_453" parent="." instance=ExtResource("1")]
+position = Vector2(389, -518)
+kind = &"rock_quartz_b"
 
 [node name="crystal_cyan_454" parent="." instance=ExtResource("1")]
-position = Vector2(-455, 62)
+position = Vector2(-695, -32)
 kind = &"crystal_cyan"
-flip = true
 
 [node name="dry_bush_455" parent="." instance=ExtResource("1")]
-position = Vector2(534, -62)
-kind = &"dry_bush"
-
-[node name="dry_bush_456" parent="." instance=ExtResource("1")]
-position = Vector2(-537, 122)
+position = Vector2(428, -1114)
 kind = &"dry_bush"
 flip = true
 
-[node name="dry_bush_457" parent="." instance=ExtResource("1")]
-position = Vector2(587, -805)
-kind = &"dry_bush"
+[node name="rock_quartz_b_456" parent="." instance=ExtResource("1")]
+position = Vector2(-72, 183)
+kind = &"rock_quartz_b"
 flip = true
+
+[node name="crystal_cyan_457" parent="." instance=ExtResource("1")]
+position = Vector2(90, -491)
+kind = &"crystal_cyan"
 
 [node name="crystal_cyan_458" parent="." instance=ExtResource("1")]
-position = Vector2(-179, -835)
+position = Vector2(332, -1067)
 kind = &"crystal_cyan"
 
-[node name="rock_quartz_b_459" parent="." instance=ExtResource("1")]
-position = Vector2(-673, -624)
-kind = &"rock_quartz_b"
+[node name="crystal_cyan_459" parent="." instance=ExtResource("1")]
+position = Vector2(-450, -836)
+kind = &"crystal_cyan"
 flip = true
 
-[node name="rock_quartz_b_460" parent="." instance=ExtResource("1")]
-position = Vector2(359, -955)
-kind = &"rock_quartz_b"
-flip = true
+[node name="dry_bush_460" parent="." instance=ExtResource("1")]
+position = Vector2(-101, 235)
+kind = &"dry_bush"
 
 [node name="dry_bush_461" parent="." instance=ExtResource("1")]
-position = Vector2(-707, -768)
+position = Vector2(529, -544)
 kind = &"dry_bush"
 flip = true
 
-[node name="rock_quartz_b_462" parent="." instance=ExtResource("1")]
-position = Vector2(-576, -861)
-kind = &"rock_quartz_b"
+[node name="dry_bush_462" parent="." instance=ExtResource("1")]
+position = Vector2(225, 131)
+kind = &"dry_bush"
+flip = true
 
-[node name="rock_quartz_b_463" parent="." instance=ExtResource("1")]
-position = Vector2(-458, -703)
+[node name="crystal_cyan_463" parent="." instance=ExtResource("1")]
+position = Vector2(411, 173)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_b_464" parent="." instance=ExtResource("1")]
+position = Vector2(-418, 187)
 kind = &"rock_quartz_b"
 flip = true
 
-[node name="crystal_violet_464" parent="." instance=ExtResource("1")]
-position = Vector2(695, -626)
-kind = &"crystal_violet"
-
-[node name="dry_bush_465" parent="." instance=ExtResource("1")]
-position = Vector2(-296, -830)
-kind = &"dry_bush"
+[node name="rock_quartz_b_465" parent="." instance=ExtResource("1")]
+position = Vector2(-300, -1024)
+kind = &"rock_quartz_b"
+flip = true
 
 [node name="dry_bush_466" parent="." instance=ExtResource("1")]
-position = Vector2(-255, 1)
+position = Vector2(-455, 41)
 kind = &"dry_bush"
+flip = true
 
 [node name="rock_quartz_b_467" parent="." instance=ExtResource("1")]
-position = Vector2(145, 56)
+position = Vector2(8, 203)
+kind = &"rock_quartz_b"
+
+[node name="rock_quartz_b_468" parent="." instance=ExtResource("1")]
+position = Vector2(-287, -557)
 kind = &"rock_quartz_b"
 flip = true
 
-[node name="crystal_cyan_468" parent="." instance=ExtResource("1")]
-position = Vector2(-116, -956)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="dry_bush_469" parent="." instance=ExtResource("1")]
-position = Vector2(266, -992)
-kind = &"dry_bush"
-flip = true
-
-[node name="crystal_violet_470" parent="." instance=ExtResource("1")]
-position = Vector2(-596, -659)
+[node name="crystal_violet_469" parent="." instance=ExtResource("1")]
+position = Vector2(-219, -1038)
 kind = &"crystal_violet"
+
+[node name="dry_bush_470" parent="." instance=ExtResource("1")]
+position = Vector2(-17, 140)
+kind = &"dry_bush"
 
 [node name="dry_bush_471" parent="." instance=ExtResource("1")]
-position = Vector2(-613, -535)
+position = Vector2(-326, 93)
+kind = &"dry_bush"
+
+[node name="crystal_cyan_472" parent="." instance=ExtResource("1")]
+position = Vector2(400, -856)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="crystal_cyan_473" parent="." instance=ExtResource("1")]
+position = Vector2(-380, -731)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="dry_bush_474" parent="." instance=ExtResource("1")]
+position = Vector2(-673, -719)
 kind = &"dry_bush"
 flip = true
 
-[node name="rock_quartz_b_472" parent="." instance=ExtResource("1")]
-position = Vector2(343, 69)
+[node name="crystal_violet_475" parent="." instance=ExtResource("1")]
+position = Vector2(684, -694)
+kind = &"crystal_violet"
+
+[node name="dry_bush_476" parent="." instance=ExtResource("1")]
+position = Vector2(-370, -992)
+kind = &"dry_bush"
+flip = true
+
+[node name="rock_quartz_b_477" parent="." instance=ExtResource("1")]
+position = Vector2(-473, -695)
 kind = &"rock_quartz_b"
-flip = true
-
-[node name="crystal_violet_473" parent="." instance=ExtResource("1")]
-position = Vector2(-370, -788)
-kind = &"crystal_violet"
-
-[node name="crystal_cyan_474" parent="." instance=ExtResource("1")]
-position = Vector2(618, -953)
-kind = &"crystal_cyan"
-
-[node name="dry_bush_475" parent="." instance=ExtResource("1")]
-position = Vector2(-236, -433)
-kind = &"dry_bush"
-flip = true
-
-[node name="crystal_cyan_476" parent="." instance=ExtResource("1")]
-position = Vector2(-272, -955)
-kind = &"crystal_cyan"
-
-[node name="crystal_violet_477" parent="." instance=ExtResource("1")]
-position = Vector2(-378, -119)
-kind = &"crystal_violet"
 flip = true
 
 [node name="crystal_violet_478" parent="." instance=ExtResource("1")]
-position = Vector2(548, -540)
+position = Vector2(-83, -124)
 kind = &"crystal_violet"
-flip = true
 
-[node name="rock_quartz_b_479" parent="." instance=ExtResource("1")]
-position = Vector2(627, -451)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="crystal_cyan_480" parent="." instance=ExtResource("1")]
-position = Vector2(580, -729)
+[node name="crystal_cyan_479" parent="." instance=ExtResource("1")]
+position = Vector2(-613, -621)
 kind = &"crystal_cyan"
 
-[node name="dry_bush_481" parent="." instance=ExtResource("1")]
-position = Vector2(617, -495)
+[node name="dry_bush_480" parent="." instance=ExtResource("1")]
+position = Vector2(178, -1155)
 kind = &"dry_bush"
 flip = true
 
-[node name="dry_bush_482" parent="." instance=ExtResource("1")]
-position = Vector2(-413, -658)
-kind = &"dry_bush"
-
-[node name="rock_quartz_b_483" parent="." instance=ExtResource("1")]
-position = Vector2(294, -548)
-kind = &"rock_quartz_b"
-
-[node name="crystal_cyan_484" parent="." instance=ExtResource("1")]
-position = Vector2(370, -1032)
+[node name="crystal_cyan_481" parent="." instance=ExtResource("1")]
+position = Vector2(235, -552)
 kind = &"crystal_cyan"
 
-[node name="crystal_violet_485" parent="." instance=ExtResource("1")]
-position = Vector2(597, 126)
+[node name="crystal_violet_482" parent="." instance=ExtResource("1")]
+position = Vector2(497, -379)
 kind = &"crystal_violet"
+flip = true
+
+[node name="crystal_violet_483" parent="." instance=ExtResource("1")]
+position = Vector2(-66, -323)
+kind = &"crystal_violet"
+flip = true
+
+[node name="rock_quartz_b_484" parent="." instance=ExtResource("1")]
+position = Vector2(653, -771)
+kind = &"rock_quartz_b"
+flip = true
+
+[node name="crystal_cyan_485" parent="." instance=ExtResource("1")]
+position = Vector2(179, -995)
+kind = &"crystal_cyan"
 
 [node name="dry_bush_486" parent="." instance=ExtResource("1")]
-position = Vector2(-480, -767)
+position = Vector2(-71, 232)
 kind = &"dry_bush"
 flip = true
 
-[node name="crystal_cyan_487" parent="." instance=ExtResource("1")]
-position = Vector2(308, -948)
+[node name="dry_bush_487" parent="." instance=ExtResource("1")]
+position = Vector2(548, -626)
+kind = &"dry_bush"
+
+[node name="rock_quartz_b_488" parent="." instance=ExtResource("1")]
+position = Vector2(-330, -531)
+kind = &"rock_quartz_b"
+
+[node name="crystal_cyan_489" parent="." instance=ExtResource("1")]
+position = Vector2(346, -501)
 kind = &"crystal_cyan"
 
-[node name="crystal_violet_488" parent="." instance=ExtResource("1")]
-position = Vector2(410, -385)
+[node name="crystal_violet_490" parent="." instance=ExtResource("1")]
+position = Vector2(498, -555)
 kind = &"crystal_violet"
 
-[node name="crystal_violet_489" parent="." instance=ExtResource("1")]
-position = Vector2(198, -520)
-kind = &"crystal_violet"
-
-[node name="rock_quartz_b_490" parent="." instance=ExtResource("1")]
-position = Vector2(668, -9)
-kind = &"rock_quartz_b"
+[node name="dry_bush_491" parent="." instance=ExtResource("1")]
+position = Vector2(-132, -324)
+kind = &"dry_bush"
 flip = true
 
-[node name="crystal_violet_491" parent="." instance=ExtResource("1")]
-position = Vector2(-409, -79)
-kind = &"crystal_violet"
+[node name="crystal_cyan_492" parent="." instance=ExtResource("1")]
+position = Vector2(306, -661)
+kind = &"crystal_cyan"
 
-[node name="crystal_violet_492" parent="." instance=ExtResource("1")]
-position = Vector2(-672, -265)
+[node name="crystal_violet_493" parent="." instance=ExtResource("1")]
+position = Vector2(649, -570)
 kind = &"crystal_violet"
-flip = true
-
-[node name="rock_quartz_b_493" parent="." instance=ExtResource("1")]
-position = Vector2(416, -884)
-kind = &"rock_quartz_b"
-flip = true
 
 [node name="crystal_violet_494" parent="." instance=ExtResource("1")]
-position = Vector2(575, 206)
+position = Vector2(539, -426)
 kind = &"crystal_violet"
-flip = true
 
-[node name="crystal_cyan_495" parent="." instance=ExtResource("1")]
-position = Vector2(621, -413)
-kind = &"crystal_cyan"
-flip = true
+[node name="crystal_violet_495" parent="." instance=ExtResource("1")]
+position = Vector2(517, 187)
+kind = &"crystal_violet"
 
 [node name="crystal_violet_496" parent="." instance=ExtResource("1")]
-position = Vector2(269, 145)
+position = Vector2(681, -567)
 kind = &"crystal_violet"
+flip = true
 
-[node name="crystal_cyan_497" parent="." instance=ExtResource("1")]
-position = Vector2(-607, 197)
-kind = &"crystal_cyan"
+[node name="rock_quartz_b_497" parent="." instance=ExtResource("1")]
+position = Vector2(-296, -1124)
+kind = &"rock_quartz_b"
+flip = true
 
-[node name="dry_bush_498" parent="." instance=ExtResource("1")]
-position = Vector2(140, -531)
-kind = &"dry_bush"
-
-[node name="crystal_violet_499" parent="." instance=ExtResource("1")]
-position = Vector2(385, -513)
+[node name="crystal_violet_498" parent="." instance=ExtResource("1")]
+position = Vector2(-520, -397)
 kind = &"crystal_violet"
+flip = true
 
-[node name="crystal_cyan_500" parent="." instance=ExtResource("1")]
-position = Vector2(-520, 148)
+[node name="crystal_cyan_499" parent="." instance=ExtResource("1")]
+position = Vector2(74, -976)
 kind = &"crystal_cyan"
 flip = true
+
+[node name="crystal_violet_500" parent="." instance=ExtResource("1")]
+position = Vector2(575, 200)
+kind = &"crystal_violet"
 
 [node name="crystal_cyan_501" parent="." instance=ExtResource("1")]
-position = Vector2(676, -977)
+position = Vector2(-349, -795)
 kind = &"crystal_cyan"
 
-[node name="rock_quartz_b_502" parent="." instance=ExtResource("1")]
-position = Vector2(212, -714)
-kind = &"rock_quartz_b"
+[node name="dry_bush_502" parent="." instance=ExtResource("1")]
+position = Vector2(-31, 208)
+kind = &"dry_bush"
 
 [node name="crystal_violet_503" parent="." instance=ExtResource("1")]
-position = Vector2(-705, -244)
+position = Vector2(-142, -157)
 kind = &"crystal_violet"
 
-[node name="crystal_violet_504" parent="." instance=ExtResource("1")]
-position = Vector2(-486, 201)
-kind = &"crystal_violet"
+[node name="crystal_cyan_504" parent="." instance=ExtResource("1")]
+position = Vector2(376, -629)
+kind = &"crystal_cyan"
 flip = true
 
-[node name="dry_bush_505" parent="." instance=ExtResource("1")]
-position = Vector2(286, -441)
-kind = &"dry_bush"
+[node name="crystal_cyan_505" parent="." instance=ExtResource("1")]
+position = Vector2(40, 199)
+kind = &"crystal_cyan"
 
 [node name="rock_quartz_b_506" parent="." instance=ExtResource("1")]
-position = Vector2(-18, -1009)
+position = Vector2(-172, -113)
 kind = &"rock_quartz_b"
+
+[node name="dry_bush_507" parent="." instance=ExtResource("1")]
+position = Vector2(660, -1138)
+kind = &"dry_bush"
+
+[node name="crystal_violet_508" parent="." instance=ExtResource("1")]
+position = Vector2(641, 88)
+kind = &"crystal_violet"
 flip = true
 
-[node name="crystal_cyan_507" parent="." instance=ExtResource("1")]
-position = Vector2(-613, -207)
-kind = &"crystal_cyan"
-
-[node name="crystal_cyan_508" parent="." instance=ExtResource("1")]
-position = Vector2(-640, -905)
-kind = &"crystal_cyan"
-flip = true
-
-[node name="crystal_cyan_509" parent="." instance=ExtResource("1")]
-position = Vector2(-72, -179)
-kind = &"crystal_cyan"
+[node name="dry_bush_509" parent="." instance=ExtResource("1")]
+position = Vector2(55, -1134)
+kind = &"dry_bush"
 
 [node name="rock_quartz_b_510" parent="." instance=ExtResource("1")]
-position = Vector2(-639, -794)
+position = Vector2(143, -450)
 kind = &"rock_quartz_b"
-
-[node name="dry_bush_511" parent="." instance=ExtResource("1")]
-position = Vector2(-208, -398)
-kind = &"dry_bush"
 flip = true
 
-[node name="crystal_cyan_512" parent="." instance=ExtResource("1")]
-position = Vector2(78, -959)
+[node name="crystal_cyan_511" parent="." instance=ExtResource("1")]
+position = Vector2(-476, -930)
 kind = &"crystal_cyan"
 
-[node name="rock_quartz_b_513" parent="." instance=ExtResource("1")]
-position = Vector2(677, -48)
-kind = &"rock_quartz_b"
+[node name="crystal_cyan_512" parent="." instance=ExtResource("1")]
+position = Vector2(-388, -696)
+kind = &"crystal_cyan"
 flip = true
 
-[node name="dry_bush_514" parent="." instance=ExtResource("1")]
-position = Vector2(253, -775)
+[node name="crystal_cyan_513" parent="." instance=ExtResource("1")]
+position = Vector2(568, 97)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_b_514" parent="." instance=ExtResource("1")]
+position = Vector2(677, 186)
+kind = &"rock_quartz_b"
+
+[node name="dry_bush_515" parent="." instance=ExtResource("1")]
+position = Vector2(-519, -135)
 kind = &"dry_bush"
 flip = true
 
-[node name="rock_quartz_b_515" parent="." instance=ExtResource("1")]
-position = Vector2(472, -911)
+[node name="crystal_cyan_516" parent="." instance=ExtResource("1")]
+position = Vector2(580, -387)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_b_517" parent="." instance=ExtResource("1")]
+position = Vector2(567, 49)
 kind = &"rock_quartz_b"
+flip = true
 
-[node name="crystal_violet_516" parent="." instance=ExtResource("1")]
-position = Vector2(675, 143)
-kind = &"crystal_violet"
-
-[node name="dry_bush_517" parent="." instance=ExtResource("1")]
-position = Vector2(-379, -763)
+[node name="dry_bush_518" parent="." instance=ExtResource("1")]
+position = Vector2(-639, -908)
 kind = &"dry_bush"
-
-[node name="rock_quartz_b_518" parent="." instance=ExtResource("1")]
-position = Vector2(158, 183)
-kind = &"rock_quartz_b"
 flip = true
 
 [node name="crystal_violet_519" parent="." instance=ExtResource("1")]
-position = Vector2(460, -702)
+position = Vector2(677, -81)
+kind = &"crystal_violet"
+
+[node name="crystal_violet_520" parent="." instance=ExtResource("1")]
+position = Vector2(624, -853)
+kind = &"crystal_violet"
+
+[node name="dry_bush_521" parent="." instance=ExtResource("1")]
+position = Vector2(-686, -1096)
+kind = &"dry_bush"
+
+[node name="rock_quartz_b_522" parent="." instance=ExtResource("1")]
+position = Vector2(346, -98)
+kind = &"rock_quartz_b"
+flip = true
+
+[node name="crystal_violet_523" parent="." instance=ExtResource("1")]
+position = Vector2(472, -1037)
 kind = &"crystal_violet"
 flip = true
 
-[node name="dry_bush_520" parent="." instance=ExtResource("1")]
-position = Vector2(-130, 180)
-kind = &"dry_bush"
+[node name="rock_quartz_b_524" parent="." instance=ExtResource("1")]
+position = Vector2(428, -54)
+kind = &"rock_quartz_b"
 flip = true
 
-[node name="crystal_cyan_521" parent="." instance=ExtResource("1")]
-position = Vector2(-355, -659)
+[node name="crystal_cyan_525" parent="." instance=ExtResource("1")]
+position = Vector2(-530, -697)
 kind = &"crystal_cyan"
 
-[node name="crystal_cyan_522" parent="." instance=ExtResource("1")]
-position = Vector2(313, -920)
+[node name="crystal_cyan_526" parent="." instance=ExtResource("1")]
+position = Vector2(430, -911)
 kind = &"crystal_cyan"
 flip = true
-
-[node name="dry_bush_523" parent="." instance=ExtResource("1")]
-position = Vector2(583, -35)
-kind = &"dry_bush"
-
-[node name="dry_bush_524" parent="." instance=ExtResource("1")]
-position = Vector2(581, 172)
-kind = &"dry_bush"
-
-[node name="crystal_violet_525" parent="." instance=ExtResource("1")]
-position = Vector2(-702, -328)
-kind = &"crystal_violet"
-flip = true
-
-[node name="crystal_violet_526" parent="." instance=ExtResource("1")]
-position = Vector2(618, -565)
-kind = &"crystal_violet"
 
 [node name="dry_bush_527" parent="." instance=ExtResource("1")]
-position = Vector2(183, 59)
+position = Vector2(-327, 33)
 kind = &"dry_bush"
+
+[node name="dry_bush_528" parent="." instance=ExtResource("1")]
+position = Vector2(324, -120)
+kind = &"dry_bush"
+
+[node name="crystal_violet_529" parent="." instance=ExtResource("1")]
+position = Vector2(-621, -1146)
+kind = &"crystal_violet"
 flip = true
 
-[node name="crystal_cyan_528" parent="." instance=ExtResource("1")]
-position = Vector2(330, -38)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_b_529" parent="." instance=ExtResource("1")]
-position = Vector2(-612, -61)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="rock_quartz_b_530" parent="." instance=ExtResource("1")]
-position = Vector2(-486, -21)
-kind = &"rock_quartz_b"
+[node name="crystal_violet_530" parent="." instance=ExtResource("1")]
+position = Vector2(-656, -694)
+kind = &"crystal_violet"
 
 [node name="dry_bush_531" parent="." instance=ExtResource("1")]
-position = Vector2(247, -1034)
+position = Vector2(-333, 239)
 kind = &"dry_bush"
 flip = true
 
 [node name="crystal_cyan_532" parent="." instance=ExtResource("1")]
-position = Vector2(-350, -765)
+position = Vector2(-306, -519)
 kind = &"crystal_cyan"
 
 [node name="rock_quartz_b_533" parent="." instance=ExtResource("1")]
-position = Vector2(-554, -568)
+position = Vector2(-480, -735)
 kind = &"rock_quartz_b"
 flip = true
 
 [node name="rock_quartz_b_534" parent="." instance=ExtResource("1")]
-position = Vector2(-504, -835)
+position = Vector2(400, -647)
 kind = &"rock_quartz_b"
+
+[node name="dry_bush_535" parent="." instance=ExtResource("1")]
+position = Vector2(-555, -229)
+kind = &"dry_bush"
 flip = true
 
-[node name="rock_quartz_b_535" parent="." instance=ExtResource("1")]
-position = Vector2(-134, -534)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="rock_quartz_b_536" parent="." instance=ExtResource("1")]
-position = Vector2(-486, -625)
-kind = &"rock_quartz_b"
+[node name="crystal_cyan_536" parent="." instance=ExtResource("1")]
+position = Vector2(530, -1036)
+kind = &"crystal_cyan"
 
 [node name="rock_quartz_b_537" parent="." instance=ExtResource("1")]
-position = Vector2(689, 84)
+position = Vector2(-475, -1151)
 kind = &"rock_quartz_b"
+flip = true
 
-[node name="crystal_violet_538" parent="." instance=ExtResource("1")]
-position = Vector2(-673, -863)
-kind = &"crystal_violet"
+[node name="rock_quartz_b_538" parent="." instance=ExtResource("1")]
+position = Vector2(705, -969)
+kind = &"rock_quartz_b"
+flip = true
 
-[node name="dry_bush_539" parent="." instance=ExtResource("1")]
-position = Vector2(-348, -736)
-kind = &"dry_bush"
+[node name="rock_quartz_b_539" parent="." instance=ExtResource("1")]
+position = Vector2(245, -179)
+kind = &"rock_quartz_b"
 flip = true
 
 [node name="rock_quartz_b_540" parent="." instance=ExtResource("1")]
-position = Vector2(547, -930)
+position = Vector2(-504, -953)
 kind = &"rock_quartz_b"
 
 [node name="rock_quartz_b_541" parent="." instance=ExtResource("1")]
-position = Vector2(497, -752)
+position = Vector2(-424, -18)
 kind = &"rock_quartz_b"
 
-[node name="crystal_cyan_542" parent="." instance=ExtResource("1")]
-position = Vector2(709, -651)
-kind = &"crystal_cyan"
+[node name="crystal_violet_542" parent="." instance=ExtResource("1")]
+position = Vector2(710, -824)
+kind = &"crystal_violet"
 
-[node name="crystal_cyan_543" parent="." instance=ExtResource("1")]
-position = Vector2(573, 36)
-kind = &"crystal_cyan"
-
-[node name="rock_quartz_b_544" parent="." instance=ExtResource("1")]
-position = Vector2(-286, -567)
-kind = &"rock_quartz_b"
-flip = true
-
-[node name="rock_quartz_b_545" parent="." instance=ExtResource("1")]
-position = Vector2(-382, -92)
-kind = &"rock_quartz_b"
-
-[node name="dry_bush_546" parent="." instance=ExtResource("1")]
-position = Vector2(-674, -680)
+[node name="dry_bush_543" parent="." instance=ExtResource("1")]
+position = Vector2(595, -512)
 kind = &"dry_bush"
 flip = true
 
-[node name="dry_bush_547" parent="." instance=ExtResource("1")]
-position = Vector2(423, -1)
-kind = &"dry_bush"
+[node name="crystal_violet_544" parent="." instance=ExtResource("1")]
+position = Vector2(-279, -450)
+kind = &"crystal_violet"
 flip = true
 
-[node name="crystal_cyan_548" parent="." instance=ExtResource("1")]
-position = Vector2(668, -516)
+[node name="crystal_violet_545" parent="." instance=ExtResource("1")]
+position = Vector2(-574, -33)
+kind = &"crystal_violet"
+flip = true
+
+[node name="crystal_cyan_546" parent="." instance=ExtResource("1")]
+position = Vector2(469, -717)
 kind = &"crystal_cyan"
+flip = true
+
+[node name="crystal_cyan_547" parent="." instance=ExtResource("1")]
+position = Vector2(-475, -1105)
+kind = &"crystal_cyan"
+
+[node name="rock_quartz_b_548" parent="." instance=ExtResource("1")]
+position = Vector2(655, 114)
+kind = &"rock_quartz_b"
 flip = true
 
 [node name="rock_quartz_b_549" parent="." instance=ExtResource("1")]
-position = Vector2(506, -365)
+position = Vector2(311, -1159)
 kind = &"rock_quartz_b"
-flip = true
 
 [node name="dry_bush_550" parent="." instance=ExtResource("1")]
-position = Vector2(-707, -28)
+position = Vector2(185, -1069)
 kind = &"dry_bush"
 flip = true
 
 [node name="dry_bush_551" parent="." instance=ExtResource("1")]
-position = Vector2(-423, -504)
+position = Vector2(555, -712)
 kind = &"dry_bush"
+flip = true
 
-[node name="dry_bush_552" parent="." instance=ExtResource("1")]
-position = Vector2(549, -764)
-kind = &"dry_bush"
+[node name="crystal_cyan_552" parent="." instance=ExtResource("1")]
+position = Vector2(-474, -638)
+kind = &"crystal_cyan"
 flip = true
 
 [node name="crystal_cyan_553" parent="." instance=ExtResource("1")]
-position = Vector2(645, -569)
+position = Vector2(-66, -291)
 kind = &"crystal_cyan"
 flip = true
 
-[node name="crystal_cyan_554" parent="." instance=ExtResource("1")]
-position = Vector2(507, 72)
-kind = &"crystal_cyan"
+[node name="dry_bush_554" parent="." instance=ExtResource("1")]
+position = Vector2(-86, 210)
+kind = &"dry_bush"
 flip = true
 
-[node name="crystal_cyan_555" parent="." instance=ExtResource("1")]
-position = Vector2(701, -950)
-kind = &"crystal_cyan"
-
-[node name="dry_bush_556" parent="." instance=ExtResource("1")]
-position = Vector2(614, -13)
+[node name="dry_bush_555" parent="." instance=ExtResource("1")]
+position = Vector2(129, 162)
 kind = &"dry_bush"
 
+[node name="dry_bush_556" parent="." instance=ExtResource("1")]
+position = Vector2(-428, -851)
+kind = &"dry_bush"
+flip = true
+
 [node name="crystal_cyan_557" parent="." instance=ExtResource("1")]
-position = Vector2(623, -383)
+position = Vector2(-480, -826)
 kind = &"crystal_cyan"
+flip = true
 
 [node name="crystal_cyan_558" parent="." instance=ExtResource("1")]
-position = Vector2(-506, 121)
+position = Vector2(239, -1147)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="crystal_cyan_559" parent="." instance=ExtResource("1")]
+position = Vector2(-649, -793)
 kind = &"crystal_cyan"
 
-[node name="crystal_violet_559" parent="." instance=ExtResource("1")]
-position = Vector2(-684, -347)
+[node name="dry_bush_560" parent="." instance=ExtResource("1")]
+position = Vector2(-283, -883)
+kind = &"dry_bush"
+
+[node name="crystal_cyan_561" parent="." instance=ExtResource("1")]
+position = Vector2(-626, -1087)
+kind = &"crystal_cyan"
+
+[node name="crystal_cyan_562" parent="." instance=ExtResource("1")]
+position = Vector2(-378, -848)
+kind = &"crystal_cyan"
+
+[node name="crystal_violet_563" parent="." instance=ExtResource("1")]
+position = Vector2(335, -41)
 kind = &"crystal_violet"
 flip = true
+
+[node name="rock_quartz_b_564" parent="." instance=ExtResource("1")]
+position = Vector2(-513, -719)
+kind = &"rock_quartz_b"
+flip = true
+
+[node name="crystal_cyan_565" parent="." instance=ExtResource("1")]
+position = Vector2(-568, -1090)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="crystal_cyan_566" parent="." instance=ExtResource("1")]
+position = Vector2(705, -69)
+kind = &"crystal_cyan"
+
+[node name="crystal_cyan_567" parent="." instance=ExtResource("1")]
+position = Vector2(199, -214)
+kind = &"crystal_cyan"
+flip = true
+
+[node name="rock_quartz_b_568" parent="." instance=ExtResource("1")]
+position = Vector2(517, -889)
+kind = &"rock_quartz_b"
+
+[node name="rock_quartz_b_569" parent="." instance=ExtResource("1")]
+position = Vector2(-58, 207)
+kind = &"rock_quartz_b"

@@ -12,10 +12,10 @@ const DANGER := Color("#ff2448")
 const MAGMA := Color("#ff5a1f")
 const REFUGE := Color("#8ff5e4")
 ## La arena, vista desde su estrado.
-const FLOOR := Vector2(0, -664)
-const FLOOR_RADIUS: float = 172.0
-const LANES: int = 9
-const LANE_WIDTH: float = 38.0
+const FLOOR := Vector2(0, -704)
+const FLOOR_RADIUS: float = 206.0
+const LANES: int = 11
+const LANE_WIDTH: float = 52.0
 ## Distancia a la que se considera que alguien está pegado al estrado.
 const HUGGED: float = 82.0
 
@@ -51,7 +51,7 @@ func _minion() -> StringName:
 
 ## En la arena, nunca encima del estrado.
 func _help_spot(i: int, amount: int) -> Vector2:
-	return FLOOR + Vector2((i - (amount - 1) * 0.5) * 120.0, 40.0)
+	return FLOOR + Vector2((i - (amount - 1) * 0.5) * 150.0, 40.0)
 
 
 ## Corona de orbes que baja despacio y se abre.
@@ -178,11 +178,11 @@ func _judgement(times: int) -> void:
 	var each := 1.9
 	_begin(&"d", first + each * (times - 1))
 	_judged.rpc()
-	var spot := FLOOR + Vector2.from_angle(randf() * TAU) * randf_range(20.0, 90.0)
+	var spot := FLOOR + Vector2.from_angle(randf() * TAU) * randf_range(20.0, 120.0)
 	for i in times:
 		_later((0.0 if i == 0 else first + each * (i - 1)) + 0.01, _condemn.bind(spot, first if i == 0 else each))
 		var way := Vector2.from_angle(randf() * TAU) * randf_range(76.0, 104.0)
-		if (spot + way - FLOOR).length() > 118.0:
+		if (spot + way - FLOOR).length() > 150.0:
 			way = spot.direction_to(FLOOR).rotated(randf_range(-0.7, 0.7)) * way.length()
 		spot += way
 

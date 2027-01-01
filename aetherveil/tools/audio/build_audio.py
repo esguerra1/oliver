@@ -10,7 +10,7 @@ import json, os, re, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import numpy as np
-from catalog import AMBIENCES, END, LOOP, MUSIC, SOUNDS, VOICES, WHO
+from catalog import ACTING, AMBIENCES, END, LOOP, MUSIC, SOUNDS, VOICES, WHO
 
 ROOT = Path(__file__).resolve().parents[2]
 API = "https://api.elevenlabs.io/v1/"
@@ -107,12 +107,31 @@ def ambience(name: str, raw: Path) -> None:
     write(level(a, AMBIENCES[name][0], 10 * np.log10((a**2).mean() + 1e-12)), ROOT / f"assets/ambience/{name}.ogg", "-c:a", "libvorbis", "-q:a", "1", "-ar", "32000")
 
 
+# Nadie espera callado en mitad de una pelea: las pausas largas se recortan.
+BRISK = "silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_duration=0.32:stop_threshold=-42dB"
+
+
+def giant(raw: Path, pitch: float) -> np.ndarray:
+    """La voz de algo enorme: más grave y lenta, con una octava por debajo y un gruñido que la raspa."""
+    body = read(raw, 1, f"{BRISK},asetrate={RATE * pitch},aresample={RATE},atempo={0.98 / pitch:.4f}")
+    under = read(raw, 1, f"{BRISK},asetrate={RATE * pitch / 2},aresample={RATE},atempo=2.0,atempo={0.98 / pitch:.4f},lowpass=f=420")
+    size = min(len(body), len(under))
+    body, under = body[:size], under[:size]
+    t = np.arange(size)[:, None] / RATE
+    growl = np.tanh(body / (np.abs(body).max() + 1e-9) * 3.5) * np.abs(body).max() * (0.5 + 0.5 * np.sin(2 * np.pi * (31 * t + 0.8 * np.sin(2 * np.pi * 5.3 * t))))
+    return body + under * 0.75 + growl * 0.22
+
+
 def voice(name: str, who: str, raw: Path) -> None:
     _, pitch, hall = VOICES[who]
-    effect = f"asetrate={RATE * pitch},aresample={RATE},atempo={1 / pitch * (0.94 if hall else 1.0):.4f}"
-    if hall:
-        effect += ",apad=pad_dur=1.2,bass=g=5:f=130,aecho=0.85:0.8:70|140|260|420:0.35|0.26|0.18|0.1"
-    a = trim(read(raw, 1, effect), 14.0)
+    if hall == "giant":
+        plain = raw.with_suffix(".wav")
+        write(giant(raw, pitch), plain)
+        a = trim(read(plain, 1, "apad=pad_dur=0.6,bass=g=4:f=140,aecho=0.9:0.75:45|95|210:0.26|0.18|0.1"), 14.0)
+        plain.unlink()
+    else:
+        effect = f"{BRISK},asetrate={RATE * pitch},aresample={RATE},atempo={1 / pitch * (0.96 if hall else 1.0):.4f}"
+        a = trim(read(raw, 1, effect + (",apad=pad_dur=1.2,aecho=0.85:0.8:70|140|260|420:0.35|0.26|0.18|0.1" if hall else "")), 14.0)
     # Compresión: las sílabas flojas también se entienden con la batalla de fondo.
     size = int(RATE * 0.03)
     flow = np.convolve(np.abs(a[:, 0]), np.ones(size) / size, "same") + 1e-4
@@ -143,8 +162,20 @@ def lines() -> dict:
     out = {}
     for name, text in re.findall(r'&"(\w+)": "([^"]+)"', (ROOT / "core/voice_lines.gd").read_text()):
         out[name] = (name.split("_")[1], text)
-    for i, (who, text) in enumerate(re.findall(r'"who": "(\w+)".*?"text": "([^"]+)"', (ROOT / "progression/story.gd").read_text())):
-        out[f"story_{i}"] = (WHO[who], text)
+    read_text = lambda path: (ROOT / path).read_text()
+    for name, who, text in re.findall(r'"id": &"(\w+)", "who": "(\w+)".*?"text": "([^"]+)"', read_text("progression/story.gd")):
+        out[f"story_{name}"] = (WHO[who], text)
+    for name, who, text in re.findall(r'"id": &"(\w+)", "who": "[^"]+", "voice": "(\w+)".*?"text": "([^"]+)"', read_text("lore/memories.gd")):
+        out[f"mem_{name}"] = (who, text)
+    for name, text in re.findall(r'"id": &"(talk_\w+)".*?"text": "([^"]+)"', read_text("lore/hub_talk.gd")):
+        out[name] = (name.split("_")[1], text)
+    for name, body in re.findall(r'&"(\w+)": \{ "title".*?"lines": \[\n(.*?)\n\t\] \}', read_text("lore/scenes.gd"), re.S):
+        for i, (who, text) in enumerate(re.findall(r'\["(\w+)", "([^"]+)"\]', body), 1):
+            out[f"scene_{name}_{i}"] = (WHO[who], text)
+    voice_of_rifts = re.findall(r'^\t"([^"]+)",$', read_text("lore/lore.gd").split("const VOICE")[1], re.M)
+    for race in ("mycelid", "cinderforged", "galid", "noctalid"):
+        for i, text in enumerate(voice_of_rifts, 1):
+            out[f"voice_{race}_{i}"] = (f"self_{race}", text)
     return out
 
 
@@ -160,7 +191,8 @@ def jobs() -> list:
         out.append((name, f"amb_{name}", "sound-generation", body, lambda raw, n=name: ambience(n, raw)))
     for name, (who, text) in lines().items():
         fierce = VOICES[who][2] or name.startswith("ult_")
-        body = {"text": text, "model_id": "eleven_v4", "language_code": "es", "voice_settings": {"stability": 0.35 if fierce else 0.5, "similarity_boost": 0.75}}
+        acting = ACTING.get(name.split("_")[-1] if name.startswith("boss_") else "ult" if name.startswith("ult_") else who.split("_")[0], "")
+        body = {"text": f"{acting} {text}".strip(), "model_id": "eleven_v4", "language_code": "es", "voice_settings": {"stability": 0.35 if fierce else 0.5, "similarity_boost": 0.75}}
         out.append((name, f"voz_{name}", f"text-to-speech/{VOICES[who][0]}", body, lambda raw, n=name, w=who: voice(n, w, raw)))
     for name, (seconds, _, text) in MUSIC.items():
         body = {"prompt": text + ("" if name == "victory" else LOOP), "music_length_ms": seconds * 1000, "force_instrumental": True}

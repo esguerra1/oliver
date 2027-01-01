@@ -1,7 +1,6 @@
 class_name Minimap
 extends Control
-## Minimapa pequeño de la esquina: el terreno alrededor del jugador, el escuadrón y a dónde toca ir. Tocarlo enciende las
-## flechas de «Guiar objetivo». Sale de la misma rejilla que usan los caminos (NavGrid): no hay que dibujar nada por mapa.
+## Minimapa pequeño de la esquina: el terreno alrededor del jugador, el escuadrón y a dónde toca ir. Sale de la misma rejilla que usan los caminos (NavGrid): no hay que dibujar nada por mapa.
 
 const EXTENT := Vector2(66, 46)
 const TOP: float = 34.0
@@ -95,6 +94,8 @@ func _draw() -> void:
 	for node: Interactable in get_tree().get_nodes_in_group(Interactable.GROUP):
 		if SPOTS.has(node.service):
 			_dot(node.global_position, SPOTS[node.service], 2)
+	for node: Node2D in get_tree().get_nodes_in_group(&"memory_echo"):
+		_dot(node.global_position, MemoryEcho.LIGHT, 3)
 	if not Settings.light:
 		for node: Node2D in get_tree().get_nodes_in_group(&"enemies"):
 			if node is Boss:

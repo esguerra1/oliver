@@ -5,7 +5,7 @@ extends RefCounted
 
 ## Sección del documento -> { campo de la nube: campo de la partida }.
 const SECTIONS: Dictionary[String, Dictionary] = {
-	"profile": { "nombre": "name", "raza": "race", "nivel": "level", "xp": "xp", "talentos": "talents", "capitulo": "chapter", "capitulo_avance": "chapter_count", "appearance": "appearance", "appearances": "appearances" },
+	"profile": { "nombre": "name", "raza": "race", "nivel": "level", "xp": "xp", "talentos": "talents", "capitulo": "chapter", "capitulo_avance": "chapter_count", "capitulo_ultimo": "story_last", "recuerdos": "memories", "escenas": "scenes", "dicho": "said", "appearance": "appearance", "appearances": "appearances" },
 	"equipment": { "equipado": "gear", "inventario": "bag", "mochila": "bag_more", "rachas": "droughts", "runas": "runes", "consumibles": "consumables", "atajos": "quick", "descansado": "rested", "comida": "food", "apariencia": "look", "cosmeticos": "cosmetics" },
 	"pets": { "lista": "pets", "activa": "pet", "huevos": "eggs", "golosinas": "treats", "afinidad": "bonds", "caricias": "caressed" },
 	"stats": { "dailyReward": "daily", "records_grietas": "rift_best", "grietas_cerradas": "rifts_won", "mazmorras_completadas": "runs_won", "mazmorras": "cleared", "mejor_tiempo": "best_time", "contratos": "contracts", "seenGuides": "seenGuides", "tutorialCompleted": "tutorialCompleted", "saveVersion": "version" },

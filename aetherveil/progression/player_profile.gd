@@ -47,6 +47,10 @@ var rift_best: Dictionary[int, float] = {}
 var rifts_won: int = 0
 ## Historia: capítulo en curso y su avance (véase Story).
 var chapter: int = 0
+## Recuerdos escuchados (Memories), conversaciones vistas (Scenes) y frases que los vecinos ya le han dicho (HubTalk).
+var memories: Dictionary[StringName, int] = {}
+var scenes: Dictionary[StringName, int] = {}
+var said: Dictionary[StringName, int] = {}
 var chapter_count: int = 0
 ## Atajos de consumibles del combate, en orden (véase QUICK).
 var quick: Array[StringName] = QUICK.duplicate()
@@ -456,6 +460,11 @@ func _advance_story(goal: StringName, amount: int) -> void:
 	var step := Story.current(self)
 	if step.is_empty() or step.goal != goal or chapter_count >= int(step.count):
 		return
+	# Los recuerdos se cuentan mirando los que tiene, también los de antes del encargo.
+	if step.get("done", "") == "memories":
+		if memories.size() == int(step.count):
+			story_ready.emit(step)
+		return
 	chapter_count = mini(int(step.count), chapter_count + amount)
 	if chapter_count >= int(step.count):
 		story_ready.emit(step)
@@ -497,6 +506,7 @@ func to_dict() -> Dictionary:
 		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "tutorialCompleted": tutorial_done, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
 		"quick": quick.map(func(id: StringName) -> String: return String(id)), "rested": rested, "daily": daily, "bonds": bonds, "caressed": caressed,
 		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "defeated": defeated, "found": found, "weekly": weekly, "chapter": chapter, "chapter_count": chapter_count,
+		"story_last": Story.last(chapter), "memories": memories, "scenes": scenes, "said": said,
 	}
 
 
@@ -615,9 +625,24 @@ func load_dict(raw: Dictionary) -> void:
 		if float(marks.get(str(i), 0.0)) > 1.0:
 			rift_best[i] = float(marks[str(i)])
 	rifts_won = maxi(0, int(raw.get("rifts_won", 0)))
-	chapter = clampi(int(raw.get("chapter", 0)), 0, Story.STEPS.size())
+	chapter = Story.resume(raw)
 	chapter_count = maxi(0, int(raw.get("chapter_count", 0)))
+	_load_lore(raw)
 	changed.emit()
+
+
+func _load_lore(raw: Dictionary) -> void:
+	memories.clear()
+	scenes.clear()
+	said.clear()
+	_load_counts(_dictionary(raw, "memories"), memories, Memories.ids())
+	_load_counts(_dictionary(raw, "scenes"), scenes, Scenes.ALL.keys())
+	_load_counts(_dictionary(raw, "said"), said, HubTalk.LINES.map(func(line: Dictionary) -> StringName: return line.id))
+	# Quien ya jugaba ve el prólogo, pero no todas las escenas de golpe: le esperan en la Crónica.
+	if not raw.has("scenes"):
+		for id in Scenes.ALL:
+			if not Scenes.ALL[id].get("first", false) and Scenes.earned(self, id):
+				scenes[id] = 1
 
 
 func _note_worn() -> void:

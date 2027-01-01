@@ -442,7 +442,7 @@ func _draw_goal(run: RunDirector, fighting: bool) -> void:
 	var step := Story.current(SaveManager.profile)
 	if not run.active and not step.is_empty():
 		var done := Story.is_done(SaveManager.profile)
-		text = "¡Listo! Habla con Lyra" if done else step.task + ("" if int(step.count) == 1 else " (%d/%d)" % [SaveManager.profile.chapter_count, step.count])
+		text = "¡Listo! Habla con Lyra" if done else step.task + ("" if int(step.count) == 1 else " (%d/%d)" % [Story.progress(SaveManager.profile), step.count])
 		color = UiKit.BETTER if done else Color("#8ff5e4")
 	var right := size.x - GOAL_RIGHT
 	var room := GOAL_WIDE if run.active or NetworkManager.room_code() == "" else minf(GOAL_WIDE, right - size.x * 0.5 - 48.0)
@@ -567,6 +567,9 @@ func _draw_prompt() -> void:
 		return
 	var target := player.interactable
 	if target == null or not is_instance_valid(target) or ui.busy():
+		return
+	# Si está hablando, primero se lee lo que dice; el botón ya enseña el «!».
+	if target.get_children().any(func(part: Node) -> bool: return part is SpeechBubble):
 		return
 	var screen := target.get_global_transform_with_canvas().origin - position + Vector2(0, -58 if target is Npc else -44) + Vector2(0, roundf(sin(_time * 5.0) * 1.5))
 	# En el celular no hay tecla E: se enseña el mismo «!» del botón.

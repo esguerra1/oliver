@@ -181,6 +181,13 @@ func _describe_rest(item: ItemInstance) -> void:
 		var count: int = profile.set_counts().get(set_id, 0)
 		_details.add_child(UiKit.paragraph("%s (%d/2): %s" % [ItemDB.SETS[set_id].name, mini(2, count), Stats.describe_all(ItemDB.SETS[set_id].stats, ", ")],
 				width, Color("#8df0a0") if count >= 2 else UiKit.DIM))
+	_tell_past(Lore.item(item.base_id))
+
+
+## Lo que guarda la pieza, en una línea y al final.
+func _tell_past(text: String) -> void:
+	if text != "":
+		_details.add_child(UiKit.paragraph("«%s»" % text, _width, Color("#9fb6c9")))
 
 
 func describe_text(heading: String, text: String, color: Color = UiKit.GOLD) -> void:

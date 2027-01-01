@@ -27,10 +27,12 @@ const CHARGE_LEAST: float = 2.0
 const WINDUP_LEAST: float = 0.55
 
 # --- Reacciones (BossMind).
-const FAR: float = 165.0
+const FAR: float = 185.0
 const FAR_TIME: float = 2.4
 const CROWD: float = 46.0
 const CROWD_TIME: float = 1.6
+## Entre una burla y la siguiente.
+const GLOAT_WAIT: float = 15.0
 const PREY_TIME: float = 2.6
 const REACT_WAIT: Array[float] = [8.0, 6.0]
 const BLIND_WAIT: float = 11.0

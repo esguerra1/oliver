@@ -15,7 +15,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"pets": { "title": "Mascotas", "icon": &"paw", "text": "Abre huevos, elige compañera y dale golosinas." },
 	&"fishing": { "title": "Pesca", "icon": &"rod", "text": "Lanza la caña y toca cuando el corcho se hunda (!)." },
 	&"relics": { "title": "Cartas de Reliquia", "icon": &"relic", "text": "Junta orbes y elige 1 de 3 cartas. Duran esta incursión." },
-	&"monolith": { "title": "Tu misión", "icon": &"portal", "text": "Sigue las flechas hasta el monolito, actívalo y defiéndelo. Con los 2 se abre el jefe." },
+	&"monolith": { "title": "Tu misión", "icon": &"portal", "text": "Sigue el camino de los faroles. Hay 2 monolitos: purifícalos y se abrirá la puerta del jefe." },
 	&"ultimate": { "title": "¡Ultimate lista!", "icon": &"t_ult", "text": "Es tu golpe más fuerte. Guárdala para cuando te rodeen." },
 	&"potion": { "title": "Te queda poca vida", "icon": &"potion", "text": "Usa la poción y te curas al momento." },
 	&"ritual": { "title": "Cámara de Ritual", "icon": &"rune", "text": "Aguanta 30 s dentro del círculo y ganarás un Cofre Dorado." },

@@ -20,6 +20,9 @@ static var record: bool = false
 ## Era el jefe de la semana y aún tenía premio.
 static var weekly: bool = false
 
+## Perdió la última: los vecinos lo comentan hasta la siguiente incursión.
+static var beaten: bool = false
+
 
 static func reset() -> void:
 	started = Time.get_ticks_msec() / 1000.0
@@ -30,6 +33,7 @@ static func reset() -> void:
 	dodges = 0
 	amber = 0
 	foe = &""
+	beaten = false
 	result = ""
 	rift = false
 	record = false
@@ -38,6 +42,7 @@ static func reset() -> void:
 
 static func finish(victory: bool) -> void:
 	seconds = Time.get_ticks_msec() / 1000.0 - started
+	beaten = not victory
 	result = "win" if victory else "lose"
 
 

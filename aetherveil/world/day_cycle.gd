@@ -13,6 +13,8 @@ const SKY: Array[Array] = [
 
 ## Fija la hora en pruebas y capturas; negativo = la del reloj.
 static var forced: float = -1.0
+## Penumbra de un tramo oscuro (RunRoute), de 0 a 1. Los avisos de ataque deshacen el tinte: se leen igual.
+static var gloom: float = 0.0
 
 
 static func hour() -> float:

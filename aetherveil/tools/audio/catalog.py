@@ -260,13 +260,26 @@ MUSIC = {
     "victory": (40, -16.0, "Triumphant fantasy victory theme, warm brass melody, celebrating strings and bells, 110 bpm"),
 }
 
-# Voces. Quien habla -> (voz de ElevenLabs, tono, eco): los jefes suenan más graves y en una sala enorme.
+# Voces. Quien habla -> (voz de ElevenLabs, tono, sala). sala: "" cerca; "far" un recuerdo, lejos; "giant" un jefe: cuerpo enorme, gruñido y
+# una octava por debajo. Todas hablan español de nacimiento o de sobra; las de jefe se eligieron midiendo: por debajo de 90 Hz imponen.
+KATE, PATRICIA, LILY, GUADALUPE, ANTONIA, SORAYA = "GU72V6Yk5oxNHCpv7yxQ", "o4L8RuumqmeDfnZgqfG3", "zl7szWVBXnpgrJmAalgz", "4SvoAvHFF1wAZU7uCg9D", "X0t9e6DEg7B4NA5JMICJ", "TNI5EQSCUrYwvhb2wpzt"
+MURDOCK, GOREX, MYSTERY, DAMIEN = "OLmSqlYzB06EIKJRy5b0", "QzD8JR9v8A4kqCDL8XD4", "d1YGmoZ35cLrWzsQ4MUR", "PAiS6E3mAigaLjg7qNuj"
+SOLOMON, ROGELIO, BRIAN, LEON, ALEX, NATALIA = "ZqUOogETML4VGeWGLFLf", "gAbH1UmAjr4woIHKYwgX", "PyiXdGfy8z7Qvqtx4ruL", "93ArhT00TtbVpG1LU81B", "dy2OtpAv7rTroA3VBRUd", "zJtOCbdQjTZt7YZtkRDP"
 VOICES = {
-    "grove": ("nPczCjzI2devNBz1zQrb", 0.74, True), "cinder": ("SOYHLrjzK2X1ezoPC6cr", 0.78, True), "dunes": ("N2lVS1w4EtoT3dr4eOWO", 0.76, True),
-    "sunken": ("pFZP5JQG7iQjIQuC4Bku", 0.80, True), "quartz": ("Xb7hH8MSUJpSbSDYk0k2", 0.90, True),
-    "mycelid": ("cgSgspJ2msm6clMCkdW9", 1.08, False), "cinderforged": ("pNInz6obpgDQGcFmaJgB", 0.92, False),
-    "galid": ("EXAVITQu4vr4xnSDxMaL", 1.0, False), "noctalid": ("N2lVS1w4EtoT3dr4eOWO", 1.0, False),
-    "forge": ("pNInz6obpgDQGcFmaJgB", 0.94, False), "tavern": ("hpp4J3VqNfWAUOO0d1Us", 1.0, False), "bazaar": ("pFZP5JQG7iQjIQuC4Bku", 1.0, False),
-    "contracts": ("XrExE9yKIg1WjnnlVkGX", 1.0, False), "training": ("SOYHLrjzK2X1ezoPC6cr", 1.0, False), "travel": ("pqHfZKP75CvOlQylNhV4", 1.0, False),
+    "grove": (MURDOCK, 0.72, "giant"), "cinder": (GOREX, 0.76, "giant"), "dunes": (MYSTERY, 0.84, "giant"), "sunken": (DAMIEN, 0.70, "giant"), "quartz": (SORAYA, 0.80, "giant"),
+    "mycelid": (ANTONIA, 1.05, ""), "cinderforged": (LEON, 0.92, ""), "galid": (NATALIA, 1.0, ""), "noctalid": (ALEX, 0.95, ""),
+    "forge": (SOLOMON, 1.0, ""), "tavern": (PATRICIA, 1.0, ""), "bazaar": (GUADALUPE, 1.0, ""), "contracts": (KATE, 1.0, ""), "training": (ROGELIO, 1.0, ""), "travel": (BRIAN, 1.0, ""),
+    # Recuerdos: los mismos, más jóvenes y antes de ser lo que son.
+    "past_woman": (LILY, 1.0, "far"), "past_child": (ANTONIA, 1.24, "far"), "past_someone": (LEON, 1.0, "far"), "past_grove": (MURDOCK, 1.0, "far"), "past_cinder": (GOREX, 1.04, "far"),
+    "past_sunken": (DAMIEN, 1.0, "far"), "past_quartz": (SORAYA, 1.03, "far"), "past_forge": (ALEX, 1.06, "far"), "past_guard": (ROGELIO, 1.04, "far"), "past_lyra": (KATE, 1.04, "far"), "past_vespera": (GUADALUPE, 1.05, "far"),
+    # La voz de las Grietas: la de tu propia raza, desde muy lejos.
+    "self_mycelid": (ANTONIA, 0.98, "far"), "self_cinderforged": (LEON, 0.88, "far"), "self_galid": (NATALIA, 0.95, "far"), "self_noctalid": (ALEX, 0.9, "far"),
 }
+# Cómo se dice: indicaciones para el actor, que no se pronuncian.
+ACTING = {
+    "intro": "[deep guttural voice, slow, menacing threat]", "again": "[deep guttural voice, recognizing an old enemy, threatening]", "rage": "[deep voice, shouting with fury, clear words]",
+    "kill": "[deep voice, cruel, satisfied, contemptuous]", "fall": "[deep tired voice, slow, clear, dying]", "ult": "[battle cry, shouting]",
+    "past": "[remembering aloud, intimate]", "self": "[calm, close, unsettling]",
+}
+# Nombre en la historia -> voz
 WHO = {"Lyra": "contracts", "Kaelen": "forge", "Mira": "tavern", "Bram": "travel", "Vespera": "bazaar", "Tork": "training"}

@@ -131,7 +131,7 @@ func _geysers() -> void:
 	for player: Node2D in _living():
 		spots.append(player.global_position)
 	for i in 3:
-		spots.append(RunDirector.BOSS_AT + Vector2.from_angle(randf() * TAU) * randf_range(20.0, 140.0))
+		spots.append(_inside(RunDirector.LAIR + Vector2.from_angle(randf() * TAU) * randf_range(20.0, 230.0)))
 	for at in spots:
 		# Se lanzan sueltos: cortar el ataque del jefe no apaga la tierra.
 		AttackRelay.of(self).fire(_params(TelegraphParams.Shape.CIRCLE, 1.5, 18.0, { "radius": 25.0, "position": at, "fx": &"geyser",

@@ -38,7 +38,7 @@ func _ready() -> void:
 			continue
 		run.boss.set_physics_process(false)
 		steps = 0
-		for at: Vector2 in [Vector2(-110, -640), Vector2(-70, -720), Vector2(80, -720), Vector2(120, -640), Vector2(0, -580)]:
+		for at: Vector2 in [Vector2(-150, -650), Vector2(-150, -780), Vector2(150, -780), Vector2(150, -650), Vector2(0, -560)]:
 			steps += await _walk(me, at, 3.5)
 		check(steps == 0, "%s: se recorre toda la arena (%d devoluciones)" % [id, steps])
 		run.boss.queue_free()

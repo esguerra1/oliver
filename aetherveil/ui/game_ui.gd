@@ -23,6 +23,8 @@ var hud: Hud
 var wheel: EmoteWheel
 var touch: TouchControls
 var cinema: BossCinema
+var story: StoryScene
+var caption: StoryCaption
 var top: TopBar
 var minimap: Minimap
 var steps: FirstSteps
@@ -74,11 +76,7 @@ func _ready() -> void:
 	minimap.ui = self
 	add_child(minimap)
 	top = TopBar.new()
-	top.service_wanted.connect(func(id: StringName) -> void:
-		if id == &"guide_path":
-			guide_path()
-		else:
-			open_service(id, null))
+	top.service_wanted.connect(func(id: StringName) -> void: open_service(id, null))
 	add_child(top)
 	wheel = EmoteWheel.new()
 	add_child(wheel)
@@ -88,6 +86,8 @@ func _ready() -> void:
 	cinema = BossCinema.new()
 	cinema.ui = self
 	add_child(cinema)
+	caption = StoryCaption.new()
+	add_child(caption)
 	_shade = _full()
 	_layer = _full()
 	_toasts = ToastStack.new()
@@ -106,6 +106,9 @@ func _ready() -> void:
 	_banner.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_banner.modulate.a = 0.0
 	add_child(_banner)
+	story = StoryScene.new()
+	story.closed.connect(_after_story)
+	add_child(story)
 	_spark_layer = _full()
 	_spark_layer.draw.connect(_draw_sparks)
 	_curtain = ColorRect.new()
@@ -149,6 +152,8 @@ func bind_arena(p_arena: Arena) -> void:
 	arena = p_arena
 	arena.travel_started.connect(func(_id: StringName) -> void:
 		close()
+		story.finish()
+		caption.clear()
 		fishing.stop()
 		var tween := create_tween()
 		tween.tween_interval(Arena.TRAVEL_TIME - 0.25)
@@ -182,6 +187,7 @@ func _arrive(map: GameMap) -> void:
 	var tween := create_tween()
 	tween.tween_property(_curtain, ^"modulate:a", 0.0, 0.25)
 	banner(map.title())
+	_whisper(map)
 	Social.set_state(&"hub" if map.peaceful else &"run")
 	var profile := SaveManager.profile
 	if not map.peaceful:
@@ -199,7 +205,56 @@ func _arrive(map: GameMap) -> void:
 	if map.peaceful and RunTally.result != "":
 		_open_later(&"results", 1.0)
 	elif map.map_id == &"hub":
-		_offer_gift(1.6)
+		_tell_story(1.2)
+
+
+# --- Historia ---------------------------------------------------------------------------------------
+
+## Al llegar: qué le pasa a este lugar, o lo que dice la voz si es una Grieta.
+func _whisper(map: GameMap) -> void:
+	if map.peaceful:
+		return
+	await get_tree().create_timer(2.6).timeout
+	if not is_inside_tree() or arena.map != map or cinema.playing:
+		return
+	if arena.run.is_rift():
+		var line := Lore.voice_line(SaveManager.profile)
+		caption.say("Una voz", line[0], Color("#ff9ad0"))
+		Sfx.voice(line[1])
+	elif Lore.PLACES.has(map.map_id):
+		caption.say("", Lore.PLACES[map.map_id], arena.run.biome.color, 3.6)
+
+
+## La conversación que toca, si la hay; después, el regalo del día.
+func _tell_story(seconds: float) -> void:
+	if not StoryScene.auto or Scenes.waiting(SaveManager.profile) == &"":
+		_offer_gift(seconds + 0.4)
+		return
+	await get_tree().create_timer(seconds).timeout
+	if is_inside_tree() and is_instance_valid(player) and not busy() and not dialog_open() and arena.map.map_id == &"hub":
+		play_scene(Scenes.waiting(SaveManager.profile))
+
+
+func play_scene(id: StringName) -> void:
+	if id == &"" or story.playing():
+		return
+	close()
+	hush()
+	story.play(id)
+
+
+func _after_story() -> void:
+	if arena != null and arena.map != null and arena.map.map_id == &"hub":
+		_offer_gift(0.8)
+
+
+## Un eco quieto acaba de contar lo suyo (MemoryEcho).
+func remember(place: StringName, memory: Dictionary, prize: Dictionary) -> void:
+	caption.say(memory.who, "«%s»" % memory.text, MemoryEcho.SHADE if memory.get("shade", false) else MemoryEcho.LIGHT)
+	if not prize.is_empty():
+		var had := Memories.had(SaveManager.profile, place)
+		var whole: bool = had == Memories.ALL[place].size()
+		notice("Recuerdo %d de %d%s" % [had, Memories.ALL[place].size(), ": ¡lugar completo!" if whole else ""], UiKit.GOLD if whole else MemoryEcho.LIGHT, &"book")
 
 
 ## En la plaza, el calendario se abre solo si hoy queda regalo y no hay nada más delante.
@@ -227,7 +282,7 @@ func _on_level_up(level: int) -> void:
 # --- Ventanas ---------------------------------------------------------------------------------------
 
 func busy() -> bool:
-	return _window != null or fishing.active()
+	return _window != null or fishing.active() or story.playing()
 
 
 ## Tarjeta flotante (petición de comercio) que también necesita el dedo como puntero.
@@ -248,7 +303,7 @@ func open_service(service: StringName, node: Node2D) -> void:
 	if service == &"fishing" and node is FishingSpot:
 		fishing.start(node as FishingSpot)
 		return
-	if not SERVICES.has(service):
+	if not SERVICES.has(service) or story.playing():
 		return
 	fishing.stop()
 	close()
@@ -328,7 +383,7 @@ func close() -> void:
 	_drop_guide()
 	var old := _window
 	if _window_id == &"results" and arena.map.map_id == &"hub":
-		_offer_gift(0.6)
+		_tell_story(0.5)
 	_window = null
 	if is_instance_valid(_backdrop):
 		_backdrop.queue_free()
@@ -359,8 +414,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			close()
 		else:
 			toggle(&"pause")
-	elif event.is_action_pressed(&"guide_path") and not busy():
-		guide_path()
 	elif event.is_action_pressed(&"inventory"):
 		toggle(&"inventory")
 	elif event.is_action_pressed(&"talents"):
@@ -374,12 +427,6 @@ func _unhandled_input(event: InputEvent) -> void:
 			wheel.tap(player, event.position)
 			return
 		inspect_at(event.position)
-
-
-## «Guiar objetivo»: flechas en el suelo hasta el siguiente punto.
-func guide_path() -> void:
-	if not PathGuide.lead(player, arena):
-		notice("Ahora mismo no hay a dónde ir")
 
 
 ## Tocar a otro jugador en el hub abre su tarjeta.

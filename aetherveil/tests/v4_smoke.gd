@@ -44,7 +44,7 @@ func _looks() -> void:
 
 ## Andando en línea recta, la distancia en pantalla entre el jugador y la cámara no puede ir y volver.
 func _camera() -> void:
-	me.server_teleport(Vector2(0, 0))
+	me.server_teleport(Vector2(0, -345))                     # la escalinata: recta y despejada
 	await wait(0.6)
 	var flips := 0
 	var last := Vector2.ZERO
@@ -66,7 +66,7 @@ func _camera() -> void:
 			way = step
 		last = gap
 	Input.action_release(&"move_up")
-	check(me.global_position.y < -30.0 and flips == 0, "la cámara sigue sin vibrar (%d vaivenes en %.0f px)" % [flips, -me.global_position.y])
+	check(me.global_position.y < -375.0 and flips == 0, "la cámara sigue sin vibrar (%d vaivenes en %.0f px)" % [flips, -345.0 - me.global_position.y])
 
 
 func _relics() -> void:
