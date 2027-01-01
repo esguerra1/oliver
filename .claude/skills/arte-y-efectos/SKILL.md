@@ -40,6 +40,8 @@ La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuel
 - Todo lo quieto respira: antorchas, hierba, agua, mascotas, personajes en espera.
 
 ## Efectos y clima
+- Lo que cuelga (telas, cadenas, lianas) se simula, no se dibuja: cuerda de Verlet con paso fijo, suelo y una punta que pesa. Así nunca se repite.
+- Un cambio grande de ambiente se hace cambiando la rampa de tonos con un sombreador de borde roto (`lair_shift.gdshader`), sin otra textura en memoria.
 - Cada efecto tiene **una parte principal** (dónde pega: clara, de borde nítido, con movimiento fuerte) y partes secundarias (chispas, humo: más pequeñas,
   apagadas y transparentes). Si todo brilla, no se lee nada.
 - La forma dice el alcance de verdad: lo que se ve es lo que golpea. En un proyectil, lo más claro es **la punta**.
@@ -50,6 +52,8 @@ La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuel
 - Cada efecto tiene presupuesto. En gráficos bajos hay menos partículas, pero los avisos se ven igual. Mide con `rendimiento`.
 
 ## Sonido
+- Voces de ElevenLabs (`tools/audio/catalog.py`): hispanohablantes nativas; un jefe por debajo de 90 Hz, lento y con poco margen de variación. Como aquí no se oye,
+  se comprueba pasando la voz a texto y midiendo su tono. Lo que diga va en `historia`.
 Toda acción suena. Lo repetido lleva 2–3 variantes o el tono algo cambiado. Lo raro y lo peligroso tienen sonido propio, y la música baja
 cuando importan. Todo sale de `tools/audio/catalog.py` (descripción, duración y volumen); añade ahí el sonido nuevo y crea solo ese:
 `python3 tools/audio/build_audio.py CARPETA nombre` (gasta créditos de ElevenLabs: unos 10 por segundo de efecto y 750 por minuto de música).

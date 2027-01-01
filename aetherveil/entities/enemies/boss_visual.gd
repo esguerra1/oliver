@@ -40,11 +40,33 @@ var _id: StringName
 var _part: Part = Part.READY
 var _seconds: float = 1.0
 var _hung: bool = false
+var _dangles: BossDangles
+## Resplandor a sus pies cuando arde.
+var _aura: Sprite2D
 
 
 func setup(data: EnemyData, big: float) -> void:
 	_id = data.id
 	_dress(data, big, BossFrames.AT[_id], BossFrames.COUNT, BossFrames.CELL, BossFrames.FOOT)
+	_dangles = BossDangles.hang(self, _id)
+	landed.connect(func(speed: float) -> void: _sway(Vector2(0, -minf(speed / 90.0, 4.0))))
+
+
+func _sway(way: Vector2) -> void:
+	if _dangles != null:
+		_dangles.kick(way)
+
+
+## Un golpe también sacude lo que le cuelga.
+func recoil(way: Vector2) -> void:
+	super(way)
+	_sway(way * 2.2)
+
+
+func _process(delta: float) -> void:
+	super(delta)
+	if _aura != null:
+		_aura.modulate.a = (0.34 + 0.08 * sin(_age * 4.0)) * (0.0 if _clip == &"death" else 1.0)
 
 
 ## ¿Es uno de los cinco ataques?
@@ -105,6 +127,14 @@ func burn() -> void:
 			var tone := Color(RAGE[_id][pair + side][i % 5])
 			(from if side == 0 else to).append(Vector3(tone.r, tone.g, tone.b))
 	burning = true
+	_sway(Vector2(0, -5))
+	_aura = Sprite2D.new()
+	_aura.texture = Fx.GLOW
+	_aura.material = Fx.GLOW_MATERIAL
+	_aura.scale = Vector2(2.4, 1.3)
+	_aura.modulate = Color(RAGE[_id][1][1], 0.0)
+	add_child(_aura)
+	move_child(_aura, 0)
 	var shader := sprite.material as ShaderMaterial
 	shader.set_shader_parameter(&"dyed", true)
 	shader.set_shader_parameter(&"dye_from", from)

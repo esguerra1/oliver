@@ -11,6 +11,9 @@ Lo que falta y las ideas para después. Al terminar algo se quita de aquí; al o
 - ¿Un jefe «Coloso de Arena», además del Oráculo de Cristal?
 
 ## Ideas
+- **Tráiler para TikTok** cuando se publique (va fuera del juego). Aprendido de STILLWAKE: abrir con una frase concreta y con gracia («Antes, cuando alguien moría, sobraba un
+  plato»), siluetas con ojos encendidos, un jefe enorme con cosas que le cuelgan, el suelo que cambia, un golpe en blanco y negro y el título al final. Vertical, 20–30 s.
+- Contenido que la historia ya deja abierto: el asedio a la Raíz, el quinto pueblo como raza nueva y las zonas del segundo arco (`aetherveil/docs/biblia.md`, apartado 9).
 - Menú de pruebas: ir a cualquier zona y ser invencible. Pelear con un jefe a solas ya se puede: `velo/?jefe=coloso`.
 - Versión para tienda o Steam más adelante.
 - Pantalla de créditos dentro del juego.

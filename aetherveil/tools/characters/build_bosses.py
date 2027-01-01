@@ -232,7 +232,7 @@ def vulcanor(R, y, P, a):
 
 
 GIANT = dict(tw=0., dy=0., ln=0., sway=0., hop=0., lift=0., wide=0., step=0., lh=(32., 17., 9.), rh=(32., 17., 9.), jaw=0., core=1., puff=1., hd=0., eye=1., crown=1., st=0., br=0.)
-COLOSSUS = dict(draw=moss_colossus, scale=1.28, still=GIANT, keys=dict(
+COLOSSUS = dict(draw=moss_colossus, scale=1.42, still=GIANT, keys=dict(
     sleep=dict(dy=-26., ln=24., hd=-9., lh=(25., 9., 18.), rh=(25., 9., 18.), core=.45, eye=0., wide=8., puff=.6, crown=.8),
     stun=dict(dy=-6., ln=12., hd=-5., lh=(27., 9., 14.), rh=(29., 9., 12.), jaw=3., core=.7, eye=.5, tw=.12),
     roar=dict(dy=3., ln=-9., hd=4., lh=(43., 42., 2.), rh=(43., 42., 2.), jaw=6.5, core=1.4, wide=3.),
@@ -260,7 +260,7 @@ COLOSSUS = dict(draw=moss_colossus, scale=1.28, still=GIANT, keys=dict(
        dict(dy=5., ln=-4., hop=5., lift=9., rh=(27., 82., 4.), lh=(27., 82., 4.), jaw=5., core=1.3))))
 
 SMITH = {**GIANT, 'lh': (30., 18., 10.), 'rh': (30., 18., 9.), 'ax': (.05, .75, .5), 'held': 1.}
-VULCANOR = dict(draw=vulcanor, scale=1.12, still=SMITH, keys=dict(
+VULCANOR = dict(draw=vulcanor, scale=1.42, still=SMITH, keys=dict(
     sleep=dict(dy=-26., ln=24., hd=-9., lh=(25., 9., 18.), rh=(25., 9., 18.), core=.45, eye=0., wide=8., puff=.6, crown=.8, ax=(.3, .5, .8)),
     stun=dict(dy=-6., ln=12., hd=-5., lh=(26., 14., 14.), rh=(28., 10., 12.), jaw=3., core=.7, eye=.5, puff=.5, ax=(.3, .5, .8), tw=.12),
     roar=dict(dy=3., ln=-9., hd=4., lh=(41., 44., 2.), rh=(41., 44., 2.), jaw=5.5, core=1.45, puff=1.6, wide=3., ax=(-.3, 1., .1)),

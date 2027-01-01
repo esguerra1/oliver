@@ -22,7 +22,6 @@ godot --path . -- --hub --touch                         # hub, con controles tá
 | Skill 1 / Skill 2 / Racial | E / R / C | Botones con icono |
 | Ultimate | Espacio o F | Botón dorado |
 | Consumibles | 1 / 2 / Z / X | Frascos (la bomba se apunta arrastrando) |
-| Guiar al objetivo | H | Flecha junto al objetivo |
 | Usar, purificar, reanimar | E (algunos, mantener) | Aparece «!» al acercarse |
 | Equipo / Talentos / Pausa | Tab o I / K / Esc | Botones de arriba |
 | Gestos | Mantener Ctrl | Mantener la cara y arrastrar |
@@ -141,10 +140,11 @@ python3 tools/characters/build_characters.py
 Para una raza nueva: una función con su ropa y una línea en `RACES` del script, más su `.tres` en `races/` y en `RaceDB` (con su `weapon`, `skill_2`, `active_skill` y `ultimate`).
 Para un arma nueva: una función y una línea en `WEAPONS`, más su `.tres` en `combat/weapons/`.
 
-## Escenario: la Arboleda Susurrante
+## Escenario
 
-Campamento de Entrada → cruce → Ruinas de Esporas (oeste, monolito A) y Claro de los Gálidos (este, monolito B) →
-escalinata → Santuario del Coloso. `GameMap.landmarks` guarda la posición de cada punto.
+Cada zona se recorre de otra manera (`LAYOUT`): la Arboleda es un sendero en S; el Páramo, un anillo de lava con un puente; las Dunas, un mar
+abierto; el Santuario, islas con pasarelas; el Cristal, un cañón en zigzag. El camino va por tramos con nombre y reto propios (`"route"` en
+`Biomes`, `run/run_route.gd`) hasta la escalinata y el Santuario del jefe, cuyo suelo se transforma en la segunda fase (`world/lair_shift.gd`). `GameMap.landmarks` guarda la posición de cada punto.
 
 - **Objetos:** `world/props/world_prop.tscn`. En el editor se elige `kind` (30 tipos) y ya trae colisión, sombra, viento y luz.
   Se mueven a mano en `world/maps/whispering_grove_props.tscn`.

@@ -14,8 +14,8 @@ const INTRO_TIME: float = 3.8
 ## Momento en que aparece del todo y grita.
 const REVEAL_AT: float = 1.9
 ## Cuánto se adelanta la cámara hacia él, y lo más que se aparta del jugador.
-const LOOK: float = 0.45
-const LOOK_MOST := Vector2(54, 62)
+const LOOK: float = 0.55
+const LOOK_MOST := Vector2(54, 74)
 
 var phase: int = 1:
 	set(value):
@@ -290,6 +290,7 @@ func _arrive() -> void:
 	tree_exiting.connect(_leave_duel)
 	if phase > 1:
 		_body.burn()
+		LairShift.begin(RunDirector.of(self), global_position)
 	_introduce.call_deferred()
 
 
@@ -665,6 +666,8 @@ func _rage(seconds: float) -> void:
 	if not is_inside_tree() or state == State.DEAD:
 		return
 	_body.burn()
+	ImpactFrame.strike(self, body_center())
+	LairShift.begin(RunDirector.of(self), global_position)
 	visual.flash(0.09)
 	visual.squash(Vector2(0.8, 1.25))
 	_shout()
@@ -687,6 +690,7 @@ func _death(push: Vector2) -> void:
 	visual.play(&"death")
 	visual.flash(0.12)
 	visual.freeze(0.16)
+	ImpactFrame.strike(self, body_center())
 	Fx.light(self, body_center(), Color.WHITE, 2.0, 0.35)
 	CameraShake.shake(self, 1.0, global_position, 900.0)
 	Sfx.play(_sound("death"))

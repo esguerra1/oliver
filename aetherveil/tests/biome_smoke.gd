@@ -266,6 +266,9 @@ func _boss() -> void:
 			await until(func() -> bool: return boss.phase == 2, "al 45% cambia de fase", 6.0)
 			await until(func() -> bool: return boss.state == Enemy.State.CHASE, "y se recupera", 6.0)
 			check(boss._body.burning, "con los ojos encendidos")
+			check(main.arena.map.has_node(^"LairShift"), "y su sala se transforma")
+			var ropes: Array = boss._body._dangles._ropes
+			check(not ropes.is_empty() and ropes.all(func(rope: BossDangles.Rope) -> bool: return rope.points[0].distance_to(rope.points[-1]) < rope.info.long * 1.5), "lo que le cuelga no se estira")
 		for move in moves:
 			if move.phase > boss.phase:
 				continue

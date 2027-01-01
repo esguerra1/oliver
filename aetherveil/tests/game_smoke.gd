@@ -189,7 +189,7 @@ func _enemies() -> void:
 	for kind: StringName in EnemyData.DB:
 		if EnemyData.DB[kind].tier >= 3:
 			continue
-		me.server_teleport(Vector2.ZERO)
+		me.server_teleport(Vector2(-20, -88))                   # en el camino: fuera hay arbustos y muros
 		me.health = me.max_health()
 		var foe := spawn(kind, Vector2(70, 0))
 		await until(func() -> bool: return not is_instance_valid(foe) or me.health < me.max_health(), "%s ataca y acierta" % kind, 12.0)

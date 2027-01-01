@@ -88,6 +88,22 @@ Dieciocho capítulos. Cada uno enseña una parte del juego **y** cuenta algo.
 
 **El giro está a la vista desde el primer minuto.** «Tengo una página en blanco para ti», «Hay sopa» (a Bram nunca le sabe a nada), «no te pregunto quién eras», «cayó y volvió», los «cinco pueblos» que se le escapan a Lyra. Al saber la verdad, todo eso se relee de otra manera.
 
+### El camino también cuenta
+
+Cada zona es un solo paisaje seguido, con su propia forma, y cada tramo dice algo de su guardián antes de que lo conozcas.
+
+| Zona | Cómo se recorre | Tramos |
+| --- | --- | --- |
+| Arboleda Susurrante | Un sendero en S que sube por el bosque | Puerta del Bosque · Alfombra de Hojas · Laguna Gélida · Bosque Callado · Ruinas de Esporas · Senda Rota |
+| Páramo de Ceniza | Un anillo alrededor de un lago de lava, con un puente | Puerta de Escoria · Campo de Géiseres · Forja de Brasa · Taller Abandonado · Puente del Yunque · Cornisa de Obsidiana · Cornisa Rota |
+| Dunas del Olvido | Un mar de arena sin paredes | Bocana del Desierto · Arenas Rojas · Obelisco de la Luna · Ciudad sin Nombre · Mar de Dunas · Obelisco del Sol |
+| Santuario Hundido | Islas de piedra unidas por pasarelas | Embarcadero · Pasarela Rota · Jardín de Coral · Bóveda de la Marea · Campanario Hundido · Patio de la Perla |
+| Desierto de Cristal | Un cañón en zigzag, como un rayo | Boca del Cañón · Mirador del Prisma · Garganta Violeta · Puente de Rayos · Garganta Turquesa · Atrio del Cénit · Corredor de Espejos |
+
+Lo que se ve tiene dueño: las herramientas del Taller siguen donde las soltó el que corrió; las estatuas de la Ciudad sin Nombre no tienen cara ni nombre en la placa; la campana y la barca del Santuario son de los que no volvieron; en el Corredor de Espejos, quien mira no siempre es quien sale.
+
+Y cuando un guardián se enfurece, su sala deja de fingir: la hierba se pudre, el bronce se pone al rojo, la arena se vuelve noche, el agua se hace abismo y la geoda se apaga.
+
 ## 7. Cada sistema tiene su porqué
 
 | En el juego | En la historia |

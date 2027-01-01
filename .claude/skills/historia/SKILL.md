@@ -42,6 +42,11 @@ frase, su audio se pide otra vez con `--redo`. Las pruebas exigen historia para 
 - Que no dependa del género de quien juega.
 - Humor y pena juntos. Dos escenas tristes seguidas cansan.
 
+## Lo que dice un jefe
+- Una amenaza concreta que solo pueda decir él («Mandé cerrar esa puerta. Ahora te quedas aquí, conmigo»), nunca una frase solemne que sirva para cualquiera.
+- Corta, con algo que se ve o se toca, y con lo que perdió detrás. Cinco momentos: al verte, al volver, en la furia, al matarte y al caer.
+- Léela en voz alta: si suena a cartel o a galleta de la suerte, fuera.
+
 ## Añadir
 - **Capítulo**: otra entrada en `Story.STEPS` con su `id`, que no se cambia nunca. Va al final o donde convenga: la partida guarda el id.
   Cuenta algo y enseña o usa algo del juego. Con `scene` abre una conversación al cobrarlo.

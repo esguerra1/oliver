@@ -17,6 +17,22 @@ description: "Crear o mejorar mazmorras, mapas, enemigos y jefes de Velo de Éte
 5. Es una entrada en `run/biomes.gd` más su mapa (guiones en `tools/world/`). Suelo, obstáculos y luz con tono propio y buen contraste
    entre lo pisable y lo que no.
 
+## El camino hasta el jefe
+Lo que hace entretenida una mazmorra (WoW, Hades, Unexplored): que cada parte pida algo distinto y que el sitio se recuerde.
+- **Cada zona se recorre de otra manera**: la Arboleda es una S por el bosque, el Páramo un anillo con puente, las Dunas un mar abierto, el Santuario
+  islas con pasarelas y el Cristal un zigzag. Se dibuja en `LAYOUT` de `tools/world/build_grove.py`; una zona nueva no repite ninguna de esas formas.
+- **Nada de cuadro en cuadro**: un solo paisaje seguido, partido en 5–7 **tramos** con nombre, suelo y reto propios (`"route"` en `Biomes`, `RunRoute`):
+  calma, emboscada, lluvia de peligros, suelo que se hunde detrás y oscuridad. No se ponen dos iguales seguidos, y antes del jefe siempre hay un respiro.
+- **Se guía con luz, no con flechas**: faroles a los lados, un hito que se ve de lejos y el camino más claro que lo demás. Ya se pidió quitar las flechas.
+- **Cada objeto tiene un porqué.** `SETS` son escenas a mano (el taller con su yunque, el barco varado), `ROWS` lo que alguien construyó a los lados del camino
+  y `PATCH` lo que crece. Si no se puede decir quién lo puso o por qué crece ahí, sobra. Lo que se recoge también tiene su versión en cada zona (`node_*_<zona>`).
+- **Sitio para esquivar**: una esquiva recorre unos 55 px y un círculo mide unos 40 de radio. El paso más estrecho de un camino principal tiene 108 px o más
+  (`NARROW`) y en cada curva o cruce hay un claro (`OPEN`) sin nada sólido. Lo sólido va pegado a la pared, nunca a menos de 30 px de ella: ahí se atasca un cuerpo.
+- **El fondo no compite**: lo que no se pisa va más oscuro y apagado (`duller()` en `build_props.py`); los tonos vivos son de quien pelea, los avisos y los números.
+- **El daño perdona la orilla**: lo que quema empieza 5 px más adentro de lo que se ve.
+- Los monolitos piden cosas distintas (`MonolithTrial`): resistir, sostener una llama, cazar o recoger chispas.
+- Tras tocar `LAYOUT`: los `at` de `Biomes`, los hitos de la escena y `lair_width` (igual que `ARENA_X`) van a juego. Mira el mapa entero antes de darlo por bueno.
+
 Comprueba con `tools/test/run.sh maps biomes` que no haya bordes abiertos ni cofres o monolitos inalcanzables. Añade la zona nueva a la
 lista de `maps` y `biomes` en `run.sh`.
 
@@ -41,6 +57,9 @@ lista de `maps` y `biomes` en `run.sh`.
 - Cinco ataques distintos (`_moveset()`, clips `a`–`e`): uno cuerpo a cuerpo, uno alrededor, uno a distancia, uno que se mueve y uno propio. Cada uno con
   preparación, golpe y descanso. `Boss` no empieza otro hasta que el anterior ha caído entero: usa `_fire`, `_drift` y `_later` y no lo esquives.
 - Sus dibujos salen de `tools/characters/build_bosses.py`; pruébalo con `--jefe=<nombre>` (en la web, `?jefe=`), sin recorrer la mazmorra.
+- **Su sala es un lugar**, con suelo propio (`lair()`), y **se transforma** en la segunda fase: una línea en `LairShift.LOOKS`.
+- **Algo le cuelga con peso** (`BossDangles.ROPES`): cadenas, un ancla, lianas. Lo que llega tarde y se balancea vale más que diez dibujos.
+- Mide unas 3–4 veces el jugador y cabe entero bajo su barra de vida.
 - Que se pueda ganar a solas y siga siendo reto con cuatro.
 - Escribe también su `_charged_attack()` (empieza con `_charge()`, que lo hace brillar y abre su postura) y su `reach()`, lo que hace con quien se queda lejos.
   Los números comunes a todos están en `BossRules`; no los repitas en cada jefe.
