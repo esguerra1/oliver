@@ -18,4 +18,7 @@ El método está adaptado de [Claude Code Game Studios](https://github.com/donch
 | `rendimiento` | perf-profile, soak-test |
 | `publicar` | smoke-check, release-checklist |
 
+`find-skills` es la original de [Vercel](https://github.com/vercel-labs/skills) (licencia MIT, copia en su carpeta), versión `d39719a`, sin cambios: busca skills
+públicas. Las que se instalen se leen antes enteras y solo con el sí de la persona.
+
 No se copiaron los 49 agentes, los guiones automáticos (hooks), los permisos ni las skills de Unity, Unreal, equipos y sprints.
