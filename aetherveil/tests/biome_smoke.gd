@@ -110,7 +110,7 @@ func _ground() -> void:
 		var from := Vector2.INF
 		for i in 60000:
 			var spot := Vector2(randf_range(-600, 600), randf_range(-380, 60))
-			if range(-10, 61, 10).all(func(ahead: int) -> bool: return GameMap.hazard_at(self, spot + Vector2(ahead, 0)) == &"crystal" and NavGrid.of(self).is_open(spot + Vector2(ahead, 0))) and not me.test_move(Transform2D(0.0, spot), Vector2(60, 0)):
+			if range(0, 61).all(func(ahead: int) -> bool: return GameMap.hazard_at(self, spot + Vector2(ahead, 0)) == &"crystal" and NavGrid.of(self).is_open(spot + Vector2(ahead, 0))) and not me.test_move(Transform2D(0.0, spot), Vector2(60, 0)):
 				from = spot
 				break
 		check(from != Vector2.INF, "hay cristal pulido en la zona transitable (%s)" % from)
