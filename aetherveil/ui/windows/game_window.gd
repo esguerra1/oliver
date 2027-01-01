@@ -82,11 +82,18 @@ func tell(problem: String, done: String) -> bool:
 	return problem == ""
 
 
+## Avisa si no alcanza; no cobra.
+func can_pay(cost: Dictionary) -> bool:
+	if EconomyManager.can_afford(cost):
+		return true
+	ui.notice("No te alcanza")
+	Sfx.play(&"lock", -4.0)
+	return false
+
+
 ## Cobra o avisa de que no alcanza.
 func _pay(cost: Dictionary) -> bool:
-	if not EconomyManager.spend(cost):
-		ui.notice("No te alcanza")
-		Sfx.play(&"lock", -4.0)
+	if not can_pay(cost) or not EconomyManager.spend(cost):
 		return false
 	Sfx.play(&"money", -2.0)
 	ui.sparkle(get_global_mouse_position(), Color("#ffc84a"))
@@ -185,7 +192,7 @@ func describe_text(heading: String, text: String, color: Color = UiKit.GOLD) -> 
 ## Bolsa como rejilla reutilizable (comercio).
 func fill_bag(grid: GridContainer, on_click: Callable, chosen: Array = []) -> void:
 	UiKit.clear(grid)
-	for i in PlayerProfile.BAG_SIZE:
+	for i in maxi(profile.bag_size(), profile.bag.size()):
 		var slot := ItemSlot.create()
 		var item: ItemInstance = profile.bag[i] if i < profile.bag.size() else null
 		slot.show_item(item)

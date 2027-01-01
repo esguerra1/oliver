@@ -6,6 +6,8 @@ enum Mode { UPGRADE, RUNES, RECYCLE, CRAFT, SPECIAL }
 
 const CRAFT_COST: Array[int] = [70, 190]
 const SIDE: float = 158.0
+## Alto de la lista de piezas: con más, se desliza.
+const TALL: float = 172.0
 
 var _mode: Mode = Mode.UPGRADE
 var _tabs: HBoxContainer
@@ -57,8 +59,8 @@ func refresh() -> void:
 		Mode.SPECIAL: _show_special()
 
 
-## Lo puesto primero (marcado) y luego la bolsa.
-func _items(columns: int, filter: Callable, on_pick: Callable, marked: Callable, limit: int = 35, worn: bool = true) -> void:
+## Lo puesto primero (marcado) y luego la bolsa. `limit`: alto de la lista, si no es el normal.
+func _items(columns: int, filter: Callable, on_pick: Callable, marked: Callable, limit: float = 0.0, worn: bool = true) -> void:
 	var grid := GridContainer.new()
 	grid.columns = columns
 	var options: Array[ItemInstance] = []
@@ -68,7 +70,7 @@ func _items(columns: int, filter: Callable, on_pick: Callable, marked: Callable,
 				options.append(profile.gear[gear_slot])
 	options.append_array(profile.bag)
 	var shown := options.filter(filter)
-	for item: ItemInstance in shown.slice(0, limit):
+	for item: ItemInstance in shown:
 		var slot := ItemSlot.create().show_item(item)
 		slot.direct = true
 		slot.selected = marked.call(item)
@@ -78,7 +80,7 @@ func _items(columns: int, filter: Callable, on_pick: Callable, marked: Callable,
 				if inside:
 					compare_item(item))
 		grid.add_child(slot)
-	_area.add_child(grid)
+	_area.add_child(TouchScroll.create(grid, limit if limit > 0.0 else TALL))
 	if shown.is_empty():
 		_area.add_child(UiKit.paragraph("No tienes nada para esto. El botín de las incursiones te lo dará.", 200, UiKit.DIM))
 
@@ -141,31 +143,32 @@ func _show_runes() -> void:
 			slot.dimmed = amount <= 0
 			slot.selected = id == _rune
 			slot.clicked.connect(func(_button: int) -> void:
-				_rune = id
+				_rune = id if _rune != id else &""
 				refresh())
 			grid.add_child(slot)
 	_area.add_child(grid)
 	_area.add_child(UiKit.label("Piezas con hueco", UiKit.GOLD))
-	_items(7, func(item: ItemInstance) -> bool: return not item.runes.is_empty(), _pick, func(item: ItemInstance) -> bool: return item == _picked, 14)
+	_items(7, func(item: ItemInstance) -> bool: return not item.runes.is_empty(), _pick, func(item: ItemInstance) -> bool: return item == _picked, 62.0)
 	if _rune == &"":
 		if _picked != null:
 			describe_item(_picked)
-		_action.add_child(UiKit.paragraph("Toca una runa para fundirla, o una runa y una pieza para engarzarla.", SIDE))
+			ItemActions.add_rune_rows(_action, self, _picked)
+		if _action.get_child_count() == 0:
+			_action.add_child(UiKit.paragraph("Toca una runa para fundirla, o una runa y una pieza para engarzarla.", SIDE))
 		return
 	var owned: int = profile.runes.get(_rune, 0)
 	if _picked == null:
 		describe_text("%s (tienes %d)" % [ItemDB.RUNES[_rune].display_name, owned], ItemDB.RUNES[_rune].description, ItemDB.RUNES[_rune].color)
 	else:
 		describe_item(_picked)
-		var holes := HBoxContainer.new()
 		for i in _picked.runes.size():
 			var there := _picked.runes[i]
-			holes.add_child(UiKit.big_button("Engarzar" if there == &"" else "Cambiar %s" % ItemDB.RUNES[there].display_name.trim_prefix("Runa de "), func() -> void:
-				if profile.socket_rune(_picked, i, _rune):
+			var fee := RuneWork.fee(_picked, i)
+			_action.add_child(UiKit.row([UiKit.big_button("Engarzar" if there == &"" else "Cambiar %s" % ItemDB.RUNES[there].display_name.trim_prefix("Runa de "), func() -> void:
+				if can_pay(fee) and RuneWork.fit(profile, _picked, i, _rune):
 					Sfx.play(&"rune")
 					ui.sparkle(get_global_mouse_position(), ItemDB.RUNES[_rune].color, 24)
-					refresh(), owned > 0))
-		_action.add_child(holes)
+					refresh(), owned > 0), UiKit.price(fee)]))
 	var next := ItemDB.next_rune(_rune)
 	if next == &"":
 		_action.add_child(UiKit.label("Nivel máximo de runa", UiKit.GOLD))
@@ -200,7 +203,7 @@ func _show_recycle() -> void:
 		else:
 			_scrap.append(item)
 		compare_item(item)
-		refresh(), func(item: ItemInstance) -> bool: return item in _scrap, 35, false)
+		refresh(), func(item: ItemInstance) -> bool: return item in _scrap, 0.0, false)
 	var amber := 0
 	for item: ItemInstance in _scrap:
 		amber += item.sell_price()
@@ -250,9 +253,7 @@ func _craft(slot: ItemData.Slot, cost: Dictionary, fine: bool) -> void:
 	if not _pay(cost):
 		return
 	var pool := ItemDB.ITEMS.keys().filter(func(id: StringName) -> bool: return ItemDB.ITEMS[id].slot == slot and ItemDB.ITEMS[id].source == &"" and not String(id).ends_with("_plain"))
-	var rarity := LootManager.roll_rarity(1 if fine else 0, 0, 0.0)
-	if fine:
-		rarity = maxi(rarity, ItemDB.Rarity.RARE) as ItemDB.Rarity
+	var rarity := DropTables.roll(&"craft_fine" if fine else &"craft")
 	var item := ItemInstance.create(pool.pick_random(), rarity, profile.level)
 	profile.add_item(item)
 	describe_item(item)

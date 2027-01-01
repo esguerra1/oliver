@@ -10,7 +10,8 @@ signal contract_done(contract: Dictionary)
 signal story_ready(step: Dictionary)
 
 const MAX_LEVEL: int = 30
-const BAG_SIZE: int = 30
+## Huecos de la mochila: los de siempre y los de cada ampliación (EconomyManager.BAG_MORE).
+const BAG_SIZES: Array[int] = [30, 45, 60]
 const NAME_LENGTH: int = 14
 const QUICK: Array[StringName] = [&"potion", &"ether", &"bomb", &"tonic"]
 ## Dormir en casa: experiencia de más en la incursión siguiente.
@@ -31,6 +32,10 @@ var level: int = 1
 var xp: int = 0
 var talents: Dictionary = {}
 var bag: Array[ItemInstance] = []
+## Ampliaciones de la mochila ya compradas.
+var bag_more: int = 0
+## Rachas de mala suerte con el botín (DropTables.DROUGHTS).
+var droughts: Dictionary = { &"epic": 0, &"gold": 0 }
 var gear: Dictionary[StringName, ItemInstance] = {}
 var runes: Dictionary[StringName, int] = {}
 ## Lo recogido en las incursiones y en la huerta (EconomyManager.MATERIALS).
@@ -159,7 +164,26 @@ func reset_talents() -> void:
 # --- Equipo -----------------------------------------------------------------------------------------
 
 func bag_full() -> bool:
-	return bag.size() >= BAG_SIZE
+	return bag.size() >= bag_size()
+
+
+func bag_size() -> int:
+	return BAG_SIZES[bag_more]
+
+
+## Lo que cuesta la siguiente ampliación; vacío si ya es la más grande.
+func bag_cost() -> Dictionary:
+	return EconomyManager.BAG_MORE[bag_more] if bag_more < EconomyManager.BAG_MORE.size() else {}
+
+
+## Quien llama ya ha cobrado.
+func widen_bag() -> void:
+	bag_more = mini(bag_more + 1, BAG_SIZES.size() - 1)
+	changed.emit()
+
+
+func owns(item: ItemInstance) -> bool:
+	return item in bag or item in gear.values()
 
 
 func add_item(item: ItemInstance) -> bool:
@@ -256,6 +280,15 @@ func socket_rune(item: ItemInstance, index: int, id: StringName) -> bool:
 		runes[item.runes[index]] = runes.get(item.runes[index], 0) + 1
 	item.runes[index] = id
 	runes[id] -= 1
+	changed.emit()
+	return true
+
+
+func unsocket_rune(item: ItemInstance, index: int) -> bool:
+	if index < 0 or index >= item.runes.size() or item.runes[index] == &"":
+		return false
+	runes[item.runes[index]] = runes.get(item.runes[index], 0) + 1
+	item.runes[index] = &""
 	changed.emit()
 	return true
 
@@ -450,7 +483,7 @@ func to_dict() -> Dictionary:
 		stored_gear[slot] = gear[slot].to_dict() if gear[slot] != null else {}
 	return {
 		"version": 2, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
-		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "gear": stored_gear, "runes": runes,
+		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "bag_more": bag_more, "droughts": droughts, "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
 		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "tutorialCompleted": tutorial_done, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
 		"quick": quick.map(func(id: StringName) -> String: return String(id)), "rested": rested, "daily": daily, "bonds": bonds, "caressed": caressed,
@@ -473,9 +506,14 @@ func load_dict(raw: Dictionary) -> void:
 	if old:
 		_modernize(raw)
 	bag.clear()
+	bag_more = clampi(int(raw.get("bag_more", 0)), 0, BAG_SIZES.size() - 1)
+	droughts.clear()
+	for id: StringName in DropTables.DROUGHTS:
+		droughts[id] = clampi(int(_dictionary(raw, "droughts").get(String(id), 0)), 0, DropTables.DROUGHTS[id])
 	for entry: Variant in raw.get("bag", []):
 		var item := ItemInstance.from_dict(entry)
-		if item != null and not bag_full():
+		# Un trato puede dejar la bolsa pasada: lo que sobra no se pierde.
+		if item != null and bag.size() < BAG_SIZES[-1]:
 			bag.append(item)
 	var stored_gear := _dictionary(raw, "gear")
 	for slot in GEAR:

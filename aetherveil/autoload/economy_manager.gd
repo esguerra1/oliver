@@ -20,6 +20,14 @@ const INFO: Dictionary[StringName, Dictionary] = {
 ## Mejorar una pieza: ámbar de la primera mejora (por la fuerza de su rareza) y cuánto crece cada una.
 const UPGRADE_AMBER: float = 26.0
 const UPGRADE_GROWTH: float = 1.9
+## Rebaja por rareza: lo blanco y lo azul se templa barato, y al reciclar vuelve la mitad de lo gastado. Así merece la pena
+## mejorar lo que se tiene mientras llega algo mejor. UPGRADE_BACK, siempre menos de lo que se paga con la rebaja del taller de la isla.
+const UPGRADE_EASE: Array[float] = [0.6, 0.75, 1.0, 1.0, 1.0]
+const UPGRADE_BACK: float = 0.5
+## Sacar una runa de una pieza, por su nivel.
+const RUNE_REMOVAL: Dictionary[int, int] = { 1: 100, 2: 240, 3: 500 }
+## Ampliar la mochila: cada tramo de PlayerProfile.BAG_SIZES.
+const BAG_MORE: Array[Dictionary] = [{ AMBER: 900 }, { AMBER: 3000 }]
 ## Lágrimas por fundir tres runas, según el nivel que sale.
 const FUSION_TEARS: Dictionary[int, int] = { 2: 3, 3: 8 }
 ## Forja especial: por rareza, ámbar, lágrimas y piezas del material de su bioma.
@@ -28,8 +36,8 @@ const SPECIAL_FORGE: Dictionary[int, Dictionary] = {
 	4: { "amber": 700, "tears": 150, "materials": 24 },
 }
 ## Reciclar: por rareza, probabilidad de sacar materiales y cuántos como mucho. El Cristal Solar, desde Épico.
-const SALVAGE_CHANCE: Array[float] = [0.15, 0.35, 0.60, 0.80, 1.0]
-const SALVAGE_MOST: Array[int] = [1, 1, 2, 3, 3]
+const SALVAGE_CHANCE: Array[float] = [0.35, 0.60, 0.80, 0.90, 1.0]
+const SALVAGE_MOST: Array[int] = [1, 2, 2, 3, 3]
 const SALVAGE_TEARS: Array[int] = [0, 0, 0, 2, 5]
 ## Huevos de mascota: los raros se pagan con fragmentos.
 const EGG_AMBER: int = 240

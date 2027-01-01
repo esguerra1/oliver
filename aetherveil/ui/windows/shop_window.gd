@@ -1,6 +1,6 @@
 class_name ShopWindow
 extends GameWindow
-## Mercader: consumibles y un escaparate que cambia cada día.
+## Mercader: consumibles, un escaparate que cambia cada día y mochilas más grandes.
 
 var _area: HBoxContainer
 
@@ -19,7 +19,7 @@ func _stock() -> Array[Dictionary]:
 	var stock: Array[Dictionary] = []
 	seed(Contracts.today() * 31 + profile.level)
 	for i in 4:
-		var item := LootManager.roll_item(1, profile.level, 0, 0.6)
+		var item := LootManager.roll_item(&"shop", profile.level)
 		var amber := int(item.sell_price() * 3.2)
 		stock.append({ "key": "s%d_%d_%d" % [Contracts.today(), profile.level, i], "item": item,
 				"cost": { EconomyManager.AMBER: amber, EconomyManager.TEARS: maxi(0, int(item.rarity) - 1) * 6 } })
@@ -62,5 +62,17 @@ func refresh() -> void:
 				profile.add_item(item))
 		buy.disabled = sold
 		shelf.add_child(UiKit.row([slot, UiKit.price(entry.cost), UiKit.space(), buy]))
+	_show_bag(shelf)
 	_area.add_child(shelf)
 
+
+func _show_bag(shelf: VBoxContainer) -> void:
+	var cost := profile.bag_cost()
+	shelf.add_child(UiKit.label("Tu mochila: %d huecos" % profile.bag_size(), UiKit.GOLD))
+	if cost.is_empty():
+		shelf.add_child(UiKit.label("Es la más grande", UiKit.DIM))
+		return
+	shelf.add_child(UiKit.row([UiKit.big_button("Ampliar a %d" % PlayerProfile.BAG_SIZES[profile.bag_more + 1], func() -> void:
+		if _pay(cost):
+			profile.widen_bag()
+			ui.notice("Mochila ampliada: %d huecos" % profile.bag_size(), UiKit.BETTER)), UiKit.price(cost)]))

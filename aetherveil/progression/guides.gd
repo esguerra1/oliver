@@ -10,7 +10,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"contracts": { "title": "Lyra · Tablón de Contratos", "icon": &"quest", "text": "Cobra aquí tus misiones del día y de la semana." },
 	&"training": { "title": "Tork · Jardín de Pruebas", "icon": &"dummy", "text": "Practica tus combos y mide tu daño." },
 	&"portal": { "title": "Portal del Velo", "icon": &"portal", "text": "Elige mazmorra y dificultad. Más riesgo, mejor botín." },
-	&"inventory": { "title": "Equipo", "icon": &"chest", "text": "Toca un objeto: verde es lo que ganas, rojo lo que pierdes." },
+	&"inventory": { "title": "Equipo", "icon": &"chest", "text": "Toca un objeto: verde es lo que ganas, rojo lo que pierdes. Si no cabe más, suelta lo que sobre." },
 	&"pets": { "title": "Mascotas", "icon": &"paw", "text": "Abre huevos, elige compañera y dale golosinas." },
 	&"fishing": { "title": "Pesca", "icon": &"rod", "text": "Lanza la caña y toca cuando el corcho se hunda (!)." },
 	&"relics": { "title": "Cartas de Reliquia", "icon": &"relic", "text": "Junta orbes y elige 1 de 3 cartas. Duran esta incursión." },

@@ -23,6 +23,7 @@ func _ready() -> void:
 	for id in Guides.ALL:
 		profile.seen_guides[id] = true
 	await _forge()
+	await _bag()
 	await _tavern()
 	await _bazaar()
 	await _pets()
@@ -99,6 +100,79 @@ func _forge() -> void:
 	Salvage.recycle(profile, Salvage.commons(profile))
 	check(profile.bag.size() == bag - 4 and profile.currencies[EconomyManager.AMBER] > amber, "reciclar da ámbar")
 	main.ui.close()
+
+
+## Mochila: soltar con pregunta, volver a cogerlo, ampliarla y sacar runas pagando.
+func _bag() -> void:
+	rich()
+	for entry: Variant in profile.bag.duplicate():
+		profile.remove_item(entry)
+	var plain := ItemInstance.create(&"axe", ItemDB.Rarity.COMMON, 2)
+	var fine := ItemInstance.create(&"nexus_ash", ItemDB.Rarity.EPIC, 3)
+	fine.runes[0] = &"ember2"
+	profile.add_item(plain)
+	profile.add_item(fine)
+	InventoryWindow.page = InventoryWindow.Page.WEAPONS
+	await open(&"inventory")
+	var window := main.ui._window as InventoryWindow
+	window._select(plain)
+	await press("Soltar")
+	check(plain not in profile.bag and window._shown == null, "lo común se suelta con un toque")
+	window._select(fine)
+	await press("Soltar")
+	check(fine in profile.bag and await press("No") and fine in profile.bag, "lo Épico pregunta antes, y «No» lo deja")
+	window._select(fine)
+	await press("Soltar")
+	profile.changed.emit()
+	await wait(0.1)
+	check(await press("Sí, soltar") and fine not in profile.bag, "la pregunta aguanta aunque entre algo en la bolsa, y «Sí» lo suelta")
+	await wait(1.6)
+	check(fine not in profile.bag and LootDrop.stuck(me) != null, "se queda en el suelo, sin volver solo")
+	main.ui.close()
+	Input.action_press(&"interact")
+	await wait(0.1)
+	Input.action_release(&"interact")
+	await wait(1.2)
+	check(profile.bag.any(func(item: ItemInstance) -> bool: return item == fine or item == plain), "y se recoge pidiéndolo")
+	profile.remove_item(fine)
+	profile.add_item(fine)
+	profile.runes[&"ember2"] = 0
+	await open(&"inventory")
+	window = main.ui._window as InventoryWindow
+	window._select(fine)
+	var fee: int = EconomyManager.RUNE_REMOVAL[2]
+	profile.currencies[EconomyManager.AMBER] = fee - 1
+	await press("Quitar runa")
+	check(fine.runes[0] == &"ember2" and profile.currencies[EconomyManager.AMBER] == fee - 1, "sin ámbar no se quita la runa ni se cobra")
+	profile.currencies[EconomyManager.AMBER] = fee + 1
+	await press("Quitar runa")
+	check(fine.runes[0] == &"" and profile.runes[&"ember2"] == 1 and fine in profile.bag and profile.currencies[EconomyManager.AMBER] == 1, "con ámbar, la runa vuelve y la pieza sigue")
+	profile.runes[&"echo"] = 1
+	check(RuneWork.fit(profile, fine, 0, &"echo") and not RuneWork.fit(profile, fine, 0, &"ember2") and fine.runes[0] == &"echo", "engarzar es gratis; cambiar cuesta lo mismo que quitar")
+	await open(&"shop")
+	check(not await _widened(), "ampliar sin ámbar no se puede")
+	rich()
+	check(await _widened() and await _widened() and profile.bag_size() == 60 and profile.bag_cost().is_empty(), "la mochila crece a 45 y a 60")
+	while not profile.bag_full():
+		profile.bag.append(ItemInstance.create(&"axe", ItemDB.Rarity.RARE, 2))
+	var copy := PlayerProfile.new()
+	copy.load_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
+	check(copy.bag.size() == 60 and copy.bag_size() == 60, "y se guarda con todo dentro")
+	var worked := ItemInstance.create(&"axe", ItemDB.Rarity.RARE, 2)
+	var before := worked.sell_price()
+	worked.upgrade = 3
+	check(worked.sell_price() > before + 80, "reciclar devuelve parte de lo templado")
+	for entry: Variant in profile.bag.duplicate():
+		profile.remove_item(entry)
+	profile.bag_more = 0
+	main.ui.close()
+
+
+func _widened() -> bool:
+	var size := profile.bag_size()
+	await press("Ampliar")
+	await wait(0.1)
+	return profile.bag_size() > size
 
 
 func _tavern() -> void:

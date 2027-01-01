@@ -62,7 +62,7 @@ func _travel() -> void:
 	main.arena.enemies.difficulty = 0
 	var found := {}
 	for i in 300:
-		var item := LootManager.roll_item(1, 5, 0, 0.0, run.biome.set)
+		var item := LootManager.roll_item(&"elite", 5, 1.0, run.biome.set)
 		# Las piezas que solo caen aquí también son de la zona.
 		var kind: StringName = run.biome.set if item.data().source == biome else item.data().set_id
 		found[kind] = found.get(kind, 0) + 1

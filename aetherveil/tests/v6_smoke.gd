@@ -149,10 +149,10 @@ func _patch() -> void:
 	var me := ui.player
 	var bag := profile.bag.duplicate()
 	while not profile.bag_full():
-		profile.bag.append(LootManager.roll_item(0, 5, 1, 1.0, &""))
+		profile.bag.append(LootManager.roll_item(&"foe", 5))
 	var here := me.global_position + Vector2(0, 20)
 	for i in 8:
-		LootDrop.spawn(me, here, { "kind": &"item", "item": LootManager.roll_item(i % 4, 5, 1, 1.0, &"") })
+		LootDrop.spawn(me, here, { "kind": &"item", "item": LootManager.roll_item(DropTables.OF_TIER[i % 4], 5) })
 	await wait(2.2)
 	var drops := get_tree().get_nodes_in_group(LootDrop.LABELS)
 	check(drops.size() == 8, "los ocho objetos muestran su nombre (%d)" % drops.size())

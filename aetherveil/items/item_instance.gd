@@ -60,12 +60,22 @@ func score() -> float:
 	return strength() * 100.0
 
 
+## Lo que vale al reciclarla: la pieza y parte de lo gastado en templarla.
 func sell_price() -> int:
-	return int(ItemCatalog.GEAR_VALUE[rarity] * (1.0 + 0.10 * item_level) * (1.0 + 0.3 * upgrade))
+	var spent := 0
+	for step in upgrade:
+		spent += upgrade_cost(step)
+	return int(ItemCatalog.GEAR_VALUE[rarity] * (1.0 + 0.10 * item_level) + spent * EconomyManager.UPGRADE_BACK)
 
 
-func upgrade_cost() -> int:
-	return int(EconomyManager.UPGRADE_AMBER * ItemDB.RARITY_POWER[rarity] * pow(EconomyManager.UPGRADE_GROWTH, upgrade))
+## Ámbar de la mejora siguiente, o de la que se diga.
+func upgrade_cost(from: int = upgrade) -> int:
+	return int(EconomyManager.UPGRADE_AMBER * ItemDB.RARITY_POWER[rarity] * EconomyManager.UPGRADE_EASE[rarity] * pow(EconomyManager.UPGRADE_GROWTH, from))
+
+
+## Soltarla por error dolería: se pregunta antes.
+func precious() -> bool:
+	return rarity >= ItemDB.Rarity.EPIC or upgrade > 0 or runes.any(func(rune: StringName) -> bool: return rune != &"")
 
 
 func to_dict() -> Dictionary:

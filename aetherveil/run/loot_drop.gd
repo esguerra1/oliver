@@ -26,6 +26,8 @@ static var _fan_count: int = 0
 static var _told: bool = false
 
 var drop: Dictionary
+## Lo soltó el jugador: no vuelve solo a la mochila, hay que pedirlo.
+var tossed: bool = false
 
 var _velocity: Vector2
 var _z: float = 8.0
@@ -39,16 +41,26 @@ var _label_box: Rect2
 var _plate: Node2D
 
 
-static func spawn(context: Node, at: Vector2, p_drop: Dictionary) -> void:
+static func spawn(context: Node, at: Vector2, p_drop: Dictionary, p_tossed: bool = false) -> void:
 	var layer := context.get_tree().get_first_node_in_group(&"loot_layer")
 	if layer == null:
 		return
 	var loot := LootDrop.new()
 	loot.drop = p_drop
+	loot.tossed = p_tossed
 	loot.position = at
 	loot._vz = randf_range(130.0, 190.0)
 	loot._velocity = _fan(context, at, p_drop.kind) / _flight(loot._vz, loot._z)
 	layer.add_child(loot)
+
+
+## Saca una pieza de la bolsa y la deja en el suelo. Ahí se queda, por si fue un error, hasta cambiar de mapa.
+static func toss(player: PlayerController, item: ItemInstance) -> bool:
+	if player == null or item not in SaveManager.profile.bag or player.get_tree().get_first_node_in_group(&"loot_layer") == null:
+		return false
+	SaveManager.profile.remove_item(item)
+	spawn(player, player.global_position, { "kind": &"item", "item": item }, true)
+	return true
 
 
 ## A dónde le toca caer, contado desde el centro.
@@ -82,16 +94,16 @@ static func _flight(up: float, height: float) -> float:
 	return total
 
 
-## El objeto que tienes delante y no cabe en la mochila, o null.
+## El objeto que tienes delante y no viene solo, porque no cabe o porque lo soltaste; o null.
 static func stuck(context: Node) -> LootDrop:
-	if not SaveManager.profile.bag_full():
+	var full := SaveManager.profile.bag_full()
+	if not full:
 		_told = false
-		return null
 	var player := PlayerController.local(context)
 	if player == null:
 		return null
 	for loot: LootDrop in context.get_tree().get_nodes_in_group(LABELS):
-		if loot.global_position.distance_to(player.global_position) < REACH:
+		if (full or loot.tossed) and loot.global_position.distance_to(player.global_position) < REACH:
 			return loot
 	return null
 
@@ -140,7 +152,7 @@ func _physics_process(delta: float) -> void:
 			pet.hop()
 			_collect(player)
 			return
-	elif near and not (drop.kind == &"item" and SaveManager.profile.bag_full()):
+	elif near and not tossed and not (drop.kind == &"item" and SaveManager.profile.bag_full()):
 		_pull = minf(_pull + delta * 900.0, 420.0)
 		var gap := player.global_position - global_position
 		_velocity = gap.normalized() * _pull
@@ -150,7 +162,9 @@ func _physics_process(delta: float) -> void:
 			return
 	else:
 		# Solo se avisa si intenta cogerlo a mano, y una vez.
-		if near and not _told and Input.is_action_just_pressed(&"interact"):
+		if near and Input.is_action_just_pressed(&"interact") and not SaveManager.profile.bag_full():
+			tossed = false
+		elif near and not _told and Input.is_action_just_pressed(&"interact"):
 			_told = true
 			get_tree().call_group(&"service_listener", &"corner", "Mochila llena")
 		_pull = 0.0

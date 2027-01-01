@@ -3,9 +3,6 @@ extends Interactable
 ## Cofre propio de cada jugador: explorar tiene premio, y nadie se lo quita a nadie. El dorado (Cámara de Ritual) es más
 ## grande y siempre guarda una pieza de alta rareza.
 
-## Probabilidad de que la pieza del cofre dorado sea Épica en dificultad Normal; por encima lo es siempre.
-const GOLDEN_EPIC: float = 0.45
-
 var golden: bool = false
 var _sprite: Sprite2D
 var _time: float = 0.0
@@ -64,7 +61,7 @@ func _open(player: PlayerController) -> void:
 		CameraShake.shake(self, 0.3)
 		RunRewards.treasure(self, at + Vector2(0, 16), player.level, echo)
 	else:
-		RunRewards.drop_loot(self, at + Vector2(0, 14), 1, 40, player.level, echo)
+		RunRewards.drop_loot(self, at + Vector2(0, 14), 1, 40, player.level, echo, &"chest")
 	if golden or randf() < 0.5:
 		LootDrop.spawn(self, at + Vector2(0, 14), { "kind": &"potion", "amount": 1 })
 	var tween := _sprite.create_tween()

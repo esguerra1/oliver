@@ -98,7 +98,7 @@ core/         HitInfo, Stats, CameraShake, capas de física
 entities/     player/, enemies/ (IA, jefe, aparición), npc/, pet/, training_dummy/
 combat/       telegraph/, skills/, weapons/, AttackRelay, Damage, ElementalZone
 fx/           Fx (fachada), DebrisField (partículas con física), pulsos, tajos, números, destellos
-items/        ItemCatalog (única definición de objetos), ItemDB, objetos, runas, botín          progression/  perfil, talentos, contratos, bendiciones
+items/        ItemCatalog (única definición de objetos), ItemDB, objetos, runas, DropTables (rarezas del botín)          progression/  perfil, talentos, contratos, bendiciones
 run/          RunDirector (incursión), botín, recompensas          economy/  comercio
 races/ weather/ world/ (Arena, mapas, objetos, NavGrid)          ui/  Hud, GameUi, TouchControls, windows/
 ```

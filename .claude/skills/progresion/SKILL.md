@@ -17,7 +17,19 @@ Si no, sobra.
 ## Botín
 - Estalla, se esparce y el oro vuela hacia ti. Lo raro se ve de lejos con su color y **suena distinto**.
 - Una pieza se decide en un vistazo: mejor o peor que la puesta, con flecha y palabras, no solo color.
-- Lo mejor cambia cómo juegas, no solo suma. Sin rachas eternas de mala suerte: ya hay garantía de Épico (`RunRewards.PITY`).
+- Lo mejor cambia cómo juegas, no solo suma. Sin rachas eternas de mala suerte: `DropTables` asegura un Épico y un Mítico cada cierto tiempo.
+- El color lo deciden solo las tablas de `items/drop_tables.gd`, una por origen. Enemigos y cofres básicos dan blanco y azul; lo dorado y lo rojo
+  es de jefes, Grietas y Cofre Dorado. Meta en Normal: uno o dos morados por incursión y algo dorado o rojo cada tres. Si caen más, nadie mira lo azul.
+
+## Economía
+Aprendido de juegos de rol en línea; los números de aquí salen de `tools/test/balance.gd`.
+- **Grifos y desagües**: cada moneda que entra necesita en qué irse. Antes de añadir un premio, di qué lo gasta; antes de un precio, en cuántas
+  incursiones se paga. Reciclar todo el botín da más ámbar que los enemigos: tocar el botín toca el dinero.
+- Un gasto gusta si da algo que se queda (mochila, mejora, apariencia). Cansan los impuestos, las reparaciones y el azar pagado.
+- Las ampliaciones suben de precio en cada tramo. Quitar una runa cuesta, pero nunca se pierde nada.
+- Lo humilde vale si se puede invertir en ello sin miedo: templar blanco y azul es barato y reciclar devuelve la mitad.
+- La suerte y la dificultad multiplican poco y sobre pesos, nunca elevadas a una potencia: si no, los dorados se disparan arriba.
+- Simula miles de tiradas antes de tocar nada; unas pocas partidas engañan.
 
 ## Elecciones
 - De tres opciones, tres tienen que tentar. Si una gana siempre, no es elección.

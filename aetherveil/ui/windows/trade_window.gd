@@ -33,7 +33,7 @@ func build() -> void:
 	table.add_child(_state)
 	table.add_child(UiKit.row([UiKit.button("Confirmar", func() -> void: ui.arena.trades.confirm()), UiKit.button("Cancelar", func() -> void: close_requested.emit())]))
 	var body := HBoxContainer.new()
-	body.add_child(_bag)
+	body.add_child(TouchScroll.create(_bag, 190.0))
 	body.add_child(table)
 	body.add_child(details_panel(100, 160))
 	content.add_child(body)

@@ -71,4 +71,56 @@ func _run() -> void:
 			item.upgrade = step
 			amber += item.upgrade_cost()
 		print("%s | %d" % [items.RARITY_NAMES[rarity], amber])
+	_drops(biomes, enemies, items)
 	quit()
+
+## Las tablas de color y lo que dan partidas enteras de verdad simuladas, con sus garantías.
+func _drops(biomes: Dictionary, enemies: GDScript, items: GDScript) -> void:
+	var tables: GDScript = load("res://items/drop_tables.gd")
+	var loot: GDScript = load("res://items/loot_manager.gd")
+	print("\n# Color de cada pieza, en %% (Normal → Cataclismo con Eco al máximo)\nde dónde | %s" % " | ".join(items.RARITY_NAMES))
+	for id: StringName in tables.ODDS:
+		var cells: PackedStringArray = []
+		# La forja y el mercader no dependen de la suerte ni del riesgo.
+		var high: Array = tables.weights(id, 1.0 if id in [&"craft", &"craft_fine", &"shop"] else tables.bonus(0.0, 4, 2.5))
+		var total: float = high.reduce(func(a: float, b: float) -> float: return a + b)
+		for i in high.size():
+			cells.append("%s → %s" % [tables.ODDS[id][i], snappedf(100.0 * high[i] / total, 0.01)])
+		print("%s | %s" % [tables.NAMES[id], " | ".join(cells)])
+	print("\n# Piezas por incursión (Eco 1, sin suerte, 3 cofres, con el Ritual)\nincursión | dificultad | %s | en total" % " | ".join(items.RARITY_NAMES))
+	for key: StringName in [&"grove", &"quartz"]:
+		for difficulty in 3:
+			var scale: float = [1.0, 1.5, 2.5][difficulty]
+			var counts := [0, 0, 0, 0, 0]
+			var dry := {}
+			var runs := 1500
+			for n in runs:
+				var got: Array = []
+				for source: Array in _sources(biomes[key], enemies):
+					var drops: Array = loot.roll_drops(source[0], 0, 5, 1, 0.0, scale, biomes[key].set, source[1]).filter(func(drop: Dictionary) -> bool: return drop.kind == &"item")
+					var colors: Array = drops.map(func(drop: Dictionary) -> int: return tables.after_drought(dry, drop.item.rarity))
+					if source[0] == 3 and tables.gold_due(dry, colors):
+						colors[-1] = 4
+					got.append_array(colors)
+				var golden: int = tables.roll(&"golden", tables.bonus(0.0, 1, scale))
+				got.append(maxi(golden, 2) if difficulty > 0 else golden)
+				for rarity: int in got:
+					counts[rarity] += 1
+			print("%s | %s | %s | %.1f" % [biomes[key].name, load("res://run/biomes.gd").DIFFICULTIES[difficulty].name, " | ".join(counts.map(func(n: int) -> String: return "%.2f" % (float(n) / runs))), float(counts.reduce(func(a: int, b: int) -> int: return a + b)) / runs])
+			var scrap := 0.0
+			for rarity in counts.size():
+				scrap += load("res://items/item_instance.gd").create(&"axe", rarity, 5).sell_price() * float(counts[rarity]) / runs
+			print("   reciclarlo todo, a nivel 5: %d de ámbar" % scrap)
+
+## Todo lo que suelta botín en una incursión: [categoría, tabla propia].
+func _sources(biome: Dictionary, enemies: GDScript) -> Array:
+	var groups: Array = biome.camps.map(func(camp: Array) -> Array: return camp[1])
+	for stone: StringName in biome.monoliths:
+		groups.append_array(biome.monoliths[stone].waves)
+	groups.append([biome.boss])
+	var out: Array = [[2, &""], [2, &""], [2, &""], [1, &"chest"], [1, &"chest"], [1, &"chest"]]
+	for group: Array in groups:
+		for name: StringName in group:
+			var tier: int = enemies.DB[StringName(String(name).trim_suffix("!"))].tier
+			out.append([mini(3, tier + (1 if String(name).ends_with("!") and tier == 0 else 0)), &""])
+	return out

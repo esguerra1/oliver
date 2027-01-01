@@ -63,11 +63,17 @@ func _profile() -> void:
 	check(copy.to_dict().hash() == profile.to_dict().hash() or JSON.stringify(copy.to_dict()) == JSON.stringify(profile.to_dict()), "guardar y cargar conserva todo")
 	copy.load_dict({ "level": -9, "bag": "roto", "gear": 7, "currencies": { "ambar_savia": -50 } })
 	check(copy.level >= 1 and copy.currencies[&"ambar_savia"] >= 0, "un archivo manipulado no rompe el perfil")
-	var counts: Dictionary[int, int] = {}
-	for i in 4000:
-		var rarity := LootManager.roll_rarity(1, 0, 0.0)
-		counts[rarity] = counts.get(rarity, 0) + 1
-	check(counts[0] > counts.get(1, 0) and counts.get(1, 0) > counts.get(2, 0) and counts.get(4, 0) < 120, "rarezas de botín %s" % counts)
+	check(DropTables.ODDS.values().all(func(row: Array) -> bool: return row.size() == 5 and absf(row.reduce(func(a: float, b: float) -> float: return a + b) - 100.0) < 0.01), "cada tabla de botín suma 100")
+	var counts: Array[int] = [0, 0, 0, 0, 0]
+	for i in 6000:
+		counts[DropTables.roll(&"foe")] += 1
+	check(counts[0] > counts[1] and counts[2] + counts[3] + counts[4] < 130, "un enemigo normal casi nunca da morado o mejor %s" % [counts])
+	var most := DropTables.bonus(Stats.CAPS[&"luck"], 4, 2.5)
+	check(DropTables.weights(&"foe", most)[4] < 0.25 and DropTables.weights(&"boss", most)[0] == 0.0, "ni con toda la suerte llueve oro, y un jefe nunca da blanco (x%.1f)" % most)
+	var dry := {}
+	var turns := range(DropTables.EPIC_AFTER).map(func(_i: int) -> int: return DropTables.after_drought(dry, 0))
+	var bosses := range(DropTables.GOLD_AFTER).map(func(_i: int) -> bool: return DropTables.gold_due(dry, [1, 2, 1]))
+	check(turns.count(2) == 1 and turns.back() == 2 and bosses.count(true) == 1 and bosses.back(), "la mala suerte tiene tope: un Épico y un Mítico asegurados")
 
 
 ## Cada enemigo tiene sus dibujos y sus efectos; avisa, golpea y vuelve a estar quieto.

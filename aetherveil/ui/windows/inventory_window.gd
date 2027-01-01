@@ -10,6 +10,9 @@ const GHOSTS: Dictionary[StringName, StringName] = {
 }
 const COLUMNS: int = 6
 const GRID := Vector2(166, 138)
+## Alto de los detalles, y lo que ceden si la pieza lleva una segunda runa que quitar.
+const DETAILS: float = 104.0
+const RUNE_ROW: float = 28.0
 
 static var page: int = Page.WEAPONS
 static var _by_level: bool = false
@@ -19,10 +22,14 @@ var _outfit: HBoxContainer
 var _gear: VBoxContainer
 var _stats: VBoxContainer
 var _middle: VBoxContainer
-var _action: VBoxContainer
+var _action: ItemActions
+var _panel: Control
 var _footer: HBoxContainer
 var _pets: PetsPage
 var _rune: StringName = &""
+## La pieza de la que se ven los detalles, y si se quedó fija con el clic derecho (con ratón, pasar por otra la cambiaría).
+var _shown: ItemInstance
+var _fixed: bool = false
 
 
 func build() -> void:
@@ -42,9 +49,10 @@ func build() -> void:
 	_middle.custom_minimum_size = GRID
 	_outfit.add_child(_middle)
 	var side := VBoxContainer.new()
-	side.add_child(details_panel(124, 118))
-	_action = VBoxContainer.new()
-	_action.custom_minimum_size.y = 22
+	_panel = details_panel(124, DETAILS)
+	side.add_child(_panel)
+	_action = ItemActions.create(self)
+	_action.custom_minimum_size.y = 46
 	side.add_child(_action)
 	_outfit.add_child(side)
 	content.add_child(_outfit)
@@ -64,11 +72,13 @@ func refresh() -> void:
 	_tabs.add_child(UiKit.icon_tabs(entries, page, func(i: int) -> void:
 		page = i
 		_rune = &""
+		_shown = null
+		_fixed = false
 		describe_text("", "")
 		refresh()
 		_center.call_deferred()))
 	_tabs.add_child(UiKit.space())
-	_tabs.add_child(UiKit.label("Bolsa %d/%d" % [profile.bag.size(), PlayerProfile.BAG_SIZE], UiKit.WORSE if profile.bag_full() else UiKit.DIM))
+	_tabs.add_child(UiKit.label("Bolsa %d/%d" % [profile.bag.size(), profile.bag_size()], UiKit.WORSE if profile.bag_full() else UiKit.DIM))
 	_outfit.visible = page != Page.PETS
 	_footer.visible = page in [Page.WEAPONS, Page.ARMOR]
 	_pets.visible = page == Page.PETS
@@ -86,6 +96,14 @@ func refresh() -> void:
 		Page.USE: _show_consumables()
 		Page.MATERIALS: _show_materials()
 	_show_footer()
+	# Lo elegido sigue elegido aunque la ventana se rehaga (al recoger algo, al quitar una runa…).
+	if _shown != null and _rune == &"" and profile.owns(_shown):
+		_select(_shown)
+	elif _shown != null:
+		_shown = null
+		_fixed = false
+		if _rune == &"":
+			describe_text("", "")
 
 
 # --- Lo puesto y la suma ----------------------------------------------------------------------------
@@ -98,12 +116,7 @@ func _show_worn() -> void:
 		slot.ghost = ItemDB.icon(GHOSTS[gear_slot], true)
 		slot.show_item(item)
 		slot.selected = _rune != &"" and item != null and not item.runes.is_empty()
-		var remove := func() -> void: _click_item(item, func() -> bool: return profile.unequip(gear_slot))
-		slot.hovered.connect(func(inside: bool) -> void:
-			if inside:
-				describe_item(item)
-				_offer("Quitar" if item != null and item.data().slot != ItemData.Slot.WEAPON else "", remove))
-		slot.clicked.connect(func(_button: int) -> void: remove.call())
+		_wire(slot, item)
 		_gear.add_child(slot)
 
 
@@ -133,14 +146,38 @@ func _show_bag(filter: Callable, empty: String) -> void:
 	for item: ItemInstance in found:
 		var slot := ItemSlot.create().show_item(item)
 		slot.dimmed = _rune != &"" and item.runes.is_empty()
-		var wear := func() -> void: _click_item(item, func() -> bool: return _wear(item))
-		slot.hovered.connect(func(inside: bool) -> void:
-			if inside:
-				compare_item(item)
-				_offer("Equipar", wear))
-		slot.clicked.connect(func(_button: int) -> void: wear.call())
+		_wire(slot, item)
 		grid.add_child(slot)
-	_middle.add_child(grid)
+	_middle.add_child(TouchScroll.create(grid, GRID.y if _rune == &"" else GRID.y - 44.0))
+
+
+## Señalar una casilla enseña su pieza; pulsarla la usa; con el clic derecho queda fija para llegar a sus botones.
+func _wire(slot: ItemSlot, item: ItemInstance) -> void:
+	slot.hovered.connect(func(inside: bool) -> void:
+		if inside and item != null and not _fixed:
+			_select(item))
+	slot.clicked.connect(func(button: int) -> void:
+		_fixed = button == MOUSE_BUTTON_RIGHT and item != null and _rune == &""
+		if _fixed:
+			_select(item)
+		else:
+			_use(item))
+
+
+## Detalles y botones de una pieza, puesta o en la bolsa.
+func _select(item: ItemInstance) -> void:
+	compare_item(item)
+	if _rune != &"":
+		return
+	_shown = item
+	_panel.custom_minimum_size.y = DETAILS - RUNE_ROW * maxi(0, item.runes.size() - item.runes.count(&"") - 1)
+	var loose := item in profile.bag
+	_action.offer(item, "Equipar" if loose else "Quitar" if item.data().slot != ItemData.Slot.WEAPON else "", _use.bind(item))
+
+
+func _use(item: ItemInstance) -> void:
+	_fixed = false
+	_click_item(item, func() -> bool: return _wear(item) if item in profile.bag else profile.unequip(profile.gear.find_key(item)))
 
 
 func _wear(item: ItemInstance) -> bool:
@@ -148,12 +185,6 @@ func _wear(item: ItemInstance) -> bool:
 		return false
 	ui.notice("Equipaste %s" % item.title(), item.color(), item.data().icon)
 	return true
-
-
-func _offer(text: String, action: Callable) -> void:
-	UiKit.clear(_action)
-	if text != "":
-		_action.add_child(UiKit.big_button(text, action))
 
 
 func _show_footer() -> void:
@@ -220,13 +251,13 @@ func _click_item(item: ItemInstance, otherwise: Callable) -> void:
 	if item == null:
 		return
 	if _rune != &"":
-		var hole := maxi(0, item.runes.find(&""))
-		if profile.socket_rune(item, hole, _rune):
+		if RuneWork.fit(profile, item, item.runes.find(&""), _rune):
 			Sfx.play(&"rune")
 			ui.sparkle(get_global_mouse_position(), ItemDB.RUNES[_rune].color)
 		else:
-			ui.notice("Ese objeto no tiene huecos de runa")
+			ui.notice("Ese objeto no tiene huecos de runa" if item.runes.is_empty() else "Sin hueco libre: quítale antes una runa")
 		_rune = &""
+		_shown = item
 		refresh()
 		return
 	if otherwise.call():

@@ -2,6 +2,9 @@ class_name ChestWindow
 extends GameWindow
 ## Cofre personal de la cabaña (equipo y runas) y maniquí: tocar algo lo cambia de sitio.
 
+## Alto de cada rejilla: con más huecos, se desliza.
+const TALL: float = 158.0
+
 var _grid: GridContainer
 var _bag: GridContainer
 var _count: Label
@@ -21,16 +24,16 @@ func build() -> void:
 	_count = UiKit.label("", UiKit.GOLD)
 	left.add_child(_count)
 	_grid = _make_grid()
-	left.add_child(_grid)
+	left.add_child(TouchScroll.create(_grid, TALL))
 	body.add_child(left)
 	var middle := VBoxContainer.new()
 	middle.add_child(UiKit.label("Bolsa", UiKit.GOLD))
 	_bag = _make_grid()
-	middle.add_child(_bag)
+	middle.add_child(TouchScroll.create(_bag, TALL))
 	body.add_child(middle)
 	_side = VBoxContainer.new()
-	_side.custom_minimum_size.x = 112
-	_side.add_child(details_panel(112, 108))
+	_side.custom_minimum_size.x = 98
+	_side.add_child(details_panel(98, 108))
 	_more = VBoxContainer.new()
 	_side.add_child(_more)
 	if profile.home.levels[&"cabin"] >= 2:
@@ -79,7 +82,7 @@ func _show_gear() -> void:
 	var chest := profile.home.chest
 	var room := profile.home.chest_size()
 	_count.text = "Cofre  %d/%d" % [chest.size(), room]
-	_grid.columns = 8 if room > 30 else 5
+	_grid.columns = 5
 	for i in maxi(room, chest.size()):
 		_grid.add_child(_slot(chest[i] if i < chest.size() else null, func(item: ItemInstance) -> void:
 			if profile.bag_full():
@@ -87,7 +90,7 @@ func _show_gear() -> void:
 				return
 			chest.erase(item)
 			profile.add_item(item)))
-	for i in PlayerProfile.BAG_SIZE:
+	for i in maxi(profile.bag_size(), profile.bag.size()):
 		_bag.add_child(_slot(profile.bag[i] if i < profile.bag.size() else null, func(item: ItemInstance) -> void:
 			if chest.size() >= room:
 				ui.notice("Cofre lleno: amplíalo o mejora la cabaña")
