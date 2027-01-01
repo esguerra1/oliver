@@ -24,6 +24,8 @@ const RAY_WINDUP: float = 1.15
 const RAY_DAMAGE: float = 16.0
 const XP: int = 110
 
+## Último sitio dentro del círculo del jugador de esta pantalla.
+var _kept: Vector2 = Vector2.INF
 var step: Step = Step.NONE
 var left: float = 0.0
 ## 0 a 1: cuánto falta para que despierte.
@@ -95,6 +97,8 @@ func _physics_process(delta: float) -> void:
 	if step == Step.ACTIVE:
 		left = maxf(0.0, left - delta)
 		_hold_player()
+	else:
+		_kept = Vector2.INF
 
 
 func _serve(delta: float) -> void:
@@ -364,12 +368,21 @@ func _hold_player() -> void:
 	var gap := player.global_position - global_position
 	var far := gap.length()
 	var edge := RADIUS - 7.0
+	# Solo lo para un muro: un enemigo a su espalda no puede dejarlo fuera.
+	var mask := player.collision_mask
+	player.collision_mask = PhysicsLayers.WORLD
 	if player.peer_id in inside:
 		# Más lejos es que volvió al campamento.
 		if far > edge and far < RADIUS + 60.0:
 			player.move_and_collide(gap.normalized() * (edge - far))
+			# Una roca en medio puede impedir la vuelta en línea recta: entonces, a donde estaba.
+			if player.global_position.distance_to(global_position) > edge + 1.0 and _kept != Vector2.INF:
+				player.global_position = _kept
+		if player.global_position.distance_to(global_position) <= edge + 1.0:
+			_kept = player.global_position
 	elif far < RADIUS + 8.0 and far > RADIUS - 30.0:
 		player.move_and_collide(gap.normalized() * (RADIUS + 8.0 - far))
+	player.collision_mask = mask
 
 
 # --- Dibujo -----------------------------------------------------------------------------------------

@@ -71,6 +71,8 @@ func _host() -> void:
 	await wait(1.2)
 	hit(ally.global_position, 999.0)
 	await until(func() -> bool: return ally.life_state == PlayerController.LifeState.DOWNED, "el cliente cae")
+	# Cada pantalla juzga los golpes de su jugador: aquí el mismo golpe puede estar aún por caer.
+	await wait(0.5)
 	me.global_position = ally.global_position + Vector2(18, 0)
 	Input.action_press(&"revive")
 	await until(func() -> bool: return ally.life_state == PlayerController.LifeState.ALIVE, "reanimar manteniendo E")
