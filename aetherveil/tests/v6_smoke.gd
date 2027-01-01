@@ -9,6 +9,7 @@ var fails: int = 0
 
 func _ready() -> void:
 	_catalog()
+	_ladder()
 	_sources()
 	_old_save()
 	_sounds()
@@ -55,6 +56,25 @@ func _catalog() -> void:
 
 
 ## Quien entra por primera vez: ninguna ventana del menú se sale de la pantalla y «Listo» se puede tocar.
+## Cada jefe, más fuerte y más listo que el anterior, en el orden en que se abren sus zonas.
+func _ladder() -> void:
+	var order: Array[StringName] = [&"moss_colossus", &"vulcanor", &"dune_devourer", &"salt_leviathan", &"crystal_oracle"]
+	var weak := []
+	for i in range(1, order.size()):
+		var before := BossWits.of(order[i - 1])
+		var now := BossWits.of(order[i])
+		for key: String in ["hits", "guards", "linked", "holds", "punish", "reads"]:
+			if now[key] <= before[key]:
+				weak.append([order[i], key])
+		for key: String in ["tempo", "press", "rest"]:
+			if now[key] >= before[key]:
+				weak.append([order[i], key])
+		if EnemyData.DB[order[i]].health <= EnemyData.DB[order[i - 1]].health:
+			weak.append([order[i], "vida"])
+	check(weak.is_empty(), "cada jefe supera al anterior en todo %s" % [weak])
+	check(Speakers.ALL.values().all(func(who: Dictionary) -> bool: return PeopleFrames.AT.has(who.body) and PeopleFrames.AT[who.body].size() == CharacterVisual.COLUMNS * 5 * 6), "cada vecino tiene su propio dibujo")
+
+
 func _first_visit() -> void:
 	var menu: MainMenu = main.find_children("*", "MainMenu", true, false)[0]
 	for id: StringName in [&"account", &"creator", &"social", &"trouble"]:

@@ -1,14 +1,14 @@
 class_name Speakers
 extends RefCounted
-## Quién habla en la historia: su raza, de qué oficio toma el aspecto (Npc.STYLES) y el color de su nombre.
+## Quién habla en la historia: su dibujo (PeopleFrames) y el color de su nombre.
 
 const ALL: Dictionary[String, Dictionary] = {
-	"Lyra": { "race": &"galid", "service": &"contracts", "color": Color("#8fd6ff") },
-	"Kaelen": { "race": &"cinderforged", "service": &"forge", "color": Color("#ffae6e") },
-	"Mira": { "race": &"mycelid", "service": &"tavern", "color": Color("#8df0a0") },
-	"Vespera": { "race": &"noctalid", "service": &"bazaar", "color": Color("#d9b8ff") },
-	"Tork": { "race": &"cinderforged", "service": &"training", "color": Color("#ff9a8a") },
-	"Bram": { "race": &"galid", "service": &"travel", "color": Color("#a9c4e8") },
+	"Lyra": { "body": &"lyra", "color": Color("#8fd6ff") },
+	"Kaelen": { "body": &"kaelen", "color": Color("#ffae6e") },
+	"Mira": { "body": &"mira", "color": Color("#8df0a0") },
+	"Vespera": { "body": &"vespera", "color": Color("#d9b8ff") },
+	"Tork": { "body": &"tork", "color": Color("#ff9a8a") },
+	"Bram": { "body": &"bram", "color": Color("#a9c4e8") },
 }
 
 
@@ -17,5 +17,4 @@ static func color(who: String) -> Color:
 
 
 static func body(who: String) -> CharacterVisual:
-	var info: Dictionary = ALL[who]
-	return CharacterVisual.portrait(info.race, &"", Npc.STYLES.get(info.service, {}))
+	return CharacterVisual.person(ALL[who].body)

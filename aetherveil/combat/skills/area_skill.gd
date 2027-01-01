@@ -134,6 +134,8 @@ func _animate(caster: PlayerController, base: TelegraphParams, angle: float, ori
 		clip = &"thrust"
 	if motion != Motion.LEAP:
 		caster.visual.play_action(clip, action_speed)
+	if not combo.is_empty() or slash:
+		caster.visual.light_up(cast.color())
 	if thrust:
 		Sfx.play(sound, -6.0, caster.global_position)
 		caster.last_arc = Fx.thrust(caster, angle, base.length * (1.0 + caster.stat(&"area")), cast.color())

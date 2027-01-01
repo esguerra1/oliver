@@ -247,6 +247,7 @@ func _boss() -> void:
 	await wait(1.0)
 	check(not me.camera.held and me.camera.global_position.distance_to(me.global_position) < 60.0 + Boss.LOOK_MOST.length() and me.input_enabled, "la cámara y el control vuelven")
 	check(main.ui.hud._boss_shown > 0.9, "la barra del jefe se llena")
+	await _defence(boss)
 	var kinds := {}
 	main.arena.get_node(^"FxLayer").child_entered_tree.connect(func(node: Node) -> void:
 		if node is TelegraphedAttack:
@@ -318,6 +319,62 @@ func _boss() -> void:
 	await until(func() -> bool: return main.arena.in_hub(), "vuelta al hub")
 	await wait(0.4)
 	check(WeatherManager.current not in [W.SANDSTORM, W.ASHFALL, W.PRISM_RAIN], "el hub no hereda su clima")
+
+
+## De frente desvía; por la espalda, no. Y cada uno se defiende a su manera.
+func _defence(boss: Boss) -> void:
+	await until(func() -> bool: return boss.state == Enemy.State.CHASE, "el jefe está libre", 9.0)
+	boss._cancel_attack()
+	DriftOrb.clear(boss)
+	boss.state = Enemy.State.CHASE
+	boss._pause = 99.0
+	me.health = me.max_health()
+	boss.facing = Vector2.DOWN
+	boss._defend()
+	if boss is BossDevourer:
+		check(boss.buried() and _strike(boss, Vector2.DOWN) == 0.0, "se hunde en vez de cubrirse")
+		await until(func() -> bool: return not boss.buried(), "y vuelve a salir", 4.0)
+		boss._cancel_attack()
+		boss.state = Enemy.State.CHASE
+		return
+	check(_strike(boss, Vector2.DOWN) > 20.0, "recién alzada, la guardia aún no desvía")
+	await wait(BossRules.GUARD_RAISE + 0.1)
+	boss.facing = Vector2.DOWN
+	check(_strike(boss, Vector2.UP) > 20.0, "por la espalda entra el golpe entero")
+	me.server_teleport(boss.global_position + Vector2(0, boss.data.radius + 30.0))
+	check(_strike(boss, Vector2.DOWN) < 10.0, "de frente lo desvía")
+	check(boss._riposting and boss.state == Enemy.State.WINDUP, "y responde")
+	boss.was_dodged(me)
+	check(boss._recover >= BossRules.RIPOSTE_OPEN, "esquivar su respuesta lo deja vendido")
+	boss._cancel_attack()
+	DriftOrb.clear(boss)
+	boss.state = Enemy.State.CHASE
+	boss._defend()
+	await wait(BossRules.GUARD_RAISE + 0.1)
+	boss.facing = Vector2.DOWN
+	_strike(boss, Vector2.DOWN, true)
+	check(boss.guard_left == 0.0 and boss.state == Enemy.State.RECOVER, "un golpe que corta le rompe la guardia")
+	boss.saw_drink(me)
+	boss._mind._tempting = me
+	boss._mind._tempt_left = 0.0
+	boss.state = Enemy.State.CHASE
+	check(boss._mind.punish(), "castiga a quien bebe delante")
+	boss._cancel_attack()
+	DriftOrb.clear(boss)
+	boss.state = Enemy.State.CHASE
+	boss.health = boss.max_health
+
+
+func _strike(boss: Boss, from: Vector2, cuts: bool = false) -> float:
+	me.health = me.max_health()
+	var hit := HitInfo.new()
+	hit.damage = 40.0
+	hit.origin = boss.global_position + from * 20.0
+	hit.source_peer = me.peer_id
+	hit.interrupts = cuts
+	var before := boss.health
+	boss.receive_hit(hit)
+	return before - boss.health
 
 
 func _quality() -> void:

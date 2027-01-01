@@ -33,11 +33,11 @@ const ALL: Dictionary[StringName, Array] = {
 	&"sunken": [
 		{ "id": &"sunken_1", "who": "Una barquera", "voice": "past_woman", "body": &"galid", "pose": &"wave", "text": "¿Ese? Es Bram, el hermano de la cronista. Cruza el estrecho hasta con tormenta. Un día nos dará un susto." },
 		{ "id": &"sunken_2", "who": "Borealis", "voice": "past_sunken", "body": &"galid", "pose": &"sit", "text": "Juré guardar todo lo que me contaran. Hoy me han contado cuarenta muertes. Mañana vendrán más." },
-		{ "id": &"sunken_3", "who": "Lyra", "voice": "past_lyra", "body": &"galid", "pose": &"sit", "text": "Ya no recuerdo cómo se reía. Sé que era una risa fuerte. Solo lo sé porque lo dejé escrito." },
+		{ "id": &"sunken_3", "who": "Lyra", "voice": "past_lyra", "body": &"lyra", "pose": &"sit", "text": "Ya no recuerdo cómo se reía. Sé que era una risa fuerte. Solo lo sé porque lo dejé escrito." },
 		{ "id": &"sunken_4", "who": "Borealis", "voice": "past_sunken", "body": &"galid", "pose": &"shout", "text": "Si sube el agua, que suba. No soltaré ni uno. Ni uno solo." },
 	],
 	&"quartz": [
-		{ "id": &"quartz_1", "who": "Vespera", "voice": "past_vespera", "body": &"noctalid", "pose": &"idle", "text": "Mi hermana lleva seis días sin bajar a cenar. Dice que ya nos vio cenar. Que estuvo bien." },
+		{ "id": &"quartz_1", "who": "Vespera", "voice": "past_vespera", "body": &"vespera", "pose": &"idle", "text": "Mi hermana lleva seis días sin bajar a cenar. Dice que ya nos vio cenar. Que estuvo bien." },
 		{ "id": &"quartz_2", "who": "Nyxen", "voice": "past_quartz", "body": &"noctalid", "pose": &"use", "text": "Busqué un mañana en el que nadie llorase. Encontré uno. No había nadie." },
 		{ "id": &"quartz_3", "who": "Nyxen", "voice": "past_quartz", "body": &"noctalid", "pose": &"idle", "text": "La cronista quiere saber por dónde cortar el Velo. Se lo diré. En todos los futuros se lo digo." },
 		{ "id": &"quartz_4", "who": "Nyxen", "voice": "past_quartz", "body": &"noctalid", "pose": &"wave", "text": "Veo a alguien que se levanta después de morir y no repite nada. No sale en ningún futuro. Qué alegría." },

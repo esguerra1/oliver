@@ -22,5 +22,6 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"home_farm": { "title": "Tu huerta", "icon": &"crop_wheat", "text": "Planta, riega y abona. Las semillas raras salen de las mazmorras." },
 	&"home_kitchen": { "title": "Cocina y alquimia", "icon": &"kitchen", "text": "Con tu cosecha y tu pesca haces comida y frascos gratis." },
 	&"home_worker": { "title": "Tu ayudante", "icon": &"worker", "text": "Págale y vuelve más tarde: te traerá materiales." },
+	&"guard": { "title": "El jefe se cubre", "icon": &"shield", "text": "De frente desvía y responde. Espera, rodéalo o rómpele la guardia con un golpe que aturda." },
 	&"posture": { "title": "Romper la postura", "icon": &"stun", "text": "Si el jefe brilla en dorado, pégale fuerte: cae aturdido 3 s." },
 }

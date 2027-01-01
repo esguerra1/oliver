@@ -19,7 +19,14 @@ func _run() -> void:
 		"version": ProjectSettings.get_setting("application/config/version"),
 		"enemies": {}, "pets": {}, "bosses": {}, "races": {}, "weapons": {}, "icons": {},
 		"enemy_clips": {}, "sheets": load("res://fx/sheet_fx.gd").SHEETS, "body_clips": {}, "at": Array(anchors.AT), "eyes": {},
+		"body_frames": { "count": body.COLUMNS, "cell": anchors.CELL, "foot": anchors.FOOT, "at": {} }, "people": {},
 	}
+	for list: Dictionary in [load("res://entities/player/character_frames.gd").AT, load("res://entities/npc/people_frames.gd").AT]:
+		for id: StringName in list:
+			out.body_frames.at[id] = Array(list[id])
+	var folk: Dictionary = load("res://lore/speakers.gd").ALL
+	for who: String in folk:
+		out.people[folk[who].body] = who
 	var foes: GDScript = load("res://entities/enemies/enemy_frames.gd")
 	for id: StringName in visual.SPEEDS:
 		out.enemy_clips[id] = foes.CLIPS[visual.SAME.get(id, id)] + visual.SPEEDS[id]

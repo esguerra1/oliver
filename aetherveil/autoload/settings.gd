@@ -120,6 +120,7 @@ func _set_tier(value: int, by_itself: bool) -> void:
 	if value == tier:
 		return
 	tier = value
+	Flow.thrift = tier == LOW
 	quality_changed.emit(tier, by_itself)
 
 

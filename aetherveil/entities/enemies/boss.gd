@@ -1,7 +1,7 @@
 class_name Boss
 extends Enemy
 ## Base de los jefes: dos fases, repertorio de ataques con enfriamiento (BossMove), postura, reacciones (BossMind),
-## frenesí, entrada cinematográfica (BossIntro) y muerte. Cada jefe solo escribe _moveset(), _charged_attack(), _on_phase()
+## guardia y respuesta (BossWits), frenesí, entrada cinematográfica (BossIntro) y muerte. Cada jefe solo escribe _moveset(), _charged_attack(), _on_phase()
 ## y, si quiere, cómo alcanza a quien se aleja (reach), a quién llama (_minion) y su _entrance().
 ## Nunca encadena dos golpes imposibles: no empieza un ataque hasta que el anterior ha caído entero y ha dejado un hueco.
 
@@ -15,7 +15,9 @@ const INTRO_TIME: float = 3.8
 const REVEAL_AT: float = 1.9
 ## Cuánto se adelanta la cámara hacia él, y lo más que se aparta del jugador.
 const LOOK: float = 0.55
-const LOOK_MOST := Vector2(54, 74)
+const LOOK_MOST := Vector2(54, 88)
+## Desde el centro de la pantalla hasta debajo de la barra del jefe: su cabeza no debe pasar de ahí.
+const HEADROOM: float = 92.0
 
 var phase: int = 1:
 	set(value):
@@ -34,11 +36,24 @@ var charge_name: String = ""
 ## Cuenta atrás del Frenesí en sus últimos segundos; INF si aún no toca.
 var frenzy_in: float = INF
 var frenzied: bool = false
+## Segundos que le quedan de guardia; mientras, de frente desvía.
+var guard_left: float = 0.0
 ## Ya ha rugido: desde ahí suena su música.
 var announced: bool = false
 
 # --- Solo en el servidor.
 var _mind := BossMind.new(self)
+var _wits: Dictionary = {}
+## Ataques que le quedan en la cadena y los que lleva.
+var _links: int = 0
+var _linked: int = 0
+## Lo que alarga el aviso del ataque que está empezando.
+var _drag: float = 1.0
+## Golpes que ha parado en esta guardia, y si está respondiendo a uno.
+var _stopped: int = 0
+var _riposting: bool = false
+## Da vueltas a este lado mientras espera.
+var _circle: float = 1.0
 var _moves: Array[BossMove] = []
 var _last: BossMove
 var _count: int = 0
@@ -69,6 +84,10 @@ func _process(delta: float) -> void:
 		charge_left = maxf(0.0, charge_left - delta)
 		visual.modulate = Color(1.7, 1.45, 0.7).lerp(Color.WHITE, 0.5 + 0.5 * sin(charge_left * 20.0)) if charge_left > 0.0 else Color.WHITE
 	frenzy_in -= delta
+	if guard_left > 0.0:
+		guard_left = maxf(0.0, guard_left - delta)
+		if guard_left <= 0.0:
+			_lower()
 	if phase > 1 and state != State.DEAD and visual.visible and not buried():
 		_smoke -= delta
 		if _smoke <= 0.0:
@@ -82,7 +101,11 @@ func _frame_duel() -> void:
 	if player == null or player.camera == null:
 		return
 	var gap := body_center() - player.global_position
-	player.camera.lookout = Vector2.ZERO if state == State.DEAD or gap.length() > 420.0 else (gap * LOOK).clamp(-LOOK_MOST, LOOK_MOST)
+	if state == State.DEAD or gap.length() > 420.0:
+		player.camera.lookout = Vector2.ZERO
+		return
+	var head := global_position.y - data.bar_height - player.global_position.y
+	player.camera.lookout = Vector2(gap.x * LOOK, minf(gap.y * LOOK, head + HEADROOM)).clamp(-LOOK_MOST, LOOK_MOST)
 
 
 func _leave_duel() -> void:
@@ -119,8 +142,10 @@ func _think(delta: float) -> void:
 		State.WINDUP:
 			if _state_left <= 0.0:
 				charge_left = 0.0
+				_riposting = false
 				_release()
-				_state_left = _recover * _tempo()
+				# A media cadena no descansa; al acabarla, más cuanto más larga fue.
+				_state_left = BossRules.LINK if _links > 0 else _recover * _tempo() + BossRules.WINDED * _linked
 			return
 		State.BURROW:
 			_tunnel(delta)
@@ -133,33 +158,75 @@ func _think(delta: float) -> void:
 		return
 	var gap := target.global_position - global_position
 	facing = facing.lerp(gap.normalized(), 1.0 - exp(-4.0 * delta)).normalized()
+	if guard_left > 0.0:
+		return
 	if _threat <= 0.0 and _queue.is_empty():
 		_pause -= delta
+		if _links == 0 and _mind.cornered():
+			_defend()
+			return
+		if _links == 0 and _mind.punish():
+			_pause = BossRules.BREATH * _tempo()
+			return
 	if _pause > 0.0:
-		if gap.length() > 70.0 and data.speed > 0.0:
-			_steer(gap.normalized() * data.speed * (BossRules.RAGE_SPEED if phase > 1 else 1.0), delta)
+		if data.speed > 0.0:
+			_stalk(gap, delta)
+		return
+	_recover = BossRules.RECOVER
+	if _links > 0:
+		_links -= 1
+		_linked += 1
+		_pause = 0.0 if _links > 0 else BossRules.BREATH * _tempo()
+		_next_attack(gap.length())
 		return
 	_pause = BossRules.BREATH * _tempo()
-	_recover = BossRules.RECOVER
+	_linked = 0
 	if _mind.react():
 		return
 	_reinforce()
 	_count += 1
 	if _count % BossRules.CHARGE_EVERY[phase - 1] == 0:
 		_charged_attack()
-	else:
-		_next_attack(gap.length())
+		return
+	for i in int(_wits.chain[phase - 1]):
+		if randf() < _sharp(_wits.linked):
+			_links += 1
+	if _links > 0:
+		_pause = 0.0
+	_next_attack(gap.length())
+
+
+## Lejos se acerca; de cerca los listos no se quedan quietos: te rodean.
+func _stalk(gap: Vector2, delta: float) -> void:
+	var speed := data.speed * (BossRules.RAGE_SPEED if phase > 1 else 1.0)
+	if gap.length() > 70.0:
+		_steer(gap.normalized() * speed, delta)
+	elif _wits.circles:
+		if randf() < delta * 0.5:
+			_circle = -_circle
+		_steer(gap.normalized().orthogonal() * _circle * speed * 0.8, delta)
+
+
+## Probabilidad de una de sus mañas, según la dificultad de la incursión.
+func _sharp(chance: float) -> float:
+	var spawner := EnemySpawner.of(self)
+	return minf(chance * (1.0 + BossRules.SHARPER * (spawner.difficulty if spawner != null else 0)), 0.95)
 
 
 func _next_attack(distance: float) -> void:
 	if _moves.is_empty():
 		_moves = _moveset()
-	var move := BossMove.pick(_moves, distance, phase, _last)
+	var move := BossMove.pick(_moves, distance, phase, _last, _mind.habit * float(_wits.reads))
 	if move == null:
+		_links = 0
 		return
 	_last = move
 	move.left = move.cooldown * _tempo()
+	# Golpe retrasado: el mismo gesto que ya conoces, pero lo aguanta. El aviso del suelo se llena igual de despacio.
+	_drag = BossRules.DRAG if move.used >= BossRules.DRAG_AFTER and randf() < _sharp(_wits.holds) else 1.0
+	move.used += 1
 	move.action.call()
+	_drag = 1.0
 
 
 ## Segunda fase larga: pide ayuda de vez en cuando.
@@ -171,12 +238,12 @@ func _reinforce() -> void:
 
 
 func _tempo() -> float:
-	return (BossRules.RAGE_TEMPO if phase > 1 else 1.0) * (BossRules.FRENZY_TEMPO if frenzied else 1.0)
+	return float(_wits.get("tempo", 1.0)) * (BossRules.RAGE_TEMPO if phase > 1 else 1.0) * (BossRules.FRENZY_TEMPO if frenzied else 1.0)
 
 
 ## Segundos reales de un aviso: la furia lo acorta, pero nunca hasta que no se pueda ver venir.
 func _warned(windup: float) -> float:
-	return maxf(minf(windup, BossRules.WINDUP_LEAST), windup * _tempo())
+	return maxf(minf(windup, BossRules.WINDUP_LEAST), windup * _tempo()) * _drag
 
 
 ## Si el duelo se alarga: aviso medio minuto antes y Frenesí de Éter.
@@ -199,11 +266,117 @@ func _check_phase() -> void:
 	phase = 2
 	_help_left = _fight + BossRules.HELP_FIRST
 	_rush_left = 0.0
+	_links = 0
+	if guard_left > 0.0:
+		_lower_guard.rpc()
 	state = State.RECOVER
 	var spawner := EnemySpawner.of(self)
 	_state_left = BossRules.CHANGE_TIME[spawner.difficulty if spawner != null else 0]
 	_rage.rpc(_state_left)
 	_on_phase()
+
+
+# --- Guardia y respuesta ----------------------------------------------------------------------------
+
+## Lo están machacando: se defiende a su manera. Por defecto, sube la guardia.
+func _defend() -> void:
+	_stopped = 0
+	_guard.rpc(BossRules.GUARD_TIME)
+
+
+func guards(hit: HitInfo) -> bool:
+	return guard_left > 0.0 and guard_left < BossRules.GUARD_TIME - BossRules.GUARD_RAISE and hit.source_peer != 0 and not hit.reaction \
+			and facing.dot(-hit.push_direction(global_position)) > BossRules.GUARD_FRONT
+
+
+## Golpe contra la guardia: uno fuerte la rompe; uno de cerca se desvía y trae respuesta; los de lejos, a la cuarta.
+func _fend(hit: HitInfo) -> void:
+	var who := PlayerController.find(self, hit.source_peer)
+	if hit.interrupts or hit.stun >= BossRules.GUARD_BREAKER:
+		_lower_guard.rpc()
+		_lose_posture(BossRules.POSTURE_CUT)
+		state = State.RECOVER
+		_state_left = BossRules.GUARD_BROKEN
+		_broken.rpc("¡Guardia rota!")
+		_shatter.rpc()
+		return
+	_stopped += 1
+	_deflect.rpc(hit.push_direction(global_position))
+	_take(hit.damage * BossRules.GUARD_LEAK, false, &"", hit.source_peer)
+	if state == State.DEAD or who == null:
+		return
+	var near := who.global_position.distance_to(global_position) < BossRules.GUARD_REACH + data.radius
+	if near and _wits.parries:
+		_lower_guard.rpc()
+		_riposte(who)
+	elif not near and _stopped >= BossRules.GUARD_SHOTS:
+		_lower_guard.rpc()
+		reach(who)
+
+
+## La respuesta: rápida, hacia quien pegó. Cada jefe tiene la suya en BossWits.
+func _riposte(who: PlayerController) -> void:
+	var blow: Dictionary = _wits.riposte
+	facing = global_position.direction_to(who.global_position)
+	_links = 0
+	_linked = 0
+	_recover = BossRules.RECOVER
+	_begin(blow.clip, BossRules.RIPOSTE_WINDUP)
+	_riposting = true
+	var options: Dictionary = blow.options.duplicate()
+	if blow.shape != TelegraphParams.Shape.CIRCLE:
+		options.rotation = facing.angle()
+	_fire(blow.shape, BossRules.RIPOSTE_WINDUP, blow.damage, options)
+
+
+## Alguien esquivó en el momento justo. Si era su respuesta, queda vendido.
+func was_dodged(_player: PlayerController) -> void:
+	if not multiplayer.is_server() or state in [State.DEAD, State.STUN, State.APPEAR]:
+		return
+	_lose_posture(0.08)
+	if _riposting:
+		_riposting = false
+		_recover = BossRules.RIPOSTE_OPEN
+		_status.rpc("¡Descubierto!", GLOW)
+
+
+## Alguien bebe a la vista.
+func saw_drink(player: PlayerController) -> void:
+	if state in [State.DEAD, State.APPEAR, State.STUN] or _wits.is_empty():
+		return
+	if player.global_position.distance_to(global_position) < BossRules.PUNISH_RANGE and randf() < _sharp(_wits.punish):
+		_mind.tempt(player)
+
+
+@rpc("authority", "call_local", "reliable")
+func _guard(seconds: float) -> void:
+	guard_left = seconds
+	_body.guarding = true
+	visual.squash(Vector2(1.12, 0.9))
+	GuardFx.raise(self, seconds)
+	Sfx.play(&"shield", 0.0, global_position, 0.75)
+	get_tree().call_group(&"service_listener", &"guide", &"guard")
+
+
+@rpc("authority", "call_local", "reliable")
+func _lower_guard() -> void:
+	guard_left = 0.0
+	_lower()
+
+
+func _lower() -> void:
+	_body.guarding = false
+
+
+@rpc("authority", "call_local", "reliable")
+func _deflect(way: Vector2) -> void:
+	var at := body_center() - way * data.radius * 1.1
+	visual.squash(Vector2(0.92, 1.1))
+	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, at, 34.0, Color("#fff3c4"), 0.2)
+	Fx.debris(self, at, &"spark", 12, -way, 1.8, 14.0)
+	Fx.light(self, at, Color("#ffe9a8"), 1.5, 0.15)
+	CameraShake.shake(self, 0.3, global_position, 320.0)
+	Sfx.play([&"anvil_1", &"anvil_2"].pick_random(), -1.0, global_position, randf_range(1.25, 1.45))
 
 
 # --- Lo que escribe cada jefe -----------------------------------------------------------------------
@@ -286,6 +459,7 @@ func _wake_up(wait: float) -> void:
 ## Quien entra con el jefe ya en pie no ve la presentación.
 func _arrive() -> void:
 	add_to_group(&"boss")
+	_wits = BossWits.of(data.id)
 	_body.stepped.connect(_stomp)
 	tree_exiting.connect(_leave_duel)
 	if phase > 1:
@@ -341,7 +515,7 @@ func _stomp() -> void:
 # --- Ataques ----------------------------------------------------------------------------------------
 
 func _params(shape: TelegraphParams.Shape, windup: float, damage: float, options: Dictionary) -> TelegraphParams:
-	var params := EnemyAttack.make(shape, _warned(windup), damage * damage_scale, {}).params
+	var params := EnemyAttack.make(shape, _warned(windup), damage * damage_scale * float(_wits.hits), {}).params
 	params.position = global_position
 	params.source_enemy = name
 	for key: String in options:
@@ -436,6 +610,10 @@ func _cancel_attack() -> void:
 	_queue.clear()
 	_rush_left = 0.0
 	_threat = 0.0
+	_links = 0
+	_riposting = false
+	if guard_left > 0.0:
+		_lower_guard.rpc()
 	if state == State.WINDUP:
 		_cut.rpc()
 
@@ -456,13 +634,17 @@ func _recover_poise(delta: float) -> void:
 
 ## Los golpes no paran su reloj: sus avisos ya están en el suelo y tienen que caer a tiempo.
 func receive_hit(hit: HitInfo) -> void:
+	if guards(hit):
+		_fend(hit)
+		return
 	super(hit)
+	_mind.felt(hit)
 	_hitstop = 0.0
 
 
 ## Destello, un par de píxeles de retroceso y sigue con lo suyo.
 func preview_hit(hit: HitInfo) -> void:
-	if state == State.DEAD or not visual.visible or buried():
+	if state == State.DEAD or not visual.visible or buried() or guards(hit):
 		return
 	var away := hit.push_direction(global_position)
 	var heavy := absf(hit.knockback) >= 180.0 or hit.stun >= 0.3

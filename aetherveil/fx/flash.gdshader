@@ -13,6 +13,8 @@ uniform vec3 dye_from[10];
 uniform vec3 dye_to[10];
 // Contorno claro alrededor del dibujo: tu personaje se distingue sobre cualquier suelo.
 uniform vec4 rim : source_color = vec4(0.0);
+// Luz de un golpe propio: tiñe solo los píxeles del borde.
+uniform vec4 edge : source_color = vec4(0.0);
 uniform float dither : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
@@ -38,6 +40,14 @@ void fragment() {
 				max(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
 		if (near > 0.5) {
 			pixel = rim;
+		}
+	}
+	if (edge.a > 0.0 && pixel.a > 0.5) {
+		vec2 px = TEXTURE_PIXEL_SIZE * 2.0;
+		float around = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
+				min(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+		if (around < 0.5) {
+			pixel.rgb = mix(pixel.rgb, edge.rgb, edge.a);
 		}
 	}
 	ivec2 cell = ivec2(UV / TEXTURE_PIXEL_SIZE) % 4;

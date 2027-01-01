@@ -16,6 +16,7 @@ BODY = {"run": "Correr", "idle": "Quieto", "attack": "Golpe 1", "attack_b": "Gol
     "spin": "Giro", "leap": "Salto", "shout": "Grito", "dash": "Esquivar", "hurt": "Recibir daño", "downed": "Derribado", "revive": "Reanimar",
     "dead": "Caído", "get_up": "Levantarse", "swap": "Cambiar arma", "drink": "Beber", "fall": "Caer", "cheer": "Celebrar", "wave": "Saludar",
     "use": "Usar", "pickup": "Recoger", "sit": "Sentado"}
+FOLK = {"idle": "Quieto", "work": "Su oficio", "wave": "Saludar", "shout": "Grito", "drink": "Beber", "use": "Usar", "pickup": "Recoger", "sit": "Sentado"}
 FOE = {"walk": "Andar", "idle": "Quieto", "windup": "Aviso", "strike": "Golpe", "hurt": "Recibir daño", "death": "Morir", "roar": "Rugir", "cast": "Conjurar"}
 BOSS = {"idle": "Quieto", "walk": "Andar", "wake": "Despertar", "roar": "Rugir", "stun": "Aturdido", "phase": "Cambio de fase", "death": "Morir"}
 FX = {"hit": "Impacto", "magic": "Magia", "fire": "Fuego", "frost": "Escarcha", "spore": "Esporas", "casting": "Conjuro", "nebula": "Nebulosa",
@@ -133,6 +134,8 @@ def main() -> None:
         add(group, f"enemies/{key}", game["bosses"].get(key) or game["pets"].get(key) or game["enemies"].get(key, ""), **(boss(key) if key in game["bosses"] else {"kind": "pet", "clips": pet} if key in game["pets"] else {"kind": "foe"}))
     for key, name in game["races"].items():
         add("Personajes", f"characters/{key}", name, kind="body", race=key)
+    for key, name in game["people"].items():
+        add("Vecinos", f"characters/people/{key}", name, kind="body", clips=clips(FOLK, game["body_clips"]))
     for key, name in game["weapons"].items():
         add("Armas", f"weapons/{key}", name, kind="body", race="galid", weapon=True)
     for key, (columns, rows, frames) in game["sheets"].items():
@@ -156,8 +159,8 @@ def main() -> None:
         strip.paste(min(spots, key=lambda spot: ImageStat.Stat(spot.convert("L")).stddev[0]), (size * i, 0))
     strip.save(OUT / "suelos.png", optimize=True)
 
-    data = {"version": game["version"], "groups": [[name, groups[name]] for name in ("Enemigos", "Jefes", "Personajes", "Armas", "Mascotas", "Efectos", "Escenario",
-        "Mapas", "Iconos", "Interfaz")], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "foes": game["enemy_frames"], "cells": {key: cells[key] for key in ("count", "cell", "foot", "at")}, "eyes": game["eyes"], "grounds": list(LANDS.values())}
+    data = {"version": game["version"], "groups": [[name, groups[name]] for name in ("Enemigos", "Jefes", "Personajes", "Vecinos", "Armas", "Mascotas", "Efectos", "Escenario",
+        "Mapas", "Iconos", "Interfaz")], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "bodies": game["body_frames"], "foes": game["enemy_frames"], "cells": {key: cells[key] for key in ("count", "cell", "foot", "at")}, "eyes": game["eyes"], "grounds": list(LANDS.values())}
     (OUT / "dibujos.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print("revisar:", sum(map(len, groups.values())), "dibujos")
 

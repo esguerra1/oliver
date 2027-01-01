@@ -38,6 +38,38 @@ const REACT_WAIT: Array[float] = [8.0, 6.0]
 const BLIND_WAIT: float = 11.0
 const BLIND_LONGEST: float = 1.5
 
+# --- Cadenas: cuánto separa un eslabón del siguiente y cuánto más descansa al acabar, por cada uno.
+const LINK: float = 0.10
+const WINDED: float = 0.45
+## Cuánto aguanta de más un golpe retrasado, y cuántas veces tiene que haberlo enseñado antes.
+const DRAG: float = 1.38
+const DRAG_AFTER: int = 2
+
+# --- Guardia: solo de frente, y nunca mientras descansa de un ataque suyo: ese hueco es del jugador.
+const GUARD_TIME: float = 1.25
+## Un instante para verla venir antes de que desvíe.
+const GUARD_RAISE: float = 0.22
+## Parte del daño que pasa, y de cerca cuánto cuenta como cuerpo a cuerpo (más su radio).
+const GUARD_LEAK: float = 0.12
+const GUARD_REACH: float = 92.0
+## Coseno del abanico que cubre: por detrás y por los lados, no.
+const GUARD_FRONT: float = 0.15
+## Golpes de lejos que aguanta antes de ir a buscar a quien tira.
+const GUARD_SHOTS: int = 4
+## Un golpe que aturde tanto, o que corta, le rompe la guardia.
+const GUARD_BREAKER: float = 0.4
+const GUARD_BROKEN: float = 1.8
+## Respuesta tras desviar: aviso corto, pero siempre se puede ver. Esquivarla en el momento justo lo deja vendido.
+const RIPOSTE_WINDUP: float = 0.66
+const RIPOSTE_OPEN: float = 1.5
+## Segundos entre golpe y golpe para que cuenten como seguidos.
+const PRESS_MEMORY: float = 1.7
+## Ve a alguien beber: lo que tarda en reaccionar y a qué distancia.
+const PUNISH_DELAY: float = 0.28
+const PUNISH_RANGE: float = 270.0
+## Cada dificultad afila el ingenio de todos.
+const SHARPER: float = 0.15
+
 # --- Fases: por debajo de esta parte de su vida, la segunda. Todo va más rápido y cada ataque gana algo.
 const RAGE_AT: float = 0.5
 const RAGE_TEMPO: float = 0.78

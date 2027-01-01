@@ -37,13 +37,15 @@ MAT = {k: [hx(c) for c in v.split()] for k, v in dict(
 SKINS = dict(fair=MAT['skin'], tan=[hx(c) for c in '#8c5238 #b97a4e #dba36f #f4cb98 #6d3a30'.split()], brown=[hx(c) for c in '#5b3027 #804a35 #a86a48 #cf9468 #42211f'.split()], dark=[hx(c) for c in '#3a2023 #573229 #7a4a38 #a16b4e #2a161c'.split()])
 NAMES = list(MAT)
 
-A = dict(hip_y=20.8, hip_x=4.05, waist_y=26.1, chest_y=33.8, sh_y=36.4, sh_x=7.7, head_y=50.1, upper=7.45, fore=6.9, thigh=9.47, shin=8.76, ankle=3.1, toe=3.1)
+A = dict(hip_y=20.8, hip_x=4.05, waist_y=26.1, chest_y=33.8, sh_y=36.4, sh_x=7.7, neck_y=41.2, head_y=50.1, upper=7.45, fore=6.9, thigh=9.47, shin=8.76, ankle=3.1, toe=3.1)
 WALK = dict(fwd=(.96, .44, -.08, -.66, -.96, -.54, .08, .66), lift=(0, 0, 0, .04, .14, .64, .88, .34), pitch=(12, 0, 0, -18, -26, -16, -6, 6))      # contact, down, passing, up, and the same with the other leg
 ROWS = (('S', 0), ('SE', 45), ('E', 90), ('NE', 135), ('N', 180))
 
 
 # ------------------------------------------------------------------ round shapes to pixels
 class Raster:
+    cuts = (-.12, .34, .84)              # dónde cambia de sombra a base, a luz y a brillo
+
     def __init__(s, n=64):
         s.n, s.z = n, np.full((n, n), -1e9)
         s.part, s.mat, s.tone = np.zeros((n, n), int), np.zeros((n, n), int), np.zeros((n, n))
@@ -102,7 +104,7 @@ class Raster:
             for d in ((0, 1), (0, -1)):
                 line |= trunk & roll(arm, d) & ~line & ~roll(line, d) & (np.arange(s.n)[:, None] >= top)
                 line |= np.isin(part, (LEG, LEG + 100)) & roll(np.isin(part, (LEG + 1, LEG + 101)), d) & ~line & ~roll(line, d)
-        lv = np.digitize(s.tone, (-.12, .34, .84))
+        lv = np.digitize(s.tone, s.cuts)
         for _ in range(2):                                                                             # no lone pixel of another tone
             c = np.stack([sum((roll(np.where(on & ~line, lv + 1, 0), (i, j)) == k + 1) & (roll(part, (i, j)) == part) for i in (-1, 0, 1) for j in (-1, 0, 1)) for k in range(4)])
             lv = np.where(c[lv, np.arange(s.n)[:, None], np.arange(s.n)] < 3, c.argmax(0), lv)
@@ -143,7 +145,7 @@ def joints(hip=(0, A['hip_y'], 0), lean=0., nod=.45, feet=None, pitch=(0, 0), ha
     """all points of a pose. feet and hands: (left, right), swing instead of hands: (angle of the upper arm, bend of the elbow) for each side"""
     dy = hip[1] - A['hip_y']
     up = lambda x, y, k=1.: turn((x + hip[0], y + dy, hip[2]), hip, lean * k)
-    J = dict(hip=hip, waist=up(0, A['waist_y']), chest=up(0, A['chest_y']), neck=up(0, 41.2, .8), head=up(0, A['head_y'], nod if abs(lean) < 20 else .8), lean=lean, leg=[], arm=[])
+    J = dict(hip=hip, waist=up(0, A['waist_y']), chest=up(0, A['chest_y']), neck=up(0, A['neck_y'], .8), head=up(0, A['head_y'], nod if abs(lean) < 20 else .8), lean=lean, leg=[], arm=[])
     for i, s in enumerate((1, -1)):
         h = (hip[0] + s * A['hip_x'], hip[1], hip[2])
         f = feet[i] if feet else (s * (A['hip_x'] + .4), A['ankle'], 0)

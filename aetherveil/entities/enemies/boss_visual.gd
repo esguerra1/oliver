@@ -36,11 +36,16 @@ const RAGE: Dictionary[StringName, Array] = {
 enum Part { READY, HIT, REST }
 
 var burning: bool = false
+## En guardia: recogido y con los brazos por delante (segundo dibujo del cambio de fase).
+var guarding: bool = false
 var _id: StringName
 var _part: Part = Part.READY
 var _seconds: float = 1.0
 var _hung: bool = false
 var _dangles: BossDangles
+var _flow: Flow
+## Dibujo que se ve ahora.
+var _shown: int = 0
 ## Resplandor a sus pies cuando arde.
 var _aura: Sprite2D
 
@@ -49,12 +54,18 @@ func setup(data: EnemyData, big: float) -> void:
 	_id = data.id
 	_dress(data, big, BossFrames.AT[_id], BossFrames.COUNT, BossFrames.CELL, BossFrames.FOOT)
 	_dangles = BossDangles.hang(self, _id)
+	_flow = BossFlow.of(_id)
+	add_child(_flow)
+	move_child(_flow, 0)
+	add_child(_flow.front())
+	move_child(_flow.front(), sprite.get_index() + 1)
 	landed.connect(func(speed: float) -> void: _sway(Vector2(0, -minf(speed / 90.0, 4.0))))
 
 
 func _sway(way: Vector2) -> void:
 	if _dangles != null:
 		_dangles.kick(way)
+	_flow.kick(way)
 
 
 ## Un golpe también sacude lo que le cuelga.
@@ -65,8 +76,34 @@ func recoil(way: Vector2) -> void:
 
 func _process(delta: float) -> void:
 	super(delta)
+	_wave(delta)
 	if _aura != null:
 		_aura.modulate.a = (0.34 + 0.08 * sin(_age * 4.0)) * (0.0 if _clip == &"death" else 1.0)
+
+
+func _show(frame: int) -> void:
+	super(frame)
+	_shown = CharacterVisual.OCTANT_ROW[_octant] * _count + frame
+
+
+## Crines, velos y tentáculos siguen a la cabeza y a la espalda de cada dibujo. Al deshacerse o aparecer, se apagan.
+func _wave(delta: float) -> void:
+	var gone := _clip == &"death" and _shown % _count >= int(BossFrames.CLIPS[&"death"][0]) + 6
+	var alive := _appear > 0.6 and not gone
+	_flow.visible = alive
+	_flow.front().visible = alive
+	if not alive:
+		return
+	var marks: PackedInt32Array = BossFrames.MARKS[_id]
+	var side := -1.0 if sprite.flip_h else 1.0
+	var grips := PackedVector2Array()
+	for i in 2:
+		var at := _shown * 4 + i * 2
+		grips.append(Vector2(marks[at] * side, marks[at + 1]) * sprite.scale + sprite.position)
+	_flow.ground = 3.0 - z
+	_flow.flash = 1.0 if _flash > 0.0 else 0.0
+	_flow.flash_tint = Color("#fffdf0")
+	_flow.follow(grips, Vector2.from_angle(_octant * PI / 4.0), 0.0 if _hold > 0.0 else delta)
 
 
 ## ¿Es uno de los cinco ataques?
@@ -127,6 +164,12 @@ func burn() -> void:
 			var tone := Color(RAGE[_id][pair + side][i % 5])
 			(from if side == 0 else to).append(Vector3(tone.r, tone.g, tone.b))
 	burning = true
+	var old: PackedColorArray = []
+	var new: PackedColorArray = []
+	for i in from.size():
+		old.append(Color(from[i].x, from[i].y, from[i].z))
+		new.append(Color(to[i].x, to[i].y, to[i].z))
+	_flow.recolor(old, new)
 	_sway(Vector2(0, -5))
 	_aura = Sprite2D.new()
 	_aura.texture = Fx.GLOW
@@ -142,6 +185,8 @@ func burn() -> void:
 
 
 func _advance() -> int:
+	if guarding:
+		return int(BossFrames.CLIPS[&"phase"][0]) + 1
 	if is_act(_clip):
 		return _advance_act()
 	var info: Array = BossFrames.CLIPS[_clip]

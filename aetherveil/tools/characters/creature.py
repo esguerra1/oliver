@@ -23,6 +23,10 @@ F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
     shade='#2a2140 #40315f #5f4a86 #8f78b8 #171226', night='#1d1a33 #2d2850 #453d74 #6f64a8 #100e20', red='#e0283c #ff4d4d #ff8a78 #ffe0d0 #7a1230', drop='#2f7fd0 #4fb0f0 #9be4ff #ffffff #1f4f96',
     stone='#3b4150 #59616f #818a92 #b1b8b5 #232734', reef='#a83a5a #e0607a #ff9a92 #ffd6c0 #6b2446', scale='#12566a #1f8290 #46b8b4 #a6ecd8 #0c3a50', salt='#8fb6cc #c4e2ec #effbff #ffffff #5c84a4', jelly='#5a4fc0 #8a7cf0 #c0b4ff #f4eeff #3c3490', volt='#2aa8e0 #6fe2ff #d0fbff #ffffff #1a6cae', fin='#7a2f8a #b052b8 #e08ad8 #ffd0f4 #4c1c60',
     amet='#4a2f8c #7a55c8 #b08cf4 #ece0ff #2c1a5c', prism='#1f7f9c #3fc4d8 #9ff0f4 #ffffff #125066', solar='#c07a1c #f4b436 #ffe07a #fffbe0 #7a4412', robe='#3a2a6a #56429a #7c66c4 #b8a8ec #241848',
+    # Cuerpos de los jefes: casi negros, para que mande su único color encendido.
+    rootw='#1f1a24 #33282e #4e3c3a #7d6150 #140f18', slate='#272c3c #3c4456 #5b6678 #93a2ac #171a28', mossy='#1c3a30 #2f5a38 #4f8440 #93bd55 #122622',
+    soot='#1a141d #2a2029 #41313a #6a525a #110c14', shell='#2c1a30 #47283c #6c3f48 #a86a58 #1b0f20', plate='#4a2f38 #7a4c40 #b07a50 #ecc07a #2a1824',
+    brass='#2a2838 #454659 #6b6f86 #b9bfd2 #181724', abyss='#101f38 #19365a #27577c #4f98ac #0a1426', velvet='#1d1740 #2e2460 #463889 #7c6cc4 #120d2a',
     wing='#56408c #8566c4 #b99bea #e8d6ff #35265c').items()})
 F.NAMES[:] = list(F.MAT)
 

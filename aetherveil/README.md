@@ -60,12 +60,16 @@ la isla y en los charcos del Santuario se **pesca** (`FishDB`, `FishingGame`; ti
 **Enemigos** (`Enemy`, `EnemyData`): su dibujo es `EnemyVisual` + `EnemyFrames` (170 dibujos en una hoja recortada, de `tools/characters/build_enemies.py`) y lo
 que distingue a cada especie al avisar, golpear, pisar y morir está en `EnemyFlair`.
 
-**Jefes** (`Boss`, `BossMove`, `BossRules`, `BossMind`): cinco ataques propios con enfriamiento (`_moveset()`), dos fases (al 50% de vida se enciende, va
+**Jefes** (`Boss`, `BossMove`, `BossRules`, `BossMind`, `BossWits`): cinco ataques propios con enfriamiento (`_moveset()`), dos fases (al 50% de vida se enciende, va
 más rápido y sus ataques crecen) y refuerzos si el duelo se alarga. Su dibujo es `BossVisual` + `BossFrames` (hojas de `tools/characters/build_bosses.py`) y su
 entrada, `BossCinema.play_boss_intro(BossIntro)`, con los datos de `"intro"` en `Biomes`. Para probar uno a solas y sin guardar: `velo/?jefe=coloso`
 (`vulcanor`, `devorador`, `leviatan`, `oraculo`; `BossTrial`). Cada pocos ataques sueltan un **Ataque Cargado** (brillan en dorado); golpearlos o aturdirlos en ese
 momento les rompe la **postura** y caen 3 segundos. Castigan a quien se queda lejos, a los que se amontonan y a quien reanima sin protegerse. A los
 4 minutos entran en **Frenesí de Éter**.
+
+**Ingenio de los jefes** (`BossWits`): las mañas son comunes y cada jefe las usa más que el anterior. Si le pegas sin parar se **cubre** (media luna de luz: de
+frente desvía, por la espalda no), y desde Vulcanor **devuelve el golpe**; esquivar esa respuesta a tiempo lo deja vendido, y un golpe que aturde le rompe la
+guardia. Además encadenan ataques, retrasan los que ya conoces, van a por quien bebe y eligen según pelees de cerca o de lejos.
 
 **Monedas** (`EconomyManager` tiene todos los precios): el Ámbar paga lo de cada día (mejoras, pociones, semillas, reliquias); las Lágrimas, lo que
 exige riesgo (forja especial, fusión de runas, isla); los Fragmentos, el Bazar y los huevos raros. `Salvage` recicla y `DailyRewards` es el regalo diario.
@@ -129,12 +133,14 @@ Player (CharacterBody2D)            Arena (Node2D)
 
 ## Personajes y armas
 
-`CharacterVisual` superpone dos hojas con la misma cuadrícula (`assets/characters/<raza>.png` y `assets/weapons/<arma>.png`,
-celdas de 80x80, 8 direcciones), así que cuerpo y arma se combinan sin ajustes. Las hojas se generan por código:
+`CharacterVisual` superpone dos hojas recortadas (`assets/characters/<raza>.png` y `assets/weapons/<arma>.png`; dónde está cada dibujo lo dice
+`CharacterFrames`), así que cuerpo y arma se combinan sin ajustes. Melena, capas, colas y fuego no están dibujados: los mueve `Flow` según `RaceFlow` (razas y
+vecinos) y `BossFlow` (jefes). Los seis vecinos tienen cuerpo, herramienta y oficio propios (`build_people.py`, `PeopleFrames`). Las hojas se generan por código:
 
 ```bash
 pip install pillow numpy
-python3 tools/characters/build_characters.py
+python3 tools/characters/build_characters.py      # razas y armas (unos 2 min; admite nombres sueltos)
+python3 tools/characters/build_people.py          # vecinos del Nexo
 ```
 
 Para una raza nueva: una función con su ropa y una línea en `RACES` del script, más su `.tres` en `races/` y en `RaceDB` (con su `weapon`, `skill_2`, `active_skill` y `ultimate`).

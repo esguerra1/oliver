@@ -42,6 +42,11 @@ func reach(_player: PlayerController) -> void:
 	_dive(1)
 
 
+## Bajo la arena no hay quien lo toque: en vez de cubrirse, se hunde y sale por otro lado.
+func _defend() -> void:
+	_dive(1)
+
+
 func _bite() -> void:
 	facing = global_position.direction_to(target.global_position)
 	_begin(&"a", 0.95)

@@ -19,7 +19,7 @@ func _ready() -> void:
 	_clasp = Node2D.new()
 	_clasp.draw.connect(func() -> void:
 		if show_behind_parent:
-			var middle := visual.facing.normalized() * Vector2(2.0, 0.0) + Vector2(0, -24.0 - visual.lift)
+			var middle := visual.facing.normalized() * Vector2(2.0, 0.0) + Vector2(0, -31.0 - visual.lift)
 			var half := roundf(lerpf(6.0, 3.0, absf(visual.facing.normalized().x)))
 			_clasp.draw_rect(Rect2((middle + Vector2(-half - 1.0, -1)).round(), Vector2(half * 2.0 + 2.0, 3)), Color("#17101f"))
 			_clasp.draw_rect(Rect2((middle + Vector2(-half, 0)).round(), Vector2(half * 2.0, 1)), info.color)
@@ -30,7 +30,7 @@ func _ready() -> void:
 
 func _reset() -> void:
 	for i in LINKS:
-		_points[i] = global_position + Vector2(0, -25 + i * LINK)
+		_points[i] = global_position + Vector2(0, -32 + i * LINK)
 	_before = _points.duplicate()
 
 
@@ -39,7 +39,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	var look := visual.facing.normalized() if visual.facing != Vector2.ZERO else Vector2.DOWN
 	var unit := global_transform.get_scale().x
-	var root := global_position + Vector2(-look.x * 3.0, -25.0 - visual.lift) * unit
+	var root := global_position + Vector2(-look.x * 3.0, -32.0 - visual.lift) * unit
 	if root.distance_to(_points[0]) > 60.0 * unit:
 		_reset()
 	_points[0] = root

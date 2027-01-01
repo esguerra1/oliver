@@ -6,14 +6,6 @@ extends Interactable
 ## Oficio, bajo el nombre, e icono que flota encima.
 @export var title: String = ""
 @export var icon: StringName = &""
-@export var race_id: StringName = &"mycelid"
-## Rasgo, colores y accesorio (véase Appearance); vacío, el de su raza.
-@export var appearance: Dictionary = {}
-## Cada habitante, con su propio diseño aunque comparta raza con otro.
-const STYLES: Dictionary[StringName, Dictionary] = {
-	&"forge": { "traitStyle": 2, "accessory": 1 }, &"tavern": { "traitStyle": 2, "accessory": 4, "eyeStyle": 2 }, &"bazaar": { "traitStyle": 2, "eyeStyle": 1, "accessory": 4 },
-	&"contracts": { "traitStyle": 2, "accessory": 3 }, &"training": { "traitStyle": 1, "accessory": 2 }, &"travel": { "traitStyle": 3, "eyeStyle": 2 }, &"shop": { "traitStyle": 3, "accessory": 3 },
-}
 ## Clip de reposo: &"idle", &"sit"...
 @export var pose: StringName = &"idle"
 
@@ -25,7 +17,7 @@ const TALK_GAP: int = 7000
 var _fidget: float = 5.0
 ## Gestos de cada oficio mientras nadie le habla.
 const HABITS: Dictionary[StringName, Array] = {
-	&"forge": [&"use", &"use", &"shout"], &"tavern": [&"use", &"drink"], &"bazaar": [&"use", &"spin"], &"contracts": [&"use", &"pickup"], &"training": [&"shout", &"spin"], &"travel": [&"use", &"drink"],
+	&"forge": [&"work", &"work", &"shout"], &"tavern": [&"work", &"work", &"drink"], &"bazaar": [&"work", &"work", &"spin"], &"contracts": [&"work"], &"training": [&"work", &"work", &"shout"], &"travel": [&"work", &"drink"],
 }
 
 @onready var visual: CharacterVisual = $Visual
@@ -33,7 +25,7 @@ const HABITS: Dictionary[StringName, Array] = {
 
 func _ready() -> void:
 	super()
-	visual.set_race(race_id, appearance if not appearance.is_empty() else STYLES.get(service, {}))
+	visual.set_person(Speakers.ALL[display_name].body)
 	visual.set_state(pose)
 	prompt = "Hablar con %s" % display_name
 	var plate := NpcPlate.new()
@@ -51,7 +43,11 @@ func _process(delta: float) -> void:
 		var habit: StringName = HABITS.get(service, [&"use"]).pick_random()
 		if not _greeted and visual.CLIPS.has(habit):
 			visual.play_action(habit)
-			if service == &"forge":
+			if service == &"forge" and habit == &"work":
+				# El martillo cae en el quinto dibujo.
+				await get_tree().create_timer(0.5).timeout
+				if not is_inside_tree():
+					return
 				Fx.debris(self, global_position + Vector2(8, -12), &"spark", 6, Vector2.RIGHT, 0.7, 10.0)
 	var player := PlayerController.local(self)
 	var near := player != null and player.global_position.distance_to(global_position) < 80.0

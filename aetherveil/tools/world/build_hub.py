@@ -198,16 +198,16 @@ PROPS = (('nexus_heart', 0, 16), ('portal', 0, -226), ('lantern', -64, -196), ('
          ('lantern', -96, 40), ('lantern', 96, 40, True), ('lantern', -70, -44), ('lantern', 70, -44, True), ('bush_flower', -112, -6), ('bush_flower', 112, -6), ('fern', -92, 84), ('fern', 92, 84),
          ('tree_coral', -366, -20), ('tree_a', 366, 20), ('tree_a', -196, -206), ('tree_coral', 214, -204), ('mushroom_big', -352, 40), ('mushroom_small', -330, 54), ('mushroom_small', 350, 60),
          ('tree_violet', -150, 220), ('tree_violet', 150, 226), ('bush', -190, 212), ('bush', 196, 220), ('rock_b', 372, -30), ('rock_b', -374, 10), ('fern', -160, 10), ('fern', 164, 16), ('mushroom_big', 118, 262), ('bush_violet', -112, 258))
-NPCS = (('kaelen', 'Kaelen', 'Herrero', 'cinderforged', 'forge', 'hammer', -268, -64), ('mira', 'Mira', 'Tabernera', 'mycelid', 'tavern', 'dish', -262, 112),
-        ('vespera', 'Vespera', 'Mercader del Velo', 'noctalid', 'bazaar', 'stall', 274, -78), ('lyra', 'Lyra', 'Cronista', 'galid', 'contracts', 'quest', -110, -188),
-        ('tork', 'Tork', 'Maestro de Guerra', 'cinderforged', 'training', 'dummy', 222, 128), ('bram', 'Bram', 'Guardamuelle', 'galid', 'travel', 'island', -20, 318))
+NPCS = (('kaelen', 'Kaelen', 'Herrero', 'forge', 'hammer', -268, -64), ('mira', 'Mira', 'Tabernera', 'tavern', 'dish', -262, 112),
+        ('vespera', 'Vespera', 'Mercader del Velo', 'bazaar', 'stall', 274, -78), ('lyra', 'Lyra', 'Cronista', 'contracts', 'quest', -110, -188),
+        ('tork', 'Tork', 'Maestro de Guerra', 'training', 'dummy', 222, 128), ('bram', 'Bram', 'Guardamuelle', 'travel', 'island', -20, 318))
 with open(os.path.join(ROOT, 'world', 'maps', 'hub_props.tscn'), 'w') as f:
     f.write('[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]\n[ext_resource type="PackedScene" path="res://entities/npc/npc.tscn" id="2"]\n'
             '[ext_resource type="Script" path="res://world/interactable.gd" id="3"]\n\n[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')
     for i, (kind, x, y, *flip) in enumerate(PROPS):
         f.write('\n[node name="%s_%d" parent="." instance=ExtResource("1")]\nposition = Vector2(%d, %d)\nkind = &"%s"\n%s' % (kind, i, x, y, kind, 'flip = true\n' if flip else ''))
-    for name, label, title, race, service, icon, x, y in NPCS:
-        f.write('\n[node name="%s" parent="." instance=ExtResource("2")]\nposition = Vector2(%d, %d)\ndisplay_name = "%s"\ntitle = "%s"\nicon = &"%s"\nrace_id = &"%s"\nservice = &"%s"\n' % (name, x, y, label, title, icon, race, service))
+    for name, label, title, service, icon, x, y in NPCS:
+        f.write('\n[node name="%s" parent="." instance=ExtResource("2")]\nposition = Vector2(%d, %d)\ndisplay_name = "%s"\ntitle = "%s"\nicon = &"%s"\nservice = &"%s"\n' % (name, x, y, label, title, icon, service))
     f.write('\n[node name="PortalUse" type="Node2D" parent="."]\nposition = Vector2(0, -198)\nscript = ExtResource("3")\nservice = &"portal"\nprompt = "Cruzar el Velo"\nreach = 46.0\n')
 
 # medidas en la escena del mapa

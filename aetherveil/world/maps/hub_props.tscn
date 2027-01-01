@@ -295,7 +295,6 @@ position = Vector2(-268, -64)
 display_name = "Kaelen"
 title = "Herrero"
 icon = &"hammer"
-race_id = &"cinderforged"
 service = &"forge"
 
 [node name="mira" parent="." instance=ExtResource("2")]
@@ -303,7 +302,6 @@ position = Vector2(-262, 112)
 display_name = "Mira"
 title = "Tabernera"
 icon = &"dish"
-race_id = &"mycelid"
 service = &"tavern"
 
 [node name="vespera" parent="." instance=ExtResource("2")]
@@ -311,7 +309,6 @@ position = Vector2(274, -78)
 display_name = "Vespera"
 title = "Mercader del Velo"
 icon = &"stall"
-race_id = &"noctalid"
 service = &"bazaar"
 
 [node name="lyra" parent="." instance=ExtResource("2")]
@@ -319,7 +316,6 @@ position = Vector2(-110, -188)
 display_name = "Lyra"
 title = "Cronista"
 icon = &"quest"
-race_id = &"galid"
 service = &"contracts"
 
 [node name="tork" parent="." instance=ExtResource("2")]
@@ -327,7 +323,6 @@ position = Vector2(222, 128)
 display_name = "Tork"
 title = "Maestro de Guerra"
 icon = &"dummy"
-race_id = &"cinderforged"
 service = &"training"
 
 [node name="bram" parent="." instance=ExtResource("2")]
@@ -335,7 +330,6 @@ position = Vector2(-20, 318)
 display_name = "Bram"
 title = "Guardamuelle"
 icon = &"island"
-race_id = &"galid"
 service = &"travel"
 
 [node name="PortalUse" type="Node2D" parent="."]

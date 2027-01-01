@@ -108,7 +108,7 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 		_make(&"sand_worm", "Gusano de Arena", { "cell": 96, "foot": 74, "health": 150.0, "speed": 112.0, "radius": 11.0, "mass": 5.0, "poise": 90.0, "burrows": true, "recover": 2.1, "amber": 17, "xp": 32, "ultimate": 7.0, "material": &"sand", "bar_height": 55.0, "cry": &"cry_sand_worm" }, [
 			EnemyAttack.make(CIRCLE, 0.85, 21.0, { "radius": 42.0, "far": 34.0, "cooldown": 1.2, "knockback": 270.0, "fx": &"sand_burst", "color": sand }),
 		]),
-		_make(&"dune_devourer", "Shar-Khet", { "cell": 176, "foot": 136, "health": 2200.0, "speed": 0.0, "radius": 28.0, "mass": 90.0, "poise": 440.0, "armor": 0.08, "tier": 3, "burrows": true, "amber": 210, "xp": 560, "ultimate": 3.0, "material": &"sand", "bar_height": 112.0, "cry": &"dune_devourer_cry" }, []),
+		_make(&"dune_devourer", "Shar-Khet", { "cell": 176, "foot": 136, "health": 2450.0, "speed": 0.0, "radius": 28.0, "mass": 90.0, "poise": 440.0, "armor": 0.08, "tier": 3, "burrows": true, "amber": 210, "xp": 560, "ultimate": 3.0, "material": &"sand", "bar_height": 112.0, "cry": &"dune_devourer_cry" }, []),
 		# --- Santuario Hundido
 		_make(&"coral_sentinel", "Centinela de Coral", { "cell": 96, "foot": 76, "health": 150.0, "speed": 50.0, "radius": 12.0, "mass": 3.0, "poise": 84.0, "armor": 0.10, "recover": 0.9, "amber": 16, "xp": 31, "ultimate": 7.0, "material": &"coral", "bar_height": 58.0, "cry": &"cry_coral_sentinel" }, [
 			EnemyAttack.make(CIRCLE, 0.7, 18.0, { "radius": 46.0, "far": 44.0, "cooldown": 2.4, "knockback": 240.0, "fx": &"splash", "color": volt }),
@@ -134,8 +134,8 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 		_make(&"sun_beetle", "Escarabajo Solar", { "cell": 80, "foot": 60, "health": 115.0, "speed": 60.0, "radius": 11.0, "mass": 2.2, "poise": 60.0, "armor": 0.08, "recover": 1.3, "explodes": 58.0, "amber": 16, "xp": 30, "ultimate": 7.0, "material": &"gold", "bar_height": 42.0, "cry": &"cry_sun_beetle" }, [
 			EnemyAttack.make(LINE, 0.9, 19.0, { "length": 150.0, "width": 28.0, "far": 190.0, "cooldown": 3.4, "knockback": 260.0, "bounces": 2, "beat": 0.42, "lunge": 1.0, "fx": &"slam", "color": glass }),
 		]),
-		_make(&"crystal_oracle", "Oráculo de Cristal", { "cell": 208, "foot": 162, "health": 2600.0, "speed": 0.0, "radius": 40.0, "mass": 90.0, "poise": 480.0, "armor": 0.10, "tier": 3, "amber": 270, "xp": 740, "ultimate": 3.0, "material": &"quartz", "bar_height": 132.0, "cry": &"crystal_oracle_cry" }, []),
-		_make(&"salt_leviathan", "Leviatán de Sal", { "cell": 192, "foot": 146, "health": 2450.0, "speed": 24.0, "radius": 28.0, "mass": 90.0, "poise": 470.0, "armor": 0.10, "tier": 3, "amber": 250, "xp": 680, "ultimate": 3.0, "material": &"salt", "bar_height": 122.0, "cry": &"salt_leviathan_cry" }, []),
+		_make(&"crystal_oracle", "Oráculo de Cristal", { "cell": 208, "foot": 162, "health": 3000.0, "speed": 0.0, "radius": 40.0, "mass": 90.0, "poise": 480.0, "armor": 0.10, "tier": 3, "amber": 270, "xp": 740, "ultimate": 3.0, "material": &"quartz", "bar_height": 132.0, "cry": &"crystal_oracle_cry" }, []),
+		_make(&"salt_leviathan", "Leviatán de Sal", { "cell": 192, "foot": 146, "health": 2700.0, "speed": 24.0, "radius": 28.0, "mass": 90.0, "poise": 470.0, "armor": 0.10, "tier": 3, "amber": 250, "xp": 680, "ultimate": 3.0, "material": &"salt", "bar_height": 122.0, "cry": &"salt_leviathan_cry" }, []),
 	]
 	var table: Dictionary[StringName, EnemyData] = {}
 	for data in list:

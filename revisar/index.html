@@ -134,6 +134,7 @@ const clipsOf = (item) => item.clips ? item.clips : item.kind === 'foe' ? data.f
 // Hojas de un dibujo, de abajo arriba. Las armas se enseñan en la mano de alguien.
 async function sheets(item) {
 	if (item.kind !== 'body') return [await load(`${ART}${item.id}.png`)];
+	if (!item.race) return [await load(`${ART}${item.id}.png`)];
 	const files = [`${ART}characters/${item.race}.png`, `cabezas/${item.race}.png`];
 	if (item.weapon) files.push(`${ART}${item.id}.png`);
 	return Promise.all(files.map(load));
@@ -142,12 +143,13 @@ async function sheets(item) {
 // Recorta una animación a una tira pequeña, sin los márgenes vacíos: es lo único que se queda en memoria.
 function cut(item, art, clip, row) {
 	const [, first, count] = clip, sheet = art[0];
-	const key = item.id.split('/')[1], foe = item.kind === 'foe' ? data.foes.at[key] : null;
+	const key = item.id.split('/').pop(), foe = item.kind === 'foe' ? data.foes.at[key] : null;
 	// Criaturas con hoja recortada: seis números por dibujo. Los enemigos llevan delante su celda y sus pies.
-	const table = item.kind === 'boss' ? data.cells.at[key] : foe ? foe.slice(2) : null;
-	const each = foe ? data.foes.count : data.cells.count, side = foe ? foe[0] : data.cells.cell, feet = foe ? foe[1] : data.cells.foot;
-	const w = table ? side : item.kind === 'pet' ? sheet.width / 12 : item.kind === 'body' ? 80 : item.kind === 'fx' ? sheet.width / item.grid[0] : sheet.width;
-	const h = table ? side : item.kind === 'pet' ? sheet.height / 5 : item.kind === 'body' ? 80 : item.kind === 'fx' ? sheet.height / item.grid[1] : sheet.height;
+	const person = item.kind === 'body', tables = person ? data.bodies : data.cells;
+	const table = item.kind === 'boss' ? data.cells.at[key] : person ? data.bodies.at[item.race || key] : foe ? foe.slice(2) : null;
+	const each = foe ? data.foes.count : tables.count, side = foe ? foe[0] : tables.cell, feet = foe ? foe[1] : tables.foot;
+	const w = table ? side : item.kind === 'pet' ? sheet.width / 12 : item.kind === 'fx' ? sheet.width / item.grid[0] : sheet.width;
+	const h = table ? side : item.kind === 'pet' ? sheet.height / 5 : item.kind === 'fx' ? sheet.height / item.grid[1] : sheet.height;
 	const wrap = Math.min(count, Math.max(1, Math.floor(4000 / w)));
 	const strip = document.createElement('canvas');
 	strip.width = w * wrap; strip.height = h * Math.ceil(count / wrap);
@@ -157,15 +159,16 @@ function cut(item, art, clip, row) {
 		if (item.kind === 'fx') { pen.drawImage(sheet, (i % item.grid[0]) * w, Math.floor(i / item.grid[0]) * h, w, h, x, y, w, h); continue; }
 		if (table) {
 			const at = (row * each + first + i) * 6;
-			pen.drawImage(sheet, table[at], table[at + 1], table[at + 2], table[at + 3], x + w / 2 + table[at + 4], y + feet + table[at + 5], table[at + 2], table[at + 3]);
+			const put = (from, t) => pen.drawImage(from, t[at], t[at + 1], t[at + 2], t[at + 3], x + w / 2 + t[at + 4], y + feet + t[at + 5], t[at + 2], t[at + 3]);
+			put(sheet, table);
+			if (item.race) {
+				const k = at / 6;
+				pen.drawImage(art[1], data.eyes[item.race][k] * 48, row * 48, 48, 48, x + data.at[k * 2] - 24, y + data.at[k * 2 + 1] - 30, 48, 48);
+				if (art[2]) put(art[2], data.bodies.at[key]);
+			}
 			continue;
 		}
 		pen.drawImage(sheet, (first + i) * w, row * h, w, h, x, y, w, h);
-		if (item.kind === 'body') {
-			const at = row * 72 + first + i;
-			pen.drawImage(art[1], data.eyes[item.race][at] * 48, row * 48, 48, 48, x + data.at[at * 2] - 24, y + data.at[at * 2 + 1] - 30, 48, 48);
-			if (art[2]) pen.drawImage(art[2], (first + i) * w, row * h, w, h, x, y, w, h);
-		}
 	}
 	const box = { x: 0, y: 0, w, h };
 	if (item.kind) {

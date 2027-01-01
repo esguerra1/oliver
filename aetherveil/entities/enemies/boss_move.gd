@@ -12,6 +12,8 @@ var phase: int = 1
 var weight: float = 1.0
 ## Segundos que faltan para poder repetirlo.
 var left: float = 0.0
+## Veces que lo ha hecho: no retrasa un golpe que aún no ha enseñado.
+var used: int = 0
 
 
 static func make(p_action: Callable, options: Dictionary = {}) -> BossMove:
@@ -27,7 +29,8 @@ func fits(distance: float, now: int) -> bool:
 
 
 ## Elige uno: que sirva a esa distancia y esté listo; al azar según su peso, sin repetir el último si hay otro.
-static func pick(moves: Array[BossMove], distance: float, now: int, last: BossMove) -> BossMove:
+## lean: costumbre del jugador; > 0 pelea de lejos (gusta más lo que alcanza), < 0 pegado (gusta más lo de cerca).
+static func pick(moves: Array[BossMove], distance: float, now: int, last: BossMove, lean: float = 0.0) -> BossMove:
 	var fitting := moves.filter(func(move: BossMove) -> bool: return move.fits(distance, now))
 	if fitting.is_empty():
 		return null
@@ -36,12 +39,14 @@ static func pick(moves: Array[BossMove], distance: float, now: int, last: BossMo
 		# Todo enfriándose: el que menos falte.
 		fitting.sort_custom(func(one: BossMove, two: BossMove) -> bool: return one.left < two.left)
 		return fitting[0] if fitting[0] != last or fitting.size() == 1 else fitting[1]
+	var likes := func(move: BossMove) -> float:
+		return move.weight * (1.0 + (lean if lean > 0.0 and move.near >= 40.0 else -lean if lean < 0.0 and move.far < 200.0 else 0.0))
 	var total := 0.0
 	for move: BossMove in ready:
-		total += move.weight
+		total += likes.call(move)
 	var dice := randf() * total
 	for move: BossMove in ready:
-		dice -= move.weight
+		dice -= likes.call(move)
 		if dice <= 0.0:
 			return move
 	return ready[-1]

@@ -225,6 +225,7 @@ var _eyes: Sprite2D
 var _pet: Pet
 var _motion := NetMotion.new(0.033)
 var _ghost_left: float = 0.0
+var _was_dashing: bool = false
 
 @onready var visual: CharacterVisual = $Visual
 @onready var camera: CameraShake = $Camera
@@ -1010,6 +1011,8 @@ func _show_hurt(amount: float, absorbed: float, origin: Vector2) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _show_perfect_dodge() -> void:
+	if multiplayer.is_server():
+		get_tree().call_group(&"boss", &"was_dodged", self)
 	Fx.pulse(self, PulseFx.Kind.RING, global_position, 46.0, Color("#8ff5e4"), 0.35, null, true)
 	Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 34.0, Color("#ffffff"), 0.3, self)
 	Fx.light(self, global_position - Vector2(0, 16), Color("#8ff5e4"), 1.6, 0.35)
@@ -1169,6 +1172,8 @@ func _consume(id: StringName) -> void:
 	if info.has("shield"):
 		_stone_left = info.time
 	visual.play_action(&"drink")
+	if info.has("heal") and multiplayer.is_server():
+		get_tree().call_group(&"boss", &"saw_drink", self)
 	Sfx.play(&"drink", 0.0, global_position)
 	get_tree().create_timer(0.32).timeout.connect(func() -> void:
 		if not is_inside_tree() or life_state != LifeState.ALIVE:
@@ -1472,6 +1477,9 @@ func _update_visuals(delta: float) -> void:
 		_shield_fx.queue_free()
 		Fx.debris(self, global_position, &"ice", 12, Vector2.ZERO, 1.2, 22.0)
 	_show_eyes()
+	if is_dashing and not _was_dashing:
+		DashStreaks.leave(self, visual.facing if velocity == Vector2.ZERO else velocity, trail_color)
+	_was_dashing = is_dashing
 	_ghost_left -= delta
 	if is_dashing and _ghost_left <= 0.0:
 		_ghost_left = ghost_interval
@@ -1516,7 +1524,7 @@ func _show_nexus(rarity: int) -> void:
 		_nexus_glow = Sprite2D.new()
 		_nexus_glow.texture = Fx.GLOW
 		_nexus_glow.material = Fx.GLOW_MATERIAL
-		_nexus_glow.position = Vector2(0, -20)
+		_nexus_glow.position = Vector2(0, -26)
 		_nexus_glow.scale = Vector2.ONE * 0.3
 		add_child(_nexus_glow)
 	_nexus_glow.modulate = Color(ItemDB.RARITY_COLORS[rarity], 0.5)
@@ -1534,7 +1542,7 @@ func _show_eyes() -> void:
 		visual.add_child(_eyes)
 	if is_instance_valid(_eyes):
 		_eyes.visible = on
-		_eyes.position = Vector2(visual.facing.normalized().x * 5.0, -31.0 - visual.lift)
+		_eyes.position = Vector2(visual.facing.normalized().x * 5.0, -40.0 - visual.lift)
 		_eyes.modulate = Color(Color(appearance.eyeColor), glow)
 
 

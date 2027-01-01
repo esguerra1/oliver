@@ -90,7 +90,7 @@ mientras el efecto se va → volver ×2. De preparar a impacto se **salta**, sin
 - Tela: paño **plano entre dos cadenas**, un pliegue claro y un ribete. Un tubo relleno parece una salchicha.
 - Al golpear, todo se pega al cuerpo y pasa de largo hacia delante; vuelve en 0,2–0,3 s. Esa vuelta es lo que hace creíble la pausa.
 - Lo que flota (cristales, hojas) va en grupo de tres, gira a su sitio tarde y apunta hacia donde va a salir el golpe: avisa sin icono.
-- En el juego va por código sobre la cabeza de cada dibujo (`head_anchors.gd`; para la cintura hay que generar sus puntos igual), dibujado a píxel entero. Mide con `rendimiento`; en gráficos bajos, menos mechones.
+- En el juego va por código sobre la cabeza de cada dibujo (`HeadAnchors`: cabeza, hombros y cadera), con `Flow`. Calcula los triángulos una vez y mueve solo los puntos: pintar costaba diez veces más que mover. Mide con `rendimiento`; en gráficos bajos, menos mechones.
 
 **Ropa y pelo en bucle, sin cadena:** ondas iguales que nacen pequeñas en la raíz y crecen hacia la punta: separadas 12 píxeles, avanzan 2 por dibujo y cierran en 6.
 

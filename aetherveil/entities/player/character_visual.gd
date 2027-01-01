@@ -1,7 +1,7 @@
 class_name CharacterVisual
 extends Node2D
-## Dibuja un personaje a partir de dos hojas con la misma cuadrícula, el cuerpo de la raza y el arma, y una cabeza por capas
-## (Appearance) que sigue a la del cuerpo según HeadAnchors.
+## Dibuja un personaje a partir de dos hojas, el cuerpo de la raza y el arma, con los dibujos recortados (CharacterFrames), una
+## cabeza por capas (Appearance) que sigue a la del cuerpo según HeadAnchors, y lo que le ondea (RaceFlow).
 ## Filas: S, SE, E, NE, N (el oeste es el espejo). Columnas: CLIPS. Las genera tools/characters/build_characters.py:
 ## 72 poses por 5 direcciones = 360 dibujos por raza.
 ## No conoce al jugador: recibe un estado y una dirección, y sirve igual para copias remotas o NPCs.
@@ -53,6 +53,8 @@ static var CLIPS: Dictionary[StringName, Clip] = {
 	&"get_up": Clip.new(63, 3, 7.0, false),
 	&"sit": Clip.new(66, 2, 1.6),
 	&"thrust": Clip.new(68, 4, 18.0, false),
+	# El oficio de un vecino: está donde los demás corren.
+	&"work": Clip.new(0, 8, 8.0, false),
 }
 
 ## Accesibilidad: apaga los destellos.
@@ -85,6 +87,13 @@ var _cape: Cape
 var _aura: Aura
 var _race: StringName = &""
 var _head: Sprite2D
+var _flow: Flow
+var _look: Dictionary = {}
+## Tamaño respecto a un jugador (los vecinos varían).
+var _size: float = 1.0
+var _frames: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
+## Luz del golpe en los bordes del cuerpo: cuánto queda.
+var _lit: float = 0.0
 ## Cuerpo, cabeza y arma, de abajo arriba.
 var _layers: Array[Sprite2D] = []
 
@@ -109,7 +118,24 @@ func _parts() -> Array[Sprite2D]:
 		add_child(_head)
 		move_child(_head, get_node(^"Weapon").get_index())
 		_layers = [get_node(^"Body"), _head, get_node(^"Weapon")]
+		for sprite: Sprite2D in [_layers[0], _layers[2]]:
+			sprite.region_enabled = true
+			sprite.centered = false
 	return _layers
+
+
+## Dibujo de una hoja recortada, con su esquina contada desde los pies.
+static func _show(sprite: Sprite2D, table: PackedInt32Array, at: int, flip: bool) -> void:
+	if table.is_empty():
+		return
+	var i := at * 6
+	sprite.region_rect = Rect2(table[i], table[i + 1], table[i + 2], table[i + 3])
+	sprite.offset = Vector2(-table[i + 4] - table[i + 2] if flip else table[i + 4], table[i + 5])
+
+
+static func _table(sheet: Texture2D) -> PackedInt32Array:
+	var id := StringName(sheet.resource_path.get_file().get_basename()) if sheet != null else &""
+	return CharacterFrames.AT.get(id, PeopleFrames.AT.get(id, PackedInt32Array()))
 
 
 func _process(delta: float) -> void:
@@ -142,18 +168,54 @@ func _process(delta: float) -> void:
 	var jitter := Vector2(randf_range(-2.0, 2.0), randf_range(-1.0, 1.0)).round() if _shake > 0.0 else Vector2.ZERO
 	var row := OCTANT_ROW[row_octant]
 	var at := row * COLUMNS + clip.first + step
-	body.frame_coords = Vector2i(clip.first + step, row)
-	weapon.frame_coords = body.frame_coords
-	if _race != &"":
+	var flip := row_octant in [3, 4, 5]
+	_show(body, _frames[0], at, flip)
+	_show(weapon, _frames[1], at, flip)
+	if _head.visible and _race != &"":
 		_head.frame_coords = Vector2i(HeadAnchors.EYES[_race][at], row)
-		_head.offset = Vector2(HeadAnchors.AT[at * 2] - 40, HeadAnchors.AT[at * 2 + 1] - 72)
-		_head.offset.x *= -1.0 if row_octant in [3, 4, 5] else 1.0
+		_head.offset = _spot(HeadAnchors.AT, at, flip) - Vector2(0, 6)
 	for sprite in _layers:
-		sprite.flip_h = row_octant in [3, 4, 5]
+		sprite.flip_h = flip
 		sprite.position = jitter - Vector2(0.0, lift)
 		sprite.scale = _squash
 		(sprite.material as ShaderMaterial).set_shader_parameter(&"amount", 1.0 if _flash > 0.0 else 0.0)
+	if _lit > 0.0:
+		_lit = maxf(0.0, _lit - delta)
+		if _lit == 0.0:
+			(body.material as ShaderMaterial).set_shader_parameter(&"edge", Color.TRANSPARENT)
+	if _flow != null:
+		var grips := PackedVector2Array([_spot(HeadAnchors.AT, at, flip), _spot(HeadAnchors.BACK, at, flip), _spot(HeadAnchors.HIP, at, flip)])
+		for i in grips.size():
+			grips[i] = grips[i] * _size * _squash + jitter - Vector2(0.0, lift)
+		_flow.ground = 2.0 - lift
+		_flow.flash = 1.0 if _flash > 0.0 else 0.0
+		_flow.follow(grips, Vector2.from_angle(row_octant * PI / 4.0), 0.0 if _hold > 0.0 else delta)
 	queue_redraw()
+
+
+## Un punto del cuerpo (HeadAnchors) en píxeles desde los pies.
+static func _spot(table: PackedByteArray, at: int, flip: bool) -> Vector2:
+	var x := table[at * 2] - HeadAnchors.CELL / 2
+	return Vector2(-x if flip else x, table[at * 2 + 1] - HeadAnchors.FOOT)
+
+
+## Pelo, tela y fuego de la raza. Una capa de tienda ocupa el sitio de la suya.
+func _grow() -> void:
+	if _flow == null:
+		_flow = Flow.new()
+		add_child(_flow)
+		move_child(_flow, 0)
+		add_child(_flow.front())
+		move_child(_flow.front(), _head.get_index() + 1)
+	_flow.locks = RaceFlow.locks(_race, _look, is_instance_valid(_cape) and not _cape.is_queued_for_deletion())
+
+
+## El resplandor de tu propio golpe te ilumina los bordes un instante.
+func light_up(color: Color, seconds: float = 0.09) -> void:
+	if not CharacterVisual.flashes:
+		return
+	_lit = seconds
+	(body.material as ShaderMaterial).set_shader_parameter(&"edge", color)
 
 
 ## Raza y aspecto (véase Appearance). Sin aspecto, el de siempre.
@@ -161,7 +223,9 @@ func set_race(race_id: StringName, appearance: Dictionary = {}) -> void:
 	_race = RaceDB.get_race(race_id).id
 	var look := Appearance.read(appearance, _race)
 	_parts()
+	_look = look
 	_layers[0].texture = RaceDB.get_race(_race).sheet
+	_frames[0] = _table(_layers[0].texture)
 	_head.texture = Appearance.head_sheet(look)
 	if not is_node_ready():
 		await ready
@@ -172,6 +236,27 @@ func set_race(race_id: StringName, appearance: Dictionary = {}) -> void:
 		if not dye.is_empty():
 			shader.set_shader_parameter(&"dye_from", dye.from)
 			shader.set_shader_parameter(&"dye_to", dye.to)
+	_grow()
+
+
+## Un vecino del Nexo: un solo dibujo entero, con su cara y su herramienta (tools/characters/build_people.py).
+func set_person(id: StringName) -> void:
+	_race = id
+	_size = PeopleFrames.SIZE[id]
+	_look = Appearance.read({}, RaceDB.DEFAULT)
+	_parts()
+	_head.hide()
+	_layers[0].texture = load("res://assets/characters/people/%s.png" % id)
+	_frames[0] = _table(_layers[0].texture)
+	if not is_node_ready():
+		await ready
+	_grow()
+
+
+static func person(id: StringName) -> CharacterVisual:
+	var copy := _blank()
+	copy.set_person(id)
+	return copy
 
 
 ## Tu personaje: contorno claro en el cuerpo y aro bajo los pies.
@@ -182,21 +267,25 @@ func stand_out() -> void:
 
 func set_weapon_sheet(sheet: Texture2D) -> void:
 	weapon.texture = sheet
+	_frames[1] = _table(sheet)
+	weapon.visible = not _frames[1].is_empty()
 
 
 ## Copia suelta para ventanas: mismo dibujo, sin jugador detrás.
 static func portrait(race_id: StringName, weapon_id: StringName = &"", appearance: Dictionary = {}) -> CharacterVisual:
+	var copy := _blank()
+	if weapon_id != &"":
+		copy.set_weapon_sheet.call_deferred(ItemDB.WEAPONS[weapon_id].sheet)
+	copy.set_race(race_id, appearance)
+	return copy
+
+
+static func _blank() -> CharacterVisual:
 	var copy := CharacterVisual.new()
 	for id: String in ["Body", "Weapon"]:
 		var sprite := Sprite2D.new()
 		sprite.name = id
-		sprite.offset = Vector2(0, -26)
-		sprite.hframes = COLUMNS
-		sprite.vframes = ROWS
 		copy.add_child(sprite)
-	if weapon_id != &"":
-		(copy.get_node(^"Weapon") as Sprite2D).texture = ItemDB.WEAPONS[weapon_id].sheet
-	copy.set_race(race_id, appearance)
 	return copy
 
 
@@ -215,6 +304,8 @@ func dress(look: Dictionary) -> void:
 		_cape.info = Cosmetics.ALL[cape]
 		_cape.visual = self
 		add_child(_cape)
+	if _race != &"":
+		_grow()
 	var aura := Cosmetics.valid(&"aura", look.get(&"aura", ""))
 	if aura != &"":
 		_aura = Aura.new()

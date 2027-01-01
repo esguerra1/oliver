@@ -27,6 +27,16 @@ Parte de cómo lo hacen los RPG de acción, los juegos tipo Souls y los de horda
 - El último de un grupo cae con más fuerza, hay un respiro, suena la salida y aparece el premio.
 - Que sea divertido, no perfecto: los enemigos no atacan todos a la vez y no acorralan fuera de la vista.
 
+## Que un jefe parezca listo (Elden Ring, Dark Souls, Sekiro)
+- Listo no es rápido: es que **responde a lo que haces**. Cada respuesta tiene su aviso, su hueco y su forma de ganarle.
+- **Guardia**: llega por insistir, no al azar. Se ve hacia dónde cubre, tarda un instante en subir y siempre hay tres salidas: esperar, rodearlo o romperla.
+- **Parry**: chispa, sonido de metal y una respuesta que se puede esquivar. Esquivarla a tiempo es el mejor hueco de la pelea. Nunca quita vida por sí solo.
+- **Jamás se cubre mientras descansa** de su propio ataque: ese hueco es del jugador y quitarlo rompe el trato.
+- **Golpe retrasado** solo de algo que ya enseñó dos veces, y el aviso del suelo se llena igual de despacio.
+- **Cadenas**: cuanto más largas, más descansa después.
+- La escalera entre jefes va en `BossWits`: el primero enseña, el último lo usa todo. Una maña nueva se añade para todos y se dosifica ahí.
+- **Mídelo jugando solo**: un minuto de golpes seguidos contra cada uno y contar. La primera guardia «funcionaba» en las pruebas y en una pelea real no salía nunca.
+
 ## Antes de programar un ataque
 Una línea con todo, suyo o enemigo: **qué responde quien lo recibe** · preparar · golpear · volver · alcance y forma · hasta cuándo apunta · qué lo corta · coste y espera · qué se ve y
 se oye al fallar, acertar y ser parado. Si no sabes qué se responde, todavía no es un ataque.

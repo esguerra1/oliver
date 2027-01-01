@@ -38,7 +38,7 @@ func _ready() -> void:
 	glow.scale = Vector2.ONE * 1.1
 	glow.modulate = Color(_tone, 0.55)
 	add_child(glow)
-	_body = CharacterVisual.portrait(memory.body)
+	_body = CharacterVisual.person(memory.body) if PeopleFrames.SIZE.has(memory.body) else CharacterVisual.portrait(memory.body)
 	add_child(_body)
 	_body.set_state(memory.pose if (_body.CLIPS[memory.pose] as CharacterVisual.Clip).loop else &"idle")
 	used.connect(_tell)
