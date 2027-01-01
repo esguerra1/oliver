@@ -3,9 +3,10 @@
 [ext_resource type="Script" path="res://weather/weather_controller.gd" id="1"]
 [ext_resource type="Script" path="res://weather/storm_lightning.gd" id="2"]
 [ext_resource type="Script" path="res://combat/telegraph/telegraph_params.gd" id="3"]
-[ext_resource type="Shader" path="res://weather/fog.gdshader" id="4"]
+[ext_resource type="Shader" path="res://weather/sky.gdshader" id="4"]
+[ext_resource type="Shader" path="res://weather/rain.gdshader" id="6"]
+[ext_resource type="Texture2D" path="res://assets/weather/sky.png" id="sky"]
 [ext_resource type="PackedScene" path="res://assets/vfx/lightning_strike.tscn" id="5"]
-[ext_resource type="Texture2D" path="res://assets/weather/drop.png" id="drop"]
 [ext_resource type="Texture2D" path="res://assets/weather/splash.png" id="splash"]
 [ext_resource type="Texture2D" path="res://assets/weather/snow.png" id="snow"]
 [ext_resource type="Texture2D" path="res://assets/weather/spore.png" id="spore"]
@@ -23,6 +24,12 @@ gradient = SubResource("fade_g")
 
 [sub_resource type="CanvasItemMaterial" id="splash_m"]
 particles_animation = true
+particles_anim_h_frames = 6
+particles_anim_v_frames = 1
+particles_anim_loop = false
+
+[sub_resource type="CanvasItemMaterial" id="glint_m"]
+particles_animation = true
 particles_anim_h_frames = 4
 particles_anim_v_frames = 1
 particles_anim_loop = false
@@ -30,8 +37,12 @@ particles_anim_loop = false
 [sub_resource type="CanvasItemMaterial" id="glow"]
 blend_mode = 1
 
-[sub_resource type="ShaderMaterial" id="fog_m"]
+[sub_resource type="ShaderMaterial" id="sky_m"]
 shader = ExtResource("4")
+shader_parameter/sky = ExtResource("sky")
+
+[sub_resource type="ShaderMaterial" id="rain_m"]
+shader = ExtResource("6")
 
 [sub_resource type="Resource" id="bolt"]
 script = ExtResource("3")
@@ -43,17 +54,6 @@ element = &"electric"
 knockback = 140.0
 stun = 0.3
 color = Color(1, 0.85, 0.25, 1)
-
-[sub_resource type="ParticleProcessMaterial" id="Rain_p"]
-particle_flag_disable_z = true
-emission_shape = 3
-emission_box_extents = Vector3(300, 20, 1)
-direction = Vector3(-0.42, 1, 0)
-spread = 0.0
-initial_velocity_min = 430.0
-initial_velocity_max = 520.0
-gravity = Vector3(0, 0, 0)
-color = Color(0.75, 0.88, 1, 0.75)
 
 [sub_resource type="ParticleProcessMaterial" id="Splashes_p"]
 particle_flag_disable_z = true
@@ -215,19 +215,9 @@ material = SubResource("splash_m")
 emitting = false
 amount = 170
 texture = ExtResource("splash")
-lifetime = 0.3
+lifetime = 0.5
 visibility_rect = Rect2(-420, -320, 840, 640)
 process_material = SubResource("Splashes_p")
-
-[node name="Rain" type="GPUParticles2D" parent="Emitters"]
-position = Vector2(70, -175)
-
-emitting = false
-amount = 420
-texture = ExtResource("drop")
-lifetime = 0.75
-visibility_rect = Rect2(-420, -320, 840, 640)
-process_material = SubResource("Rain_p")
 
 [node name="Sand" type="GPUParticles2D" parent="Emitters"]
 position = Vector2(-150, -10)
@@ -270,7 +260,7 @@ visibility_rect = Rect2(-420, -320, 840, 640)
 process_material = SubResource("Shards_p")
 
 [node name="Glints" type="GPUParticles2D" parent="Emitters"]
-material = SubResource("splash_m")
+material = SubResource("glint_m")
 emitting = false
 amount = 40
 texture = ExtResource("glint")
@@ -301,8 +291,15 @@ process_material = SubResource("Spores_p")
 [node name="FogLayer" type="CanvasLayer" parent="."]
 layer = 0
 
-[node name="Fog" type="ColorRect" parent="FogLayer"]
-material = SubResource("fog_m")
+[node name="Rain" type="ColorRect" parent="FogLayer"]
+material = SubResource("rain_m")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Sky" type="ColorRect" parent="FogLayer"]
+material = SubResource("sky_m")
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

@@ -16,6 +16,21 @@ const RUNES: Array[StringName] = [&"tide"]
 const WAIT := Vector2(1.5, 4.0)
 const BITE: float = 0.85
 const PERFECT: float = 0.32
+## Tira y afloja, por rareza. gain: lo que ganas por segundo tirando bien; turn: cada cuánto cambia de lado el pez (segundos).
+const FIGHT: Dictionary[int, Dictionary] = {
+	0: { "gain": 0.52, "turn": Vector2(1.1, 1.6) },
+	1: { "gain": 0.42, "turn": Vector2(0.95, 1.4) },
+	2: { "gain": 0.34, "turn": Vector2(0.85, 1.25) },
+	3: { "gain": 0.30, "turn": Vector2(0.8, 1.2) },
+	4: { "gain": 0.27, "turn": Vector2(0.7, 1.1) },
+}
+## Con cuánto se empieza, y lo que suma haber tirado a tiempo.
+const GRIP: float = 0.35
+const GRIP_PERFECT: float = 0.2
+## Lo que se pierde por segundo sin tirar y tirando al revés, y el margen al cambiar de lado.
+const SLACK: float = 0.16
+const WRONG: float = 0.42
+const REACT: float = 0.45
 ## Un tirón perfecto multiplica el peso de los peces raros y las sorpresas.
 const PERFECT_LUCK: float = 1.6
 ## Capturas de cada charco del Santuario antes de agotarse.

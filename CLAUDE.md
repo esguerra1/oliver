@@ -8,7 +8,7 @@ Habla en **español**, breve y sin tecnicismos. Se juega sobre todo en el **celu
 ## Para empezar
 ```bash
 cd aetherveil && tools/test/setup.sh     # descarga Godot y prepara las pruebas; después: . tools/test/env.sh
-tools/test/run.sh                        # todas las pruebas, cerca de un minuto
+tools/test/run.sh                        # todas las pruebas, minuto y medio
 ```
 Al trabajar en el juego usa las skills del proyecto: `mejorar-juego` (empieza por ella), `programacion`, `identidad-visual`, `pixel-art`, `combate`, `progresion`, `historia`, `arte-y-efectos`, `nueva-zona`, `revisar-balance`, `probar-online`,
 `rendimiento` y `publicar`.

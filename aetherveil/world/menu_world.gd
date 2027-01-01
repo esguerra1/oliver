@@ -6,7 +6,7 @@ extends Node2D
 ## Por dónde pasa la cámara y cada cuánto cambia el tiempo.
 const WALK: Array[Vector2] = [Vector2(-60, 10), Vector2(-200, -30), Vector2(-60, -190), Vector2(130, -60), Vector2(210, 90), Vector2(0, 190)]
 const SPEED: float = 9.0
-static var MOODS: Array[int] = [WeatherManager.WeatherType.CLEAR, WeatherManager.WeatherType.RAIN, WeatherManager.WeatherType.SNOW, WeatherManager.WeatherType.SPORE_FOG]
+static var MOODS: Array[int] = [WeatherManager.WeatherType.CLEAR, WeatherManager.WeatherType.DRIZZLE, WeatherManager.WeatherType.RAIN, WeatherManager.WeatherType.SNOW, WeatherManager.WeatherType.SPORE_FOG]
 const WEATHER_EVERY := Vector2(35.0, 60.0)
 
 var _camera: Camera2D
@@ -26,6 +26,8 @@ func _ready() -> void:
 		plate.hide()
 	var critters := Critters.new()
 	add_child(critters)
+	var breeze := Breeze.new()
+	add_child(breeze)
 	_layer("fx_over", 5).add_child(DebrisField.new())
 	add_child((load("res://weather/weather_controller.tscn") as PackedScene).instantiate())
 	_camera = Camera2D.new()
@@ -33,6 +35,7 @@ func _ready() -> void:
 	add_child(_camera)
 	_camera.make_current()
 	critters.setup(&"hub")
+	breeze.setup(&"hub")
 	WeatherManager.indoors = false
 
 

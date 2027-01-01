@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "assets"
 OUT = ROOT.parent / "revisar"
 # No son dibujos: sombras, brillos, recortes y mapas de peligro.
-SKIP = {"world/glow", "world/shadow", "world/mote", "ui/portrait_mask", "ui/fill", "weather/snow", "world/whispering_grove_water"}
+SKIP = {"world/glow", "world/shadow", "world/mote", "ui/portrait_mask", "ui/fill", "weather/snow", "world/whispering_grove_water", "world/island_water", "world/tufts", "weather/drift", "weather/sky"}
 
 BODY = {"run": "Correr", "idle": "Quieto", "attack": "Golpe 1", "attack_b": "Golpe 2", "attack_c": "Remate", "thrust": "Estocada", "cast": "Conjurar",
     "spin": "Giro", "leap": "Salto", "shout": "Grito", "dash": "Esquivar", "hurt": "Recibir daño", "downed": "Derribado", "revive": "Reanimar",

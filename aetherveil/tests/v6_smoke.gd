@@ -12,6 +12,7 @@ func _ready() -> void:
 	_sources()
 	_old_save()
 	_sounds()
+	_sky()
 	main = preload("res://main.tscn").instantiate()
 	add_child(main)
 	var p := SaveManager.profile
@@ -304,3 +305,41 @@ func wait(seconds: float) -> void:
 func check(ok: bool, what: String) -> void:
 	print("  %s  %s" % ["OK   " if ok else "FALLA", what])
 	fails += 0 if ok else 1
+
+
+## Ambiente: el día, el agua que cae y un solo viento para todo.
+func _sky() -> void:
+	var all := WeatherManager.PROFILES
+	var kinds := WeatherManager.WeatherType
+	check(all[kinds.DRIZZLE].rain < all[kinds.RAIN].rain and all[kinds.RAIN].rain < all[kinds.STORM].rain, "llovizna, lluvia y tormenta van a más")
+	var jump := 0.0
+	var dark := 1.0
+	var last := Vector2.ZERO
+	for i in 721:
+		DayCycle.forced = (i % 720) / 720.0
+		dark = minf(dark, minf(DayCycle.over(all[kinds.STORM].tint).get_luminance(), DayCycle.over(Color.WHITE).get_luminance()))
+		var cast := DayCycle.shadow_cast() * DayCycle.shadow_strength()
+		jump = maxf(jump, cast.distance_to(last) if i > 0 else 0.0)
+		last = cast
+	check(jump < 0.08, "las sombras giran sin saltos en todo el día (%.3f)" % jump)
+	check(dark >= DayCycle.DIMMEST * 0.95, "de noche y con tormenta se sigue viendo (%.2f)" % dark)
+	DayCycle.forced = -1.0
+	var before := WeatherManager.wind
+	var found: Array[float] = []
+	for wind: float in [0.1, 0.8, -0.35]:
+		WeatherManager.wind = wind
+		var least := INF
+		var most := 0.0
+		for i in 400:
+			Wind.advance(0.05, [WorldProp.SWAY])
+			var air := Wind.at(37.0) * signf(wind)
+			least = minf(least, air)
+			most = maxf(most, air)
+		check(least > 0.0 and most > least * 1.5, "el viento a %.2f sopla a rachas y hacia su lado (%.2f a %.2f)" % [wind, least, most])
+		found.append(most)
+	check(found[1] > found[2] and found[2] > found[0], "y más fuerte cuanto más viento hace")
+	check(is_equal_approx(WorldProp.SWAY.get_shader_parameter(&"wind"), -0.35), "los árboles leen el mismo viento")
+	WeatherManager.wind = before
+	for map: StringName in [&"whispering_grove", &"hub", &"island", &"sunken_sanctuary", &"lost_dunes"]:
+		var field := load("res://world/maps/%s_tufts.tres" % map) as TuftField
+		check(field.spots.size() > 100 and field.spots.size() == field.tones.size() and field.spots.size() == field.kinds.size(), "hay hierba en %s (%d)" % [map, field.spots.size()])

@@ -348,6 +348,13 @@ func guide(id: StringName) -> bool:
 	return true
 
 
+## Durante una presentación de jefe, las ayudas se apartan y luego vuelven.
+func veil_guide(alpha: float) -> void:
+	if is_instance_valid(_guide):
+		_guide.modulate.a = alpha
+		_guide.visible = alpha > 0.05
+
+
 ## Toque en la tarjeta mientras se juega: la cierra.
 func tap_guide(at: Vector2) -> bool:
 	if not is_instance_valid(_guide) or not _guide.get_global_rect().has_point(at):

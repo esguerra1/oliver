@@ -6,6 +6,14 @@
 [ext_resource type="Material" path="res://world/shaders/glow.tres" id="6"]
 [ext_resource type="Texture2D" path="res://assets/world/mote.png" id="7"]
 
+[ext_resource type="Texture2D" path="res://assets/world/island_water.png" id="w1"]
+[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="w2"]
+[ext_resource type="Texture2D" path="res://assets/weather/sky.png" id="w3"]
+
+[sub_resource type="ShaderMaterial" id="water"]
+shader = ExtResource("w2")
+shader_parameter/sky = ExtResource("w3")
+
 [sub_resource type="Curve" id="curve"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 4
@@ -39,6 +47,12 @@ landmarks = Dictionary[StringName, Vector2]({
 [node name="Ground" type="Sprite2D" parent="."]
 position = Vector2(-480, -360)
 texture = ExtResource("2")
+centered = false
+
+[node name="Water" type="Sprite2D" parent="."]
+material = SubResource("water")
+position = Vector2(244, 0)
+texture = ExtResource("w1")
 centered = false
 
 [node name="Walls" type="StaticBody2D" parent="."]

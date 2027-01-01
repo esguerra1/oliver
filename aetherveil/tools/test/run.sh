@@ -1,12 +1,13 @@
 #!/bin/bash
 # Pruebas del juego, a la vez y cada una en su propia red:   tools/test/run.sh [game maps net home cloud weather biomes progress v4 v5 v6 touch gate trial relay social rejoin]
-# Resume cada una y sale con 1 si algo falla. Con todas tarda cerca de un minuto.
+# Resume cada una y sale con 1 si algo falla. Con todas tarda minuto y medio.
 . "$(dirname "$0")/env.sh"
 L=$VELO_TMP/log; export L
 export LO='import socket,fcntl,struct;s=socket.socket();r=struct.pack("16sh",b"lo",1);fcntl.ioctl(s,0x8914,r+b"\0"*14)'
 rm -f "$L"/t_*.txt
+# Las que van a toda velocidad (FAST) ceden el paso a las que dependen del reloj.
 # one <registro> <segundos> <escena> [argumentos]
-one() { local log=$1 limit=$2 scene=$3; shift 3; timeout "$limit" "$GODOT" --headless --path . $FAST "res://tests/$scene.tscn" -- "$@" > "$L/t_$log.txt" 2>&1; echo "salida=$?" >> "$L/t_$log.txt"; }
+one() { local log=$1 limit=$2 scene=$3; shift 3; nice -n $([ -n "$FAST" ] && echo 15 || echo 0) timeout "$limit" "$GODOT" --headless --path . $FAST "res://tests/$scene.tscn" -- "$@" > "$L/t_$log.txt" 2>&1; echo "salida=$?" >> "$L/t_$log.txt"; }
 export -f one
 # solo <orden>: con red propia, para que no choquen los puertos
 solo() { unshare -n bash -c "python3 -c \"\$LO\"; $1"; }
@@ -33,7 +34,7 @@ rejoin() { solo 'tests/rejoin_smoke.sh > "$L/t_rejoin.txt" 2>&1; echo "salida=$?
 for t in ${*:-game maps net home cloud weather biomes progress v4 v5 v6 touch gate trial relay social rejoin}; do $t & done; wait
 bad=0
 for f in "$L"/t_*.txt; do
-	code=$(grep -o 'salida=.*' "$f" | cut -d= -f2); [ "$code" = 0 ] && ! grep -q FALLA "$f" || bad=1
+	code=$(grep -o 'salida=.*' "$f" | cut -d= -f2); [ "$code" = 0 ] && ! grep -qE "FALLA|SCRIPT ERROR" "$f" || bad=1
 	echo "== $(basename "$f" .txt | cut -c3-): $(grep -c 'OK  ' "$f") OK, salida $code"
 	grep -vE "$NOISE|OK  |salida=" "$f" | awk '!s[$0]++' | head -12
 done

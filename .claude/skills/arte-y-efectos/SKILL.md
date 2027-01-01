@@ -59,6 +59,16 @@ La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuel
 - Un dueño que muere o se va se lleva sus efectos; limpiar dos veces no rompe nada.
 - Cada efecto tiene presupuesto. En gráficos bajos hay menos partículas, pero los avisos se ven igual. Mide con `rendimiento`.
 
+## Ambiente: lo que hace que un sitio parezca vivo
+- **Un solo viento** (`Wind` y `wind.gdshaderinc`, la misma fórmula): cruza el mapa en rachas y cada cosa se inclina según lo que sopla donde está.
+  Lo nuevo que se mueva con el aire lee `Wind.at(x)`; nada lleva su propio vaivén suelto.
+- El pie no se mueve: se dobla desde la base y la copa es lo que más. Con poco viento ya se nota; con mucho no se parte.
+- **Hierba viva** (`Meadow`): toma el color del suelo donde nace, crece a corros y se aparta al pasar. Tras rehacer un suelo, `build_tufts.py`.
+- Cada hora cambia luz, largo y lado de las sombras. Las sombras llevan la forma del objeto; las enormes se recortan. Nunca tan oscuro que no se juegue.
+- Llovizna, lluvia y tormenta se distinguen de un vistazo por cantidad, inclinación y oscuridad, no solo por el sonido.
+- De una referencia se toma la **idea** (por qué emociona), no la pantalla: ni sus paneles, ni sus letras, ni su composición. Se cuenta con lo nuestro.
+- Los jefes se presentan sobrios: bandas negras, nombre en piedra y su frase en una línea. Nada de bocadillos ni letras enormes; también hablan en combate.
+
 ## Sonido
 - Voces de ElevenLabs (`tools/audio/catalog.py`): actores nacidos en España, teatrales, como el doblaje clásico de fantasía; nunca imitan a un actor real. Texto en español de
   España («os», «vosotros», «has visto»). Un jefe habla grave (por debajo de 90 Hz), con pecho, gruñido y el eco de su sala al final de todo: comprimir después del eco

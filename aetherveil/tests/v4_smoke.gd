@@ -175,7 +175,51 @@ func _fishing() -> void:
 	check(game.step == FishingGame.Step.BITE, "pica")
 	var before := _fished()
 	game.pull()
-	check(_fished() == before + 1 and spot.catches == FishDB.SPOT_CATCHES - 1, "y tirar a tiempo da premio")
+	check(game.step == FishingGame.Step.FIGHT and _fished() == before, "al tirar a tiempo empieza la pelea, sin premio aún")
+	var stood := me.global_position
+	for i in 900:
+		if game.step != FishingGame.Step.FIGHT:
+			break
+		for action: StringName in [&"move_left", &"move_right"]:
+			if (action == &"move_right") == (game._fight.side > 0.0):
+				Input.action_press(action)
+			else:
+				Input.action_release(action)
+		await get_tree().process_frame
+	check(_fished() == before + 1 and spot.catches == FishDB.SPOT_CATCHES - 1, "tirar al lado contrario del pez da el premio")
+	check(me.global_position.distance_to(stood) < 1.0, "sin moverse del sitio")
+	await wait(0.1)
+	check(game.active(), "y seguir pulsando no cierra la pesca")
+	Input.action_release(&"move_left")
+	Input.action_release(&"move_right")
+	await wait(0.1)
+	var lazy := FishFight.begin(0, false)
+	var wrong := FishFight.begin(0, false)
+	var spent := [0.0, 0.0]
+	for i in 600:
+		lazy.tick(1.0 / 60.0, 0.0)
+		wrong.tick(1.0 / 60.0, -wrong.side)
+		for k in 2:
+			spent[k] += 1.0 / 60.0 if [lazy, wrong][k].state == FishFight.State.ON else 0.0
+	check(lazy.state == FishFight.State.LOST and wrong.state == FishFight.State.LOST and spent[1] < spent[0], "sin tirar se escapa; al revés, antes (%.1f y %.1f s)" % spent)
+	# Con el dedo: apoyarlo tira hacia ese lado y arrastrarlo un poco cambia de lado sin levantarlo.
+	game.step = FishingGame.Step.FIGHT
+	game._fight = FishFight.begin(0, false)
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = Vector2(120, 150)
+	game._gui_input(press)
+	var hands: Array[float] = [game._hand()]
+	for x: float in [134.0, 124.0]:
+		var slide := InputEventMouseMotion.new()
+		slide.position = Vector2(x, 150)
+		game._gui_input(slide)
+		hands.append(game._hand())
+	press.pressed = false
+	game._gui_input(press)
+	hands.append(game._hand())
+	check(hands == ([-1.0, 1.0, -1.0, 0.0] as Array[float]), "con el dedo se tira a un lado y a otro %s" % [hands])
 	game.stop()
 	check(not main.ui.busy(), "se puede dejar")
 

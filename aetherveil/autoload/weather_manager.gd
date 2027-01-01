@@ -12,7 +12,7 @@ var indoors: bool = false
 
 signal weather_changed(new_weather: WeatherType)
 
-enum WeatherType { CLEAR, RAIN, SNOW, SPORE_FOG, STORM, SANDSTORM, ASHFALL, PRISM_RAIN }
+enum WeatherType { CLEAR, RAIN, SNOW, SPORE_FOG, STORM, SANDSTORM, ASHFALL, PRISM_RAIN, DRIZZLE }
 
 const PROFILES: Dictionary[WeatherType, WeatherProfile] = {
 	WeatherType.CLEAR: preload("res://weather/profiles/clear.tres"),
@@ -23,6 +23,7 @@ const PROFILES: Dictionary[WeatherType, WeatherProfile] = {
 	WeatherType.SANDSTORM: preload("res://weather/profiles/sandstorm.tres"),
 	WeatherType.ASHFALL: preload("res://weather/profiles/ashfall.tres"),
 	WeatherType.PRISM_RAIN: preload("res://weather/profiles/prism_rain.tres"),
+	WeatherType.DRIZZLE: preload("res://weather/profiles/drizzle.tres"),
 }
 const TRANSITION_TIME: float = 4.0
 ## Propiedades que se interpolan; se llaman igual aquí y en WeatherProfile.

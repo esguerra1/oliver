@@ -7,6 +7,8 @@ const SPREAD := Vector2(60, 170)
 const WAVE_TIME: float = 0.75
 const WAVE_REACH: float = 230.0
 const LINGER: float = 2.2
+const SUN := Color("#ffdca0")
+const SHAFT: float = 0.15
 
 class Mote:
 	var at: Vector2
@@ -21,6 +23,10 @@ var config: BossIntro
 ## Alto del cuerpo: a dónde acuden.
 var core: Vector2
 var reveal: float = 1.9
+## De dónde entra la luz, respecto a él.
+var door: Vector2 = Vector2(0, 190)
+
+var _shaft: Node2D
 
 var _motes: Array[Mote] = []
 var _age: float = 0.0
@@ -34,8 +40,39 @@ static func spawn(boss: Boss, p_config: BossIntro) -> BossIntroFx:
 	fx.position = boss.global_position
 	fx.core = boss.body_center() - boss.global_position
 	fx.reveal = Boss.REVEAL_AT
+	fx.door = RunDirector.GATE_AT - boss.global_position
 	Fx.over(boss).add_child(fx)
 	return fx
+
+
+func _ready() -> void:
+	_shaft = Node2D.new()
+	_shaft.material = Fx.GLOW_MATERIAL
+	_shaft.draw.connect(_draw_shaft)
+	add_child(_shaft)
+
+
+## La luz de fuera entra por la puerta abierta y llega hasta sus pies, con el polvo flotando dentro.
+func _draw_shaft() -> void:
+	var power := clampf(_age * 1.4, 0.0, 1.0) * clampf((reveal + 0.5 - _age) * 2.0, 0.0, 1.0)
+	if power <= 0.0:
+		return
+	var open := 0.35 + 0.65 * (1.0 - pow(1.0 - clampf(_age * 1.1, 0.0, 1.0), 3.0))
+	var feet := Vector2(0, -6)
+	for i in 3:
+		var near := (20.0 + i * 11.0) * open
+		var far := (44.0 + i * 20.0) * open
+		var tone := Color(SUN, SHAFT * power * (1.0 - i * 0.22))
+		# Entera casi hasta él, y ahí se deshace.
+		var mid := door.lerp(feet, 0.72)
+		var wide := lerpf(near, far, 0.72)
+		_shaft.draw_polygon([door + Vector2(-near, 0), door + Vector2(near, 0), mid + Vector2(wide, 0), mid - Vector2(wide, 0)], [tone, tone, tone, tone])
+		_shaft.draw_polygon([mid - Vector2(wide, 0), mid + Vector2(wide, 0), feet + Vector2(far, -34), feet + Vector2(-far, -34)], [tone, tone, Color(tone, 0.0), Color(tone, 0.0)])
+	for i in 18:
+		var seed := i * 5.13
+		var t := fposmod(seed * 0.37 + _age * (0.05 + fposmod(seed, 0.05)), 1.0)
+		var at := door.lerp(feet, t) + Vector2(sin(seed + _age * 0.8) * (16.0 + 30.0 * t), 0)
+		_shaft.draw_rect(Rect2(at.round(), Vector2.ONE), Color(SUN, power * (0.35 + 0.35 * sin(_age * 2.6 + seed)) * (1.0 - t * 0.6)))
 
 
 ## Saltarla la quita de golpe.
@@ -45,6 +82,7 @@ func stop() -> void:
 
 func _process(delta: float) -> void:
 	_age += delta
+	_shaft.queue_redraw()
 	if _age < reveal - 0.15:
 		_gather(delta)
 	elif _age >= reveal and not _burst:

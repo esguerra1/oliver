@@ -15,7 +15,6 @@ const INDOORS := Color(0.86, 0.76, 0.74)
 
 @onready var tint: CanvasModulate = $Tint
 @onready var emitters: Node2D = $Emitters
-@onready var rain: GPUParticles2D = $Emitters/Rain
 @onready var splashes: GPUParticles2D = $Emitters/Splashes
 @onready var snow: GPUParticles2D = $Emitters/Snow
 @onready var sand: GPUParticles2D = $Emitters/Sand
@@ -24,7 +23,8 @@ const INDOORS := Color(0.86, 0.76, 0.74)
 @onready var shards: GPUParticles2D = $Emitters/Shards
 @onready var glints: GPUParticles2D = $Emitters/Glints
 @onready var spores: GPUParticles2D = $Emitters/Spores
-@onready var fog: ColorRect = $FogLayer/Fog
+@onready var sky: ColorRect = $FogLayer/Sky
+@onready var rain: ColorRect = $FogLayer/Rain
 @onready var flash: ColorRect = $LightningLayer/Flash
 @onready var place_audio: AudioStreamPlayer = $Ambience/Place
 @onready var rain_audio: AudioStreamPlayer = $Ambience/Rain
@@ -33,6 +33,12 @@ const INDOORS := Color(0.86, 0.76, 0.74)
 ## Dentro de casa, la lluvia y el viento se oyen de lejos.
 const INDOORS_VOLUME: float = 0.3
 
+## Cuánto oscurece la sombra de una nube, cuánto suman los rayos y cuánta bruma hay a su hora.
+const CLOUD_SHADE: float = 0.22
+const BEAM: float = 0.17
+const HAZE: float = 0.30
+
+var _drift: Vector2 = Vector2.ZERO
 var _place: StringName = &""
 var _flash_tween: Tween
 var _amounts: Dictionary[GPUParticles2D, int] = {}
@@ -48,8 +54,8 @@ func _ready() -> void:
 		(player.stream as AudioStreamOggVorbis).loop = true
 
 
-func _process(_delta: float) -> void:
-	WeatherManager.ambient_tint = DayCycle.tint().lerp(Color(0.30, 0.34, 0.60), DayCycle.gloom * 0.85)
+func _process(delta: float) -> void:
+	WeatherManager.ambient_tint = DayCycle.over(WeatherManager.tint).lerp(Color(0.30, 0.34, 0.60), DayCycle.gloom * 0.85)
 	tint.color = WeatherManager.tint * WeatherManager.ambient_tint
 	var view_center := _view_center()
 	emitters.global_position = view_center.round()
@@ -57,7 +63,6 @@ func _process(_delta: float) -> void:
 	if WeatherManager.indoors:
 		tint.color = INDOORS
 
-	_set_density(rain, WeatherManager.rain)
 	_set_density(splashes, WeatherManager.rain)
 	_set_density(snow, WeatherManager.snow)
 	_set_density(sand, WeatherManager.sand)
@@ -67,19 +72,39 @@ func _process(_delta: float) -> void:
 	_set_density(glints, WeatherManager.prism)
 	_set_density(spores, WeatherManager.spores)
 
-	fog.visible = WeatherManager.fog_density > 0.005 and not WeatherManager.indoors
-	if fog.visible:
-		var material := fog.material as ShaderMaterial
-		material.set_shader_parameter(&"density", WeatherManager.fog_density)
-		material.set_shader_parameter(&"fog_color", WeatherManager.fog_color)
-		material.set_shader_parameter(&"wind", WeatherManager.wind)
-		material.set_shader_parameter(&"world_offset", view_center.round())
+	_paint_sky(view_center.round(), delta)
 
 	var outside := INDOORS_VOLUME if WeatherManager.indoors else 1.0
 	_set_place()
 	_set_volume(place_audio, 1.0 - 0.6 * maxf(WeatherManager.rain_volume, WeatherManager.wind_volume) * outside)
 	_set_volume(rain_audio, WeatherManager.rain_volume * outside)
 	_set_volume(wind_audio, WeatherManager.wind_volume * outside)
+
+
+## Nubes, rayos de sol, bruma y lluvia: lo que se ve sale del clima, el viento y la hora.
+func _paint_sky(at: Vector2, delta: float) -> void:
+	sky.visible = not WeatherManager.indoors
+	rain.visible = WeatherManager.rain > 0.01 and not WeatherManager.indoors
+	_drift += Vector2(10.0 + absf(WeatherManager.wind) * 46.0, 4.0) * Vector2(-1.0 if WeatherManager.wind < 0.0 else 1.0, 1.0) * delta
+	if not sky.visible:
+		return
+	var wet := WeatherManager.rain
+	var clear := 1.0 - clampf(wet * 1.3 + WeatherManager.fog_density * 1.5 + DayCycle.gloom, 0.0, 1.0)
+	var material := sky.material as ShaderMaterial
+	material.set_shader_parameter(&"world_offset", at)
+	material.set_shader_parameter(&"drift", _drift)
+	material.set_shader_parameter(&"cover", lerpf(0.34, 0.60, wet))
+	material.set_shader_parameter(&"shade", lerpf(CLOUD_SHADE, CLOUD_SHADE * 0.6, DayCycle.night()))
+	material.set_shader_parameter(&"beams", DayCycle.beams() * clear * BEAM)
+	material.set_shader_parameter(&"slope", 0.55 * signf(DayCycle.shadow_lean()) * -1.0)
+	material.set_shader_parameter(&"density", WeatherManager.fog_density)
+	material.set_shader_parameter(&"fog_color", WeatherManager.fog_color)
+	material.set_shader_parameter(&"haze", DayCycle.haze() * HAZE)
+	if rain.visible:
+		material = rain.material as ShaderMaterial
+		material.set_shader_parameter(&"world_offset", at)
+		material.set_shader_parameter(&"amount", wet)
+		material.set_shader_parameter(&"slant", 0.05 + WeatherManager.wind * 0.75)
 
 
 ## Relámpago en pantalla con trueno y sacudida leve.
@@ -98,6 +123,7 @@ func flash_lightning(shake: float = 0.35, at: Vector2 = Vector2.ZERO, reach: flo
 func _fit_quality() -> void:
 	for emitter in _amounts:
 		emitter.amount = maxi(8, int(_amounts[emitter] * Settings.density))
+	(rain.material as ShaderMaterial).set_shader_parameter(&"planes", 2 if Settings.light else 3)
 
 
 func _view_center() -> Vector2:

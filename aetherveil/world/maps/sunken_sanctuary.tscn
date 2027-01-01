@@ -10,8 +10,11 @@
 
 [ext_resource type="Shader" path="res://world/shaders/tide.gdshader" id="9"]
 
+[ext_resource type="Texture2D" path="res://assets/weather/sky.png" id="sky"]
+
 [sub_resource type="ShaderMaterial" id="tide"]
 shader = ExtResource("9")
+shader_parameter/sky = ExtResource("sky")
 
 [sub_resource type="Curve" id="curve"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]

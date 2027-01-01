@@ -5,11 +5,18 @@ extends RefCounted
 
 ## Un día completo del juego, en segundos reales.
 const LENGTH: float = 720.0
-## Hora (0 a 1; 0 = medianoche) y color. La noche es azul, nunca negra: los avisos de ataque deben leerse.
+## Hora (0 a 1; 0 = medianoche) y color: noche verdeazulada, amanecer rosado, mediodía limpio y tarde de brasa. La noche nunca es
+## negra: enemigos y avisos deben leerse.
 const SKY: Array[Array] = [
-	[0.0, Color(0.50, 0.54, 0.84)], [0.20, Color(0.54, 0.56, 0.84)], [0.27, Color(0.98, 0.80, 0.78)], [0.35, Color(1, 1, 1)],
-	[0.65, Color(1, 1, 1)], [0.74, Color(1.0, 0.82, 0.66)], [0.80, Color(0.70, 0.60, 0.84)], [0.88, Color(0.50, 0.54, 0.84)], [1.0, Color(0.50, 0.54, 0.84)],
+	[0.0, Color(0.42, 0.57, 0.80)], [0.19, Color(0.42, 0.57, 0.80)], [0.245, Color(0.80, 0.68, 0.82)], [0.30, Color(1.0, 0.86, 0.75)],
+	[0.37, Color(1, 1, 1)], [0.62, Color(1, 1, 1)], [0.70, Color(1.0, 0.86, 0.64)], [0.76, Color(1.0, 0.70, 0.48)], [0.81, Color(0.74, 0.54, 0.66)],
+	[0.87, Color(0.42, 0.57, 0.80)], [1.0, Color(0.42, 0.57, 0.80)],
 ]
+## Entre qué horas manda el sol; fuera, la luna.
+const SUNRISE: float = 0.22
+const SUNSET: float = 0.82
+## Lo más oscuro que puede verse el mundo sumando hora y clima (luminancia).
+const DIMMEST: float = 0.40
 
 ## Fija la hora en pruebas y capturas; negativo = la del reloj.
 static var forced: float = -1.0
@@ -34,16 +41,47 @@ static func night() -> float:
 	return clampf((1.0 - tint().get_luminance()) * 2.4, 0.0, 1.0)
 
 
-## Hacia dónde y cuánto se estira la sombra: larga al amanecer y al atardecer, corta a mediodía; de noche manda la luna.
-static func shadow_lean() -> float:
+## Recorrido del astro que manda ahora: -1 sale, 0 en lo alto, 1 se pone.
+static func _path() -> float:
 	var now := hour()
-	if now > 0.22 and now < 0.80:
-		return lerpf(-1.0, 1.0, (now - 0.22) / 0.58)
-	return -0.35
+	if now > SUNRISE and now < SUNSET:
+		return lerpf(-1.0, 1.0, (now - SUNRISE) / (SUNSET - SUNRISE))
+	return lerpf(-1.0, 1.0, fposmod(now - SUNSET, 1.0) / (1.0 - SUNSET + SUNRISE))
 
 
+## Hacia dónde se tumba la sombra: a la izquierda al salir el sol, a la derecha al ponerse.
+static func shadow_lean() -> float:
+	return _path()
+
+
+## Dónde cae la sombra de la punta de algo que mide 1: larga con el sol bajo, corta a mediodía.
+static func shadow_cast() -> Vector2:
+	var path := _path()
+	return Vector2(path * 0.92, 0.46 - 0.16 * absf(path))
+
+
+## Se apaga cuando sol y luna se relevan, para que la sombra no salte de un lado a otro. La de luna es más débil.
 static func shadow_strength() -> float:
-	return lerpf(1.0, 0.65, night())
+	var sun := hour() > SUNRISE and hour() < SUNSET
+	return smoothstep(0.0, 0.16, 1.0 - absf(_path())) * (1.0 if sun else 0.62)
+
+
+## Rayos de sol bajo: al amanecer y al caer la tarde.
+static func beams() -> float:
+	var now := hour()
+	return maxf(smoothstep(0.24, 0.29, now) * (1.0 - smoothstep(0.34, 0.40, now)), smoothstep(0.60, 0.70, now) * (1.0 - smoothstep(0.76, 0.81, now)))
+
+
+## Bruma baja: de noche y, sobre todo, al amanecer.
+static func haze() -> float:
+	return clampf(night() * 0.55 + 0.45 * (1.0 - smoothstep(0.0, 0.09, absf(hour() - 0.26))), 0.0, 1.0)
+
+
+## El color de la hora, aclarado lo justo si con el clima encima quedaría demasiado oscuro.
+static func over(weather: Color) -> Color:
+	var base := tint()
+	var light := (base * weather).get_luminance()
+	return base if light >= DIMMEST else Color(base * (DIMMEST / light), 1.0)
 
 
 static func label() -> String:

@@ -387,7 +387,7 @@ func _process(delta: float) -> void:
 	_tick = 0.5
 	# El aviso de cada bancal dice cuánto falta.
 	var home := SaveManager.profile.home
-	if WeatherManager.current == WeatherManager.WeatherType.RAIN and home.rain() > 0:
+	if WeatherManager.profile.rain > 0.0 and home.rain() > 0:
 		get_tree().call_group(&"service_listener", &"notice", "La Lluvia de Éter riega tu huerta", Color("#8fd8ff"))
 	for i in _beds.size():
 		var spot := _beds[i].get_node_or_null(^"Spot") as Interactable if is_instance_valid(_beds[i]) else null

@@ -17,7 +17,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "Bosque de éter tomado por las esporas. El mejor sitio para empezar.",
 		"intro": { "omen": "Las raíces respiran", "kind": &"spores", "amount": 46, "colors": ["#7ff0ff", "#b07cf0", "#cbe04a", "#ffd0e6"], "burst": [&"leaf", &"spore", &"ether", &"stone", &"moss"], "rubble": &"bark", "glow": Color("#f6ff9c") },
 		"boss": &"moss_colossus", "boss_name": "Coloso de Musgo", "epithet": "Guardián dormido del Santuario", "lair_width": 285.0, "lair": "Santuario del Coloso", "material": &"moss",
-		"weather": { 0: 3.0, 1: 3.0, 2: 1.5, 3: 2.0, 4: 1.5 }, "event": &"bloom", "gather": &"wood",
+		"weather": { 0: 3.0, 8: 2.0, 1: 2.0, 2: 1.5, 3: 2.0, 4: 1.5 }, "event": &"bloom", "gather": &"wood",
 		"route": [
 			{ "name": "Puerta del Bosque", "at": Vector2(-500, 110), "kind": &"calm" },
 			{ "name": "Alfombra de Hojas", "at": Vector2(60, 120), "kind": &"ambush", "foes": [&"sporeling", &"sporeling", &"thorn_shaman"] },
@@ -102,7 +102,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "El agua frena a todos menos a los Gálidos. Cuando el Leviatán la electrifica, solo la piedra seca te salva.",
 		"intro": { "omen": "El agua se aquieta", "kind": &"mist", "amount": 38, "colors": ["#bff6ff", "#8ff5e4", "#ffffff"], "burst": [&"water", &"salt", &"steam", &"coral"], "rubble": &"water", "glow": Color("#d0fbff") },
 		"boss": &"salt_leviathan", "boss_name": "Leviatán de Sal", "epithet": "La marea que recuerda", "lair_width": 310.0, "lair": "Fosa del Leviatán", "material": &"water",
-		"weather": { 0: 2.0, 1: 3.0, 4: 1.5 }, "event": &"tide", "gather": &"fiber",
+		"weather": { 0: 2.0, 8: 1.5, 1: 2.0, 4: 1.5 }, "event": &"tide", "gather": &"fiber",
 		"route": [
 			{ "name": "Embarcadero", "at": Vector2(545, 115), "kind": &"calm" },
 			{ "name": "Pasarela Rota", "at": Vector2(20, -75), "kind": &"rain", "reach": 150.0 },

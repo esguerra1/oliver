@@ -15,6 +15,10 @@ const GLOW_MATERIAL: CanvasItemMaterial = preload("res://world/shaders/glow.tres
 const GROUP: StringName = &"world_props"
 ## Sombra blanda en una textura: un cuadrado en vez de dos polígonos de 64 lados.
 const SHADOW: Texture2D = preload("res://assets/world/shadow.png")
+## Cuánto oscurece la sombra con forma.
+const SHADE: float = 0.46
+## Alto de dibujo a partir del cual la sombra ya no crece.
+const LONGEST: float = 120.0
 const REACTIVE_GROUP: StringName = &"reactive_props"
 const BREAKABLE: Array[StringName] = [&"crate", &"barrel", &"urn"]
 
@@ -204,6 +208,9 @@ func _rebuild() -> void:
 func extent() -> Rect2:
 	var sprite: Sprite2D = $Sprite
 	var area := sprite.get_rect()
+	# La sombra gira con el sol: se cuenta a los dos lados.
+	if _casts():
+		area = area.merge(Rect2(-area.size.y - area.size.x * 0.5, 0.0, area.size.y * 2.0 + area.size.x, area.size.y * 0.5))
 	area.position += global_position
 	if _glow != null:
 		var half := GLOW.get_size() * _glow.scale * 0.5
@@ -322,11 +329,32 @@ func _process(delta: float) -> void:
 	_glow.modulate.a = clampf(0.42 + darkness * 0.8 + pulse, 0.0, 1.0)
 
 
+## ¿Su sombra lleva su forma? Lo alto y lo grande; arbustos y cosas pequeñas se quedan con la mancha blanda.
+func _casts() -> bool:
+	var data := KINDS[kind]
+	# Las algas son tan finas que su forma solo ensucia el agua.
+	if kind in [&"kelp", &"kelp_b"]:
+		return false
+	return data.get("tall", false) or float(data.get("radius", 0.0)) >= 13.0
+
+
 func _draw() -> void:
-	var shadow: float = KINDS[kind].get("shadow", 0.0) if KINDS.has(kind) else 0.0
-	if shadow > 0.0 and not _broken:
-		var lean := DayCycle.shadow_lean() if not Engine.is_editor_hint() else 0.2
-		var dark := 0.34 * (DayCycle.shadow_strength() if not Engine.is_editor_hint() else 1.0)
-		# Borde suave: una penumbra ancha y el núcleo.
-		var half := Vector2((1.0 + absf(lean) * 0.35), 0.44) * shadow * 1.08
-		draw_texture_rect(SHADOW, Rect2(Vector2(shadow * 0.42 * lean, 0.0) - half, half * 2.0), false, Color(0.04, 0.05, 0.14, dark))
+	if not KINDS.has(kind) or _broken:
+		return
+	var shadow: float = KINDS[kind].get("shadow", 0.0)
+	var lean := DayCycle.shadow_lean() if not Engine.is_editor_hint() else 0.2
+	var strength := DayCycle.shadow_strength() if not Engine.is_editor_hint() else 1.0
+	var shaped := _casts()
+	if shaped and strength > 0.02:
+		# La propia imagen tumbada en el suelo, hacia donde la empuja el sol.
+		var texture: Texture2D = ($Sprite as Sprite2D).texture
+		var size := texture.get_size()
+		# La de algo enorme se recorta: si no, cubriría medio claro.
+		var cast := DayCycle.shadow_cast() * minf(1.0, LONGEST / size.y)
+		draw_set_transform_matrix(Transform2D(Vector2(-1.0 if flip else 1.0, 0.0), -cast, Vector2.ZERO))
+		draw_texture_rect(texture, Rect2(-size.x * 0.5, BELOW - size.y, size.x, size.y), false, Color(0.0, 0.0, 0.0, SHADE * strength))
+		draw_set_transform_matrix(Transform2D.IDENTITY)
+	if shadow > 0.0:
+		# Mancha blanda en la base: lo asienta aunque no haya sol.
+		var half := Vector2((1.0 + absf(lean) * 0.35), 0.44) * shadow * (0.8 if shaped else 1.08)
+		draw_texture_rect(SHADOW, Rect2(Vector2(shadow * 0.42 * lean, 0.0) - half, half * 2.0), false, Color(0.04, 0.05, 0.14, 0.24 if shaped else 0.18 + 0.16 * strength))

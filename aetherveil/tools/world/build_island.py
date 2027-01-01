@@ -99,10 +99,11 @@ for _ in range(500):
         img[y + 1, x:x + 3] = DIRT[0]
 
 # --- estanque al este
-d = np.hypot(X - 318, (Y - 48) * 1.35) + 5 * N14
-pond = d < 44
-img[land & (d < 50)] = DIRT[3]
-img[pond] = WATER[np.clip(3 - ((44 - d) / 9).astype(int), 0, 3)][pond]
+d = np.hypot(X - 308, (Y - 48) * 1.35) + 5 * N14
+pond = d < 57
+img[land & (d < 63)] = DIRT[3]
+img[land & (d < 59)] = DIRT[1]
+img[pond] = WATER[np.clip(3 - ((57 - d + 2.5 * N6) / 8).astype(int), 0, 3)][pond]
 shine = pond & (np.sin((Y + 2 * N14) * 1.1) > .93) & (N14 > .1)
 img[shine] = WATER[4]
 
@@ -114,13 +115,29 @@ img[(np.abs(np.abs(X) - 17) < 1.2) & (Y > 236) & (Y < 308)] = pl[0]
 img[(np.abs(X) < 17) & (Y >= 306) & (Y < 312)] = pl[1]
 
 # --- muelle de pesca: entra en el estanque desde el oeste
-pier = (np.abs(Y - 46) < 9) & (X > 250) & (X < 306)
+pier = (np.abs(Y - 46) < 9) & (X > 236) & (X < 306)
 img[pier] = pl[np.where((X.astype(int) % 7) == 0, 0, np.where((X.astype(int) // 7) % 3 == 0, 3, 2))][pier]
-img[(np.abs(np.abs(Y - 46) - 9) < 1.2) & (X > 250) & (X < 308)] = pl[0]
+img[(np.abs(np.abs(Y - 46) - 9) < 1.2) & (X > 236) & (X < 308)] = pl[0]
 img[(np.abs(Y - 46) < 9) & (X >= 306) & (X < 309)] = pl[1]
-img[(Y >= 55) & (Y < 59) & (X > 278) & (X < 308)] = pl[0]
+img[(Y >= 55) & (Y < 59) & (X > 262) & (X < 308)] = pl[0]
+
+# Postes: asoman del agua, con su anillo de espuma.
+for px in (274, 290, 304):
+    for py, tall in ((37, 7), (56, 9)):
+        foam = (np.hypot((X - px) * .8, Y - py - tall + 2) < 5) & (np.hypot((X - px) * .8, Y - py - tall + 2) > 3.4) & pond & ~pier
+        img[foam] = WATER[4]
+        post = (np.abs(X - px) < 3) & (Y >= py - 3) & (Y < py + tall)
+        img[post] = pl[0]
+        img[(np.abs(X - px) < 2) & (Y >= py - 2) & (Y < py + 1)] = pl[3]
+        img[(np.abs(X - px) < 2) & (Y >= py + 1) & (Y < py + tall - 1)] = pl[1]
 
 Image.fromarray(img).save(os.path.join(ROOT, 'assets', 'world', 'island_ground.png'), optimize=True)
+# Máscara del agua: dónde se mueve la luz (water.gdshader).
+POND = (244, 0, 372, 96)
+wet = pond & ~(np.abs(img.astype(int) - pl[:, None, None, :].astype(int)).sum(-1) < 3).any(0) & ~((np.abs(Y - 46) < 14) & (X > 236) & (X < 310))
+mask = np.zeros((H, W, 4), np.uint8)
+mask[wet] = 255
+Image.fromarray(mask).crop((POND[0] + OX, POND[1] + OY, POND[2] + OX, POND[3] + OY)).save(os.path.join(ROOT, 'assets', 'world', 'island_water.png'), optimize=True)
 
 pts = []
 for q in range(96):
@@ -135,7 +152,7 @@ with open(os.path.join(ROOT, 'world', 'maps', 'island_walls.tres'), 'w') as f:
 PROPS = [('boat', 74, 318), ('lantern', -24, 238), ('lantern', 24, 238, True), ('crystal_aether', 0, 2), ('table', -30, 44), ('log', 34, 46),
          ('tree_a', -318, -60), ('tree_b', -290, -150), ('tree_coral', 300, -130), ('tree_a', 330, -40, True), ('tree_b', -320, 60, True), ('tree_a', -70, -215), ('tree_coral', 60, -222),
          ('bush', -250, 190), ('bush_flower', 270, 190), ('bush_violet', -110, 210), ('bush_flower', 110, 205), ('bush', 120, -200), ('bush_flower', -130, -205),
-         ('rock_a', -340, 0), ('rock_b', 340, 110), ('reeds', 276, 78), ('reeds', 352, 70, True), ('reeds', 306, 8), ('crate', 256, 34), ('lantern', 262, 62), ('fern', -60, -150), ('fern', 50, -140), ('fern', 90, 120), ('fern', -80, 130),
+         ('rock_a', -340, 0), ('rock_b', 340, 110), ('reeds', 262, 88), ('reeds', 356, 82, True), ('reeds', 326, 8), ('crate', 232, 32), ('lantern', 238, 66), ('fern', -60, -150), ('fern', 50, -140), ('fern', 90, 120), ('fern', -80, 130),
          ('mushroom_small', -270, 140), ('mushroom_big', 0, -230), ('lantern', -110, -20), ('lantern', 110, -10, True), ('lantern', -110, 86), ('lantern', 110, 92, True)]
 with open(os.path.join(ROOT, 'world', 'maps', 'island_props.tscn'), 'w') as f:
     f.write('[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]\n[ext_resource type="Script" path="res://world/home_ground.gd" id="2"]\n'
@@ -153,6 +170,10 @@ hub = hub.replace('hub_ground', 'island_ground').replace('hub_walls', 'island_wa
 hub = re.sub(r'Rect2\(-?\d+, -?\d+, \d+, \d+\)', box, hub)
 hub = re.sub(r'position = Vector2\(-?\d+, -?\d+\)(\ntexture = ExtResource\("2"\))', 'position = Vector2(%d, %d)\\1' % (-OX, -OY), hub)
 hub = re.sub(r'landmarks = .*?\}\)', 'landmarks = Dictionary[StringName, Vector2]({\n&"camp": Vector2(0, 170)\n})', hub, flags=re.S)
+hub = hub.replace('music = &"hub"', 'music = &"island"\nsteps = &"step_grass"')
 hub = hub.replace('color = Color(0.62, 0.55, 1, 0.85)', 'color = Color(0.75, 1, 0.8, 0.8)')
+hub = hub.replace('[sub_resource type="Curve" id="curve"]', '[ext_resource type="Texture2D" path="res://assets/world/island_water.png" id="w1"]\n[ext_resource type="Shader" path="res://world/shaders/water.gdshader" id="w2"]\n[ext_resource type="Texture2D" path="res://assets/weather/sky.png" id="w3"]\n\n'
+                  '[sub_resource type="ShaderMaterial" id="water"]\nshader = ExtResource("w2")\nshader_parameter/sky = ExtResource("w3")\n\n[sub_resource type="Curve" id="curve"]', 1)
+hub = hub.replace('[node name="Walls"', '[node name="Water" type="Sprite2D" parent="."]\nmaterial = SubResource("water")\nposition = Vector2(%d, %d)\ntexture = ExtResource("w1")\ncentered = false\n\n[node name="Walls"' % POND[:2], 1)
 open(os.path.join(ROOT, 'world', 'maps', 'island.tscn'), 'w').write(hub)
 print('isla', W, H)

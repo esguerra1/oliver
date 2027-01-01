@@ -55,7 +55,7 @@ Oráculo de Cristal, no se mueve del estrado norte. Su mineral, el Cristal Solar
 
 En cada incursión aparece una **Cámara de Ritual** (`RitualArena`): 30 segundos sin salir del círculo a cambio de un Cofre Dorado. Los
 enemigos dan orbes y, al subir de nivel, se elige una **reliquia** (`Relics`, `RelicSystem`) que dura toda la incursión. En el muelle de
-la isla y en los charcos del Santuario se **pesca** (`FishDB`, `FishingGame`). El **aspecto** de cada raza se elige en el creador (`Appearance`).
+la isla y en los charcos del Santuario se **pesca** (`FishDB`, `FishingGame`; tirar contra el pez, `FishFight`). El **aspecto** de cada raza se elige en el creador (`Appearance`).
 
 **Enemigos** (`Enemy`, `EnemyData`): su dibujo es `EnemyVisual` + `EnemyFrames` (170 dibujos en una hoja recortada, de `tools/characters/build_enemies.py`) y lo
 que distingue a cada especie al avisar, golpear, pisar y morir está en `EnemyFlair`.
@@ -152,6 +152,8 @@ abierto; el Santuario, islas con pasarelas; el Cristal, un cañón en zigzag. El
 
 ```bash
 python3 tools/world/build_props.py           # imágenes de los objetos
+python3 tools/world/build_sky.py             # nubes, bruma, luz del agua, salpicaduras y hojas
+python3 tools/world/build_tufts.py           # hierba: después de rehacer cualquier suelo
 python3 tools/world/build_grove.py           # suelo, agua y colisión
 python3 tools/world/build_grove.py --scene   # además recoloca los objetos: PISA los cambios hechos a mano
 ```
@@ -165,14 +167,15 @@ izquierda; contorno de 1 px; las copas que tapan al jugador se vuelven translúc
 WeatherController (Node2D)
 ├ Tint (CanvasModulate)
 ├ Emitters (Node2D, sigue a la cámara en píxeles enteros)
-│  ├ Splashes, Rain, Snow, Sand, Ash, Embers, Shards, Glints, Spores (GPUParticles2D)
-├ FogLayer (CanvasLayer) └ Fog (ColorRect + fog.gdshader)
+│  ├ Splashes, Snow, Sand, Ash, Embers, Shards, Glints, Spores (GPUParticles2D)
+├ FogLayer (CanvasLayer) ├ Sky (nubes, rayos y bruma: sky.gdshader) └ Rain (rain.gdshader)
 ├ LightningLayer (CanvasLayer) └ Flash (ColorRect)
 ├ Ambience (Node)
 │  ├ Place (fondo del mapa), Rain, Wind (AudioStreamPlayer)
 └ StormLightning (rayo telegráfico cada 8 s)
 ```
 
+El viento es uno (`Wind`): inclina árboles y hierba (`Meadow`), y arrastra hojas y capas (`Breeze`, `Cape`). La luz y las sombras salen de la hora (`DayCycle`).
 Los números de cada clima están en `weather/profiles/*.tres`. Desde el código:
 
 ```gdscript

@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://fx/debris_field.gd" id="25"]
 [ext_resource type="Script" path="res://world/map_events.gd" id="26"]
 [ext_resource type="Script" path="res://world/critters.gd" id="27"]
+[ext_resource type="Script" path="res://world/breeze.gd" id="breeze"]
 
 [ext_resource type="Script" path="res://world/home_link.gd" id="28"]
 [ext_resource type="Script" path="res://run/relic_system.gd" id="29"]
@@ -71,6 +72,9 @@ script = ExtResource("26")
 
 [node name="Critters" type="Node2D" parent="."]
 script = ExtResource("27")
+
+[node name="Breeze" type="Node2D" parent="."]
+script = ExtResource("breeze")
 
 [node name="Home" type="Node" parent="."]
 script = ExtResource("28")

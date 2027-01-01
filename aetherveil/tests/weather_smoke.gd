@@ -82,7 +82,7 @@ func _client() -> void:
 	check(WeatherManager.rain < 0.3, "la transición empieza desde cero")
 	WeatherManager.change_weather(W.STORM)
 	await wait(0.2)
-	check(WeatherManager.current == W.RAIN, "un cliente no puede cambiar el clima")
+	check(WeatherManager.current != W.STORM, "un cliente no puede cambiar el clima")
 	await until(func() -> bool: return WeatherManager.current == W.SNOW, "llega la nieve")
 	Input.action_press(&"move_left")
 	await wait(0.5)

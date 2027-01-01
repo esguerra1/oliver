@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ckbl8efjepa3k"
-path="res://.godot/imported/drop.png-deef6faa85df8c568b581dc8fadf7808.ctex"
+uid="uid://dmjypsclqfxq3"
+path="res://.godot/imported/drift.png-c7e808d83efdc9f024c9ada6c888fe8e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/weather/drop.png"
-dest_files=["res://.godot/imported/drop.png-deef6faa85df8c568b581dc8fadf7808.ctex"]
+source_file="res://assets/weather/drift.png"
+dest_files=["res://.godot/imported/drift.png-c7e808d83efdc9f024c9ada6c888fe8e.ctex"]
 
 [params]
 

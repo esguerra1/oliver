@@ -43,7 +43,8 @@ func _process(delta: float) -> void:
 	if root.distance_to(_points[0]) > 60.0 * unit:
 		_reset()
 	_points[0] = root
-	var wind := Vector2(sin(_time * 2.6) * 34.0 - look.x * 60.0, 0)
+	var air := 0.0 if WeatherManager.indoors else Wind.at(global_position.x)
+	var wind := Vector2(sin(_time * 2.6) * (34.0 + 50.0 * absf(air)) - look.x * 60.0 + air * 150.0, 0)
 	for i in range(1, LINKS):
 		var now := _points[i]
 		_points[i] += (now - _before[i]) * 0.86 + (Vector2(0, 330) + wind * (i / 4.0)) * unit * delta * delta

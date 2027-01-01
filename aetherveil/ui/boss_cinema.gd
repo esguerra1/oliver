@@ -14,6 +14,8 @@ const QUOTE_TIME: float = 3.0
 ## Desde cuándo se puede saltar: que no la salte el toque con el que se venía jugando.
 const SKIP_FROM: float = 0.35
 const LETTER: float = 0.035
+## Segundos por letra de lo que dice, al paso de su voz.
+const TALK_PACE: float = 0.05
 ## La música tarda un poco en arrancar: se pide antes para que entre con el rugido.
 const MUSIC_LEAD: float = 0.25
 ## Lo que dura tras el rugido si ya lo habías visto en esta sesión.
@@ -64,6 +66,7 @@ func play_boss_intro(config: BossIntro, boss: Boss) -> void:
 		return
 	ui.close()
 	ui.hush()
+	ui.caption.clear()
 	_config = config
 	_boss = boss
 	_time = 0.0
@@ -131,7 +134,9 @@ func finish(cut: bool = false) -> void:
 			camera.held = false)
 
 
-func quote(text: String) -> void:
+## Lo que dice un jefe (VoiceLines), también en plena batalla.
+func quote(line: StringName) -> void:
+	var text := VoiceLines.text(line)
 	_quote = "«%s»" % text
 	_quote_time = maxf(QUOTE_TIME, 1.6 + text.length() * 0.06)
 	_quote_left = _quote_time
@@ -174,6 +179,7 @@ func _process(delta: float) -> void:
 			_fallen = -1.0
 	for part: CanvasItem in [ui.hud, ui.top, ui.minimap, ui.steps]:
 		part.modulate.a = 1.0 - _bars
+	ui.veil_guide(1.0 - _bars)
 	ui.touch.shown = 1.0 - _bars
 	queue_redraw()
 
@@ -192,7 +198,7 @@ func _draw() -> void:
 		var shown := clampf(minf(_quote_left, _quote_time - _quote_left) * 4.0, 0.0, 1.0)
 		var y := BAR + 22.0 if playing else 84.0
 		_shade(y - 13.0, 19.0, 0.7 * shown)
-		_line(y, _quote, Color(Color("#fff4dc"), shown))
+		_draw_quote(y, _quote_time - _quote_left, shown)
 	if playing and _time > SKIP_FROM:
 		CrispText.draw(self, Vector2(size.x - SafeArea.right - 10.0, size.y - SafeArea.bottom - 9.0), "Toca para saltar" if TouchControls.active else "Pulsa una tecla para saltar",
 				Color(UiKit.DIM, (0.45 + 0.25 * sin(_time * 4.0)) * ease_in), 1.0)
@@ -202,6 +208,16 @@ func _draw() -> void:
 		_shade(y - 34.0, 70.0, 0.85 * alpha)
 		_line(y, "Jefe abatido", Color(Color("#ffd98a"), alpha), true, 2)
 		_line(y + 20.0, _rest, Color(Color("#d9f7f0"), alpha * clampf((_fallen - 0.7) * 2.0, 0.0, 1.0)))
+
+
+## Las letras asoman una tras otra sin mover las que ya están.
+func _draw_quote(y: float, said: float, shown: float) -> void:
+	var at := Vector2(roundf((size.x - CrispText.width(_quote)) * 0.5), y)
+	for i in _quote.length():
+		var t := clampf((said - i * TALK_PACE) * 7.0, 0.0, 1.0)
+		if t <= 0.0:
+			return
+		CrispText.draw(self, at + Vector2(CrispText.width(_quote.left(i)), 0), _quote[i], Color(Color("#fff4dc"), shown * t))
 
 
 ## Nombre letra a letra con un brillo que lo recorre, el adorno que se abre y el sobrenombre; alrededor, sus partículas.

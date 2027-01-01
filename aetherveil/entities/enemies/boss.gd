@@ -564,7 +564,7 @@ func _speak(part: String) -> void:
 			# Si ya se conocen, no saluda igual.
 			var line := StringName("boss_%s_%s" % [id, "again" if part == "intro" and SaveManager.profile.cleared.has(id) else part])
 			Sfx.voice(line)
-			get_tree().call_group(&"boss_cinema", &"quote", VoiceLines.text(line))
+			get_tree().call_group(&"boss_cinema", &"quote", line)
 
 
 # --- Lo que se ve -----------------------------------------------------------------------------------

@@ -13,7 +13,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"portal": { "title": "Portal del Velo", "icon": &"portal", "text": "Elige mazmorra y dificultad. Más riesgo, mejor botín." },
 	&"inventory": { "title": "Equipo", "icon": &"chest", "text": "Toca un objeto: verde es lo que ganas, rojo lo que pierdes. Si no cabe más, suelta lo que sobre." },
 	&"pets": { "title": "Mascotas", "icon": &"paw", "text": "Abre huevos, elige compañera y dale golosinas." },
-	&"fishing": { "title": "Pesca", "icon": &"rod", "text": "Lanza la caña y toca cuando el corcho se hunda (!)." },
+	&"fishing": { "title": "Pesca", "icon": &"rod", "text": "Toca cuando el corcho se hunda (!). Luego tira hacia el lado que pide, arrastrando o con las teclas, hasta cerrar el anillo." },
 	&"relics": { "title": "Cartas de Reliquia", "icon": &"relic", "text": "Junta orbes y elige 1 de 3 cartas. Duran esta incursión." },
 	&"monolith": { "title": "Tu misión", "icon": &"portal", "text": "Sigue el camino de los faroles. Hay 2 monolitos: purifícalos y se abrirá la puerta del jefe." },
 	&"ultimate": { "title": "¡Ultimate lista!", "icon": &"t_ult", "text": "Es tu golpe más fuerte. Guárdala para cuando te rodeen." },

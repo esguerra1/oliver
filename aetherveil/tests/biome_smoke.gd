@@ -243,6 +243,7 @@ func _boss() -> void:
 	check(main.ui.cinema.playing and me.camera.held and not me.input_enabled and me.is_invulnerable(), "presentación: cámara en el jefe y jugador a salvo")
 	check(_hit(boss, Vector2.DOWN) == 0.0, "el jefe tampoco recibe golpes")
 	await until(func() -> bool: return not main.ui.cinema.playing, "termina sola", 6.0)
+	check(main.ui.cinema._quote_left > 0.0, "y la batalla empieza con el jefe aún hablando")
 	await wait(1.0)
 	check(not me.camera.held and me.camera.global_position.distance_to(me.global_position) < 60.0 + Boss.LOOK_MOST.length() and me.input_enabled, "la cámara y el control vuelven")
 	check(main.ui.hud._boss_shown > 0.9, "la barra del jefe se llena")
@@ -264,6 +265,7 @@ func _boss() -> void:
 			boss.health = boss.max_health * 0.45
 			boss._pause = 99.0
 			await until(func() -> bool: return boss.phase == 2, "al 45% cambia de fase", 6.0)
+			await until(func() -> bool: return main.ui.cinema._quote_left > 0.0, "y en plena batalla sigue hablando", 4.0)
 			await until(func() -> bool: return boss.state == Enemy.State.CHASE, "y se recupera", 6.0)
 			check(boss._body.burning, "con los ojos encendidos")
 			check(main.arena.map.has_node(^"LairShift"), "y su sala se transforma")
@@ -319,7 +321,7 @@ func _boss() -> void:
 
 
 func _quality() -> void:
-	var rain: GPUParticles2D = main.arena.get_node(^"WeatherController/Emitters/Rain")
+	var rain: GPUParticles2D = main.arena.get_node(^"WeatherController/Emitters/Splashes")
 	var amounts: Array[int] = []
 	for id: StringName in [&"low", &"medium", &"high"]:
 		Settings.set_quality(id, false)

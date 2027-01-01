@@ -190,6 +190,7 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 	route.reset()
 	ritual.reset()
 	$Critters.setup(id)
+	$Breeze.setup(id)
 	var player := PlayerController.local(self)
 	if player != null:
 		map.limit_camera(player.camera)

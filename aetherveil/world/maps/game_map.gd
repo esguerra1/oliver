@@ -28,7 +28,7 @@ var _soft: Array[WorldProp] = []
 var _ground: Image
 var _danger: Image
 var _brush_left: float = 0.0
-var _gust: float = 0.0
+var _windy: Array[ShaderMaterial] = [WorldProp.SWAY]
 var _shock_warn: float = 0.0
 var _shock_live: float = 0.0
 var _shock: float = 0.0
@@ -43,6 +43,10 @@ func _ready() -> void:
 		if node is GPUParticles2D:
 			node.amount = maxi(6, int(node.amount * Settings.density))
 	Sfx.music(music)
+	var meadow := Meadow.of_map(scene_file_path)
+	if meadow != null:
+		add_child(meadow)
+		_windy.append(meadow.material_shared)
 
 
 func limit_camera(camera: Camera2D) -> void:
@@ -148,9 +152,7 @@ func _process(delta: float) -> void:
 	if _brush_left <= 0.0:
 		_brush_left = 0.06
 		_brush()
-	_gust += delta * (1.1 + absf(WeatherManager.wind) * 5.0)
-	WorldProp.SWAY.set_shader_parameter(&"wind", WeatherManager.wind)
-	WorldProp.SWAY.set_shader_parameter(&"clock", _gust)
+	Wind.advance(delta, _windy)
 	_cull(camera)
 	# El sol se mueve despacio: se repintan las sombras a la vista, un bloque por cuadro.
 	if not _shown.is_empty():
@@ -240,6 +242,14 @@ func _cull(camera: Camera2D) -> void:
 				_tall.append(prop)
 			if prop.is_soft():
 				_soft.append(prop)
+
+
+## Copa de un árbol a la vista, de donde la racha puede soltar una hoja; Vector2.INF si no hay.
+func leafy_top() -> Vector2:
+	if _soft.is_empty():
+		return Vector2.INF
+	var prop := _soft[randi() % _soft.size()]
+	return prop.position if is_instance_valid(prop) and prop.is_tall() else Vector2.INF
 
 
 ## Un golpe mece las plantas que alcanza.

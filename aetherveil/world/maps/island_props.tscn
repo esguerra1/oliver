@@ -96,24 +96,24 @@ position = Vector2(340, 110)
 kind = &"rock_b"
 
 [node name="reeds_21" parent="." instance=ExtResource("1")]
-position = Vector2(276, 78)
+position = Vector2(262, 88)
 kind = &"reeds"
 
 [node name="reeds_22" parent="." instance=ExtResource("1")]
-position = Vector2(352, 70)
+position = Vector2(356, 82)
 kind = &"reeds"
 flip = true
 
 [node name="reeds_23" parent="." instance=ExtResource("1")]
-position = Vector2(306, 8)
+position = Vector2(326, 8)
 kind = &"reeds"
 
 [node name="crate_24" parent="." instance=ExtResource("1")]
-position = Vector2(256, 34)
+position = Vector2(232, 32)
 kind = &"crate"
 
 [node name="lantern_25" parent="." instance=ExtResource("1")]
-position = Vector2(262, 62)
+position = Vector2(238, 66)
 kind = &"lantern"
 
 [node name="fern_26" parent="." instance=ExtResource("1")]
