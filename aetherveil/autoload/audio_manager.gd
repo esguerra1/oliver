@@ -96,6 +96,11 @@ func voice(line: StringName, at: Vector2 = Vector2.INF) -> void:
 		var camera := get_viewport().get_camera_2d()
 		if camera != null and camera.get_screen_center_position().distance_to(at) > EARSHOT * 0.7:
 			return
+	# El rugido que ya sonaba también se aparta: si no, pisa las primeras palabras.
+	if _duck_left <= 0.0:
+		for other in _voices:
+			if other.playing:
+				other.volume_db += DUCK_DB
 	_speaker.stream = load(path)
 	_speaker.play()
 	_duck_left = _speaker.stream.get_length()

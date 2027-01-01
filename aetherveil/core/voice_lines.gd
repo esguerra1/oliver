@@ -34,7 +34,7 @@ const LINES: Dictionary[StringName, String] = {
 	&"ult_mycelid": "¡Que se los trague la tierra!",
 	&"ult_cinderforged": "¡Ahora arden todos!",
 	&"ult_galid": "¡Ni un paso más!",
-	&"ult_noctalid": "¡Se les hizo de noche!",
+	&"ult_noctalid": "¡Se os ha hecho de noche!",
 	&"npc_forge_1": "¿Ese filo? Déjamelo un rato.",
 	&"npc_forge_2": "Si se rompe, tráelo. Si te rompes tú, también.",
 	&"npc_tavern_1": "¡Pasa, pasa! Hay sopa caliente.",

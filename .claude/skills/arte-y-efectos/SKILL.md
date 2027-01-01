@@ -52,7 +52,9 @@ La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuel
 - Cada efecto tiene presupuesto. En gráficos bajos hay menos partículas, pero los avisos se ven igual. Mide con `rendimiento`.
 
 ## Sonido
-- Voces de ElevenLabs (`tools/audio/catalog.py`): hispanohablantes nativas; un jefe por debajo de 90 Hz, lento y con poco margen de variación. Como aquí no se oye,
+- Voces de ElevenLabs (`tools/audio/catalog.py`): actores nacidos en España, teatrales, como el doblaje clásico de fantasía; nunca imitan a un actor real. Texto en español de
+  España («os», «vosotros», «has visto»). Un jefe habla grave (por debajo de 90 Hz), con pecho, gruñido y el eco de su sala al final de todo: comprimir después del eco
+  emborrona las palabras. Menos gruñido al morir, menos bajada al gritar (`MOOD`). Cuesta unos 0,42 créditos por letra, contando las indicaciones al actor. Como aquí no se oye,
   se comprueba pasando la voz a texto y midiendo su tono. Lo que diga va en `historia`.
 Toda acción suena. Lo repetido lleva 2–3 variantes o el tono algo cambiado. Lo raro y lo peligroso tienen sonido propio, y la música baja
 cuando importan. Todo sale de `tools/audio/catalog.py` (descripción, duración y volumen); añade ahí el sonido nuevo y crea solo ese:

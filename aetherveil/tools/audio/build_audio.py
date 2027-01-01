@@ -111,7 +111,13 @@ def ambience(name: str, raw: Path) -> None:
 BRISK = "silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_duration=0.32:stop_threshold=-42dB"
 
 
-def giant(raw: Path, pitch: float) -> np.ndarray:
+# Parte de la voz de un jefe que suena en el pecho (60 a 250 Hz). Según lo que dice: cuánto cambia el tono y cuánto raspa. Un grito sube solo;
+# quien muere apenas tiene voz, y si se la raspa no se le entiende.
+CHEST = 0.42
+MOOD = {"rage": (0.9, 0.2), "fall": (1.1, 0.06)}
+
+
+def giant(raw: Path, pitch: float, rough: float) -> np.ndarray:
     """La voz de algo enorme: más grave y lenta, con una octava por debajo y un gruñido que la raspa."""
     body = read(raw, 1, f"{BRISK},asetrate={RATE * pitch},aresample={RATE},atempo={0.98 / pitch:.4f}")
     under = read(raw, 1, f"{BRISK},asetrate={RATE * pitch / 2},aresample={RATE},atempo=2.0,atempo={0.98 / pitch:.4f},lowpass=f=420")
@@ -119,23 +125,46 @@ def giant(raw: Path, pitch: float) -> np.ndarray:
     body, under = body[:size], under[:size]
     t = np.arange(size)[:, None] / RATE
     growl = np.tanh(body / (np.abs(body).max() + 1e-9) * 3.5) * np.abs(body).max() * (0.5 + 0.5 * np.sin(2 * np.pi * (31 * t + 0.8 * np.sin(2 * np.pi * 5.3 * t))))
-    return body + under * 0.75 + growl * 0.22
+    # Pecho: si la toma salió fina (un grito, un susurro), la capa de abajo sube hasta que pese.
+    freq = np.fft.rfftfreq(size, 1 / RATE)
+    chest = lambda x: (lambda power: power[(freq > 60) & (freq < 250)].sum() / (power.sum() + 1e-9))(np.abs(np.fft.rfft(x[:, 0])) ** 2)
+    low = np.fft.irfft(np.fft.rfft(body + under, axis=0) * (1 / (1 + (freq / 220) ** 6))[:, None], size, axis=0)
+    a = body + under * 0.9 + growl * rough
+    for _ in range(12):
+        if chest(a) >= CHEST:
+            break
+        a = a + low * 0.25
+    return a
+
+
+def hall(a: np.ndarray, seconds: float = 1.7, wet: float = 0.3) -> np.ndarray:
+    """El eco de una sala enorme: llega un instante después y sin brillo, para que no tape las palabras."""
+    size = int(seconds * RATE)
+    tail = np.random.default_rng(7).standard_normal(size) * np.exp(-6.9 * np.arange(size) / size)
+    tail = np.convolve(tail, np.hanning(24) / np.hanning(24).sum(), "same") * (np.arange(size) > 0.045 * RATE)
+    length = len(a) + size
+    room = np.fft.irfft(np.fft.rfft(a[:, 0], length) * np.fft.rfft(tail, length), length)[:, None]
+    dry = np.pad(a, ((0, size), (0, 0)))
+    return dry + room * wet * np.sqrt((a**2).mean() / ((room[: len(a)] ** 2).mean() + 1e-12))
 
 
 def voice(name: str, who: str, raw: Path) -> None:
-    _, pitch, hall = VOICES[who]
-    if hall == "giant":
+    _, pitch, room = VOICES[who]
+    if room == "giant":
         plain = raw.with_suffix(".wav")
-        write(giant(raw, pitch), plain)
-        a = trim(read(plain, 1, "apad=pad_dur=0.6,bass=g=4:f=140,aecho=0.9:0.75:45|95|210:0.26|0.18|0.1"), 14.0)
+        how = name.split("_")[-1]
+        write(giant(raw, pitch * MOOD.get(how, (1.0, 0.22))[0], MOOD.get(how, (1.0, 0.22))[1]), plain)
+        a = trim(read(plain, 1, "bass=g=3:f=130,equalizer=f=2600:t=o:w=1.6:g=5"), 14.0)
         plain.unlink()
     else:
-        effect = f"{BRISK},asetrate={RATE * pitch},aresample={RATE},atempo={1 / pitch * (0.96 if hall else 1.0):.4f}"
-        a = trim(read(raw, 1, effect + (",apad=pad_dur=1.2,aecho=0.85:0.8:70|140|260|420:0.35|0.26|0.18|0.1" if hall else "")), 14.0)
+        effect = f"{BRISK},asetrate={RATE * pitch},aresample={RATE},atempo={1 / pitch * (0.96 if room else 1.0):.4f}"
+        a = trim(read(raw, 1, effect + (",apad=pad_dur=1.2,aecho=0.85:0.8:70|140|260|420:0.35|0.26|0.18|0.1" if room else "")), 14.0)
     # Compresión: las sílabas flojas también se entienden con la batalla de fondo.
     size = int(RATE * 0.03)
     flow = np.convolve(np.abs(a[:, 0]), np.ones(size) / size, "same") + 1e-4
     a *= (np.maximum(flow / flow.max(), 0.05) ** -0.45)[:, None]
+    if room == "giant":
+        a = hall(a)
     write(carry(a, -9.0, 4.0), ROOT / f"assets/voice/{name}.ogg", "-c:a", "libvorbis", "-q:a", "2")
 
 

@@ -36,9 +36,11 @@ func _ready() -> void:
 		await wait(0.5)
 		check(run.channeling == id and run.trial.kind == kind and run.objective() == run.trial.objective() and run.objective() != "", "%s: empieza y se explica («%s»)" % [kind, run.objective()])
 		if kind == &"flame":
+			# La luz nace al azar, a veces sobre quien la enciende: lejos, lo ganado baja.
+			var won := run.trial.progress
 			me.server_teleport(Vector2.ZERO)
 			await wait(1.0)
-			check(run.trial.progress == 0.0, "flame: desde lejos no cuenta")
+			check(run.trial.progress == 0.0 or run.trial.progress < won, "flame: desde lejos no cuenta")
 		var left := 60.0
 		while id not in run.purified and left > 0.0:
 			me.health = me.max_health()
