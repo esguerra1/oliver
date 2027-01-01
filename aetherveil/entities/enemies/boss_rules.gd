@@ -62,6 +62,8 @@ const GUARD_BROKEN: float = 1.8
 ## Respuesta tras desviar: aviso corto, pero siempre se puede ver. Esquivarla en el momento justo lo deja vendido.
 const RIPOSTE_WINDUP: float = 0.66
 const RIPOSTE_OPEN: float = 1.5
+## Postura que pierde cuando alguien lo esquiva en el momento justo.
+const POSTURE_DODGED: float = 0.08
 ## Segundos entre golpe y golpe para que cuenten como seguidos.
 const PRESS_MEMORY: float = 1.7
 ## Ve a alguien beber: lo que tarda en reaccionar y a qué distancia.

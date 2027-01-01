@@ -101,7 +101,7 @@ func _wave(delta: float) -> void:
 		var at := _shown * 4 + i * 2
 		grips.append(Vector2(marks[at] * side, marks[at + 1]) * sprite.scale + sprite.position)
 	_flow.ground = 3.0 - z
-	_flow.flash = 1.0 if _flash > 0.0 else 0.0
+	_flow.flash = 1.0 if _flash > 0.0 and _flash_power > 0.9 else 0.0
 	_flow.flash_tint = Color("#fffdf0")
 	_flow.follow(grips, Vector2.from_angle(_octant * PI / 4.0), 0.0 if _hold > 0.0 else delta)
 

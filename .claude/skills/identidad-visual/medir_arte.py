@@ -17,6 +17,8 @@ TRAIT = dict(zip(RACES, ('7a1f3d b0304a dd5250 ff8f6b 4d1430', 'd8431f f4752a ff
 HEAD = [int(v) for v in re.search(r'AT[^(]*\(\[(\d+), (\d+)', open(ROOT + 'entities/player/head_anchors.gd').read()).groups()]
 PACKED = dict(re.findall(r'&"(\w+)": "([\w+/=]+)"', open(ROOT + 'entities/enemies/enemy_frames.gd').read()))
 
+BODY = dict(re.findall(r'&"(\w+)": PackedInt32Array\(\[([\d, -]+)\]', open(ROOT + 'entities/player/character_frames.gd').read()))
+
 
 def first(f):
     """el primer dibujo, de frente. A las razas les pone su cabeza de siempre (sombrero, llamas, orejas o corona), sin ojos"""
@@ -24,13 +26,16 @@ def first(f):
     if name(f) in PACKED:
         x, y, w, h = np.frombuffer(base64.b64decode(PACKED[name(f)]), '<i2')[8 * 6:8 * 6 + 4].tolist()              # hoja recortada: el primero en reposo
         return im.crop((x, y, x + w, y + h))
-    k = im.height // 5; im = im.crop((0, 0, k, k))
     if name(f) in RACES:
+        x, y, w, h, ox, oy = [int(v) for v in BODY[name(f)].split(',')[:6]]                                  # recortada: a su casilla de 120, pies en 96
+        whole = Image.new('RGBA', (120, 120)); whole.paste(im.crop((x, y, x + w, y + h)), (60 + ox, 96 + oy)); im = whole
         x = RACES.index(name(f)) * 9 * 48
         hat = np.array(Image.open(ROOT + 'assets/characters/appearance.png').convert('RGBA').crop((x, 0, x + 48, 48)))
         for i, c in enumerate(TRAIT[name(f)].split()):
             hat[(hat == (255, 0, i, 255)).all(2)] = (*bytes.fromhex(c), 255)
         hat = Image.fromarray(hat); im.alpha_composite(hat, (HEAD[0] - 24, HEAD[1] - 30))                     # Appearance.ANCHOR
+    else:
+        k = im.height // 5; im = im.crop((0, 0, k, k))
     return im
 
 

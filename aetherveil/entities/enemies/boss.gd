@@ -330,10 +330,11 @@ func _riposte(who: PlayerController) -> void:
 
 
 ## Alguien esquivó en el momento justo. Si era su respuesta, queda vendido.
-func was_dodged(_player: PlayerController) -> void:
+func was_dodged(_player: PlayerController, first: bool = true) -> void:
 	if not multiplayer.is_server() or state in [State.DEAD, State.STUN, State.APPEAR]:
 		return
-	_lose_posture(0.08)
+	if first:
+		_lose_posture(BossRules.POSTURE_DODGED)
 	if _riposting:
 		_riposting = false
 		_recover = BossRules.RIPOSTE_OPEN
@@ -648,7 +649,8 @@ func preview_hit(hit: HitInfo) -> void:
 		return
 	var away := hit.push_direction(global_position)
 	var heavy := absf(hit.knockback) >= 180.0 or hit.stun >= 0.3
-	visual.flash(0.06 if heavy else 0.035)
+	# Es enorme y recibe muchos golpes: en blanco entero taparía el dibujo.
+	visual.flash(0.06 if heavy else 0.035, Color("#fffdf0"), 0.6 if heavy else 0.35)
 	_body.recoil(away * (1.3 if heavy else 0.7))
 	if heavy:
 		visual.shake(0.07)

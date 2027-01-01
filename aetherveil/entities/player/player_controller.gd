@@ -903,7 +903,10 @@ func receive_hit(hit: HitInfo) -> void:
 	if life_state != LifeState.ALIVE:
 		return
 	if is_invulnerable():
-		if _dash_age <= PERFECT_DODGE_WINDOW + dash_time * 0.5 and hit.source_peer == 0 and not is_focused():
+		var on_time := _dash_age <= PERFECT_DODGE_WINDOW + dash_time * 0.5 and hit.source_peer == 0
+		if on_time and is_focused():
+			_dodge_again.rpc()
+		elif on_time:
 			_focus_left = FOCUS_TIME
 			_dash_cooldown_left = 0.0
 			_show_perfect_dodge.rpc()
@@ -1007,6 +1010,13 @@ func _show_hurt(amount: float, absorbed: float, origin: Vector2) -> void:
 		# Solo un golpe de los que duelen (los de jefe) mueve la cámara.
 		CameraShake.shake(self, minf(amount / max_health() * 2.0, 0.65))
 		FloatingText.spawn(self, at - Vector2(0, 16), "-%d" % ceili(amount), FloatingText.Style.HURT)
+
+
+## Otra a tiempo con el Foco aún encendido: no da más Foco, pero el jefe que respondía queda igual de vendido.
+@rpc("authority", "call_local", "reliable")
+func _dodge_again() -> void:
+	if multiplayer.is_server():
+		get_tree().call_group(&"boss", &"was_dodged", self, false)
 
 
 @rpc("authority", "call_local", "reliable")

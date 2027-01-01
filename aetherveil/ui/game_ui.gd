@@ -180,7 +180,6 @@ func bind(p_player: PlayerController) -> void:
 	player = p_player
 	hud.bind(player)
 	player.notice.connect(func(text: String) -> void: notice(text))
-	player.perfect_dodged.connect(func() -> void: FloatingText.spawn(player, player.global_position - Vector2(0, 60), "¡Esquiva perfecta!", FloatingText.Style.INFO, Color("#fff2a8")))
 
 
 func _arrive(map: GameMap) -> void:

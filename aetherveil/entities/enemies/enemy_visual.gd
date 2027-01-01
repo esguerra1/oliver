@@ -33,6 +33,8 @@ var _speed: float = 1.0
 var _time: float = 0.0
 var _hold: float = 0.0
 var _flash: float = 0.0
+## Cuánto blanquea: 1 lo tapa entero.
+var _flash_power: float = 1.0
 var _shake: float = 0.0
 var _squash: Vector2 = Vector2.ONE
 var _squash_speed: Vector2 = Vector2.ZERO
@@ -153,7 +155,8 @@ func freeze(seconds: float) -> void:
 		_hold = seconds
 
 
-func flash(seconds: float = 0.08, color: Color = Color("#fffdf0")) -> void:
+func flash(seconds: float = 0.08, color: Color = Color("#fffdf0"), power: float = 1.0) -> void:
+	_flash_power = power
 	_flash = seconds if CharacterVisual.flashes else 0.0
 	(sprite.material as ShaderMaterial).set_shader_parameter(&"tint", color)
 
@@ -197,7 +200,7 @@ func _process(delta: float) -> void:
 	sprite.scale = _squash
 	_haunt(delta)
 	var shader := sprite.material as ShaderMaterial
-	shader.set_shader_parameter(&"amount", 1.0 if _flash > 0.0 else 0.0)
+	shader.set_shader_parameter(&"amount", _flash_power if _flash > 0.0 else 0.0)
 	shader.set_shader_parameter(&"dither", 1.0 - _appear)
 	queue_redraw()
 
