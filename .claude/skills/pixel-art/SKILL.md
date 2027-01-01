@@ -1,6 +1,6 @@
 ---
 name: pixel-art
-description: "Técnica de pixel art aplicada a los guiones que dibujan Velo de Éter: rampas de color, sombra y volumen, contornos, líneas limpias, texturas de suelo, follaje, perspectiva 3/4, y tiempos de animación con números. Úsala al escribir o retocar cualquier guion de tools/characters o tools/world, o si un dibujo se ve plano, sucio, borroso, ruidoso o a cuadros."
+description: "Técnica de pixel art aplicada a los guiones que dibujan Velo de Éter: rampas de color, sombra y volumen, contornos, líneas limpias, texturas de suelo, follaje, perspectiva 3/4, tiempos de animación con números, golpes espectaculares, pelo y tela con inercia, y catálogo de recursos libres. Úsala al escribir o retocar cualquier guion de tools/characters o tools/world, o si un dibujo se ve plano, sucio, borroso, ruidoso o a cuadros."
 ---
 
 # Técnica
@@ -59,6 +59,42 @@ Referencia por dibujo, en milisegundos (preparar · estela ×3 · seguir · volv
 - En quien juega, preparar es breve: la respuesta manda. Hoy van de 0,05 s (colmillos) a 0,2–0,3 s (mazo). En enemigos, al revés: que se vea venir.
 - Si solo hay sitio para pocos dibujos, gasta en las poses clave y rellena con pelo, tela y estela.
 - Fuego: seis dibujos de 0,1 s; una ese que se parte en eses pequeñas.
+
+## Que un golpe se vea espectacular
+Estudiado dibujo a dibujo en dos animaciones (enero de 2027) y probado con un personaje nuestro en `ejercicio_golpe.py`. Se toma el método, nunca el diseño.
+
+**Un combo son poses, no dibujos de en medio.** Un combo entero de cinco golpes cabe en 55 dibujos. Cada golpe va así: preparar ×3 (casi quieto) → impacto ×1 → la misma pose ×2–4
+mientras el efecto se va → volver ×2. De preparar a impacto se **salta**, sin paso intermedio: la estela cuenta el recorrido.
+- Siluetas muy abiertas y cadera baja. Cada golpe cambia la altura del cuerpo (de pie, agachado, rodilla en tierra, estirado) y así se distinguen en negro.
+- Los pies no se mueven de su línea entre golpes; lo que viaja es la cadera.
+- Después del último, la pose se sostiene y respira antes de volver a la espera.
+
+**El efecto vive tres dibujos y adelgaza, no se transparenta:**
+| | Forma | Color |
+|---|---|---|
+| 1, el impacto | lleno, lo más ancho en la punta que pega | blanco dentro, color vivo fuera |
+| 2 | la misma silueta, un poco mayor, un tercio de ancha | color vivo |
+| 3 | una línea de un píxel, ya cortada | color oscuro |
+
+- Agujas rectas que salen del golpe en abanico, **de largos distintos**: las parejas parecen una estrella de dibujos animados. Cada una se acorta al alejarse.
+- En el suelo, rayas planas y cortas que se separan. Un golpe frontal lleva un aro en óvalo (de lado) y la punta por delante.
+- El cuerpo también recibe luz: en el dibujo del impacto, solo sus bordes se tiñen del color del efecto.
+- Carrera o aparición: el cuerpo se sustituye un dibujo por tres o cuatro rayas horizontales rectas de largo distinto. Luego quedan las rayas, finas, y ya está el personaje.
+- Un solo color de acento por personaje, en ojos, arma, efectos y bordes. El resto, oscuro y apagado: por eso brilla.
+
+**Pelo, fuego, tela y cosas que flotan: una cadena cada uno.** Es lo que más vida da por menos dibujos, porque nunca repite.
+- Cadena de 5–7 nudos a 3 píxeles. Cada nudo conserva un 84–87 % de su impulso, tira un 10 % hacia su postura natural y mide siempre lo mismo.
+- Pelo o llama: **cuatro mechones** de largo y dirección distintos, nunca uno; uno solo parece una bola. Anchos en la raíz, en punta al final. Se pintan todos los bordes, luego
+  todos los cuerpos y al final los corazones, para que se vean una sola masa.
+- Color a lo largo: claro en la raíz, medio, oscuro en la punta. Alguna chispa se suelta de la punta.
+- Tela: paño **plano entre dos cadenas**, un pliegue claro y un ribete. Un tubo relleno parece una salchicha.
+- Al golpear, todo se pega al cuerpo y pasa de largo hacia delante; vuelve en 0,2–0,3 s. Esa vuelta es lo que hace creíble la pausa.
+- Lo que flota (cristales, hojas) va en grupo de tres, gira a su sitio tarde y apunta hacia donde va a salir el golpe: avisa sin icono.
+- En el juego va por código sobre la cabeza de cada dibujo (`head_anchors.gd`; para la cintura hay que generar sus puntos igual), dibujado a píxel entero. Mide con `rendimiento`; en gráficos bajos, menos mechones.
+
+**Ropa y pelo en bucle, sin cadena:** ondas iguales que nacen pequeñas en la raíz y crecen hacia la punta: separadas 12 píxeles, avanzan 2 por dibujo y cierran en 6.
+
+Qué tenemos para echar mano más adelante (packs, código, herramientas, licencias): `recursos.md`.
 
 ## Andar y correr
 - Dos poses mandan: **contacto** (piernas abiertas, cuerpo en lo más bajo) y **paso** (una pierna bajo el cuerpo, en lo más alto). El brazo va al contrario que la pierna.

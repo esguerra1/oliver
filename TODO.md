@@ -14,6 +14,8 @@ Lo que falta y las ideas para después. Al terminar algo se quita de aquí; al o
 - **Tráiler para TikTok** cuando se publique (va fuera del juego). Aprendido de STILLWAKE: abrir con una frase concreta y con gracia («Antes, cuando alguien moría, sobraba un
   plato»), siluetas con ojos encendidos, un jefe enorme con cosas que le cuelgan, el suelo que cambia, un golpe en blanco y negro y el título al final. Vertical, 20–30 s.
 - Contenido que la historia ya deja abierto: el asedio a la Raíz, el quinto pueblo como raza nueva y las zonas del segundo arco (`aetherveil/docs/biblia.md`, apartado 9).
+- **Pelo, fuego y tela con inercia** en los personajes (probado fuera del juego, skill `pixel-art`, `ejercicio_golpe.py`): primero la melena de brasas del forjado y una capa de jefe.
+  Después, tinte de borde en el cuerpo al impactar y rayas rectas al esquivar.
 - Menú de pruebas: ir a cualquier zona y ser invencible. Pelear con un jefe a solas ya se puede: `velo/?jefe=coloso`.
 - Versión para tienda o Steam más adelante.
 - Pantalla de créditos dentro del juego.
