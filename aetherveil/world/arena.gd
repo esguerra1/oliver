@@ -37,13 +37,21 @@ var _traveling: bool = false
 @onready var trades: TradeManager = $Trades
 @onready var events: MapEvents = $Events
 var route: RunRoute
+var night: FirstNight
+var plaza: PlazaWake
 @onready var home: HomeLink = $Home
 @onready var relics: RelicSystem = $Relics
 @onready var ritual: RitualArena = $Ritual
 
 
 func _ready() -> void:
-	route = RunRoute.new(run, events)
+	night = FirstNight.new(self)
+	night.name = "FirstNight"
+	add_child(night)
+	plaza = PlazaWake.new()
+	plaza.name = "PlazaWake"
+	add_child(plaza)
+	route = RunRoute.new(run, events, plaza)
 	route.name = "Route"
 	add_child(route)
 	spawner.local_player_spawned.connect(func(player: PlayerController) -> void:
@@ -88,6 +96,17 @@ func travel(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> void
 		player.server_respawn(at, 1.0)
 		index += 1
 	_traveling = false
+
+
+## Servidor: al otro lado sin cuenta atrás, y todos en ese punto (la caída de la primera noche).
+func drop(id: StringName, at: Vector2) -> void:
+	if _traveling or not multiplayer.is_server() or not MAPS.has(id):
+		return
+	enemies.clear()
+	_trip += 1
+	_load_map.rpc(id, 0, { "trip": _trip })
+	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
+		player.server_respawn(at, 1.0)
 
 
 func spawn_point(index: int) -> Vector2:
@@ -184,6 +203,11 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 	$Entities/Dummy3.position = map.landmarks.get(&"dummy", Vector2(9000, 9000)) + Vector2(34, 40)
 	nav.clear()
 	relics.reset()
+	night.end()
+	if night.due(id):
+		night.begin(map)
+	plaza.setup(map, props)
+	run.night = night
 	run.setup(map, difficulty, Rifts.read_mods(extra.get("mods", [])))
 	home.enter(int(extra.get("owner", 0)) if id == &"island" else 0)
 	events.reset()

@@ -67,7 +67,11 @@ func refresh() -> void:
 	UiKit.clear(_tabs)
 	var waiting := profile.eggs.values().any(func(amount: int) -> bool: return amount > 0)
 	var entries: Array[Array] = []
-	for i in TABS.size():
+	# Mascotas es la última: hasta que se abre, no está.
+	var count := TABS.size() if Awakening.is_open(profile, &"pets") else TABS.size() - 1
+	if page >= count:
+		page = Page.WEAPONS
+	for i in count:
 		entries.append(TABS[i] + [i == Page.PETS and waiting])
 	_tabs.add_child(UiKit.icon_tabs(entries, page, func(i: int) -> void:
 		page = i

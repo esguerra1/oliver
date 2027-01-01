@@ -18,7 +18,6 @@ func _ready() -> void:
 	add_child(main)
 	var p := SaveManager.profile
 	p.player_name = "Ana"
-	p.tutorial_done = true
 	p.daily = { "day": 1, "last": Contracts.today() }
 	await _first_visit()
 	main._host(&"hub")

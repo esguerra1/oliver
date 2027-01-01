@@ -24,7 +24,7 @@ func reset() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not multiplayer.is_server() or not _run.active or not _run.spawning or _run.won or _run.boss != null or RitualArena.of(self).busy():
+	if not multiplayer.is_server() or not _run.active or not _run.spawning or _run.dreaming() or _run.won or _run.boss != null or RitualArena.of(self).busy():
 		return
 	_left -= delta
 	if _left > 0.0:

@@ -22,7 +22,7 @@ static func needed(profile: PlayerProfile) -> bool:
 
 func _process(delta: float) -> void:
 	var player := ui.player
-	if ui.arena == null or not ui.arena.run.active or not is_instance_valid(player) or not needed(SaveManager.profile):
+	if ui.arena == null or not ui.arena.run.active or ui.arena.run.dreaming() or not is_instance_valid(player) or not needed(SaveManager.profile):
 		_left = FIRST
 		return
 	if ui.busy() or ui.cinema.playing or player.life_state != PlayerController.LifeState.ALIVE:

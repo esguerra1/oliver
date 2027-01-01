@@ -345,6 +345,8 @@ func zones() -> Array[Rect2]:
 
 
 func _shown(id: StringName) -> bool:
+	if ui.arena != null and ui.arena.night.hides(id):
+		return false
 	if id == &"interact":
 		return is_instance_valid(ui.player.interactable) or ui.player.ally_to_revive() != null or LootDrop.stuck(self) != null
 	if id in [&"use_consumable_3", &"use_consumable_4"]:

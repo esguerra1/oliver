@@ -19,7 +19,11 @@ func build() -> void:
 func refresh() -> void:
 	UiKit.clear(_tabs)
 	UiKit.clear(_list)
-	_tabs.add_child(UiKit.tabs(["Historia" + (" (!)" if Story.is_done(profile) else ""), "Crónica", "Contratos" + (" (!)" if _waiting() else ""), "Grietas"], page, func(i: int) -> void:
+	var names: Array[String] = ["Historia" + (" (!)" if Story.is_done(profile) else ""), "Crónica"]
+	if Awakening.is_open(profile, &"jobs"):
+		names.append_array(["Contratos" + (" (!)" if _waiting() else ""), "Grietas"])
+	page = mini(page, names.size() - 1)
+	_tabs.add_child(UiKit.tabs(names, page, func(i: int) -> void:
 		page = i
 		refresh()))
 	match page:

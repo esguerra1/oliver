@@ -249,15 +249,8 @@ func _draw_player() -> void:
 	if player.shield > 0.0:
 		draw_rect(Rect2(at + Vector2(50, 7), Vector2(roundf(104.0 * minf(1.0, player.shield / player.max_health())), 3)), Color("#8fd6ff"))
 	_text(at + Vector2(102, 16), "%d / %d" % [ceili(player.health), player.max_health()], UiKit.TEXT, 0.5)
-	var charge := player.ultimate_charge / PlayerController.MAX_ULTIMATE
-	var full := charge >= 1.0
-	var gold := Color("#ffc84a") if not full else Color.from_hsv(fposmod(_time * 0.35, 1.0), 0.45, 1.0)
-	_bar(Rect2(at + Vector2(50, 21), Vector2(86, 5)), charge, charge, gold)
-	if full:
-		var glint := fposmod(_time * 90.0, 120.0)
-		if glint < 84.0:
-			draw_rect(Rect2(at + Vector2(50 + glint, 21), Vector2(3, 5)), Color(1, 1, 1, 0.8))
-	_text(at + Vector2(140, 28), ("ESPACIO" if not TouchControls.active else "¡LISTA!") if full and fmod(_time, 0.8) < 0.55 else "%d%%" % int(charge * 100.0), gold if full else UiKit.DIM)
+	if not (ui.arena != null and ui.arena.night.hides(&"ultimate")):
+		_draw_charge(at)
 	var profile := SaveManager.profile
 	_bar(Rect2(at + Vector2(50, 30), Vector2(70, 2)), float(profile.xp) / PlayerProfile.xp_needed(profile.level), 0.0, Color("#8d9bff"))
 	_text(at + Vector2(24, 48), str(player.level), UiKit.GOLD, 0.5)
@@ -270,6 +263,18 @@ func _draw_player() -> void:
 		x += 34.0
 	if profile.food != &"":
 		draw_texture_rect(ItemDB.icon(ItemDB.FOODS[profile.food].iconKey, true), Rect2(at + Vector2(x, 34), Vector2(12, 12)), false)
+
+
+func _draw_charge(at: Vector2) -> void:
+	var charge := player.ultimate_charge / PlayerController.MAX_ULTIMATE
+	var full := charge >= 1.0
+	var gold := Color("#ffc84a") if not full else Color.from_hsv(fposmod(_time * 0.35, 1.0), 0.45, 1.0)
+	_bar(Rect2(at + Vector2(50, 21), Vector2(86, 5)), charge, charge, gold)
+	if full:
+		var glint := fposmod(_time * 90.0, 120.0)
+		if glint < 84.0:
+			draw_rect(Rect2(at + Vector2(50 + glint, 21), Vector2(3, 5)), Color(1, 1, 1, 0.8))
+	_text(at + Vector2(140, 28), ("ESPACIO" if not TouchControls.active else "¡LISTA!") if full and fmod(_time, 0.8) < 0.55 else "%d%%" % int(charge * 100.0), gold if full else UiKit.DIM)
 
 
 func _draw_skills() -> void:
@@ -290,10 +295,12 @@ func _draw_skills() -> void:
 	for i in SLOTS.size():
 		var slot: WeaponData.Slot = SLOTS[i][0]
 		var skill := player.get_skill(weapon, slot, player.is_focused())
-		if skill == null:
+		if skill == null or ui.arena != null and ui.arena.night.hides(FirstNight.SKILLS[i]):
 			continue
 		var total := skill.cooldown * (1.0 - player.stat(&"haste"))
 		_skill(base + Vector2(62 + i * 26, -2), skill.icon, player.cooldown_left(slot), total, SLOTS[i][1], _ready_pop.get(slot, 0.0))
+	if ui.arena != null and ui.arena.night.hides(&"ultimate"):
+		return
 	var ready := player.ultimate_charge >= PlayerController.MAX_ULTIMATE
 	var at := base + Vector2(146, -4)
 	if ready:
@@ -409,7 +416,8 @@ func _draw_run() -> void:
 			_text(Vector2(size.x - 6, _right_y), "%d DPS" % roundi(dps), Color("#ff9a3d"), 1.0, true)
 			_right_y += 14.0
 		return
-	_draw_echo(run)
+	if not run.dreaming():
+		_draw_echo(run)
 	if fighting:
 		_draw_boss(run.boss, run.biome.boss_name.get_slice(",", 0))
 
@@ -440,7 +448,10 @@ func _draw_goal(run: RunDirector, fighting: bool) -> void:
 	var text := run.objective()
 	var color := UiKit.TEXT
 	var step := Story.current(SaveManager.profile)
-	if not run.active and not step.is_empty():
+	if not run.active and Awakening.ERRANDS.has(SaveManager.profile.wake):
+		text = Awakening.ERRANDS[SaveManager.profile.wake][0]
+		color = Color("#8ff5e4")
+	elif not run.active and not step.is_empty():
 		var done := Story.is_done(SaveManager.profile)
 		text = "¡Listo! Habla con Lyra" if done else step.task + ("" if int(step.count) == 1 else " (%d/%d)" % [Story.progress(SaveManager.profile), step.count])
 		color = UiKit.BETTER if done else Color("#8ff5e4")

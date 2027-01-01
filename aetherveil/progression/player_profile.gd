@@ -5,6 +5,8 @@ extends RefCounted
 signal changed
 signal xp_changed(current: int, needed: int)
 signal leveled_up(level: int)
+## Ha pasado a otro momento del despertar.
+signal woke(stage: Awakening.Stage)
 signal contract_done(contract: Dictionary)
 signal album_step(enemy: StringName, prize: Dictionary)
 ## Encargo de la historia cumplido, a falta de cobrarlo.
@@ -83,8 +85,9 @@ var treats: int = 0
 ## Tag, amigos, solicitudes y susurros (véase SocialBook).
 var social: Dictionary = SocialBook.blank()
 var runs_won: int = 0
-## Primeros Pasos hechos (u omitidos) y tarjetas de Guides ya leídas.
-var tutorial_done: bool = false
+## Por qué momento del despertar va (Awakening): decide qué tiene abierto.
+var wake: Awakening.Stage = Awakening.Stage.ALL
+## Tarjetas de Guides ya leídas.
 var seen_guides: Dictionary[StringName, bool] = {}
 ## Incursión -> mayor dificultad ganada (1 Normal, 2 Corrupto, 3 Cataclismo).
 var cleared: Dictionary[StringName, int] = {}
@@ -305,6 +308,11 @@ func unsocket_rune(item: ItemInstance, index: int) -> bool:
 	return true
 
 
+## La raza se elige una vez, antes de empezar: después es la tuya para siempre.
+func race_is_set() -> bool:
+	return wake > Awakening.Stage.NEW
+
+
 ## La primera arma es siempre la de linaje. La segunda es la que recomienda la raza mientras no haya otra ganada.
 func adopt_race(id: StringName) -> void:
 	race = id
@@ -444,6 +452,7 @@ func feed_pet(id: StringName) -> bool:
 
 func track(goal: StringName, amount: int = 1) -> void:
 	_advance_story(goal, amount)
+	Awakening.achieved(self, goal)
 	for contract in Contracts.current():
 		if contract.goal != goal:
 			continue
@@ -503,10 +512,10 @@ func to_dict() -> Dictionary:
 		"version": 2, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "bag_more": bag_more, "droughts": droughts, "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
-		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "tutorialCompleted": tutorial_done, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
+		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "wake": wake, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
 		"quick": quick.map(func(id: StringName) -> String: return String(id)), "rested": rested, "daily": daily, "bonds": bonds, "caressed": caressed,
 		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "defeated": defeated, "found": found, "weekly": weekly, "chapter": chapter, "chapter_count": chapter_count,
-		"story_last": Story.last(chapter), "memories": memories, "scenes": scenes, "said": said,
+		"story_last": Story.last(chapter), "story_order": Story.ORDER, "memories": memories, "scenes": scenes, "said": said,
 	}
 
 
@@ -603,8 +612,7 @@ func load_dict(raw: Dictionary) -> void:
 	pet = StringName(str(raw.get("pet", "")))
 	pet = pet if pets.has(pet) else &""
 	runs_won = int(raw.get("runs_won", 0))
-	# Quien ya jugaba antes de los Primeros Pasos no los necesita.
-	tutorial_done = bool(raw.get("tutorialCompleted", runs_won > 0 or level > 2))
+	wake = Awakening.read(raw.get("wake"))
 	seen_guides.clear()
 	for id in Guides.ALL:
 		if _dictionary(raw, "seenGuides").get(String(id), false):

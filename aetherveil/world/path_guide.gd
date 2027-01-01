@@ -14,6 +14,9 @@ static func goal(player: PlayerController, arena: Arena) -> Vector2:
 		return run.next_spot(player.global_position)
 	if arena.map.map_id == &"island":
 		return _service(player, &"home_farm" if Story.current(SaveManager.profile).get("goal", &"") == &"harvest" else &"travel")
+	var errand: Array = Awakening.ERRANDS.get(SaveManager.profile.wake, [])
+	if not errand.is_empty():
+		return _service(player, errand[1])
 	var step := Story.current(SaveManager.profile)
 	if Story.is_done(SaveManager.profile):
 		return _service(player, &"contracts")

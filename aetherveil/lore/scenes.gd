@@ -1,7 +1,9 @@
 class_name Scenes
 extends RefCounted
 ## Conversaciones de la historia. Las pinta StoryScene en la plaza, se saltan con un toque y se releen en la Crónica.
-## lines: [quién, frase]. Cada frase, de 120 letras o menos. Su voz: assets/voice/scene_<id>_<número>.ogg.
+## lines: [quién, frase]. Cada frase, de 120 letras o menos. Su voz: assets/voice/scene_<id>_<número>.ogg, o la tercera casilla si ya
+## existe con otro nombre (esas pueden llegar a 160).
+## wake: es de la primera sesión (Awakening) y solo se ve en ella. with: la cuenta ese vecino al hablarle, no al llegar.
 ## cleared / rifts: se abre sola al volver de vencer esa zona o de cerrar tantas Grietas. Sin eso, la abre un capítulo (Story).
 
 const ALL: Dictionary[StringName, Dictionary] = {
@@ -12,11 +14,21 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		["Lyra", "Nadie les ha dicho que murieron. Los llamamos ecos. Viven su último día, y no les gusta que los molesten."],
 		["Lyra", "Tú no. Tú abriste los ojos y preguntaste qué había de cenar. Ven, Caminante. Hay sopa."],
 	] },
+	&"first_fire": { "title": "Acero que escucha", "wake": Awakening.Stage.FORGE, "with": &"forge", "lines": [
+		["Kaelen", "¿Vas a pelear con eso? Trae. El metal se acuerda de cada golpe. Si lo templas bien, pega por ti.", &"story_steel"],
+	] },
+	&"first_plate": { "title": "Un plato de más", "wake": Awakening.Stage.TABLE, "with": &"tavern", "lines": [
+		["Mira", "Siéntate y come. Siempre sirvo un plato de más, por si vuelve alguien. Hoy has vuelto tú. Ya es un buen día.", &"story_table"],
+		["Mira", "El Coloso tiene nombre: Thalorn. Era el jardinero de mi aldea. Todavía la cuida, y allí ya no queda nadie. Dile que puede parar.", &"story_grove"],
+	] },
 	&"after_grove": { "title": "Un plato menos", "cleared": &"grove", "lines": [
 		["Mira", "Has vuelto. ¿Y Thalorn? ¿Ha dicho algo?"],
 		["Mira", "«Riega las flores.» Se muere y manda regar. Sí. Ese es Thalorn."],
 		["Mira", "Arrancó esta raíz con la aldea encima y la lanzó al cielo. Nosotros subimos. Él se quedó sujetando."],
 		["Mira", "Hoy serviré un plato menos. No sé si llorar o brindar. Voy a brindar."],
+	] },
+	&"promise": { "title": "Una isla sin dueño", "wake": Awakening.Stage.LIGHT, "lines": [
+		["Bram", "Junto al muelle flota una isla. No sale en ningún mapa y no recuerda a nadie. Tráeme materiales y te llevo.", &"story_drift"],
 	] },
 	&"after_cinder": { "title": "La puerta cerrada", "cleared": &"cinder", "lines": [
 		["Kaelen", "¿Se ha apagado? ¿Ha dicho algo?"],
@@ -71,7 +83,8 @@ const ALL: Dictionary[StringName, Dictionary] = {
 
 
 static func voice(id: StringName, line: int) -> StringName:
-	return StringName("scene_%s_%d" % [id, line + 1])
+	var words: Array = ALL[id].lines[line]
+	return words[2] if words.size() > 2 else StringName("scene_%s_%d" % [id, line + 1])
 
 
 ## Si ya se ha ganado, aunque no la haya visto.
@@ -79,6 +92,8 @@ static func earned(profile: PlayerProfile, id: StringName) -> bool:
 	var info := ALL[id]
 	if profile.scenes.has(id) or info.get("first", false):
 		return true
+	if info.has("wake"):
+		return profile.wake >= int(info.wake)
 	if info.has("cleared"):
 		return profile.cleared.has(info.cleared)
 	if info.has("rifts"):
@@ -89,6 +104,8 @@ static func earned(profile: PlayerProfile, id: StringName) -> bool:
 ## La siguiente que toca ver al llegar a la plaza; vacío si no hay.
 static func waiting(profile: PlayerProfile) -> StringName:
 	for id in ALL:
+		if ALL[id].has("with") or ALL[id].has("wake") and Awakening.whole(profile):
+			continue
 		if not profile.scenes.has(id) and earned(profile, id):
 			return id
 	return &""

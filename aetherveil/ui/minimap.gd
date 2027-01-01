@@ -92,7 +92,7 @@ func _draw() -> void:
 	if seen.has_area():
 		draw_texture_rect_region(_terrain, seen, Rect2(seen.position - shift, seen.size))
 	for node: Interactable in get_tree().get_nodes_in_group(Interactable.GROUP):
-		if SPOTS.has(node.service):
+		if SPOTS.has(node.service) and node.enabled:
 			_dot(node.global_position, SPOTS[node.service], 2)
 	for node: Node2D in get_tree().get_nodes_in_group(&"memory_echo"):
 		_dot(node.global_position, MemoryEcho.LIGHT, 3)

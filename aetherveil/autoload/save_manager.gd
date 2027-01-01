@@ -39,7 +39,9 @@ func _ready() -> void:
 		elif (arg == "--host" or arg == "--hub" or arg.begins_with("--join=")) and not custom:
 			enabled = false
 	enabled = enabled or custom
-	load_game()
+	# Quien no tiene partida empieza por la primera noche. Sin guardar (pruebas), con todo abierto.
+	if not load_game() and enabled:
+		profile.wake = Awakening.Stage.NEW
 	profile.changed.connect(mark_dirty)
 
 
@@ -94,7 +96,9 @@ func move_to_slot(id: String) -> void:
 
 ## Partida nueva en el hueco abierto.
 func start_fresh() -> void:
-	profile.load_dict(JSON.parse_string(JSON.stringify(PlayerProfile.new().to_dict())))
+	var blank := PlayerProfile.new()
+	blank.wake = Awakening.Stage.NEW
+	profile.load_dict(JSON.parse_string(JSON.stringify(blank.to_dict())))
 	saved_at = 0.0
 	profile_loaded.emit()
 

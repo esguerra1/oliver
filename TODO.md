@@ -7,6 +7,8 @@ Lo que falta y las ideas para después. Al terminar algo se quita de aquí; al o
   partida vive solo en su navegador.
 - Medir la fluidez en celulares de verdad; hasta ahora solo en simulados.
 
+- Ver a alguien nuevo jugar los primeros 30 minutos: los tiempos de la primera noche solo están medidos con un jugador automático.
+
 ## Por decidir
 - ¿Un jefe «Coloso de Arena», además del Oráculo de Cristal?
 
@@ -16,5 +18,7 @@ Lo que falta y las ideas para después. Al terminar algo se quita de aquí; al o
 - Contenido que la historia ya deja abierto: el asedio a la Raíz, el quinto pueblo como raza nueva y las zonas del segundo arco (`aetherveil/docs/biblia.md`, apartado 9).
 - Llevar el estilo de la 8.0.0 (cuerpo oscuro, piezas grandes y planas, un solo color encendido) a los 17 enemigos.
 - Menú de pruebas: ir a cualquier zona y ser invencible. Pelear con un jefe a solas ya se puede: `velo/?jefe=coloso`.
-- Versión para tienda o Steam más adelante.
+- **La web es la versión principal.** Cuando esté bien pulida: Steam, App Store y la tienda de Android.
+- Después de «La plaza que despierta» (sin aprobar todavía): ocho míticas que cambian las reglas, guardianes que recuerdan cómo los venciste,
+  encargos por el camino e incursiones más cortas con avance por monolito.
 - Pantalla de créditos dentro del juego.

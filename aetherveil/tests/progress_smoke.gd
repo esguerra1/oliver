@@ -374,7 +374,7 @@ func _lore() -> void:
 	var long: Array[String] = []
 	for id in Scenes.ALL:
 		for line: Array in Scenes.ALL[id].lines:
-			if String(line[1]).length() > 120 or not Speakers.ALL.has(line[0]):
+			if String(line[1]).length() > (160 if line.size() > 2 else 120) or not Speakers.ALL.has(line[0]):
 				long.append(line[1])
 	check(long.is_empty() and Story.STEPS.all(func(step: Dictionary) -> bool: return Speakers.ALL.has(step.who) and (not step.has("scene") or Scenes.ALL.has(step.scene))), "las frases caben y todos los que hablan existen %s" % str(long))
 	var old := PlayerProfile.new()

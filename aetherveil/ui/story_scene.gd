@@ -16,6 +16,7 @@ static var auto: bool = true
 var id: StringName = &""
 var _lines: Array = []
 var _at: int = -1
+var _first: int = 0
 var _shown: float = 0.0
 var _age: float = 0.0
 var _open: float = 0.0
@@ -43,12 +44,14 @@ func playing() -> bool:
 	return id != &""
 
 
-func play(scene: StringName) -> void:
+## `from`: desde qué frase.
+func play(scene: StringName, from: int = 0) -> void:
 	if not Scenes.ALL.has(scene) or playing():
 		return
 	id = scene
 	_lines = Scenes.ALL[scene].lines
-	_at = -1
+	_at = from - 1
+	_first = from
 	_open = 0.0
 	mouse_filter = MOUSE_FILTER_STOP
 	show()
@@ -166,4 +169,4 @@ func _draw() -> void:
 		var bob := roundf(sin(_age * 6.0))
 		var tip := Vector2(box.end.x - 13.0, box.end.y - 9.0 + bob)
 		draw_colored_polygon([tip + Vector2(-4, -4), tip + Vector2(4, -4), tip + Vector2(0, 1)], UiKit.GOLD)
-	CrispText.draw(self, Vector2(box.end.x - 22.0, box.end.y - 6.0), "%d/%d" % [_at + 1, _lines.size()], UiKit.DIM, 1.0)
+	CrispText.draw(self, Vector2(box.end.x - 22.0, box.end.y - 6.0), "%d/%d" % [_at + 1 - _first, _lines.size() - _first], UiKit.DIM, 1.0)

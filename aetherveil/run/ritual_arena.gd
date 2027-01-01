@@ -103,7 +103,7 @@ func _physics_process(delta: float) -> void:
 
 func _serve(delta: float) -> void:
 	if step == Step.NONE:
-		if NavGrid.of(self).is_ready() and _run.spawning:
+		if NavGrid.of(self).is_ready() and _run.spawning and not _run.dreaming():
 			_place()
 		return
 	match step:

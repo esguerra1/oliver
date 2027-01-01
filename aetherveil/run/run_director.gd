@@ -50,6 +50,9 @@ var mods: Array[StringName] = []
 ## Lo que se puede recoger: [x, y, tipo]. Lo coloca el servidor.
 var nodes: Array = []
 
+## El guion de la primera noche: mientras dura, decide él qué sale y cuándo.
+var night: FirstNight
+
 ## Las pruebas lo apagan para que nada ataque.
 var spawning: bool = true
 
@@ -98,6 +101,9 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 	channeling = &""
 	trial.clear()
 	trials = MonolithTrial.deal(biome.monoliths.keys(), SaveManager.profile.cleared.is_empty())
+	if dreaming():
+		WeatherManager.set_pool({ 0: 1.0 })
+		trials[FirstNight.MONOLITH] = &"waves"
 	camps = _shuffle_camps()
 	wave = 0
 	gate_open = false
@@ -129,9 +135,9 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 			node.used.connect(func(_player: PlayerController) -> void: _request_purify.rpc_id(1, id))
 			add_child(node)
 			_monolith_nodes.append(node)
-		for at: Vector2 in biome.chests:
+		for at: Vector2 in biome.chests if not dreaming() else []:
 			add_child(RunChest.create(at))
-		for at: Vector2 in biome.get("fishing", []):
+		for at: Vector2 in biome.get("fishing", []) if not dreaming() else []:
 			add_child(FishingSpot.create(at, biome_id))
 	changed.emit()
 
@@ -152,6 +158,10 @@ func _shuffle_camps() -> Array:
 func in_lair(at: Vector2, margin: float = 0.0) -> Vector2:
 	var half := Vector2(biome.lair_width, LAIR_TALL) - Vector2(margin, margin)
 	return LAIR + ((at - LAIR) / half).limit_length(1.0) * half
+
+
+func dreaming() -> bool:
+	return night != null and night.on
 
 
 func is_rift() -> bool:
@@ -185,7 +195,10 @@ func objective() -> String:
 	if channeling != &"" and trial.kind != &"waves":
 		return trial.objective()
 	if channeling != &"":
-		return MonolithTrial.ALL[&"waves"].goal % [biome.monoliths[channeling].name, wave]
+		var goal: String = MonolithTrial.ALL[&"waves"].goal
+		return (goal.replace("de 3", "de %d" % FirstNight.WAVES.size()) if dreaming() else goal) % [biome.monoliths[channeling].name, wave]
+	if dreaming():
+		return night.objective()
 	if _ritual.busy():
 		return "Resiste dentro del círculo: %d s" % ceili(_ritual.left)
 	if _ritual.charge > 0.0:
@@ -204,6 +217,8 @@ func next_spot(from: Vector2) -> Vector2:
 	if channeling != &"":
 		var spot := trial.next_spot(from)
 		return spot if spot != Vector2.INF else biome.monoliths[channeling].at as Vector2
+	if dreaming():
+		return night.next_spot()
 	if _ritual.busy() or _ritual.charge > 0.0:
 		return _ritual.global_position
 	if gate_open:
@@ -225,6 +240,9 @@ func _physics_process(delta: float) -> void:
 		return
 	var players := get_tree().get_nodes_in_group(&"players")
 	if players.is_empty():
+		return
+	if dreaming():
+		_run_waves(delta)
 		return
 	_check_fallen(players, delta)
 	if nodes.is_empty() and NavGrid.of(self).is_ready():
@@ -350,6 +368,8 @@ func _clear_spot(nav: NavGrid, center: Vector2, near: float, far: float) -> Vect
 func _request_purify(id: StringName) -> void:
 	if not multiplayer.is_server() or channeling != &"" or _ritual.busy() or id in purified or not biome.monoliths.has(id):
 		return
+	if dreaming() and (id != FirstNight.MONOLITH or night.beat != FirstNight.Beat.STONE):
+		return
 	var player := PlayerController.find(self, multiplayer.get_remote_sender_id())
 	if player == null or player.global_position.distance_to(biome.monoliths[id].at) > 90.0:
 		return
@@ -381,7 +401,7 @@ func _run_waves(delta: float) -> void:
 	_wave_left -= delta
 	if _wave_left > 0.0:
 		return
-	var waves: Array = biome.monoliths[channeling].waves
+	var waves: Array = FirstNight.WAVES if dreaming() else biome.monoliths[channeling].waves
 	if wave >= waves.size():
 		purify(channeling)
 		return
@@ -402,11 +422,14 @@ func purify(id: StringName) -> void:
 	wave = 0
 	if id not in purified:
 		purified.append(id)
-		RelicSystem.of(self).earn(Relics.MONOLITH_XP)
+		if not dreaming():
+			RelicSystem.of(self).earn(Relics.MONOLITH_XP)
 	echo = minf(100.0, echo + 8.0)
 	_purified_fx.rpc(id, echo_level())
 	if purified.size() >= biome.monoliths.size():
 		gate_open = true
+	if dreaming():
+		night.purified()
 	_send()
 
 
@@ -495,7 +518,7 @@ func _sync(state: Dictionary) -> void:
 	if state.gate:
 		open_gate()
 	for node in _monolith_nodes:
-		node.enabled = channeling == &"" and node.service not in purified and not won
+		node.enabled = channeling == &"" and node.service not in purified and not won and (not dreaming() or node.service == FirstNight.MONOLITH and night.beat == FirstNight.Beat.STONE)
 	if won and _exit == null:
 		_build_exit()
 	echo_changed.emit(echo, echo_level())
@@ -599,7 +622,9 @@ func _purified_fx(id: StringName, level: int) -> void:
 		SaveManager.profile.add_run_xp(90)
 		RunRewards.drop_loot(self, at + Vector2(0, 34), 2, 45, player.level, level)
 		RunRewards.tears(self, at + Vector2(0, 34), 12, level)
-		boon_offered.emit()
+		# La primera noche ya trae una carta: una cosa nueva cada vez.
+		if not dreaming():
+			boon_offered.emit()
 
 
 @rpc("authority", "call_local", "reliable")

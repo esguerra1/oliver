@@ -1,6 +1,6 @@
 class_name CreatorWindow
 extends GameWindow
-## Crear o retocar al personaje: raza (solo antes de entrar en una sala), piel, rasgo, ojos, accesorio y nombre, con el resultado
+## Crear o retocar al personaje: raza (solo antes de empezar: luego ya no se cambia), piel, rasgo, ojos, accesorio y nombre, con el resultado
 ## ampliado sobre un pedestal. Lo que se elige se guarda al momento; quien valida es Appearance.
 
 const VIEWS: Array[Vector2] = [Vector2.DOWN, Vector2.RIGHT, Vector2.UP, Vector2.LEFT]
@@ -74,9 +74,9 @@ func build() -> void:
 	right.add_child(UiKit.row([dice, done]))
 
 
-## En una sala ya no se cambia de raza: solo de aspecto.
+## Empezada la partida ya no se cambia de raza: solo de aspecto.
 func _free() -> bool:
-	return ui == null
+	return not profile.race_is_set()
 
 
 func on_close() -> void:
@@ -112,6 +112,7 @@ func refresh() -> void:
 			profile.adopt_race(id)
 			_stage.show_clip(&"cheer")
 			refresh()))
+		_rows.add_child(UiKit.label("Elige bien: tu raza es para siempre", Color("#8ff5e4")))
 	_rows.add_child(UiKit.label("%s · %s" % [race.display_name, race.role], UiKit.GOLD))
 	var facts := UiKit.paragraph("%s %s: %s" % [race.passive_description, race.active_skill.display_name, race.active_skill.description], WIDE)
 	facts.max_lines_visible = 3

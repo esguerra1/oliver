@@ -27,6 +27,7 @@ const STYLE: Dictionary[StringName, Dictionary] = {
 
 var _run: RunDirector
 var _events: MapEvents
+var _plaza: PlazaWake
 ## Tramos que ya han saltado (servidor) y nombres que este jugador ya ha leído.
 var _done: Dictionary[int, bool] = {}
 var _read: Dictionary[int, bool] = {}
@@ -36,8 +37,9 @@ var _drop_left: float = 0.0
 var _cracks: Array[Array] = []
 
 
-func _init(run: RunDirector, events: MapEvents) -> void:
+func _init(run: RunDirector, events: MapEvents, plaza: PlazaWake) -> void:
 	_run = run
+	_plaza = plaza
 	_events = events
 
 
@@ -54,9 +56,9 @@ func _exit_tree() -> void:
 
 
 func _process(delta: float) -> void:
-	var dark := 0.0
+	var dark := _plaza.gloom(delta)
 	var me := PlayerController.local(self)
-	if _run.active and me != null and _run.boss == null:
+	if _run.active and me != null and _run.boss == null and not _run.dreaming():
 		var route: Array = _run.biome.route
 		for i in route.size():
 			var depth := 1.0 - me.global_position.distance_to(route[i].at) / _reach(route[i])
@@ -77,7 +79,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_tick_cracks(delta)
 	# Con un monolito o un ritual en marcha ya hay bastante.
-	if _run.channeling != &"" or _run.in_ritual():
+	if _run.channeling != &"" or _run.in_ritual() or _run.dreaming():
 		return
 	_drop_left -= delta
 	var route: Array = _run.biome.route
@@ -98,8 +100,7 @@ func _play(i: int, part: Dictionary, player: PlayerController) -> void:
 			_run.spawn_group(part.foes, player.global_position, 60.0, 110.0, 0.9)
 		&"collapse":
 			_done[i] = true
-			_warn.rpc(part.kind)
-			_collapse(part.along, player.global_position)
+			collapse(part.along, player.global_position)
 		&"rain":
 			if _drop_left > 0.0:
 				return
@@ -117,8 +118,9 @@ func _done_if_spent(i: int) -> void:
 		_done[i] = true
 
 
-## Empieza por el extremo del que viene quien entra.
-func _collapse(along: Array, from: Vector2) -> void:
+## Servidor: el suelo cede a lo largo de esos puntos. Empieza por el extremo del que viene quien entra.
+func collapse(along: Array, from: Vector2) -> void:
+	_warn.rpc(&"collapse")
 	var points := along.duplicate()
 	if from.distance_to(points[-1]) < from.distance_to(points[0]):
 		points.reverse()
@@ -131,6 +133,11 @@ func _collapse(along: Array, from: Vector2) -> void:
 			_cracks.append([due / RUN_SPEED, a.lerp(points[i], (due - walked) / span) + Vector2(0, 14.0 * sin(due))])
 			due += CRACK
 		walked += span
+
+
+## Que no se abra ninguna grieta más.
+func hold() -> void:
+	_cracks.clear()
 
 
 func _tick_cracks(delta: float) -> void:

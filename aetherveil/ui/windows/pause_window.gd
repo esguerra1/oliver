@@ -6,7 +6,11 @@ extends GameWindow
 func build() -> void:
 	var left := VBoxContainer.new()
 	left.add_child(UiKit.button("Seguir", func() -> void: close_requested.emit()))
-	if multiplayer.is_server() and not ui.arena.in_hub():
+	if ui.arena.night.on:
+		left.add_child(UiKit.button("Ya sé jugar: saltar la introducción", func() -> void:
+			close_requested.emit()
+			ui.arena.night.skip()))
+	elif multiplayer.is_server() and not ui.arena.in_hub():
 		left.add_child(UiKit.button("Volver a La Raíz Flotante", func() -> void:
 			ui.arena.travel(&"hub")
 			close_requested.emit()))

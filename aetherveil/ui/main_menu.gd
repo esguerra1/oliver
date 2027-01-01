@@ -187,7 +187,7 @@ func welcome() -> void:
 	if CloudSave.must_choose():
 		CloudSave.play_as_guest()
 	_first_look()
-	if _status.text == "" and SaveManager.profile.tutorial_done:
+	if _status.text == "" and not Awakening.dreaming(SaveManager.profile):
 		var next := Ahead.list(SaveManager.profile, 1)
 		if not next.is_empty():
 			show_status(next[0].text)
@@ -269,6 +269,7 @@ func _pick_race(id: StringName) -> void:
 	var race := RaceDB.get_race(id)
 	SaveManager.profile.adopt_race(race.id)
 	_races.mark(race.id)
+	_races.visible = not SaveManager.profile.race_is_set()
 	_race_title.text = "%s · %s" % [race.display_name, race.role]
 	_race_text.text = "Nivel %d · %d de vida. %s %s" % [SaveManager.profile.level, race.max_health, race.passive_description, race.finisher_description]
 	UiKit.clear(_race_skills)

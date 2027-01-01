@@ -25,6 +25,8 @@ static var _seen: Dictionary[String, bool] = {}
 
 var ui: GameUi
 var playing: bool = false
+## Solo bandas y pantalla limpia: la cámara la mueve otro (FirstNight).
+var watching: bool = false
 
 var _bars: float = 0.0
 var _card: float = 0.0
@@ -164,11 +166,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
-	if not playing and _bars <= 0.0 and _fallen < 0.0 and _quote_left <= 0.0:
+	if not playing and not watching and _bars <= 0.0 and _fallen < 0.0 and _quote_left <= 0.0:
 		return
 	_time += delta
 	_quote_left -= delta
-	_bars = move_toward(_bars, 1.0 if playing else 0.0, delta * (2.6 if playing else 3.4))
+	var wide := playing or watching
+	_bars = move_toward(_bars, 1.0 if wide else 0.0, delta * (2.6 if wide else 3.4))
 	if playing and _card > 0.0:
 		_card += delta
 	elif _card > 0.0:

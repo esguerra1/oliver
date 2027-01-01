@@ -71,7 +71,7 @@ func _show_menu(message: String) -> void:
 		menu_world = MenuWorld.new()
 		add_child(menu_world)
 		menu = MainMenu.new()
-		menu.host_pressed.connect(_host.bind(&"hub"))
+		menu.host_pressed.connect(func() -> void: _host(Awakening.start(SaveManager.profile)))
 		menu.resume_pressed.connect(_resume)
 		menu.join_pressed.connect(func(address: String) -> void: _report(NetworkManager.join(address)))
 		$UI.add_child(menu)
@@ -102,7 +102,7 @@ func _resume() -> void:
 	if room.is_empty():
 		return
 	if room.get("host", false):
-		_host(&"hub", str(room.code))
+		_host(Awakening.start(SaveManager.profile), str(room.code))
 	else:
 		menu.show_status("Volviendo a la sala %s…" % room.code)
 		_report(NetworkManager.join(str(room.code)))

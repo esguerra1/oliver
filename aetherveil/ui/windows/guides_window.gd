@@ -1,6 +1,6 @@
 class_name GuidesWindow
 extends GameWindow
-## Guía Rápida: todas las tarjetas, para releerlas cuando se quiera, y repetir los Primeros Pasos.
+## Guía Rápida: todas las tarjetas, para releerlas cuando se quiera, y repasar los controles o volver a ver la entrada.
 
 
 func build() -> void:
@@ -18,7 +18,10 @@ func build() -> void:
 		words.add_child(UiKit.paragraph(info.text, 280, UiKit.TEXT))
 		list.add_child(UiKit.row([UiKit.icon(info.icon, false), words]))
 	content.add_child(scroll)
-	content.add_child(UiKit.button("Repetir los Primeros Pasos", func() -> void:
-		profile.tutorial_done = false
-		SaveManager.mark_dirty()
-		close_requested.emit()))
+	var steps := UiKit.button("Repasar los controles", func() -> void:
+		close_requested.emit()
+		ui.steps.practise())
+	steps.disabled = not ui.arena.in_hub()
+	content.add_child(UiKit.row([steps, UiKit.button("Ver la entrada", func() -> void:
+		close_requested.emit()
+		ui.opening.play(true, false))]))

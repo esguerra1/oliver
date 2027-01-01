@@ -31,6 +31,7 @@ var steps: FirstSteps
 var coach: RunCoach
 var relics: RelicPicker
 var fishing: FishingGame
+var opening: Opening
 
 var _window: GameWindow
 var _backdrop: Backdrop
@@ -50,6 +51,11 @@ var _curtain: ColorRect
 var _sparks: Array[Dictionary] = []
 var _spark_layer: Control
 var _stale: bool = false
+## La última conversación y quién la contaba.
+var _told: StringName = &""
+var _teller: Node2D
+## En plena cuenta atrás de un viaje nada se abre solo.
+var _leaving: bool = false
 
 
 func _ready() -> void:
@@ -109,6 +115,8 @@ func _ready() -> void:
 	story = StoryScene.new()
 	story.closed.connect(_after_story)
 	add_child(story)
+	opening = Opening.new()
+	add_child(opening)
 	_spark_layer = _full()
 	_spark_layer.draw.connect(_draw_sparks)
 	_curtain = ColorRect.new()
@@ -120,7 +128,9 @@ func _ready() -> void:
 	var profile := SaveManager.profile
 	profile.changed.connect(func() -> void: _stale = true)
 	WebShell.back_pressed.connect(func() -> void:
-		if busy():
+		if opening.playing:
+			opening.skip()
+		elif busy():
 			close()
 		else:
 			toggle(&"menu"))
@@ -129,13 +139,20 @@ func _ready() -> void:
 			notice("Gráficos en %s para ir más fluido" % ["Bajo", "Medio", "Alto"][tier]))
 	CloudSave.notice.connect(func(text: String) -> void: notice(text, Color("#8ff5e4")))
 	profile.leveled_up.connect(_on_level_up)
+	profile.woke.connect(_on_woke)
 	profile.story_ready.connect(func(step: Dictionary) -> void:
+		if Awakening.ERRANDS.has(profile.wake) or Awakening.dreaming(profile):
+			return
 		notice("Historia: «%s» cumplido. Habla con Lyra." % step.title, UiKit.GOLD)
 		Sfx.play(&"fanfare", -2.0))
 	profile.album_step.connect(func(enemy: StringName, prize: Dictionary) -> void:
+		if not Awakening.is_open(profile, &"album"):
+			return
 		var coin: StringName = prize.keys()[0]
 		notice("Álbum: %s · +%d" % [EnemyData.DB[enemy].title, prize[coin]], EconomyManager.info(coin).color, EconomyManager.info(coin).iconKey))
 	profile.contract_done.connect(func(contract: Dictionary) -> void:
+		if not Awakening.is_open(profile, &"jobs"):
+			return
 		notice("Contrato cumplido: %s" % (contract.text % contract.count), Color("#8df0a0"))
 		Sfx.play(&"contract"))
 
@@ -150,8 +167,22 @@ func _full() -> Control:
 
 func bind_arena(p_arena: Arena) -> void:
 	arena = p_arena
+	# Quien viene a jugar con un amigo no hace cola: lo tiene todo abierto.
+	if not multiplayer.is_server():
+		Awakening.reach(SaveManager.profile, Awakening.Stage.ALL)
+	arena.night.lesson.connect(steps.teach)
+	arena.night.told.connect(func(who: String, text: String) -> void: caption.say(who, text, MemoryEcho.LIGHT, 2.0))
+	arena.night.watch.connect(func(on: bool) -> void:
+		if on:
+			caption.clear()
+		cinema.watching = on)
+	arena.night.fell.connect(func() -> void:
+		caption.clear()
+		create_tween().tween_property(_curtain, ^"modulate:a", 1.0, 0.45))
 	arena.travel_started.connect(func(_id: StringName) -> void:
+		_leaving = true
 		close()
+		opening.stop()
 		story.finish()
 		caption.clear()
 		fishing.stop()
@@ -183,12 +214,21 @@ func bind(p_player: PlayerController) -> void:
 
 
 func _arrive(map: GameMap) -> void:
+	_leaving = false
+	if arena.night.on:
+		_begin_night()
+		return
+	var profile := SaveManager.profile
+	# Recién caído a la plaza, los ojos se abren despacio.
+	var dazed := profile.wake == Awakening.Stage.FORGE and not profile.scenes.has(&"prologue")
+	var lighting := map.map_id == &"hub" and Awakening.celebrating
 	var tween := create_tween()
-	tween.tween_property(_curtain, ^"modulate:a", 0.0, 0.25)
+	tween.tween_property(_curtain, ^"modulate:a", 0.0, 1.6 if dazed else 0.25)
 	banner(map.title())
 	_whisper(map)
 	Social.set_state(&"hub" if map.peaceful else &"run")
-	var profile := SaveManager.profile
+	if map.map_id == &"hub":
+		Awakening.come_home(profile)
 	if not map.peaceful:
 		profile.food_used = profile.food != &""
 		profile.rest_used = profile.rested
@@ -202,9 +242,37 @@ func _arrive(map: GameMap) -> void:
 		profile.rested = false
 		profile.changed.emit()
 	if map.peaceful and RunTally.result != "":
-		_open_later(&"results", 1.0)
+		_open_later(&"results", 4.0 if lighting else 1.0)
 	elif map.map_id == &"hub":
-		_tell_story(1.2)
+		_tell_story(2.4 if dazed else 1.2)
+
+
+## La primera noche: la entrada (una vez) y, al abrir los ojos, a jugar.
+func _begin_night() -> void:
+	Social.set_state(&"run")
+	_curtain.modulate.a = 0.0
+	opening.play(SaveManager.profile.wake == Awakening.Stage.NEW)
+	while not is_instance_valid(player) or opening.playing:
+		await get_tree().process_frame
+		if not is_inside_tree() or not arena.night.on:
+			return
+	arena.night.wake_up()
+	caption.say("", "Abres los ojos. No recuerdas cómo llegaste aquí.", MemoryEcho.LIGHT, 5.5)
+
+
+## Un momento nuevo del despertar: se cuenta lo que trae.
+func _on_woke(stage: Awakening.Stage) -> void:
+	if not Awakening.NEWS.has(stage) or (arena != null and not multiplayer.is_server()):
+		return
+	# Al vencer al Coloso todavía se está en la mazmorra: se dice al encenderse la plaza.
+	while Awakening.celebrating or busy() or dialog_open():
+		await get_tree().create_timer(0.5).timeout
+		if not is_inside_tree():
+			return
+	await get_tree().create_timer(0.8).timeout
+	if is_inside_tree():
+		notice(Awakening.NEWS[stage][0], UiKit.GOLD, Awakening.NEWS[stage][1])
+		Sfx.play(&"fanfare", -4.0)
 
 
 # --- Historia ---------------------------------------------------------------------------------------
@@ -230,7 +298,7 @@ func _tell_story(seconds: float) -> void:
 		_offer_gift(seconds + 0.4)
 		return
 	await get_tree().create_timer(seconds).timeout
-	if is_inside_tree() and is_instance_valid(player) and not busy() and not dialog_open() and arena.map.map_id == &"hub":
+	if is_inside_tree() and is_instance_valid(player) and not _leaving and not busy() and not dialog_open() and arena.map.map_id == &"hub":
 		play_scene(Scenes.waiting(SaveManager.profile))
 
 
@@ -239,10 +307,29 @@ func play_scene(id: StringName) -> void:
 		return
 	close()
 	hush()
-	story.play(id)
+	_told = id
+	# La entrada ya contó el principio: en la plaza Lyra sigue desde ahí.
+	var heard := id == &"prologue" and SaveManager.profile.wake == Awakening.Stage.FORGE
+	story.play(id, Opening.LINES if heard else 0)
 
 
 func _after_story() -> void:
+	var service: StringName = Scenes.ALL[_told].get("with", &"")
+	if service != &"":
+		var profile := SaveManager.profile
+		var ate := profile.food
+		Awakening.treat(profile, _told)
+		if service == &"tavern" and profile.food != ate:
+			Sfx.play(&"eat")
+			eat_effect()
+			notice("Mira invita: %s para tu próxima incursión" % ItemDB.FOODS[profile.food].name, Color("#8df0a0"), ItemDB.FOODS[profile.food].iconKey)
+		elif service == &"forge":
+			open_service(service, _teller if is_instance_valid(_teller) else null)
+		return
+	# En la primera sesión puede haber otra esperando: primero Mira y luego Bram.
+	if not Awakening.whole(SaveManager.profile) and arena != null and arena.in_hub() and Scenes.waiting(SaveManager.profile) != &"":
+		_tell_story(0.9)
+		return
 	if arena != null and arena.map != null and arena.map.map_id == &"hub":
 		_offer_gift(0.8)
 
@@ -258,10 +345,10 @@ func remember(place: StringName, memory: Dictionary, prize: Dictionary) -> void:
 
 ## En la plaza, el calendario se abre solo si hoy queda regalo y no hay nada más delante.
 func _offer_gift(seconds: float) -> void:
-	if not SaveManager.profile.tutorial_done or not DailyRewards.can_claim(SaveManager.profile):
+	if not Awakening.is_open(SaveManager.profile, &"daily") or not DailyRewards.can_claim(SaveManager.profile):
 		return
 	await get_tree().create_timer(seconds).timeout
-	if is_inside_tree() and is_instance_valid(player) and not busy() and not dialog_open() and arena.map.map_id == &"hub" and DailyRewards.can_claim(SaveManager.profile):
+	if is_inside_tree() and is_instance_valid(player) and not _leaving and not busy() and not dialog_open() and arena.map.map_id == &"hub" and DailyRewards.can_claim(SaveManager.profile):
 		open_service(&"daily", null)
 
 
@@ -273,7 +360,8 @@ func _open_later(service: StringName, seconds: float) -> void:
 
 func _on_level_up(level: int) -> void:
 	banner("¡Nivel %d!" % level)
-	notice("Tienes un punto de talento" + ("" if TouchControls.active else ": pulsa K"), Color("#8df0a0"))
+	if Awakening.is_open(SaveManager.profile, &"talents"):
+		notice("Tienes un punto de talento" + ("" if TouchControls.active else ": pulsa K"), Color("#8df0a0"))
 	if is_instance_valid(player):
 		player.show_level_up.rpc()
 
@@ -281,7 +369,7 @@ func _on_level_up(level: int) -> void:
 # --- Ventanas ---------------------------------------------------------------------------------------
 
 func busy() -> bool:
-	return _window != null or fishing.active() or story.playing()
+	return _window != null or fishing.active() or story.playing() or opening.playing
 
 
 ## Tarjeta flotante (petición de comercio) que también necesita el dedo como puntero.
@@ -295,6 +383,14 @@ func open_service(service: StringName, node: Node2D) -> void:
 			arena.travel(&"hub")
 		else:
 			notice("El líder decide cuándo volver")
+		return
+	if not Awakening.is_open(SaveManager.profile, service) and not (service == &"portal" and not multiplayer.get_peers().is_empty()):
+		notice(Awakening.CLOSED, UiKit.DIM)
+		return
+	var news := Awakening.meeting(SaveManager.profile, service)
+	if news != &"" and node is Npc:
+		_teller = node
+		play_scene(news)
 		return
 	# Hablar con Vespera abre lo útil; lo bonito está en la pestaña de al lado.
 	if service == &"bazaar" and node is Npc:
@@ -323,7 +419,6 @@ func open_service(service: StringName, node: Node2D) -> void:
 	_shade.add_child(_backdrop)
 	_layer.add_child(_window)
 	Sfx.play(&"open", -6.0)
-	steps.opened(service)
 	guide(&"pets" if service == &"inventory" and InventoryWindow.page == InventoryWindow.Page.PETS else service)
 
 
@@ -471,7 +566,7 @@ func _process(delta: float) -> void:
 		if _window != null:
 			_window.refresh()
 	wheel.tick(player, not busy() and player.life_state == PlayerController.LifeState.ALIVE, delta)
-	player.input_enabled = not busy() and not wheel.is_open() and not cinema.playing
+	player.input_enabled = not busy() and not wheel.is_open() and not cinema.playing and not cinema.watching
 	# Alejarse del puesto lo cierra.
 	if _window_origin != null and (not is_instance_valid(_window_origin) or _window_origin.global_position.distance_to(player.global_position) > 80.0):
 		close()

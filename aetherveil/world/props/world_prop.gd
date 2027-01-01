@@ -170,6 +170,8 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 
 var _glow: Sprite2D
 var _flicker: float = 0.0
+## Cuánto alumbra, de 0 (apagado) a 1. Lo cambia PlazaWake.
+var _lit: float = 1.0
 var _broken: bool = false
 ## Muelle horizontal del follaje: desplazamiento de la copa y su velocidad.
 var _bend: float = 0.0
@@ -224,6 +226,20 @@ func reveal(on: bool) -> void:
 	set_process(on and (_glow != null or _bend != 0.0))
 	if on:
 		queue_redraw()
+
+
+func glows() -> bool:
+	return KINDS[kind].has("glow")
+
+
+func is_lit() -> bool:
+	return _lit > 0.0
+
+
+## Apagado, el dibujo también se oscurece: la llama pintada no engaña.
+func set_lit(power: float) -> void:
+	_lit = power
+	($Sprite as Sprite2D).modulate = Color(0.52, 0.54, 0.72).lerp(Color.WHITE, clampf(power, 0.0, 1.0))
 
 
 func is_tall() -> bool:
@@ -326,7 +342,7 @@ func _process(delta: float) -> void:
 		pulse = (sin(time * 11.0) + sin(time * 17.3)) * _flicker * 0.5
 	# Con el día oscuro la luz pesa más.
 	var darkness := 1.0 - (WeatherManager.tint * WeatherManager.ambient_tint).get_luminance()
-	_glow.modulate.a = clampf(0.42 + darkness * 0.8 + pulse, 0.0, 1.0)
+	_glow.modulate.a = clampf(0.42 + darkness * 0.8 + pulse, 0.0, 1.0) * clampf(_lit, 0.0, 1.0)
 
 
 ## ¿Su sombra lleva su forma? Lo alto y lo grande; arbustos y cosas pequeñas se quedan con la mancha blanda.

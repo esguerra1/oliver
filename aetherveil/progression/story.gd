@@ -5,11 +5,14 @@ extends RefCounted
 ## conversación (Scenes) que se abre al cobrarlo. En la partida se guarda el id del último cerrado: se pueden añadir capítulos donde haga
 ## falta y cada cual sigue por donde iba. Cambiar un id dejaría a su gente sin sitio. Voz: story_<id>.
 
+## Cambia si se reordenan capítulos, para saber con qué orden se guardó una partida (resume).
+const ORDER: int = 2
+
 const STEPS: Array[Dictionary] = [
 	{ "id": &"awake", "who": "Lyra", "title": "Una página en blanco", "goal": &"kill", "count": 10, "task": "Derrota a 10 enemigos", "text": "Has despertado. Bien. No te pregunto quién eras: aquí nadie lo pregunta. Cruza el Portal y dime qué se mueve en la Arboleda. Yo lo escribo.", "reward": { &"ambar_savia": 80, "potion": 2 } },
-	{ "id": &"stones", "who": "Lyra", "title": "Piedras que sujetan", "goal": &"purify", "count": 2, "task": "Purifica 2 monolitos", "text": "Los monolitos son puntadas: cosen lo que queda del Velo. Limpia dos, y la puerta del Santuario cederá.", "reward": { &"ambar_savia": 120, "xp": 80 } },
 	{ "id": &"steel", "who": "Kaelen", "title": "Acero que escucha", "goal": &"upgrade", "count": 1, "task": "Templa una pieza en la Forja", "text": "¿Vas a pelear con eso? Trae. El metal se acuerda de cada golpe. Si lo templas bien, pega por ti.", "reward": { &"ambar_savia": 100, "rune": 1 } },
 	{ "id": &"table", "who": "Mira", "title": "Un plato de más", "goal": &"eat", "count": 1, "task": "Come un plato en la Taberna", "text": "Siéntate y come. Siempre sirvo un plato de más, por si vuelve alguien. Hoy has vuelto tú. Ya es un buen día.", "reward": { &"ambar_savia": 90, "ether": 1 } },
+	{ "id": &"stones", "who": "Lyra", "title": "Piedras que sujetan", "goal": &"purify", "count": 2, "task": "Purifica 2 monolitos", "text": "Los monolitos son puntadas: cosen lo que queda del Velo. Limpia dos, y la puerta del Santuario cederá.", "reward": { &"ambar_savia": 120, "xp": 80 } },
 	{ "id": &"grove", "who": "Mira", "title": "El jardinero", "goal": &"boss", "count": 1, "done": "grove", "task": "Vence al Coloso de Musgo", "text": "El Coloso tiene nombre: Thalorn. Era el jardinero de mi aldea. Todavía la cuida, y allí ya no queda nadie. Dile que puede parar.", "reward": { &"ambar_savia": 200, &"lagrimas_eter": 12 } },
 	{ "id": &"voices", "who": "Lyra", "title": "Los que no pelean", "goal": &"memory", "count": 1, "done": "memories", "task": "Escucha el recuerdo de un eco quieto", "text": "Los ecos pelean porque no saben que su día terminó. Pero si ves uno quieto, baja el arma y escúchalo. Aún recuerda algo bueno.", "reward": { &"ambar_savia": 120, &"fragmentos_cromaticos": 10 } },
 	{ "id": &"drift", "who": "Bram", "title": "Una isla sin dueño", "goal": &"gather", "count": 6, "task": "Recoge 6 materiales en las incursiones", "text": "Junto al muelle flota una isla. No sale en ningún mapa y no recuerda a nadie. Tráeme materiales y te llevo.", "reward": { &"wood": 6, &"fiber": 4 } },
@@ -51,9 +54,13 @@ static func last(chapter: int) -> String:
 	return "" if chapter <= 0 else String(STEPS[mini(chapter, STEPS.size()) - 1].id)
 
 
-## Por dónde iba. Antes de la 7.0 se guardaba el número, y entonces no existía «voices».
+## Por dónde iba. Antes de la 7.0 se guardaba el número, y entonces no existía «voices». Antes de la 8.1 «stones» iba justo después
+## de «awake»: quien la tenía cerrada repite ese encargo, con su premio, en vez de perderse la fragua y la mesa.
 static func resume(raw: Dictionary) -> int:
+	var before := int(raw.get("story_order", 1)) < ORDER
 	if raw.get("story_last") is String:
+		if before and raw.story_last == "stones":
+			return 1
 		for i in STEPS.size():
 			if String(STEPS[i].id) == raw.story_last:
 				return i + 1
@@ -61,7 +68,7 @@ static func resume(raw: Dictionary) -> int:
 			return 0
 		return clampi(int(raw.get("chapter", 0)), 0, STEPS.size())
 	var old := clampi(int(raw.get("chapter", 0)), 0, 15)
-	return old if old < 5 else old + 1
+	return maxi(old - 1, 1) if old in [2, 3, 4] else old if old < 5 else old + 1
 
 
 static func is_done(profile: PlayerProfile) -> bool:

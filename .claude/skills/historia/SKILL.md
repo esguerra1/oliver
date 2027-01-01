@@ -42,6 +42,14 @@ frase, su audio se pide otra vez con `--redo`. Las pruebas exigen historia para 
 - Que no dependa del género de quien juega.
 - Humor y pena juntos. Dos escenas tristes seguidas cansan.
 
+## La entrada
+`ui/opening.gd` y `tools/story/build_opening.py`. Una cinemática al empezar vale la pena si es corta, se salta y acaba en tus manos.
+- Veinte segundos, tres cuadros, una frase cada uno. Qué se perdió, cuánto dolió, quién lo estropeó todo: el porqué del mundo, no su historia entera.
+- Termina en la mirada de quien juega (los ojos que se abren), y el primer botón se pulsa antes de medio minuto.
+- El jefe se ve de lejos antes de poder vencerlo: eso es una promesa. Cuando caiga, la plaza cambia: eso es cumplirla.
+- Los cuadros no enseñan secretos: quien rasgó el Velo sale encapuchado y las familias no son los vecinos.
+- Lo que ya contó la entrada no se repite después: en la plaza, Lyra sigue por la frase siguiente.
+
 ## Lo que dice un jefe
 - Una amenaza concreta que solo pueda decir él («Mandé cerrar esa puerta. Ahora te quedas aquí, conmigo»), nunca una frase solemne que sirva para cualquiera.
 - Corta, con algo que se ve o se toca, y con lo que perdió detrás. Cinco momentos: al verte, al volver, en la furia, al matarte y al caer.

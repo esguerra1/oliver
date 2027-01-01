@@ -50,7 +50,14 @@ Aprendido de juegos de rol en línea; los números de aquí salen de `tools/test
 - Las bendiciones que se combinan entre sí hacen que cada incursión sea distinta. Si hay una combinación especial, se enseña.
 
 ## Enseñar jugando
-Los primeros pasos (`FirstSteps`) señalan el botón real y no tapan nada; en la primera incursión acompaña `RunCoach`, que calla al ganar una.
+La primera sesión es `Awakening` (qué se abre y cuándo), `FirstNight` (el guion jugable) y `PlazaWake` (la plaza que se enciende). `FirstSteps` enseña
+con una tarjeta pequeña y el botón que late, nada en el suelo; en las incursiones acompaña `RunCoach`, que calla al ganar una.
+- **Se juega antes de leer.** Ni plaza ni menús el primer día: controles, peligro y premio; lo demás, después de haberlo necesitado.
+- Cada mecánica entra con un enemigo para ella sola, se repite con algo más y se examina en una pelea de verdad. Mientras aprende no puede perder.
+- Un sistema por vuelta a casa. Algo nuevo que se abre: una línea en `OPENS` y otra en `NEWS`, nunca dos cosas en la misma etapa si puede evitarse.
+- Lo que aún no está abierto no se enseña con un candado: no aparece. Amigos y ajustes, siempre.
+- Nunca se encierra a quien ya jugaba, a quien llega con un amigo ni a quien dice «ya sé jugar».
+- La raza se elige una vez, al crear el personaje, y no se cambia: decisión de quien dirige el juego. No propongas maneras de cambiarla.
 Primero se juega y luego se ofrece la cuenta. `Ahead` reúne lo que espera a quien vuelve: recordar, nunca apremiar.
 Una cosa nueva cada vez, sola primero y mezclada después. La dificultad sube, afloja tras el jefe y vuelve a subir desde un poco más arriba.
 Morir a menudo cuesta poco; morir en un jefe, algo, pero se vuelve rápido.

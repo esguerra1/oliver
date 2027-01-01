@@ -47,9 +47,14 @@ func _spot(id: StringName) -> Rect2:
 	return Rect2(Vector2(size.x - EDGE.x - SIDE.x - BUTTONS.find(id) * (SIDE.x + GAP), EDGE.y), SIDE)
 
 
+## Los que ya tiene abiertos.
+func _buttons() -> Array[StringName]:
+	return BUTTONS.filter(func(id: StringName) -> bool: return Awakening.is_open(SaveManager.profile, id))
+
+
 func zones() -> Array[Rect2]:
 	var out: Array[Rect2] = []
-	for id in BUTTONS:
+	for id in _buttons():
 		out.append(Rect2(_spot(id).position + position, SIDE))
 	if _hint_left > 0.0:
 		out.append(Rect2(position + Vector2(size.x * 0.5 - 60.0, size.y - HINT_UP - 14.0), Vector2(120, 20)))
@@ -65,7 +70,7 @@ func hint(text: String) -> void:
 ## Qué botón hay bajo ese punto; &"" si ninguno.
 func button_at(at: Vector2) -> StringName:
 	at -= position
-	for id in BUTTONS:
+	for id in _buttons():
 		if _spot(id).grow(3).has_point(at):
 			return id
 	return &""
@@ -91,7 +96,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var full := SaveManager.profile.bag_full()
-	for id in BUTTONS:
+	for id in _buttons():
 		var area := _spot(id)
 		var edge := Color("#c79a4b") if id == &"menu" else Color("#6b5aa0")
 		if id == &"inventory" and full:

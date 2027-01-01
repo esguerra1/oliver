@@ -30,7 +30,7 @@ func _ready() -> void:
 	on = true
 	SaveManager.enabled = false
 	var profile := SaveManager.profile
-	profile.tutorial_done = true
+	profile.wake = Awakening.Stage.ALL
 	profile.level = maxi(profile.level, LEVEL)
 	if profile.player_name == "":
 		profile.player_name = "Viajero"

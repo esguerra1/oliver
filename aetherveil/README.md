@@ -44,6 +44,10 @@ que no copie el audio en cada sonido (hacía crecer la memoria hasta que el celu
 
 ## Cómo se juega
 
+**La primera sesión** (`progression/awakening.gd`): una entrada de veinte segundos que se puede saltar (`ui/opening.gd`), la primera noche en la
+Arboleda (`run/first_night.gd`) y una plaza a oscuras que se va encendiendo (`world/plaza_wake.gd`). Cada sistema se abre después de haberlo
+necesitado, uno por vuelta. Las partidas de antes y quien entra en la sala de un amigo lo tienen todo abierto. La raza se elige al empezar y no cambia.
+
 La Raíz Flotante (hub) → Portal del Velo → Arboleda: purificar dos monolitos (3 oleadas cada uno) abre el Santuario → Coloso de
 Musgo (fases al 70% y 35%; en la furia, Eco al doble y Tormenta de Esporas) → vuelta al hub. El **Eco de Éter** sube con el
 tiempo: enemigos más duros, mejor botín y más lágrimas.
@@ -87,7 +91,7 @@ rasgo (veloz, blindado, volátil) y un resumen con rango al terminar.
 | Noctálido | Asesino | Colmillos Gemelos: ráfagas dobles | Marca de la Noche | Velo Nocturno (invisible) | Segador del Velo | Siempre crítico |
 | Gálido | Control y hielo | Tridente Boreal: estocadas largas | Lanza Glacial | Marea Gélida | Era Glacial | Hielo que frena |
 
-La primera arma es siempre la de linaje: al cambiar de raza se transforma y conserva rareza, mejora y runas. La segunda puede ser la
+La primera arma es siempre la de linaje: la raza se elige al crear el personaje y ya no se cambia. La segunda puede ser la
 Guadaña, el Hacha o el Báculo. Tras una esquiva perfecta (**Foco**), la Skill 1 sale en su versión mayor.
 
 Hub: Forja (mejorar, forjar, fundir runas, vender), Mercado, Taberna (comida, estelas, mascotas), Tablón de Contratos, Jardín de

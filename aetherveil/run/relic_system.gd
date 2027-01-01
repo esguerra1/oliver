@@ -88,6 +88,9 @@ func earn(amount: int) -> void:
 
 ## Servidor: un enemigo ha caído.
 func enemy_fell(enemy: Enemy) -> void:
+	# La primera noche la primera carta la da el monolito, no un enemigo cualquiera.
+	if RunDirector.of(self).dreaming():
+		return
 	earn(Relics.ORBS[clampi(enemy.data.tier, 0, 3)] * (2 if enemy.elite else 1))
 
 

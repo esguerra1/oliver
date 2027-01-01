@@ -1,6 +1,6 @@
 class_name MenuWindow
 extends GameWindow
-## El único botón de menú (☰): lo de todos los días arriba y grande; lo demás, debajo.
+## El único botón de menú (☰): lo de todos los días arriba y grande; lo demás, debajo. Lo que aún no está abierto no aparece.
 
 ## Servicio, texto, icono, si es solo de la plaza y la isla, y página con la que se abre.
 const MAIN: Array[Array] = [
@@ -9,22 +9,22 @@ const MAIN: Array[Array] = [
 ]
 const MORE: Array[Array] = [
 	[&"portal", "Portal", &"portal", true], [&"inventory", "Equipo", &"chest", false, InventoryWindow.Page.WEAPONS], [&"talents", "Talentos", &"book", false],
-	[&"contracts", "Contratos", &"quest", true], [&"forge", "Forja", &"hammer", true], [&"tavern", "Taberna", &"dish", true],
-	[&"inventory", "Mascotas", &"paw", false, InventoryWindow.Page.PETS], [&"creator", "Aspecto", &"look_skin", false], [&"emotes", "Gestos", &"", false],
+	[&"contracts", "Historia", &"quest", true], [&"forge", "Forja", &"hammer", true], [&"tavern", "Taberna", &"dish", true],
+	[&"pets", "Mascotas", &"paw", false, InventoryWindow.Page.PETS], [&"creator", "Aspecto", &"look_skin", false], [&"emotes", "Gestos", &"", false],
 	[&"album", "Álbum", &"book", false], [&"guides", "Guía rápida", &"map", false], [&"account", "Cuenta", &"key", false],
 ]
 
 
 func build() -> void:
 	var first := _grid(6, 3)
-	for entry in MAIN:
+	for entry in MAIN.filter(_open):
 		var button := _button(entry, Vector2(62, 46))
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		first.add_child(button)
 	content.add_child(first)
 	var rest := _grid(4, 4)
-	for entry in MORE:
+	for entry in MORE.filter(_open):
 		var button := _button(entry, Vector2(94, 26))
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		rest.add_child(button)
@@ -34,6 +34,10 @@ func build() -> void:
 		content.add_child(UiKit.row([UiKit.label("Sala: %s" % code, Color("#8ff5e4")), UiKit.space(), UiKit.button("Copiar código", func() -> void:
 			WebShell.copy(code)
 			ui.notice("Código %s copiado" % code, Color("#8ff5e4"))), UiKit.button("Invitar", func() -> void: WebShell.invite(code))]))
+
+
+func _open(entry: Array) -> bool:
+	return Awakening.is_open(profile, entry[0])
 
 
 func _grid(columns: int, gap: int) -> GridContainer:
@@ -53,7 +57,7 @@ func _button(entry: Array, extent: Vector2) -> Button:
 			return
 		if entry.size() > 4:
 			InventoryWindow.page = entry[4]
-		service_wanted.emit(entry[0]))
+		service_wanted.emit(&"inventory" if entry[0] == &"pets" else entry[0]))
 	button.icon = ItemDB.icon(entry[2], true) if entry[2] != &"" else EmoteWheel.icon(&"friends" if entry[0] == &"social" else &"laugh")
 	button.custom_minimum_size = extent
 	button.disabled = entry[3] and not ui.arena.in_hub()
@@ -74,7 +78,7 @@ static func pending(id: StringName) -> int:
 	var profile := SaveManager.profile
 	match id:
 		&"social": return Social.book("requests").size()
-		&"talents": return profile.talent_points()
-		&"daily": return 1 if DailyRewards.can_claim(profile) and profile.tutorial_done else 0
-		&"contracts": return 1 if Story.is_done(profile) else 0
+		&"talents": return profile.talent_points() if Awakening.is_open(profile, &"talents") else 0
+		&"daily": return 1 if DailyRewards.can_claim(profile) and Awakening.is_open(profile, &"daily") else 0
+		&"contracts": return 1 if Story.is_done(profile) and Awakening.is_open(profile, &"contracts") else 0
 	return 0

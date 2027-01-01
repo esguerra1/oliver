@@ -15,7 +15,6 @@ func _ready() -> void:
 	main = preload("res://main.tscn").instantiate()
 	add_child(main)
 	await wait(0.2)
-	SaveManager.profile.tutorial_done = true
 	for id in Guides.ALL:
 		SaveManager.profile.seen_guides[id] = true
 	DailyRewards.claim(SaveManager.profile)

@@ -9,10 +9,12 @@ static func list(profile: PlayerProfile, limit: int = 3) -> Array[Dictionary]:
 	var later: Array[Dictionary] = []
 	_story(profile, now, later)
 	_temper(profile, now, later)
-	_gift(profile, now, later)
+	if Awakening.is_open(profile, &"daily"):
+		_gift(profile, now, later)
 	_farm(profile, now, later)
 	_helper(profile, now, later)
-	_weekly(profile, later)
+	if Awakening.whole(profile):
+		_weekly(profile, later)
 	_gate(profile, later)
 	now.append_array(later)
 	return now.slice(0, limit)
