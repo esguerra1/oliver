@@ -104,6 +104,13 @@ func _bestiary() -> void:
 			foe.visual._gait.track(Vector2(speed * i / 60.0, 0), 1.0 / 60.0)
 		paces.append(foe.visual.walk_pace())
 	check(paces[0] < paces[1] and paces[1] < paces[2], "el paso va con lo que avanza, sin patinar %s" % [paces])
+	# Un crítico se ve distinto de un golpe normal.
+	var stars := [0, 0]
+	for i in 2:
+		var before := Fx.over(foe).get_child_count()
+		foe._show_damage(10.0, i == 1, &"", 1)
+		stars[i] = Fx.over(foe).get_child_count() - before
+	check(stars[1] >= stars[0] + 2, "el crítico trae su destello y su anillo %s" % [stars])
 	foe._strike(99)
 	check(foe.visual.current() == &"strike", "un ataque desconocido que llega por la red no rompe nada")
 	foe.queue_free()

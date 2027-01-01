@@ -471,7 +471,7 @@ func preview_hit(hit: HitInfo) -> void:
 	if heavy:
 		visual.shake(0.07)
 		visual.freeze(0.05)
-	Fx.hit(self, body_center() - away * data.radius * 0.5, away, hit.element, data.material, false, 1.25 if heavy else 1.0)
+	Fx.hit(self, body_center() - away * data.radius * 0.5, away, hit.element, data.material, 1.25 if heavy else 1.0)
 
 
 func _wear(hit: HitInfo, amount: float, _crit: bool) -> void:

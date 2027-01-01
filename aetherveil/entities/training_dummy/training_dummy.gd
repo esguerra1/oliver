@@ -77,7 +77,7 @@ func preview_hit(hit: HitInfo) -> void:
 	var away := hit.push_direction(global_position)
 	_flash = 0.09
 	_lean_speed += away * (70.0 + absf(hit.knockback) * 0.35)
-	Fx.hit(self, global_position - Vector2(0, 16), away, hit.element, &"straw", false)
+	Fx.hit(self, global_position - Vector2(0, 16), away, hit.element, &"straw")
 
 
 ## Solo se llama en el servidor (ver TelegraphedAttack).
@@ -94,6 +94,8 @@ func receive_hit(hit: HitInfo) -> void:
 @rpc("authority", "call_local", "unreliable")
 func _show_damage(amount: float, crit: bool, element: StringName, source: int) -> void:
 	DamageNumbers.show_on(self, 34.0, amount, crit, element, source)
+	if crit:
+		Fx.critical(self, global_position - Vector2(0, 16))
 
 
 func _draw() -> void:

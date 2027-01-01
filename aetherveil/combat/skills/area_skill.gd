@@ -136,7 +136,7 @@ func _animate(caster: PlayerController, base: TelegraphParams, angle: float, ori
 		caster.visual.play_action(clip, action_speed)
 	if thrust:
 		Sfx.play(sound, -6.0, caster.global_position)
-		Fx.thrust(caster, angle, base.length * (1.0 + caster.stat(&"area")), cast.color())
+		caster.last_arc = Fx.thrust(caster, angle, base.length * (1.0 + caster.stat(&"area")), cast.color())
 	elif slash:
 		var heavy := cast.finisher or cast.slot != WeaponData.Slot.BASIC
 		var side := -1.0 if cast.step % 2 == 1 else 1.0

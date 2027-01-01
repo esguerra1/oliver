@@ -108,22 +108,19 @@ static func slash(context: Node, who: Node2D, angle: float, radius: float, degre
 
 
 ## Estocada: una punta de luz que sale disparada y se afila.
-static func thrust(who: Node2D, angle: float, length: float, color: Color) -> void:
+static func thrust(who: Node2D, angle: float, length: float, color: Color) -> ThrustFx:
 	var layer := over(who)
 	if layer == null:
-		return
-	var tip := Polygon2D.new()
-	tip.polygon = PackedVector2Array([Vector2(10, -6), Vector2(length * 0.75, -4), Vector2(length, 0), Vector2(length * 0.75, 4), Vector2(10, 6), Vector2(length * 0.3, 0)])
-	tip.color = Color(color.lightened(0.45), 0.9)
-	tip.position = who.global_position - Vector2(0, 14)
-	tip.rotation = angle
-	tip.scale = Vector2(0.35, 1.3)
-	layer.add_child(tip)
-	var tween := tip.create_tween().set_parallel()
-	tween.tween_property(tip, ^"scale", Vector2(1.0, 0.25), 0.15).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUART)
-	tween.tween_property(tip, ^"modulate:a", 0.0, 0.09).set_delay(0.09)
-	tween.chain().tween_callback(tip.queue_free)
-	debris(who, who.global_position + Vector2.from_angle(angle) * length * 0.8, &"ice", 4, Vector2.from_angle(angle), 0.8, 12.0)
+		return null
+	var fx := ThrustFx.new()
+	fx.follow = who
+	fx.position = who.global_position - Vector2(0, 14)
+	fx.rotation = angle
+	fx.radius = length
+	fx.color = color
+	layer.add_child(fx)
+	debris(who, who.global_position + Vector2.from_angle(angle) * length * 0.8, &"spark", 4, Vector2.from_angle(angle), 0.8, 12.0)
+	return fx
 
 
 static func bolt(context: Node, from: Vector2, to: Vector2, duration: float, color: Color, size: float = 3.0, arch: float = 0.0, material: StringName = &"ether") -> void:
@@ -141,21 +138,29 @@ static func bolt(context: Node, from: Vector2, to: Vector2, duration: float, col
 	layer.add_child(fx)
 
 
-## Un golpe que acierta: estrella, chispas hacia donde empuja, trozos del material del objetivo y luz.
-static func hit(context: Node, at: Vector2, direction: Vector2, element: StringName, material: StringName, crit: bool, strength: float = 1.0) -> void:
+## Un golpe que acierta: destello y chispas hacia donde empuja, trozos del material del objetivo y luz.
+static func hit(context: Node, at: Vector2, direction: Vector2, element: StringName, material: StringName, strength: float = 1.0) -> void:
 	var color := ELEMENT_COLORS.get(element, Color.WHITE) as Color
-	pulse(context, PulseFx.Kind.IMPACT_STAR, at, (24.0 if crit else 15.0) * strength, Color("#ffd93d") if crit else color, 0.2 if crit else 0.14)
-	debris(context, at + Vector2(0, 12), &"spark", 9 if crit else 5, direction, 1.2 if crit else 0.9)
-	debris(context, at + Vector2(0, 12), material, int((12 if crit else 6) * strength), direction, 1.3 if crit else 1.0)
+	var star := pulse(context, PulseFx.Kind.IMPACT_STAR, at, 19.0 * strength, color, 0.15 * strength)
+	if star != null:
+		star.aim = direction
+	debris(context, at + Vector2(0, 12), &"spark", 5, direction, 0.9)
+	debris(context, at + Vector2(0, 12), material, int(6 * strength), direction, 1.0)
 	if element != &"":
 		debris(context, at + Vector2(0, 12), ELEMENT_DEBRIS.get(element, &"spark"), 5, direction, 1.0)
-	light(context, at, color, 0.9 if crit else 0.5, 0.18)
-	if crit:
-		pulse(context, PulseFx.Kind.DOTTED_RING, at, 30.0 * strength, Color("#ffd93d"), 0.3)
-	Sfx.play(&"hit_hard" if material in HARD else &"hit", -3.0 if crit else -7.0, at, 0.9 if crit else 1.05)
+	light(context, at, color, 0.45, 0.16)
+	Sfx.play(&"hit_hard" if material in HARD else &"hit", -7.0, at, 1.05)
 	if ELEMENT_SOUNDS.has(element):
 		Sfx.play(ELEMENT_SOUNDS[element], -4.0, at)
 	Sfx.play(&"punch", -9.0, at, 0.8 if strength > 1.1 else 1.0) # cuerpo grave: el golpe pesa
+
+
+## El golpe salió crítico: una cruz dorada, un anillo y un chasquido encima del impacto normal.
+static func critical(context: Node, at: Vector2) -> void:
+	pulse(context, PulseFx.Kind.IMPACT_STAR, at, 24.0, Color("#ffd93d"), 0.2)
+	pulse(context, PulseFx.Kind.DOTTED_RING, at, 28.0, Color("#ffd93d"), 0.28)
+	debris(context, at + Vector2(0, 12), &"spark", 5, Vector2.ZERO, 1.2)
+	Sfx.play(&"punch", -5.0, at, 0.75)
 
 
 ## Impacto de una habilidad en el suelo, por estilo.

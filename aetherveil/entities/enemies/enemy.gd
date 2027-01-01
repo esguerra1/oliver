@@ -597,7 +597,7 @@ func preview_hit(hit: HitInfo) -> void:
 		visual.play(&"hurt")
 	if heavy and data.mass < 4.0:
 		visual.launch(clampf(absf(hit.knockback) * 0.62 / data.mass, 60.0, 210.0))
-	Fx.hit(self, body_center() - away * data.radius * 0.5, away, hit.element, data.material, false, 1.25 if heavy else 1.0)
+	Fx.hit(self, body_center() - away * data.radius * 0.5, away, hit.element, data.material, 1.25 if heavy else 1.0)
 
 
 ## ¿Para el escudo este golpe? Solo de frente, y no mientras ataca ni aturdido.
@@ -790,6 +790,7 @@ func _show_damage(amount: float, crit: bool, element: StringName, source: int) -
 	if crit:
 		visual.freeze(0.05)
 		visual.flash(0.1, Color("#ffe27a"))
+		Fx.critical(self, body_center())
 
 
 @rpc("authority", "call_local", "reliable")

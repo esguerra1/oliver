@@ -15,6 +15,9 @@ var variant: float = 0.0
 ## Final de un BEAM, relativo al nodo.
 var tip: Vector2 = Vector2.ZERO
 
+## Hacia dónde empuja un IMPACT_STAR. Sin dirección, estalla por igual.
+var aim: Vector2 = Vector2.ZERO
+
 var _time: float = 0.0
 
 
@@ -199,14 +202,23 @@ func _cracks(t: float) -> void:
 			at = next
 
 
+## Destello de golpe: puntas macizas que salen de una vez y se afilan a saltos. Con dirección, la punta larga dice hacia dónde fue.
 func _star(t: float) -> void:
-	var reach := radius * (0.5 + 0.5 * minf(1.0, t * 4.0)) * (1.0 - t * t)
-	for i in 8:
-		var angle := variant + TAU * i / 8.0
-		var long := reach * (1.0 if i % 2 == 0 else 0.5)
-		var side := Vector2.from_angle(angle + PI * 0.5) * maxf(0.6, 3.0 * (1.0 - t))
-		draw_colored_polygon(PackedVector2Array([side, Vector2.from_angle(angle) * long, -side]), Color(color if i % 2 == 0 else Color.WHITE, 1.0 - t * 0.4))
-	draw_circle(Vector2.ZERO, reach * 0.3, Color(1, 1, 1, 1.0 - t))
+	var step := SlashArc.stepped(t)
+	var sharp := 1.0 - step * 0.8
+	var lead := aim.angle() if aim != Vector2.ZERO else variant
+	var longs := [1.45, 0.45, 0.8, 0.4, 0.6, 0.4, 0.8, 0.45] if aim != Vector2.ZERO else [1.0, 0.45, 1.0, 0.45, 1.0, 0.45, 1.0, 0.45]
+	for pass_ in 2:
+		# Primero el color; encima, el corazón claro, que se apaga antes.
+		if pass_ == 1 and step >= 0.5:
+			return
+		for i in 8:
+			var way := Vector2.from_angle(lead + TAU * i / 8.0)
+			var long: float = radius * longs[i] * (1.0 if pass_ == 0 else 0.6)
+			var wide := maxf(0.8, radius * 0.17 * sharp * (1.0 if pass_ == 0 else 0.6))
+			var near := long * step * 0.9
+			draw_colored_polygon(PackedVector2Array([way * near, way * lerpf(near, long, 0.3) + way.orthogonal() * wide, way * long, way * lerpf(near, long, 0.3) - way.orthogonal() * wide]),
+				color if pass_ == 0 else color.lerp(Color.WHITE, 0.8))
 
 
 func _mark(at: Vector2, tint: Color) -> void:
