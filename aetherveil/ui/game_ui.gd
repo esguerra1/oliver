@@ -26,6 +26,7 @@ var cinema: BossCinema
 var top: TopBar
 var minimap: Minimap
 var steps: FirstSteps
+var coach: RunCoach
 var relics: RelicPicker
 var fishing: FishingGame
 
@@ -60,6 +61,9 @@ func _ready() -> void:
 	steps = FirstSteps.new()
 	steps.ui = self
 	add_child(steps)
+	coach = RunCoach.new()
+	coach.ui = self
+	add_child(coach)
 	relics = RelicPicker.new()
 	relics.ui = self
 	add_child(relics)
@@ -235,6 +239,9 @@ func open_service(service: StringName, node: Node2D) -> void:
 		else:
 			notice("El líder decide cuándo volver")
 		return
+	# Hablar con Vespera abre lo útil; lo bonito está en la pestaña de al lado.
+	if service == &"bazaar" and node is Npc:
+		service = &"shop"
 	if service == &"fishing" and node is FishingSpot:
 		fishing.start(node as FishingSpot)
 		return
@@ -263,10 +270,10 @@ func open_service(service: StringName, node: Node2D) -> void:
 	guide(&"pets" if service == &"inventory" and InventoryWindow.page == InventoryWindow.Page.PETS else service)
 
 
-## Enseña la tarjeta de ese puesto si es la primera vez.
-func guide(id: StringName) -> void:
-	if not Guides.ALL.has(id) or SaveManager.profile.seen_guides.has(id):
-		return
+## Enseña esa tarjeta si es la primera vez. Devuelve si la enseñó.
+func guide(id: StringName) -> bool:
+	if not Guides.ALL.has(id) or SaveManager.profile.seen_guides.has(id) or (_window == null and is_instance_valid(_guide)):
+		return false
 	SaveManager.profile.seen_guides[id] = true
 	SaveManager.mark_dirty()
 	_drop_guide()
@@ -279,6 +286,7 @@ func guide(id: StringName) -> void:
 		_window.hide()
 	else:
 		_guide.create_tween().tween_callback(_drop_guide).set_delay(7.0)
+	return true
 
 
 ## Toque en la tarjeta mientras se juega: la cierra.

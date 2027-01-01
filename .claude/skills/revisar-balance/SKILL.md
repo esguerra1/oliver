@@ -6,6 +6,7 @@ description: "Revisar el equilibrio de Velo de Éter con números reales: armas,
 # Equilibrio
 
 1. **Saca los datos**: `"$GODOT" --headless --path . -s res://tools/test/balance.gd` (carga antes `tools/test/env.sh`).
+   Precios y ganancias: además, `"$GODOT" --headless --path . -s res://tools/test/economy.gd` (en incursiones, del nivel 1 al 30).
    Son golpes que aciertan a un objetivo, sin bonos: sirven para comparar entre sí, no para predecir una partida.
 2. **Mira qué no cuentan**: terreno que daña, abanicos, área, control, supervivencia y remate de raza. Un arma con menos daño por
    segundo puede ser la mejor si congela.

@@ -1,18 +1,27 @@
 class_name FirstSteps
 extends Control
-## «Primeros pasos»: cuatro consejos con flecha en la plaza. No bloquea nada y se puede omitir.
+## «Primeros pasos»: cinco consejos en la plaza. Van arriba, sin tapar nada, y en el celular late el botón del que hablan.
+## No bloquea nada y se puede omitir.
 
 const STEPS: Array[Dictionary] = [
-	{ "title": "Muévete", "touch": "Usa el joystick para moverte", "keys": "Usa WASD para moverte" },
-	{ "title": "Ataca y apunta", "touch": "Mantén el botón de ataque para apuntar y suelta", "keys": "Apunta con el ratón y haz clic para atacar" },
-	{ "title": "Esquiva", "touch": "Usa el Dash para esquivar ataques", "keys": "Usa Shift para esquivar ataques" },
-	{ "title": "Tu primera incursión", "touch": "Entra al portal para elegir tu primera mazmorra", "keys": "Entra al portal para elegir tu primera mazmorra" },
+	{ "title": "Muévete", "touch": "Arrastra el círculo de la izquierda", "keys": "Usa WASD", "button": &"stick" },
+	{ "title": "Pega al muñeco", "touch": "Acércate y toca el botón que brilla", "keys": "Apunta con el ratón y haz clic", "button": &"attack" },
+	{ "title": "Tu habilidad", "touch": "Pega más fuerte y luego se recarga", "keys": "Pulsa E, R o C: pega más y se recarga", "button": &"skill_1" },
+	{ "title": "Esquiva", "touch": "La bota te saca de un golpe", "keys": "Usa Shift para salir de un golpe", "button": &"dash" },
+	{ "title": "Tu primera mazmorra", "touch": "Ve al portal y toca el botón «!»", "keys": "Ve al portal y pulsa E", "button": &"interact" },
 ]
 const WALK: float = 90.0
+## Segundos pegando antes de pasar al siguiente: da tiempo a ver los números.
+const HITTING: float = 1.2
+## Entre la vida y los botones de arriba.
+const LEFT: float = 160.0
+const RIGHT: float = 98.0
+enum { WALKING, HIT, SKILL, DODGE, PORTAL }
 
 var ui: GameUi
 var step: int = 0
 var _walked: float = 0.0
+var _hitting: float = 0.0
 var _last: Vector2 = Vector2.INF
 var _time: float = 0.0
 var _pop: float = 1.0
@@ -34,20 +43,27 @@ func _process(delta: float) -> void:
 	if _bound != ui.player:
 		_bound = ui.player
 		_bound.dash_used.connect(func(_cooldown: float) -> void:
-			if step == 2:
+			if step == DODGE:
 				_next())
 	_time += delta
 	_pop = maxf(0.0, _pop - delta * 3.0)
 	var at := ui.player.global_position
 	match step:
-		0:
+		WALKING:
 			_walked += minf(at.distance_to(_last), 12.0) if _last != Vector2.INF else 0.0
 			if _walked > WALK:
 				_next()
-		1:
-			if DamageNumbers.dps() > 0.0:
+		HIT:
+			_hitting += delta if DamageNumbers.dps() > 0.0 else 0.0
+			if _hitting > HITTING:
+				_next()
+		SKILL:
+			if [WeaponData.Slot.SKILL_1, WeaponData.Slot.SKILL_2, WeaponData.Slot.RACE].any(func(slot: WeaponData.Slot) -> bool: return ui.player.cooldown_left(slot) > 0.0):
 				_next()
 	_last = at
+	# En el último paso, el «!» solo brilla si es el del portal.
+	if visible and (step != PORTAL or is_instance_valid(ui.player.interactable) and ui.player.interactable.service == &"portal"):
+		ui.touch.point(STEPS[step].button)
 	queue_redraw()
 
 
@@ -67,15 +83,19 @@ func finish() -> void:
 	SaveManager.profile.tutorial_done = true
 	step = 0
 	_walked = 0.0
+	_hitting = 0.0
 	SaveManager.save_soon()
 
 
 func _card() -> Rect2:
-	return Rect2(roundf(size.x * 0.5) - 146, 58, 292, 32)
+	var from := LEFT + SafeArea.left
+	var room := size.x - RIGHT - SafeArea.right - from
+	var wide := minf(room, 262.0)
+	return Rect2(roundf(from + (room - wide) * 0.5), 4, wide, 32)
 
 
 func _skip() -> Rect2:
-	return Rect2(_card().end - Vector2(48, 25), Vector2(44, 18))
+	return Rect2(_card().position + Vector2(_card().size.x - 43, 2), Vector2(41, 14))
 
 
 ## ¿Ha tocado «Omitir»?
@@ -96,9 +116,9 @@ func _unhandled_input(event: InputEvent) -> void:
 ## Adónde señala la flecha, en el mundo.
 func _target() -> Vector2:
 	match step:
-		1:
+		HIT, SKILL:
 			return ui.arena.map.landmarks.get(&"dummy", Vector2.INF)
-		3:
+		PORTAL:
 			if not is_instance_valid(_portal):
 				for node in ui.arena.props.find_children("*", "Interactable", true, false):
 					if (node as Interactable).service == &"portal":
@@ -112,16 +132,16 @@ func _draw() -> void:
 	draw_rect(card, Color(UiKit.INK, 0.9))
 	draw_rect(card.grow(-1), UiKit.GOLD.lerp(Color.WHITE, _pop), false, 1.0)
 	var tip: Dictionary = STEPS[step]
-	CrispText.draw(self, card.position + Vector2(7, 13), "%d/4 · %s" % [step + 1, tip.title], UiKit.GOLD)
+	CrispText.draw(self, card.position + Vector2(7, 13), "%d/%d · %s" % [step + 1, STEPS.size(), tip.title], UiKit.GOLD)
 	CrispText.draw(self, card.position + Vector2(7, 26), tip.touch if TouchControls.active else tip.keys, UiKit.TEXT)
 	draw_rect(_skip(), Color("#6b5aa0"))
 	draw_rect(_skip().grow(-1), Color("#2b2546"))
-	CrispText.draw(self, _skip().position + Vector2(6, 13), "Omitir", UiKit.DIM)
+	CrispText.draw(self, _skip().position + Vector2(5, 11), "Omitir", UiKit.DIM)
 	if not is_instance_valid(ui.player):
 		return # aún no ha entrado en la sala
 	var view := get_viewport().get_canvas_transform()
 	var feet := view * ui.player.global_position
-	if step == 0:
+	if step == WALKING:
 		_chevrons(feet, Vector2.RIGHT.rotated(sin(_time * 0.8) * 0.5), 4)
 		return
 	var world := _target()

@@ -48,6 +48,9 @@ var _tap_at: Vector2
 ## Dedos sobre la pantalla, también con una ventana delante.
 var _down: Dictionary[int, Vector2] = {}
 var _was_blocked: bool = false
+## Botón que se está explicando: un aro dorado late a su alrededor.
+var _pointed: StringName = &""
+var _point_left: float = 0.0
 
 
 static func detect() -> void:
@@ -134,6 +137,18 @@ static func consumable(id: StringName) -> StringName:
 ## ¿Se apunta arrastrando? Las habilidades y lo que se lanza.
 static func aimable(id: StringName) -> bool:
 	return SKILLS.has(id) or ItemDB.CONSUMABLES.get(consumable(id), {}).has("throw")
+
+
+## Señala un botón (o &"stick") unos segundos: los consejos dicen «este».
+func point(id: StringName, seconds: float = 0.2) -> void:
+	_pointed = id
+	_point_left = seconds
+
+
+func _draw_point(at: Vector2, radius: float) -> void:
+	var beat := fmod(Time.get_ticks_msec() / 900.0, 1.0)
+	draw_arc(at, radius + 3.0, 0, TAU, 36, UiKit.GOLD, 2.5)
+	draw_arc(at, radius + 4.0 + 13.0 * beat, 0, TAU, 36, Color(UiKit.GOLD, 1.0 - beat), 2.0)
 
 
 ## Los botones de la derecha siguen al borde de la pantalla.
@@ -236,6 +251,7 @@ func _process(delta: float) -> void:
 	if blocked and (_stick_finger >= 0 or not _fingers.is_empty()):
 		_release_all()
 	_manual_left -= delta
+	_point_left -= delta
 	for action: StringName in _taps.keys():
 		_taps[action] -= delta
 		if _taps[action] <= 0.0:
@@ -351,6 +367,11 @@ func _draw() -> void:
 	for id: StringName in BUTTONS:
 		if _shown(id):
 			_draw_button(id, id in held)
+	if _point_left > 0.0:
+		if _pointed == &"stick":
+			_draw_point(base, STICK_REACH + 6.0)
+		elif _shown(_pointed):
+			_draw_point(_place(_pointed), BUTTONS[_pointed][1])
 	for finger in _fingers:
 		var info := _fingers[finger]
 		if aimable(info.action) and info.aimed:

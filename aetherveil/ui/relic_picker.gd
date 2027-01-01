@@ -27,7 +27,6 @@ func bind(system: RelicSystem) -> void:
 	system.offered.connect(func() -> void:
 		folded = false
 		_pop = 1.0
-		ui.guide(&"relics")
 		Sfx.play(&"relic", -4.0))
 
 
@@ -53,7 +52,7 @@ func bottom() -> float:
 
 
 func _header() -> Rect2:
-	return Rect2(roundf(size.x * 0.5) - 80, _top() - 19, 160, 17)
+	return Rect2(roundf(size.x * 0.5) - 100, _top() - 19, 200, 17)
 
 
 func _card(i: int) -> Rect2:
@@ -127,7 +126,7 @@ func _draw() -> void:
 	var glow := 0.5 + 0.5 * sin(_time * 4.0)
 	draw_rect(header, Color(UiKit.INK, 0.92))
 	draw_rect(header.grow(-1), Color("#b9a4ff").lerp(UiKit.GOLD, glow), false, 1.0)
-	_line(header.get_center() + Vector2(0, 4), "Elige una Reliquia%s %s" % [" (%d)" % system.pending if system.pending > 1 else "", "+" if folded else "-"], UiKit.GOLD)
+	_line(header.get_center() + Vector2(0, 4), "Elige 1 mejora para esta incursión%s %s" % [" (%d)" % system.pending if system.pending > 1 else "", "+" if folded else "-"], UiKit.GOLD)
 	if folded:
 		return
 	for i in system.cards.size():

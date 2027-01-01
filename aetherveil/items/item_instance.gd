@@ -65,12 +65,20 @@ func sell_price() -> int:
 	var spent := 0
 	for step in upgrade:
 		spent += upgrade_cost(step)
-	return int(ItemCatalog.GEAR_VALUE[rarity] * (1.0 + 0.10 * item_level) + spent * EconomyManager.UPGRADE_BACK)
+	return int(ItemCatalog.GEAR_VALUE[rarity] * EconomyManager.level_worth(item_level) + spent * EconomyManager.UPGRADE_BACK)
 
 
 ## Ámbar de la mejora siguiente, o de la que se diga.
 func upgrade_cost(from: int = upgrade) -> int:
-	return int(EconomyManager.UPGRADE_AMBER * ItemDB.RARITY_POWER[rarity] * EconomyManager.UPGRADE_EASE[rarity] * pow(EconomyManager.UPGRADE_GROWTH, from))
+	return int(EconomyManager.UPGRADE_AMBER * ItemDB.RARITY_POWER[rarity] * EconomyManager.UPGRADE_EASE[rarity] * EconomyManager.level_worth(item_level) * pow(EconomyManager.UPGRADE_GROWTH, from))
+
+
+## Ámbar por subirla hasta ese nivel; 0 si ya está al día.
+func catch_up_cost(to: int) -> int:
+	var total := 0.0
+	for level in range(item_level, to):
+		total += EconomyManager.CATCH_UP * ItemDB.RARITY_POWER[rarity] * EconomyManager.level_worth(level)
+	return int(total)
 
 
 ## Soltarla por error dolería: se pregunta antes.

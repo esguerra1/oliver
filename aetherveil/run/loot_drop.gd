@@ -201,6 +201,7 @@ func _collect(player: PlayerController) -> void:
 	match drop.kind:
 		&"amber":
 			EconomyManager.add(EconomyManager.AMBER, drop.amount)
+			RunTally.amber += drop.amount
 			Sfx.play(&"coin", -8.0)
 		&"tears":
 			EconomyManager.add(EconomyManager.TEARS, drop.amount)

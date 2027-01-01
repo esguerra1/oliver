@@ -14,6 +14,7 @@ const SQUEEZE: float = 0.95
 const FADE: float = 0.18
 
 static var _theme: Theme
+static var _bright: StyleBoxFlat
 
 
 static func box(path: String, margin: int, padding: int) -> StyleBoxTexture:
@@ -147,6 +148,36 @@ static func big_button(text: String, action: Callable, enabled: bool = true) -> 
 	var node := button(text, action)
 	node.custom_minimum_size = Vector2(0, 22)
 	node.disabled = not enabled
+	return node
+
+
+## Fondo dorado: lo elegido y el botón que de verdad importa en una pantalla.
+static func bright_box() -> StyleBoxFlat:
+	if _bright == null:
+		_bright = StyleBoxFlat.new()
+		_bright.bg_color = Color("#f0c06a")
+		_bright.border_color = Color("#fff0c0")
+		_bright.border_width_top = 1
+		_bright.border_width_left = 1
+		_bright.border_width_right = 1
+		_bright.border_width_bottom = 3
+		_bright.shadow_color = INK
+		_bright.shadow_size = 1
+		_bright.anti_aliasing = false
+		_bright.content_margin_left = 4
+		_bright.content_margin_right = 4
+		_bright.content_margin_top = 2
+		_bright.content_margin_bottom = 3
+	return _bright
+
+
+## El único botón dorado de la pantalla: por aquí se sigue.
+static func primary_button(text: String, action: Callable, enabled: bool = true) -> Button:
+	var node := big_button(text, action, enabled)
+	for state: StringName in [&"normal", &"hover", &"pressed"]:
+		node.add_theme_stylebox_override(state, bright_box())
+	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color"]:
+		node.add_theme_color_override(state, INK)
 	return node
 
 

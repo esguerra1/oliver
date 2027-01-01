@@ -72,7 +72,32 @@ func _run() -> void:
 			amber += item.upgrade_cost()
 		print("%s | %d" % [items.RARITY_NAMES[rarity], amber])
 	_drops(biomes, enemies, items)
+	_prices(items)
 	quit()
+
+## Lo que cuesta cada cosa a nivel 5, en ámbar y en incursiones ganadas (enemigos y reciclarlo todo, en la Arboleda).
+const RUN_INCOME: float = 1700.0
+func _prices(items: GDScript) -> void:
+	var piece: GDScript = load("res://items/item_instance.gd")
+	var money: GDScript = load("res://autoload/economy_manager.gd")
+	var list := {}
+	for id: StringName in [&"potion", &"bomb", &"ether", &"tonic"]:
+		list[items.CONSUMABLES[id].name] = items.CONSUMABLES[id].buyPrice
+	for id: StringName in [&"stew", &"mush"]:
+		list[items.FOODS[id].name] = items.FOODS[id].buyPrice
+	for rarity in items.RARITY_NAMES.size():
+		var item: RefCounted = piece.create(&"axe", rarity, 5)
+		list["Escaparate " + items.RARITY_NAMES[rarity]] = int(item.sell_price() * money.SHOP_MARKUP)
+		var total := 0
+		for step in items.MAX_UPGRADE:
+			total += item.upgrade_cost(step)
+		list["Mejorar a +5 " + items.RARITY_NAMES[rarity]] = total
+	list["Huevo"] = money.EGG_AMBER
+	list["Mochila 45"] = money.BAG_MORE[0][money.AMBER]
+	list["Mochila 60"] = money.BAG_MORE[1][money.AMBER]
+	print("\n# Precios\nqué | ámbar | incursiones")
+	for what: String in list:
+		print("%s | %d | %.2f" % [what, list[what], list[what] / RUN_INCOME])
 
 ## Las tablas de color y lo que dan partidas enteras de verdad simuladas, con sus garantías.
 func _drops(biomes: Dictionary, enemies: GDScript, items: GDScript) -> void:

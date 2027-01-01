@@ -12,39 +12,48 @@ const AMBER: StringName = &"ambar_savia"
 const TEARS: StringName = &"lagrimas_eter"
 const FRAGMENTS: StringName = &"fragmentos_cromaticos"
 const INFO: Dictionary[StringName, Dictionary] = {
-	AMBER: { "name": "Ámbar de savia", "iconKey": &"coin", "color": Color("#ffc84a") },
-	TEARS: { "name": "Lágrimas de éter", "iconKey": &"tears", "color": Color("#7fb4ff") },
-	FRAGMENTS: { "name": "Fragmentos cromáticos", "iconKey": &"fragments", "color": Color("#f4d6ff") },
+	AMBER: { "name": "Ámbar de savia", "iconKey": &"coin", "color": Color("#ffc84a"), "from": "se gana peleando" },
+	TEARS: { "name": "Lágrimas de éter", "iconKey": &"tears", "color": Color("#7fb4ff"), "from": "las sueltan los jefes" },
+	FRAGMENTS: { "name": "Fragmentos cromáticos", "iconKey": &"fragments", "color": Color("#f4d6ff"), "from": "los da Lyra" },
 }
 
+## Cuánto más vale todo por cada nivel: lo que sueltan los enemigos, lo que se recicla y lo que cuesta mejorar, comprar o forjar.
+## Premios y precios usan la misma cuenta (level_worth): una mejora cuesta las mismas incursiones al empezar que al final.
+const LEVEL_WORTH: float = 0.05
+## Poner al día una pieza querida: ámbar por cada nivel que sube, por la fuerza de su rareza. Siempre más de lo que
+## ganaría al reciclarla.
+const CATCH_UP: float = 55.0
 ## Mejorar una pieza: ámbar de la primera mejora (por la fuerza de su rareza) y cuánto crece cada una.
-const UPGRADE_AMBER: float = 26.0
-const UPGRADE_GROWTH: float = 1.9
+const UPGRADE_AMBER: float = 36.0
+const UPGRADE_GROWTH: float = 2.15
 ## Rebaja por rareza: lo blanco y lo azul se templa barato, y al reciclar vuelve la mitad de lo gastado. Así merece la pena
 ## mejorar lo que se tiene mientras llega algo mejor. UPGRADE_BACK, siempre menos de lo que se paga con la rebaja del taller de la isla.
 const UPGRADE_EASE: Array[float] = [0.6, 0.75, 1.0, 1.0, 1.0]
 const UPGRADE_BACK: float = 0.5
 ## Sacar una runa de una pieza, por su nivel.
-const RUNE_REMOVAL: Dictionary[int, int] = { 1: 100, 2: 240, 3: 500 }
+const RUNE_REMOVAL: Dictionary[int, int] = { 1: 180, 2: 450, 3: 950 }
+## El escaparate de Vespera: veces lo que vale la pieza al reciclarla. Una azul cuesta cerca de un tercio de incursión.
+const SHOP_MARKUP: float = 10.0
 ## Ampliar la mochila: cada tramo de PlayerProfile.BAG_SIZES.
-const BAG_MORE: Array[Dictionary] = [{ AMBER: 900 }, { AMBER: 3000 }]
+const BAG_MORE: Array[Dictionary] = [{ AMBER: 1800 }, { AMBER: 8000 }]
 ## Lágrimas por fundir tres runas, según el nivel que sale.
-const FUSION_TEARS: Dictionary[int, int] = { 2: 3, 3: 8 }
+const FUSION_TEARS: Dictionary[int, int] = { 2: 5, 3: 14 }
+## Elegir la pieza cuesta más que esperar a que caiga: la emoción está en el botín y esto es el plan B.
 ## Forja especial: por rareza, ámbar, lágrimas y piezas del material de su bioma.
 const SPECIAL_FORGE: Dictionary[int, Dictionary] = {
-	2: { "amber": 250, "tears": 40, "materials": 10 },
-	4: { "amber": 700, "tears": 150, "materials": 24 },
+	2: { "amber": 700, "tears": 80, "materials": 12 },
+	4: { "amber": 2500, "tears": 300, "materials": 30 },
 }
 ## Reciclar: por rareza, probabilidad de sacar materiales y cuántos como mucho. El Cristal Solar, desde Épico.
 const SALVAGE_CHANCE: Array[float] = [0.35, 0.60, 0.80, 0.90, 1.0]
 const SALVAGE_MOST: Array[int] = [1, 2, 2, 3, 3]
 const SALVAGE_TEARS: Array[int] = [0, 0, 0, 2, 5]
 ## Huevos de mascota: los raros se pagan con fragmentos.
-const EGG_AMBER: int = 240
+const EGG_AMBER: int = 600
 const EGG_FRAGMENTS: int = 60
 ## Ampliar el cofre personal: cinco huecos más cada vez.
 const CHEST_MORE: Array[Dictionary] = [
-	{ AMBER: 200, &"wood": 12 }, { AMBER: 450, &"wood": 20, &"ore": 10 }, { AMBER: 900, &"wood": 30, &"solar": 6 },
+	{ AMBER: 200, &"wood": 12 }, { AMBER: 700, &"wood": 20, &"ore": 10 }, { AMBER: 1800, &"wood": 30, &"solar": 6 },
 ]
 ## Calendario: siete días de regalos.
 const DAILY: Array[Dictionary] = [
@@ -72,6 +81,19 @@ func add(id: StringName, value: int) -> void:
 	SaveManager.profile.currencies[id] += value
 	SaveManager.mark_dirty()
 	currency_changed.emit(id, amount(id), value)
+
+
+static func level_worth(level: int) -> float:
+	return 1.0 + LEVEL_WORTH * (maxi(1, level) - 1)
+
+
+## Lo primero que falta para pagar y de dónde sale: «Faltan 15: los da Lyra». Vacío si alcanza.
+func missing(cost: Dictionary) -> String:
+	for id: StringName in cost:
+		var gap := int(cost[id]) - amount(id)
+		if gap > 0:
+			return "Faltan %d: %s" % [gap, INFO[id].from] if INFO.has(id) else "Faltan %d: %s" % [gap, info(id).name]
+	return ""
 
 
 func can_afford(cost: Dictionary) -> bool:

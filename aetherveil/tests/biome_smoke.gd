@@ -47,7 +47,7 @@ func _travel() -> void:
 	main.arena.choose(biome, 2)
 	await wait(0.2)
 	check(main.arena.choice.map == biome and main.arena.choice.difficulty == 2 and main.ui.busy(), "la elección llega al selector")
-	var go: Button = main.ui._window.find_children("*", "Button", true, false).filter(func(node: Button) -> bool: return node.text == "Cruzar con todo el escuadrón")[0]
+	var go: Button = main.ui._window.find_children("*", "Button", true, false).filter(func(node: Button) -> bool: return node.text == "¡Cruzar!")[0]
 	go.pressed.emit()
 	await until(func() -> bool: return main.arena.map.map_id == biome, "el portal lleva a %s" % biome)
 	run.spawning = false

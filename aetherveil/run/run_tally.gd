@@ -8,6 +8,7 @@ static var damage: float = 0.0
 static var hurt: float = 0.0
 static var falls: int = 0
 static var dodges: int = 0
+static var amber: int = 0
 static var seconds: float = 0.0
 ## "" en curso, "win" o "lose" al terminar y hasta que se enseña.
 static var result: String = ""
@@ -23,6 +24,7 @@ static func reset() -> void:
 	hurt = 0.0
 	falls = 0
 	dodges = 0
+	amber = 0
 	result = ""
 	rift = false
 	record = false

@@ -29,6 +29,14 @@ Aprendido de juegos de rol en línea; los números de aquí salen de `tools/test
 - Las ampliaciones suben de precio en cada tramo. Quitar una runa cuesta, pero nunca se pierde nada.
 - Lo humilde vale si se puede invertir en ello sin miedo: templar blanco y azul es barato y reciclar devuelve la mitad.
 - La suerte y la dificultad multiplican poco y sobre pesos, nunca elevadas a una potencia: si no, los dorados se disparan arriba.
+- **Todo se cuenta en incursiones ganadas** y a todos los niveles: `tools/test/economy.gd` da la tabla y juega una vida de 1 a 30. Meta: algo que
+  comprar cada 1–4 incursiones, ni muro ni dinero que sobre. Una azul de la tienda, un cuarto de incursión; una épica a +5, una y media.
+- Premios y precios crecen con la misma cuenta (`EconomyManager.level_worth`). Si sube uno solo, a nivel alto todo es gratis o imposible.
+- La dificultad paga en piezas mejores, no en dinero (`EXTRA_AMBER`): multiplicar las dos cosas daba cuatro veces más.
+- Pelear da más que reciclar. Elegir la pieza (forja especial) cuesta más que esperar a que caiga: si no, el botín deja de emocionar.
+- Las mejoras empiezan muy baratas y se encarecen deprisa; al final hay lujos en ámbar que no dan fuerza. Un mínimo siempre a la vista: «te faltan 40».
+- No corregir de golpe al otro extremo: pasar de nadar en oro a no tener nada enfada más. Medir antes y después.
+- La tienda dice nombre, para qué sirve, precio de menos a más y, si no alcanza, cuánto falta y de dónde sale.
 - Simula miles de tiradas antes de tocar nada; unas pocas partidas engañan.
 
 ## Elecciones
@@ -37,6 +45,8 @@ Aprendido de juegos de rol en línea; los números de aquí salen de `tools/test
 - Las bendiciones que se combinan entre sí hacen que cada incursión sea distinta. Si hay una combinación especial, se enseña.
 
 ## Enseñar jugando
+Los primeros pasos (`FirstSteps`) señalan el botón real y no tapan nada; en la primera incursión acompaña `RunCoach`, que calla al ganar una.
+Primero se juega y luego se ofrece la cuenta. `Ahead` reúne lo que espera a quien vuelve: recordar, nunca apremiar.
 Una cosa nueva cada vez, sola primero y mezclada después. La dificultad sube, afloja tras el jefe y vuelve a subir desde un poco más arriba.
 Morir a menudo cuesta poco; morir en un jefe, algo, pero se vuelve rápido.
 

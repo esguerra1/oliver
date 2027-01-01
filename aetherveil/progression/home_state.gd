@@ -12,18 +12,18 @@ signal built(id: StringName, level: int)
 const PLOTS: Dictionary[StringName, Dictionary] = {
 	&"cabin": { "name": "Cabaña", "at": Vector2(-190, -92), "sign": Vector2(-190, -56), "levels": [
 		{ "text": "Tu casa: cofre de 10 huecos ampliable, cocina, cama y un ayudante.", "cost": { &"ambar_savia": 100, &"wood": 8, &"fiber": 4 } },
-		{ "text": "Más grande: 20 huecos, librería, trofeos de tus jefes y maniquí de exhibición.", "cost": { &"ambar_savia": 380, &"lagrimas_eter": 10, &"wood": 24, &"ore": 12 } },
-		{ "text": "Casa con torre de éter: 30 huecos y el salón entero.", "cost": { &"ambar_savia": 1200, &"lagrimas_eter": 25, &"wood": 48, &"ore": 32, &"fiber": 28 } } ] },
+		{ "text": "Más grande: 20 huecos, librería, trofeos de tus jefes y maniquí de exhibición.", "cost": { &"ambar_savia": 750, &"lagrimas_eter": 10, &"wood": 24, &"ore": 12 } },
+		{ "text": "Casa con torre de éter: 30 huecos y el salón entero.", "cost": { &"ambar_savia": 2600, &"lagrimas_eter": 25, &"wood": 48, &"ore": 32, &"fiber": 28 } } ] },
 	&"farm": { "name": "Huerta", "at": Vector2(190, -62), "sign": Vector2(190, -40), "levels": [
 		{ "text": "Cuatro bancales para plantar, regar y abonar lo que traigas de las mazmorras.", "cost": { &"ambar_savia": 120, &"wood": 8, &"fiber": 6 } },
-		{ "text": "Molino de Éter: dos bancales más y una pieza extra en cada cosecha.", "cost": { &"ambar_savia": 510, &"lagrimas_eter": 10, &"wood": 26, &"ore": 14, &"fiber": 14 } },
-		{ "text": "Luz solar: todo madura un 35% antes. Necesita Cristal Solar del Desierto de Cristal.", "cost": { &"ambar_savia": 1000, &"lagrimas_eter": 25, &"solar": 10, &"wood": 30 } } ] },
+		{ "text": "Molino de Éter: dos bancales más y una pieza extra en cada cosecha.", "cost": { &"ambar_savia": 900, &"lagrimas_eter": 10, &"wood": 26, &"ore": 14, &"fiber": 14 } },
+		{ "text": "Luz solar: todo madura un 35% antes. Necesita Cristal Solar del Desierto de Cristal.", "cost": { &"ambar_savia": 2200, &"lagrimas_eter": 25, &"solar": 10, &"wood": 30 } } ] },
 	&"craft": { "name": "Taller", "at": Vector2(-190, 108), "sign": Vector2(-190, 126), "levels": [
 		{ "text": "Alambique para tus cosechas y mini-forja con un 10% de descuento.", "cost": { &"ambar_savia": 300, &"wood": 10, &"ore": 14 } },
-		{ "text": "Crisol Solar: la mini-forja descuenta un 20% y aprendes a tallar runas de nivel II.", "cost": { &"ambar_savia": 1100, &"lagrimas_eter": 25, &"solar": 12, &"ore": 30 } } ] },
+		{ "text": "Crisol Solar: la mini-forja descuenta un 20% y aprendes a tallar runas de nivel II.", "cost": { &"ambar_savia": 2400, &"lagrimas_eter": 25, &"solar": 12, &"ore": 30 } } ] },
 	&"pen": { "name": "Corral", "at": Vector2(190, 140), "sign": Vector2(190, 166), "levels": [
 		{ "text": "Las mascotas que no llevas pasean aquí y te juntan regalos con el tiempo.", "cost": { &"ambar_savia": 250, &"wood": 14, &"fiber": 10 } },
-		{ "text": "Nido Solar: los regalos llegan el doble de rápido y caben 10.", "cost": { &"ambar_savia": 770, &"lagrimas_eter": 15, &"solar": 8, &"fiber": 24 } } ] },
+		{ "text": "Nido Solar: los regalos llegan el doble de rápido y caben 10.", "cost": { &"ambar_savia": 1600, &"lagrimas_eter": 15, &"solar": 8, &"fiber": 24 } } ] },
 }
 ## Cultivos: segundos hasta madurar, piezas y el bioma del que sale la semilla (los precios, en ItemCatalog). Hasta purificarlo, solo se siembra con las semillas que se encuentren allí.
 const CROPS: Dictionary[StringName, Dictionary] = {

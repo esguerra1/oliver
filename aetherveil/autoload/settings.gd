@@ -27,7 +27,7 @@ var density: float:
 var controls: float = 1.0
 var haptics: bool = true
 ## Retardo y fotogramas bajo el minimapa.
-var show_net: bool = true
+var show_net: bool = false
 ## Con teclado: mantener una habilidad enseña su alcance y soltarla la lanza.
 var hold_to_aim: bool = false
 
@@ -58,7 +58,7 @@ func _enter_tree() -> void:
 	controls = clampf(file.get_value("touch", "opacity", 1.0), 0.2, 1.0)
 	haptics = file.get_value("touch", "haptics", true)
 	hold_to_aim = file.get_value("access", "hold_to_aim", false)
-	show_net = file.get_value("video", "show_net", true)
+	show_net = file.get_value("video", "net_line", false)
 
 
 func set_music(value: float, store: bool = true) -> void:
@@ -172,7 +172,7 @@ func _store(really: bool) -> void:
 	file.set_value("audio", "effects", effects)
 	file.set_value("video", "quality", String(quality))
 	file.set_value("video", "learned", _learned)
-	file.set_value("video", "show_net", show_net)
+	file.set_value("video", "net_line", show_net)
 	file.set_value("touch", "opacity", controls)
 	file.set_value("touch", "haptics", haptics)
 	file.set_value("access", "hold_to_aim", hold_to_aim)

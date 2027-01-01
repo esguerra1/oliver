@@ -299,7 +299,7 @@ func _windows() -> void:
 		# Pulsa todos los botones menos los que cierran o viajan.
 		for round_index in 2:
 			for node in main.ui._window.find_children("*", "Button", true, false):
-				if is_instance_valid(node) and not node.disabled and node.text not in ["X", "Seguir", "Salir al menú", "Cruzar con todo el escuadrón", "Entrar en la Grieta", "Zarpar", "Añadir amigo"]:
+				if is_instance_valid(node) and not node.disabled and node.text not in ["X", "Seguir", "Salir al menú", "¡Cruzar!", "Cruzar todos", "Entrar en la Grieta", "Zarpar", "Añadir amigo"]:
 					node.pressed.emit()
 					await get_tree().process_frame
 					# Los que construyen cierran, y otros llevan a otra ventana.

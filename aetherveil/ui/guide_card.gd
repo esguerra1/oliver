@@ -1,9 +1,9 @@
 class_name GuideCard
 extends PanelContainer
-## Tarjeta breve con «Entendido». Si abre un puesto, sale centrada antes que su ventana; jugando, se queda en una franja
-## libre (entre el marcador y los controles) y se retira sola.
+## Tarjeta breve con «Entendido». Si abre un puesto, sale centrada antes que su ventana; jugando, se queda arriba,
+## sin tapar al personaje, y se retira sola.
 
-const PLAY_Y: float = 92.0
+const PLAY_Y: float = 36.0
 
 ## Encima de una ventana (centrada) o en plena partida.
 var _alone: bool = false

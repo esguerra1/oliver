@@ -25,7 +25,7 @@ const STORED: Array[StringName] = [MATERIAL, CROP, SEED, FISH]
 ## Cuántos caben juntos de cada tipo. Quien ya tuviera más en una partida antigua lo conserva.
 const STACK: Dictionary[StringName, int] = { WEAPON: 1, ARMOR: 1, RUNE: 99, CONSUMABLE: 99, FOOD: 1, TREAT: 99, MATERIAL: 9999, CROP: 9999, SEED: 9999, FISH: 9999 }
 ## Valor de reciclar una pieza según su rareza (Común, Raro, Épico, Corrupto, Mítico).
-const GEAR_VALUE: Array[int] = [20, 50, 90, 160, 320]
+const GEAR_VALUE: Array[int] = [12, 36, 90, 170, 340]
 ## Fuerza de una runa por nivel (I, II, III) y su rareza.
 const RUNE_POWER: Array[float] = [1.0, 1.7, 2.6]
 const RUNE_RARITY: Array[int] = [1, 2, 4]
@@ -80,19 +80,19 @@ const _RUNES: Dictionary[StringName, Dictionary] = {
 ## buyPrice: ámbar en el mercado (0: solo se elabora en casa). heal y shield: parte de la vida; ult: carga de Ultimate;
 ## time: segundos que dura; stats: mejora temporal; throw: se lanza apuntando. short: la frase de la mesa de alquimia.
 const _CONSUMABLES: Dictionary[StringName, Dictionary] = {
-	&"potion": { "name": "Poción de Vida", "iconKey": &"potion", "rarity": 0, "buyPrice": 25, "heal": 0.40, "text": "Recupera el 40% de la vida.", "short": "Recupera el 40% de la vida.", "craftRecipe": { &"glow": 2, &"fiber": 1 } },
-	&"ether": { "name": "Frasco de Éter", "iconKey": &"ether", "rarity": 1, "buyPrice": 45, "ult": 40.0, "text": "Carga 40 puntos de Ultimate.", "short": "Carga 40 puntos de Ultimate.", "craftRecipe": { &"glow": 3 } },
-	&"bomb": { "name": "Bomba de Esporas", "iconKey": &"bomb", "rarity": 1, "buyPrice": 40, "throw": { "range": 150.0, "radius": 56.0, "blind": 3.0, "damage": 24.0, "flight": 0.5 }, "text": "Se lanza: ciega 3 s a los enemigos del círculo.", "short": "Se lanza y ciega a los enemigos.", "craftRecipe": { &"glow": 2, &"dust": 1 } },
-	&"tonic": { "name": "Tónico de Escudo", "iconKey": &"tonic", "rarity": 1, "buyPrice": 45, "shield": 0.25, "time": 6.0, "text": "Escudo de piedra del 25% de la vida durante 6 s.", "short": "Escudo de piedra durante 6 s.", "craftRecipe": { &"salt": 1, &"ore": 2 } },
+	&"potion": { "name": "Poción de Vida", "iconKey": &"potion", "rarity": 0, "buyPrice": 40, "heal": 0.40, "text": "Recupera el 40% de la vida.", "short": "Recupera el 40% de la vida.", "craftRecipe": { &"glow": 2, &"fiber": 1 } },
+	&"ether": { "name": "Frasco de Éter", "iconKey": &"ether", "rarity": 1, "buyPrice": 80, "ult": 40.0, "text": "Carga 40 puntos de Ultimate.", "short": "Carga 40 puntos de Ultimate.", "craftRecipe": { &"glow": 3 } },
+	&"bomb": { "name": "Bomba de Esporas", "iconKey": &"bomb", "rarity": 1, "buyPrice": 60, "throw": { "range": 150.0, "radius": 56.0, "blind": 3.0, "damage": 24.0, "flight": 0.5 }, "text": "Se lanza: ciega 3 s a los enemigos del círculo.", "short": "Se lanza y ciega a los enemigos.", "craftRecipe": { &"glow": 2, &"dust": 1 } },
+	&"tonic": { "name": "Tónico de Escudo", "iconKey": &"tonic", "rarity": 1, "buyPrice": 100, "shield": 0.25, "time": 6.0, "text": "Escudo de piedra del 25% de la vida durante 6 s.", "short": "Escudo de piedra durante 6 s.", "craftRecipe": { &"salt": 1, &"ore": 2 } },
 	&"adrenaline": { "name": "Frasco de Adrenalina", "iconKey": &"adrenaline", "rarity": 2, "buyPrice": 0, "ult": 100.0, "text": "Llena la Ultimate. Se elabora con Cactus Solar.", "short": "Llena la Ultimate al momento.", "craftRecipe": { &"cactus": 2, &"glow": 1 } },
 	&"fire": { "name": "Elixir de Fuego", "iconKey": &"elixir_fire", "rarity": 2, "buyPrice": 0, "time": 20.0, "stats": { &"power": 0.15, &"element": 0.15 }, "text": "+15% de daño y daño elemental durante 20 s.", "short": "+15% de daño durante 20 s.", "craftRecipe": { &"ember": 2, &"ore": 1 } },
 }
 ## buyPrice: ámbar en la carta de Mira. Lo que no lo trae se cocina con los ingredientes.
 const _FOODS: Dictionary[StringName, Dictionary] = {
-	&"stew": { "name": "Estofado de bestia", "iconKey": &"food_stew", "rarity": 1, "stats": { &"power": 0.15 }, "buyPrice": 60, "short": "Más poder en la próxima incursión.", "craftRecipe": { &"wheat": 6, &"remains": 2 } },
-	&"pie": { "name": "Empanada de raíz", "iconKey": &"food_pie", "rarity": 1, "stats": { &"health": 0.20 }, "buyPrice": 60 },
-	&"berry": { "name": "Moras del Velo", "iconKey": &"food_berry", "rarity": 1, "stats": { &"speed": 0.08, &"haste": 0.05 }, "buyPrice": 60, "short": "Más velocidad en la próxima incursión.", "craftRecipe": { &"wheat": 4, &"fiber": 2 } },
-	&"mush": { "name": "Seta de la suerte", "iconKey": &"food_mush", "rarity": 2, "stats": { &"luck": 0.35 }, "buyPrice": 90, "short": "Más suerte en la próxima incursión.", "craftRecipe": { &"glow": 2, &"wheat": 2 } },
+	&"stew": { "name": "Estofado de bestia", "iconKey": &"food_stew", "rarity": 1, "stats": { &"power": 0.15 }, "buyPrice": 120, "short": "Más poder en la próxima incursión.", "craftRecipe": { &"wheat": 6, &"remains": 2 } },
+	&"pie": { "name": "Empanada de raíz", "iconKey": &"food_pie", "rarity": 1, "stats": { &"health": 0.20 }, "buyPrice": 120 },
+	&"berry": { "name": "Moras del Velo", "iconKey": &"food_berry", "rarity": 1, "stats": { &"speed": 0.08, &"haste": 0.05 }, "buyPrice": 120, "short": "Más velocidad en la próxima incursión.", "craftRecipe": { &"wheat": 4, &"fiber": 2 } },
+	&"mush": { "name": "Seta de la suerte", "iconKey": &"food_mush", "rarity": 2, "stats": { &"luck": 0.35 }, "buyPrice": 180, "short": "Más suerte en la próxima incursión.", "craftRecipe": { &"glow": 2, &"wheat": 2 } },
 	&"bread": { "name": "Pan de éter", "iconKey": &"food_bread", "rarity": 0, "stats": { &"health": 0.12, &"regen": 1.0 }, "short": "Más vida en la próxima incursión.", "craftRecipe": { &"wheat": 5 } },
 	&"skewer": { "name": "Brocheta de brasa", "iconKey": &"crop_ember", "rarity": 1, "stats": { &"crit": 0.08, &"crit_damage": 0.12 }, "short": "Más críticos en la próxima incursión.", "craftRecipe": { &"ember": 3, &"wheat": 2 } },
 	&"soup": { "name": "Sopa de sal", "iconKey": &"food_soup", "rarity": 0, "stats": { &"health": 0.15, &"speed": 0.04 }, "craftRecipe": { &"fish_silver": 4 } },
@@ -101,7 +101,7 @@ const _FOODS: Dictionary[StringName, Dictionary] = {
 	&"feast": { "name": "Banquete dorado", "iconKey": &"food_feast", "rarity": 4, "stats": { &"power": 0.12, &"health": 0.12, &"luck": 0.25 }, "craftRecipe": { &"fish_gold": 1, &"fish_moon": 1, &"fish_silver": 2 } },
 }
 const _TREATS: Dictionary[StringName, Dictionary] = {
-	&"treat": { "name": "Golosina de éter", "iconKey": &"treat", "color": Color("#b07cf0"), "rarity": 1, "buyPrice": 30, "text": "Sube de nivel a tu mascota.", "short": "Sube de nivel a tu mascota.", "craftRecipe": { &"salt": 1, &"wheat": 3 } },
+	&"treat": { "name": "Golosina de éter", "iconKey": &"treat", "color": Color("#b07cf0"), "rarity": 1, "buyPrice": 70, "text": "Sube de nivel a tu mascota.", "short": "Sube de nivel a tu mascota.", "craftRecipe": { &"salt": 1, &"wheat": 3 } },
 }
 ## Lo de las incursiones (madera, mineral, fibra…), la huerta y la pesca.
 const _MATERIALS: Dictionary[StringName, Dictionary] = {

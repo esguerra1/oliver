@@ -11,6 +11,7 @@ const SHOW_CLIPS: Array[StringName] = [&"attack", &"attack_b", &"attack_c", &"ch
 var _name: LineEdit
 var _address: LineEdit
 var _status: Label
+var _races: RaceRow
 var _race_title: Label
 var _race_text: Label
 var _race_skills: VBoxContainer
@@ -85,14 +86,8 @@ func _ready() -> void:
 	_name.text = SaveManager.profile.player_name
 	_name.size_flags_horizontal = SIZE_EXPAND_FILL
 	column.add_child(UiKit.row([UiKit.label("Nombre"), _name]))
-	var races := HBoxContainer.new()
-	for id: StringName in RaceDB.RACES:
-		var pick := UiKit.button("", _pick_race.bind(id), StringName("race_%s" % id))
-		pick.tooltip_text = RaceDB.RACES[id].display_name
-		pick.size_flags_horizontal = SIZE_EXPAND_FILL
-		pick.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		races.add_child(pick)
-	column.add_child(races)
+	_races = RaceRow.create(SaveManager.profile.race, _pick_race)
+	column.add_child(_races)
 	_race_title = UiKit.label("", UiKit.GOLD)
 	column.add_child(_race_title)
 	# La ficha de la raza se desliza: el nombre, «Jugar» y el código de sala no se mueven de su sitio.
@@ -113,9 +108,7 @@ func _ready() -> void:
 		column.add_child(UiKit.button("Volver a la sala %s" % recent.code, func() -> void:
 			_store()
 			resume_pressed.emit()))
-	column.add_child(UiKit.big_button("Jugar", func() -> void:
-		_store()
-		host_pressed.emit()))
+	column.add_child(UiKit.primary_button("Jugar", _play))
 	_address = UiKit.field("", 200, "Código de sala")
 	if NetworkManager.uses_rooms():
 		_address.placeholder_text = "Código de sala"
@@ -174,6 +167,11 @@ func _ready() -> void:
 	SaveManager.profile_loaded.connect(_show_profile)
 
 
+func _play() -> void:
+	_store()
+	host_pressed.emit()
+
+
 ## Se ha entrado o salido de una cuenta: otra partida, otros datos.
 func _show_profile() -> void:
 	_name.text = SaveManager.profile.player_name
@@ -181,15 +179,18 @@ func _show_profile() -> void:
 
 
 func _show_account() -> void:
-	_account.text = "Vinculado" if CloudSave.linked() else "Invitado"
+	_account.text = "Tu cuenta" if CloudSave.linked() else "Guardar mi cuenta"
 
 
-## La primera vez se pregunta cómo entrar.
+## Primero se juega: la cuenta espera en su botón y en el creador. A quien vuelve se le recuerda lo que tiene pendiente.
 func welcome() -> void:
 	if CloudSave.must_choose():
-		open_window(&"account")
-	else:
-		_first_look()
+		CloudSave.play_as_guest()
+	_first_look()
+	if _status.text == "" and SaveManager.profile.tutorial_done:
+		var next := Ahead.list(SaveManager.profile, 1)
+		if not next.is_empty():
+			show_status(next[0].text)
 
 
 ## Una sala falló: se explica y se ofrece reintentar, seguir en solitario o volver a pasar el enlace.
@@ -219,7 +220,12 @@ func open_window(id: StringName) -> void:
 	_window = GameUi.SERVICES[id][0].new(GameUi.SERVICES[id][1])
 	_window.profile = SaveManager.profile
 	_window.close_requested.connect(_close.bind(id))
-	_window.service_wanted.connect(open_window)
+	_window.service_wanted.connect(func(wanted: StringName) -> void:
+		if wanted == CreatorWindow.PLAY:
+			_close(id)
+			_play()
+		else:
+			open_window(wanted))
 	_window.top_level = true
 	_backdrop = Backdrop.create(func() -> void:
 		if is_instance_valid(_window) and _window.closes_outside():
@@ -244,6 +250,7 @@ func _close(id: StringName) -> void:
 ## Quien empieza de cero crea su personaje antes de nada.
 func _first_look() -> void:
 	if SaveManager.profile.player_name == "" and is_inside_tree():
+		CreatorWindow.first = WebShell.invited_to() == ""
 		open_window(&"creator")
 
 
@@ -261,6 +268,7 @@ func show_status(text: String) -> void:
 func _pick_race(id: StringName) -> void:
 	var race := RaceDB.get_race(id)
 	SaveManager.profile.adopt_race(race.id)
+	_races.mark(race.id)
 	_race_title.text = "%s · %s" % [race.display_name, race.role]
 	_race_text.text = "Nivel %d · %d de vida. %s %s" % [SaveManager.profile.level, race.max_health, race.passive_description, race.finisher_description]
 	UiKit.clear(_race_skills)

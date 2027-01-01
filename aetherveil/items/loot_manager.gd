@@ -12,6 +12,8 @@ const GEAR_CHANCE: Array[float] = [0.15, 0.42, 1.0, 1.0]
 const GEAR_MOST: Array[int] = [1, 1, 2, 3]
 ## Cuánto de lo que sube el botín de la dificultad se nota en piezas de más (monolitos y jefes).
 const EXTRA_GEAR: float = 0.5
+## Y en ámbar: lo difícil paga sobre todo en piezas mejores. Si además multiplicara el dinero, los precios dejarían de contar.
+const EXTRA_AMBER: float = 0.3
 ## Cuánto cae lo del conjunto de la zona.
 const FAVOURED: float = 0.45
 
@@ -64,7 +66,7 @@ static func roll_item(table: StringName, level: int, boost: float = 1.0, favoure
 ## DropTables, si no es la de su tipo.
 static func roll_drops(tier: int, amber: int, level: int, echo: int, luck: float, scale: float = 1.0, favoured: StringName = &"", table: StringName = &"") -> Array[Dictionary]:
 	var drops: Array[Dictionary] = []
-	var gold := int(amber * randf_range(0.8, 1.25) * (1.0 + 0.10 * echo) * scale)
+	var gold := int(amber * EconomyManager.level_worth(level) * randf_range(0.8, 1.25) * (1.0 + 0.10 * echo) * (1.0 + (scale - 1.0) * EXTRA_AMBER))
 	for i in clampi(gold / 4, 1, 6 + tier * 3):
 		drops.append({ "kind": &"amber", "amount": maxi(1, gold / clampi(gold / 4, 1, 6 + tier * 3)) })
 	if randf() < 0.10 + 0.05 * tier:

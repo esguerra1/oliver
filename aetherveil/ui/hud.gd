@@ -11,6 +11,7 @@ const GOAL_RIGHT: float = 101.0
 const GOAL_WIDE: float = 150.0
 ## Arriba en el centro, solo el jefe: hueco que dejan el retrato y los botones.
 const BOSS_TOP: float = 19.0
+const ALONE: String = "Vuelves a La Raíz Flotante con todo lo que recogiste"
 const SLOTS: Array[Array] = [[WeaponData.Slot.SKILL_1, "E"], [WeaponData.Slot.SKILL_2, "R"], [WeaponData.Slot.RACE, "C"]]
 const ECHO_COLORS: Array[Color] = [Color("#6fd6c8"), Color("#9adf6a"), Color("#ffd24a"), Color("#ff8a3d"), Color("#ff4a5e")]
 
@@ -399,7 +400,7 @@ func _draw_run() -> void:
 	var host_away := not multiplayer.is_server() and NetworkManager.is_away(1)
 	if host_away:
 		_text(Vector2(size.x * 0.5, center_top() + 10.0), "Esperando al anfitrión…", Color("#ffb35c") if fmod(_time, 1.0) < 0.6 else UiKit.DIM, 0.5)
-	if NetworkManager.room_code() != "" and not run.active:
+	if NetworkManager.room_code() != "" and not run.active and not ui.steps.visible:
 		_text(Vector2(size.x * 0.5, 14), ("Sala: %s" if NetworkManager.room.is_ready else "Sala: %s (conectando…)") % NetworkManager.room_code(), Color("#8ff5e4"), 0.5)
 	if not run.active:
 		var dps := DamageNumbers.dps()
@@ -434,6 +435,8 @@ func _draw_echo(run: RunDirector) -> void:
 ## Qué toca hacer, en un recuadro discreto a la izquierda de los botones: el encargo de la historia si estás en casa, o el
 ## objetivo de la incursión. Con el jefe delante baja, y deja el centro para su barra.
 func _draw_goal(run: RunDirector, fighting: bool) -> void:
+	if ui.steps.visible:
+		return # el tutorial ya dice qué toca
 	var text := run.objective()
 	var color := UiKit.TEXT
 	var step := Story.current(SaveManager.profile)
@@ -541,25 +544,40 @@ func _draw_marks() -> void:
 			PingMark.draw_icon(self, at.clamp(inside.position, inside.end).round(), mark.color, mark.danger)
 
 
+## Caído: quién puede ayudarte o, si no queda nadie, qué va a pasar.
+func _fate() -> String:
+	if player.revive_progress > 0.0:
+		return "Te están levantando…"
+	return "Un aliado puede levantarte: %d s" % ceili(player.bleedout_left) if _someone_stands() else ALONE
+
+
+func _someone_stands() -> bool:
+	return get_tree().get_nodes_in_group(&"players").any(func(other: PlayerController) -> bool:
+		return other != player and other.life_state == PlayerController.LifeState.ALIVE)
+
+
 func _draw_prompt() -> void:
 	if player.life_state == PlayerController.LifeState.DOWNED:
 		_text(Vector2(size.x * 0.5, 96), "Estás caído", Color("#ff8a8a"), 0.5, true)
-		_text(Vector2(size.x * 0.5, 112), "Un aliado puede levantarte: %d s" % ceili(player.bleedout_left) if player.revive_progress <= 0.0 else "Te están levantando…", UiKit.TEXT, 0.5)
+		_text(Vector2(size.x * 0.5, 112), _fate(), UiKit.TEXT, 0.5)
 		return
 	if player.life_state == PlayerController.LifeState.DEAD:
 		_text(Vector2(size.x * 0.5, 96), "Has muerto", Color("#ff5a6e"), 0.5, true)
-		_text(Vector2(size.x * 0.5, 112), "Volverás al Campamento si alguien sigue en pie", UiKit.TEXT, 0.5)
+		_text(Vector2(size.x * 0.5, 112), "Volverás al Campamento en un momento" if _someone_stands() else ALONE, UiKit.TEXT, 0.5)
 		return
 	var target := player.interactable
 	if target == null or not is_instance_valid(target) or ui.busy():
 		return
 	var screen := target.get_global_transform_with_canvas().origin - position + Vector2(0, -58 if target is Npc else -44) + Vector2(0, roundf(sin(_time * 5.0) * 1.5))
-	var width := CrispText.width(target.prompt)
+	# En el celular no hay tecla E: se enseña el mismo «!» del botón.
+	var finger := TouchControls.active
+	var words := ("Mantén: " if finger and target.hold_time > 0.0 else "") + target.prompt
+	var width := CrispText.width(words)
 	var from := (screen - Vector2(width * 0.5 + 8, 0)).round()
 	draw_rect(Rect2(from, Vector2(13, 13)), UiKit.INK)
-	draw_rect(Rect2(from + Vector2.ONE, Vector2(11, 10)), UiKit.GOLD)
-	CrispText.plain(self, from + Vector2(4, 9), "E", UiKit.INK)
-	_text(from + Vector2(17, 9), target.prompt)
+	draw_rect(Rect2(from + Vector2.ONE, Vector2(11, 10)), UiKit.BETTER if finger else UiKit.GOLD)
+	CrispText.plain(self, from + Vector2(5 if finger else 4, 9), "!" if finger else "E", UiKit.INK)
+	_text(from + Vector2(17, 9), words)
 	if target.hold_time > 0.0 and player.interact_progress > 0.0:
 		_bar(Rect2(from + Vector2(0, 17), Vector2(width + 17, 3)), player.interact_progress, 0.0, Color("#8ff5e4"))
 

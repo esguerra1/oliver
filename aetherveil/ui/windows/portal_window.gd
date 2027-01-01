@@ -56,14 +56,14 @@ func refresh() -> void:
 	var best: int = profile.cleared.get(choice.map, 0)
 	_info.add_child(UiKit.row([UiKit.label("Conjunto: " + ItemDB.SETS[info.set].name, Color("#8ff5e4")), UiKit.space(),
 			UiKit.label("Mejor victoria: " + Biomes.DIFFICULTIES[best - 1].name if best > 0 else "Sin vencer", UiKit.DIM)]))
-	_show_bottom(choice, leader, "Cruzar con todo el escuadrón")
+	_show_bottom(choice, leader, "Cruzar todos" if get_tree().get_nodes_in_group(&"players").size() > 1 else "¡Cruzar!")
 
 
 func _show_bottom(choice: Dictionary, leader: bool, action: String) -> void:
 	UiKit.clear(_bottom)
 	for i in Biomes.DIFFICULTIES.size():
 		var hard := Biomes.DIFFICULTIES[i]
-		var button := UiKit.button("%s x%s" % [hard.name, String.num(hard.loot, 1).trim_suffix(".0")], func() -> void: ui.arena.choose(choice.map, i, choice.mods))
+		var button := UiKit.button("%s · botín x%s" % [hard.name, String.num(hard.loot, 1).trim_suffix(".0")], func() -> void: ui.arena.choose(choice.map, i, choice.mods))
 		button.disabled = not leader and i != choice.difficulty
 		button.add_theme_color_override(&"font_color", hard.color if i == choice.difficulty else UiKit.DIM)
 		if i == choice.difficulty:
@@ -71,7 +71,7 @@ func _show_bottom(choice: Dictionary, leader: bool, action: String) -> void:
 		_bottom.add_child(button)
 	_bottom.add_child(UiKit.space())
 	if leader:
-		var go := UiKit.button(action, func() -> void:
+		var go := UiKit.primary_button(action, func() -> void:
 			ui.arena.request_travel.rpc_id(1, choice.map, choice.difficulty, choice.mods)
 			close_requested.emit())
 		go.disabled = not Biomes.unlocked(choice.map, profile)

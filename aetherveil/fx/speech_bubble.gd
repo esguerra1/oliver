@@ -4,6 +4,7 @@ extends Node2D
 
 const LIFE: float = 4.0
 const WIDE: float = 112.0
+const TOP: float = 22.0
 const EDGE: Dictionary[StringName, Color] = { &"local": Color("#c79a4b"), &"party": Color("#9a6cf0") }
 
 var _lines: PackedStringArray = []
@@ -57,6 +58,8 @@ func _wide(text: String) -> float:
 func _process(delta: float) -> void:
 	_time += delta
 	position = Vector2(0, -68.0 + roundf(sin(_time * 3.0)))
+	# Nunca sobre lo que hay escrito arriba en la pantalla.
+	position.y += maxf(0.0, TOP - (get_global_transform_with_canvas().origin.y - _extent.y))
 	scale = Vector2.ONE * minf(1.0, _time * 9.0)
 	modulate.a = clampf((LIFE - _time) * 3.0, 0.0, 1.0)
 	if _time > LIFE:

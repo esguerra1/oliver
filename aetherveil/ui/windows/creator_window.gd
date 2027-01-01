@@ -8,6 +8,11 @@ const VIEW_NAMES: Array[String] = ["Frente", "Lado", "Espalda", "Lado"]
 const WIDE: float = 212.0
 const LABEL: float = 52.0
 const ROWS_HIGH: float = 158.0
+## Lo que pide al menú quien acaba de crear su primer personaje.
+const PLAY: StringName = &"play"
+
+## El menú lo pone al abrirla para alguien que empieza de cero.
+static var first: bool = false
 
 var _stage: Stage
 var _rows: VBoxContainer
@@ -53,7 +58,18 @@ func build() -> void:
 		_wear(Appearance.random(profile.race))
 		_stage.show_clip(&"cheer"))
 	dice.size_flags_horizontal = SIZE_EXPAND_FILL
-	var done := UiKit.big_button("Listo", func() -> void: close_requested.emit())
+	var starting := first and ui == null
+	first = false
+	if starting and CloudSave.available() and not CloudSave.linked():
+		acts.hide() # no caben los dos, y quien ya tiene cuenta no viene a probar poses
+		left.add_child(UiKit.button("Ya tengo cuenta", func() -> void: service_wanted.emit(&"account")))
+	# La primera vez, de aquí se va directo a jugar.
+	var done := UiKit.primary_button("¡Jugar!" if starting else "Listo", func() -> void:
+		if starting:
+			_rename()
+			service_wanted.emit(PLAY)
+		else:
+			close_requested.emit())
 	done.size_flags_horizontal = SIZE_EXPAND_FILL
 	right.add_child(UiKit.row([dice, done]))
 
@@ -92,19 +108,10 @@ func refresh() -> void:
 	_stage.wear(look, race)
 	UiKit.clear(_rows)
 	if _free():
-		var races := HBoxContainer.new()
-		for id in Appearance.RACE_ORDER:
-			var pick := UiKit.button("", func() -> void:
-				profile.adopt_race(id)
-				_stage.show_clip(&"cheer")
-				refresh(), StringName("race_%s" % id))
-			pick.tooltip_text = RaceDB.RACES[id].display_name
-			pick.disabled = id == profile.race
-			pick.custom_minimum_size = Vector2(0, 24)
-			pick.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			pick.size_flags_horizontal = SIZE_EXPAND_FILL
-			races.add_child(pick)
-		_rows.add_child(races)
+		_rows.add_child(RaceRow.create(profile.race, func(id: StringName) -> void:
+			profile.adopt_race(id)
+			_stage.show_clip(&"cheer")
+			refresh()))
 	_rows.add_child(UiKit.label("%s · %s" % [race.display_name, race.role], UiKit.GOLD))
 	var facts := UiKit.paragraph("%s %s: %s" % [race.passive_description, race.active_skill.display_name, race.active_skill.description], WIDE)
 	facts.max_lines_visible = 3

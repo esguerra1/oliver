@@ -59,7 +59,7 @@ func press(start: String) -> bool:
 
 func rich() -> void:
 	for id in profile.currencies:
-		profile.currencies[id] = 5000
+		profile.currencies[id] = 20000
 
 
 func _forge() -> void:
@@ -71,7 +71,7 @@ func _forge() -> void:
 	for i in 5:
 		await press("Templar")
 	check(arm.upgrade == 5 and not await press("Templar"), "templar llega a +5 y ahí para")
-	check(arm.strength() > before * 1.7 and profile.currencies[EconomyManager.TEARS] == 5000 and profile.currencies[EconomyManager.AMBER] < 5000, "con más fuerza y pagando solo ámbar")
+	check(arm.strength() > before * 1.7 and profile.currencies[EconomyManager.TEARS] == 20000 and profile.currencies[EconomyManager.AMBER] < 20000, "con más fuerza y pagando solo ámbar")
 	await press("Runas")
 	profile.runes[&"ember"] = 9
 	for i in 3:
@@ -151,6 +151,20 @@ func _bag() -> void:
 	check(RuneWork.fit(profile, fine, 0, &"echo") and not RuneWork.fit(profile, fine, 0, &"ember2") and fine.runes[0] == &"echo", "engarzar es gratis; cambiar cuesta lo mismo que quitar")
 	await open(&"shop")
 	check(not await _widened(), "ampliar sin ámbar no se puede")
+	var prices := ShopWindow.flasks().map(func(id: StringName) -> int: return ItemDB.CONSUMABLES[id].buyPrice)
+	var sorted := prices.duplicate()
+	sorted.sort()
+	var shelf: Array = (main.ui._window as ShopWindow)._stock().map(func(entry: Dictionary) -> int: return entry.cost[EconomyManager.AMBER])
+	var climbing := shelf.duplicate()
+	climbing.sort()
+	check(prices == sorted and shelf == climbing, "la tienda va de lo más barato a lo más caro")
+	var potions: int = profile.consumables.get(&"potion", 0)
+	await press("Comprar")
+	check(profile.consumables.get(&"potion", 0) == potions and EconomyManager.missing({ EconomyManager.AMBER: prices[0] }) == "Faltan %d: se gana peleando" % (prices[0] - 1), "sin ámbar no compra y dice cuánto falta")
+	EconomyManager.add(EconomyManager.AMBER, prices[0] - 1)
+	main.ui._window.refresh()
+	await press("Comprar")
+	check(profile.consumables[&"potion"] == potions + 1 and profile.currencies[EconomyManager.AMBER] == 0, "con lo justo, compra la poción elegida")
 	rich()
 	check(await _widened() and await _widened() and profile.bag_size() == 60 and profile.bag_cost().is_empty(), "la mochila crece a 45 y a 60")
 	while not profile.bag_full():
@@ -162,6 +176,17 @@ func _bag() -> void:
 	var before := worked.sell_price()
 	worked.upgrade = 3
 	check(worked.sell_price() > before + 80, "reciclar devuelve parte de lo templado")
+	for rarity in ItemDB.RARITY_NAMES.size():
+		for level: int in [1, 12, 29]:
+			for upgrade: int in [0, ItemDB.MAX_UPGRADE]:
+				var old := ItemInstance.create(&"axe", rarity, level)
+				old.upgrade = upgrade
+				var risen := ItemInstance.from_dict(old.to_dict())
+				risen.item_level += 1
+				# 0.8: la mayor rebaja, la del taller de la isla.
+				if risen.sell_price() - old.sell_price() >= old.catch_up_cost(level + 1) * 0.8:
+					check(false, "subir de nivel y reciclar da dinero (%d, nivel %d, +%d)" % [rarity, level, upgrade])
+	check(worked.catch_up_cost(2) == 0 and worked.catch_up_cost(7) > worked.catch_up_cost(5), "poner al día: gratis si ya lo está, más cuanto más atrás")
 	for entry: Variant in profile.bag.duplicate():
 		profile.remove_item(entry)
 	profile.bag_more = 0
@@ -208,9 +233,17 @@ func _bazaar() -> void:
 	await wait(0.3)
 	check(profile.food == &"", "y al volver se acaba la comida")
 	rich()
+	for node: Interactable in get_tree().get_nodes_in_group(Interactable.GROUP):
+		if node.service == &"bazaar":
+			main.ui.open_service(&"bazaar", node)
+			check(main.ui._window is ShopWindow, "hablar con Vespera abre primero lo útil")
+	var fresh := PlayerProfile.new()
+	check(RunCoach.needed(fresh) and Ahead.list(fresh, 3).size() == 3, "quien empieza tiene guía y siempre algo por delante")
+	fresh.cleared[&"grove"] = 1
+	check(not RunCoach.needed(fresh), "con una mazmorra vencida, la guía se calla")
 	var window: BazaarWindow = await open(&"bazaar")
 	var id: StringName = window._picked.id
-	check(id not in profile.cosmetics and profile.currencies[EconomyManager.FRAGMENTS] == 5000, "mirar no compra")
+	check(id not in profile.cosmetics and profile.currencies[EconomyManager.FRAGMENTS] == 20000, "mirar no compra")
 	await press("Comprar")
 	await wait(0.2)
 	var kind: StringName = Cosmetics.ALL[id].kind

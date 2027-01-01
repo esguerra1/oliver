@@ -4,7 +4,7 @@ extends GameWindow
 
 enum Mode { UPGRADE, RUNES, RECYCLE, CRAFT, SPECIAL }
 
-const CRAFT_COST: Array[int] = [70, 190]
+const CRAFT_COST: Array[int] = [130, 340]
 const SIDE: float = 158.0
 ## Alto de la lista de piezas: con más, se desliza.
 const TALL: float = 172.0
@@ -108,6 +108,7 @@ func _show_upgrade() -> void:
 	if _picked == null:
 		_action.add_child(UiKit.paragraph("Elige una pieza para templarla: de +1 a +%d." % ItemDB.MAX_UPGRADE, SIDE))
 		return
+	_offer_level()
 	var pips := "Temple: %d de %d" % [_picked.upgrade, ItemDB.MAX_UPGRADE]
 	if _picked.upgrade >= ItemDB.MAX_UPGRADE:
 		describe_item(_picked)
@@ -126,6 +127,20 @@ func _show_upgrade() -> void:
 		_forged(_picked.color())
 		profile.track(&"upgrade")
 		profile.changed.emit()))
+
+
+## Una pieza querida no se queda atrás: Kaelen la sube al nivel de quien la lleva.
+func _offer_level() -> void:
+	var price := _picked.catch_up_cost(profile.level)
+	if price <= 0:
+		return
+	var cost := _priced({ EconomyManager.AMBER: price })
+	_action.add_child(UiKit.row([UiKit.button("Subir a nivel %d" % profile.level, func() -> void:
+		if not _pay(cost):
+			return
+		_picked.item_level = profile.level
+		_forged(_picked.color())
+		profile.changed.emit()), UiKit.space(), UiKit.price(cost)]))
 
 
 # --- Runas ------------------------------------------------------------------------------------------
@@ -243,7 +258,7 @@ func _show_craft() -> void:
 
 
 func _craft_price(tier: int) -> int:
-	return int(CRAFT_COST[tier] * (1.0 + 0.12 * (profile.level - 1)))
+	return int(CRAFT_COST[tier] * EconomyManager.level_worth(profile.level))
 
 
 func _craft(slot: ItemData.Slot, cost: Dictionary, fine: bool) -> void:

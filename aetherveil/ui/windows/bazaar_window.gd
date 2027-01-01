@@ -31,21 +31,20 @@ func build() -> void:
 	_goods.custom_minimum_size = Vector2(312, 178)
 	body.add_child(_goods)
 	content.add_child(body)
-	_picked = { "type": "look", "id": Cosmetics.daily(Contracts.today())[0] }
+	_picked = { "type": "look", "id": _today()[0] }
 
 
 func refresh() -> void:
 	UiKit.clear(_tabs)
 	UiKit.clear(_goods)
 	var left := DAY - int(Time.get_unix_time_from_system()) % DAY
+	_tabs.add_child(MarketTabs.create(MarketTabs.STYLE, func(id: StringName) -> void: service_wanted.emit(id)))
 	_tabs.add_child(UiKit.tabs(["Hoy", "Armario"], _page, func(i: int) -> void:
 		_page = i
 		if i == 1:
 			_picked = {}
 		refresh()))
-	_tabs.add_child(UiKit.label("  Género nuevo en %d h %02d min" % [left / 3600, left / 60 % 60], UiKit.DIM))
-	_tabs.add_child(UiKit.space())
-	_tabs.add_child(UiKit.button("Equipo y pociones", func() -> void: service_wanted.emit(&"shop")))
+	_tabs.add_child(UiKit.label(" Cambia en %d h %02d" % [left / 3600, left / 60 % 60], UiKit.DIM))
 	if _page == 0:
 		_show_today()
 	else:
@@ -53,22 +52,31 @@ func refresh() -> void:
 	_show_picked()
 
 
+## Lo de hoy, de lo más barato a lo más caro.
+func _today() -> Array[StringName]:
+	var ids := Cosmetics.daily(Contracts.today())
+	ids.sort_custom(func(a: StringName, b: StringName) -> bool: return Cosmetics.ALL[a].price < Cosmetics.ALL[b].price)
+	return ids
+
+
 func _show_today() -> void:
+	_goods.add_theme_constant_override(&"separation", 2)
+	_goods.add_child(UiKit.label("Aspecto: cambia cómo te ves, no tu fuerza", UiKit.GOLD))
 	var looks := HBoxContainer.new()
-	for id in Cosmetics.daily(Contracts.today()):
+	for id in _today():
 		looks.add_child(_look_card(id))
 	_goods.add_child(looks)
-	_goods.add_child(UiKit.label("Criaturas del Velo", UiKit.GOLD))
+	_goods.add_child(UiKit.label("Mascotas: pelean y recogen contigo", UiKit.GOLD))
 	var eggs := HBoxContainer.new()
 	for id in Cosmetics.daily_eggs(Contracts.today()):
 		var known: bool = profile.pets.has(id) or profile.eggs.get(id, 0) > 0
-		var card := GoodsCard.create(ItemDB.icon(PetDB.ALL[id].egg), "Huevo: %s" % PetDB.ALL[id].name, PetDB.ALL[id].color, Vector2(98, 74))
+		var card := GoodsCard.create(ItemDB.icon(PetDB.ALL[id].egg), "Huevo: %s" % PetDB.ALL[id].name, PetDB.ALL[id].color, Vector2(98, 68))
 		card.cost = PetDB.egg_cost(id)
 		card.state = "Ya es tuyo" if known else ""
 		card.dimmed = known
 		_wire(card, { "type": "egg", "id": id })
 		eggs.add_child(card)
-	var treat := GoodsCard.create(ItemDB.icon(&"treat"), "Golosina de éter (tienes %d)" % profile.treats, Color("#b07cf0"), Vector2(98, 74))
+	var treat := GoodsCard.create(ItemDB.icon(&"treat"), "Golosina de éter (tienes %d)" % profile.treats, Color("#b07cf0"), Vector2(98, 68))
 	treat.cost = { EconomyManager.AMBER: int(ItemCatalog.get_item(ItemCatalog.TREAT, &"treat").buyPrice) }
 	_wire(treat, { "type": "treat", "id": &"treat" })
 	eggs.add_child(treat)
@@ -93,9 +101,9 @@ func _show_wardrobe() -> void:
 
 func _look_card(id: StringName) -> GoodsCard:
 	var info: Dictionary = Cosmetics.ALL[id]
-	var card := GoodsCard.create(ItemDB.icon(Cosmetics.icon(id)), info.name, ItemDB.RARITY_COLORS[info.rarity], Vector2(74, 74))
+	var card := GoodsCard.create(ItemDB.icon(Cosmetics.icon(id)), info.name, ItemDB.RARITY_COLORS[info.rarity], Vector2(74, 68))
 	card.paint = (info.color as Color).lightened(0.15)
-	card.cost = { EconomyManager.FRAGMENTS: int(info.price) }
+	card.cost = Cosmetics.cost(id)
 	card.mouse_filter = MOUSE_FILTER_PASS
 	if id in profile.cosmetics:
 		card.state = "Puesto" if profile.look.get(info.kind, &"") == id else "En tu armario"
@@ -134,7 +142,7 @@ func _show_picked() -> void:
 					profile.wear(_picked.id)
 					Sfx.play(&"chain", -4.0), not (worn and _picked.id == &"aether")))
 			else:
-				_offer("%s · %s" % [Cosmetics.KIND_NAMES[info.kind], ItemDB.RARITY_NAMES[info.rarity]], { EconomyManager.FRAGMENTS: int(info.price) }, func() -> void:
+				_offer("%s · %s" % [Cosmetics.KIND_NAMES[info.kind], ItemDB.RARITY_NAMES[info.rarity]], Cosmetics.cost(_picked.id), func() -> void:
 					profile.own_cosmetic(_picked.id)
 					ui.notice("Ya es tuyo: %s" % info.name, ItemDB.RARITY_COLORS[info.rarity]))
 		"egg":
@@ -157,8 +165,11 @@ func _show_picked() -> void:
 func _offer(text: String, cost: Dictionary, deliver: Callable) -> void:
 	if text != "":
 		_side.add_child(UiKit.label(text, UiKit.DIM))
-	var buy := UiKit.big_button("Comprar", func() -> void:
+	var rich := EconomyManager.can_afford(cost)
+	var buy := UiKit.primary_button("Comprar", func() -> void:
 		if _pay(cost):
-			deliver.call())
+			deliver.call(), rich)
 	buy.size_flags_horizontal = SIZE_EXPAND_FILL
 	_side.add_child(UiKit.row([UiKit.price(cost), buy]))
+	if not rich:
+		_side.add_child(UiKit.paragraph(EconomyManager.missing(cost), 118, UiKit.WORSE))

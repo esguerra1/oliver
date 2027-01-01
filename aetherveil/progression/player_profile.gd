@@ -114,7 +114,7 @@ static func clean_name(raw: String) -> String:
 
 ## La experiencia pedida crece más deprisa que la ganada: los primeros niveles caen rápido.
 static func xp_needed(for_level: int) -> int:
-	return int(45.0 * pow(for_level, 1.55)) + 25
+	return int(40.0 * pow(for_level, 1.75)) + 30
 
 
 func add_xp(amount: int) -> void:
