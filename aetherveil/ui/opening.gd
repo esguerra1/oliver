@@ -36,6 +36,9 @@ const BACK: Array[Array] = [
 const TEAR := Vector2(360, 128)
 const TEAR_AT: float = 1.5
 const ECHO := Color("#8ff5e4")
+## Ancho de cada hilo del Velo, y cuántas veces por segundo se repinta la luz: es pixel art, más no se nota y en un celular pesa.
+const COLUMN: float = 4.0
+const LIGHT_FPS: float = 20.0
 
 ## Todavía se está viendo: no se juega.
 var playing: bool = false
@@ -52,6 +55,11 @@ var _front: Control
 var _over: Control
 var _crowd: Node2D
 var _flakes: Array[Vector3] = []
+var _light_wait: float = 0.0
+var _lit_cut: int = -1
+var _strip: PackedVector2Array = [Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO]
+var _tones: PackedColorArray = [Color.WHITE, Color.WHITE, Color.WHITE, Color.WHITE]
+var _blank: PackedVector2Array = []
 ## Los cuadros cargados, solo mientras se ven.
 var _arts: Dictionary[StringName, Texture2D] = {}
 
@@ -207,7 +215,12 @@ func _process(delta: float) -> void:
 		if _time >= CUTS[_cut].time:
 			_next()
 		_act(delta)
-	for sheet in [_stage, _light, _front, _over]:
+	_light_wait -= delta
+	if _light_wait <= 0.0 or _cut != _lit_cut:
+		_light_wait = 1.0 / LIGHT_FPS
+		_lit_cut = _cut
+		_light.queue_redraw()
+	for sheet in [_stage, _front, _over]:
 		sheet.queue_redraw()
 
 
@@ -282,14 +295,23 @@ func _draw_veil() -> void:
 	var left := _shift(0.35)
 	for band in 3:
 		var tone: Color = [Color("#3b2a78"), Color("#2a5f8a"), Color("#5f3a9a")][band]
-		for i in int(WIDE / 4.0):
-			var x := i * 4.0
+		for i in int(WIDE / COLUMN):
+			var x := i * COLUMN
+			if left + x > size.x or left + x + COLUMN < 0.0:
+				continue
 			var wave := sin(x * 0.011 + _age * 0.35 + band * 2.1) * 16.0 + sin(x * 0.027 - _age * 0.5 + band) * 8.0
-			var tall := 46.0 + 20.0 * sin(x * 0.05 + _age * 0.9 + band * 1.3) + 8.0 * sin(x * 0.21 + band)
-			var power := 0.30 + 0.22 * sin(x * 0.018 - _age * 0.6 + band * 1.7)
+			var tall := 78.0 + 20.0 * sin(x * 0.05 + _age * 0.9 + band * 1.3) + 8.0 * sin(x * 0.21 + band)
+			var power := maxf(0.38 + 0.24 * sin(x * 0.018 - _age * 0.6 + band * 1.7), 0.06)
 			var top := roundf(38.0 + band * 15.0 + wave) + _rise()
-			for step in 4:
-				_light.draw_rect(Rect2(left + x, roundf(top + tall * step * 0.25), 4, ceilf(tall * 0.25)), Color(tone, maxf(power, 0.06) * (1.0 - step * 0.24)))
+			_strip[0] = Vector2(left + x, top)
+			_strip[1] = Vector2(left + x + COLUMN, top)
+			_strip[2] = Vector2(left + x + COLUMN, roundf(top + tall))
+			_strip[3] = Vector2(left + x, _strip[2].y)
+			_tones[0] = Color(tone, power)
+			_tones[1] = _tones[0]
+			_tones[2] = Color(tone, 0.0)
+			_tones[3] = _tones[2]
+			_light.draw_primitive(_strip, _tones, _blank)
 	for i in 4:
 		var t := clampf((_time - 0.5 - i * 0.9) / 4.2, 0.0, 1.0)
 		if t <= 0.0 or t >= 1.0:
@@ -324,19 +346,22 @@ func _draw_tear() -> void:
 	var at := Vector2(_shift(1.0), _rise()) + TEAR
 	var wide := ease(open, 3.0) * (1.0 + 0.05 * sin(_age * 5.0))
 	for shell: Array in [[3.4, Color("#2c1f63"), 0.5], [2.1, Color("#4b35a0"), 0.6], [1.35, Color("#5fc6dc"), 0.55], [0.8, Color("#eafffb"), 1.0]]:
-		var right := PackedVector2Array()
-		var back := PackedVector2Array()
+		var tone := Color(shell[1], shell[2])
+		var left_was := Vector2.ZERO
+		var right_was := Vector2.ZERO
 		for i in 15:
 			var v := i / 14.0
 			var y := lerpf(-112.0, 100.0, v) * minf(1.0, open * 1.5)
-			var bulge := sin(v * PI) * 21.0 + (4.0 if i % 2 == 0 else -2.0) * sin(v * PI)
-			var lean := (5.0 if i % 3 == 0 else -4.0) * sin(v * PI)
-			var half := maxf(bulge * wide * float(shell[0]), 0.6)
-			right.append((at + Vector2(lean + half, y)).round())
-			back.append((at + Vector2(lean - half, y)).round())
-		back.reverse()
-		right.append_array(back)
-		_light.draw_colored_polygon(right, Color(shell[1], shell[2]))
+			var swell := sin(v * PI)
+			var lean := (5.0 if i % 3 == 0 else -4.0) * swell
+			var half := maxf((21.0 + (4.0 if i % 2 == 0 else -2.0)) * swell * wide * float(shell[0]), 0.6)
+			var left := (at + Vector2(lean - half, y)).round()
+			var right := (at + Vector2(lean + half, y)).round()
+			if i > 0:
+				_light.draw_primitive([left_was, right_was, right], [tone, tone, tone], [])
+				_light.draw_primitive([left_was, right, left], [tone, tone, tone], [])
+			left_was = left
+			right_was = right
 	# Jirones del Velo que salen volando.
 	for i in _flakes.size():
 		var flake := _flakes[i]

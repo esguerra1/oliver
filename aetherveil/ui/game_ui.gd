@@ -565,6 +565,9 @@ func _process(delta: float) -> void:
 			player.loadout = profile.loadout()
 		if _window != null:
 			_window.refresh()
+	# Detrás de la entrada no se ve nada: que tampoco se pinte.
+	if arena.visible == opening.playing:
+		arena.visible = not opening.playing
 	wheel.tick(player, not busy() and player.life_state == PlayerController.LifeState.ALIVE, delta)
 	player.input_enabled = not busy() and not wheel.is_open() and not cinema.playing and not cinema.watching
 	# Alejarse del puesto lo cierra.

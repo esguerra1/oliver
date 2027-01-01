@@ -141,7 +141,7 @@ func _ready() -> void:
 	_pick_race(SaveManager.profile.race)
 	if NetworkManager.uses_rooms() and _address.text != "":
 		show_status("Te invitaron a la sala %s: toca «Unirse»." % _address.text)
-	var style := UiKit.big_button("Crear personaje", func() -> void:
+	var style := UiKit.big_button("Cambiar aspecto" if SaveManager.profile.race_is_set() else "Crear personaje", func() -> void:
 		_store_name()
 		open_window(&"creator"))
 	style.position = Vector2(80, 222)
