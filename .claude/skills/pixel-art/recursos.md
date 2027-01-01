@@ -36,4 +36,4 @@ No sirven: lo escrito en C++ o .NET (`gdnative-ropesim`, Verlet Rope 4), porque 
 - [Pixel Parmesan](https://pixelparmesan.com/blog): suavizado, tramado, color relativo, elegir resolución.
 
 ## Sin comprobar
-Licencia no vista: Pixel Effects (Henry Software), Tiny RPG Battle Kit 1 (tiopalada), pixogenassets, foozlecc y pimen, todos en itch.io; `maartengr/sprite-generator` no muestra licencia: no usarlo.
+itch.io no deja leer sus páginas a un programa (pide comprobar que hay una persona): que la persona las abra y mire la licencia. Son Pixel Effects (Henry Software), Tiny RPG Battle Kit 1 (tiopalada), pixogenassets, foozlecc y pimen, todos en itch.io; `maartengr/sprite-generator` no muestra licencia: no usarlo.
