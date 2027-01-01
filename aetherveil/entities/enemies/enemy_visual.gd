@@ -12,13 +12,14 @@ const SPEEDS: Dictionary[StringName, Array] = {
 ## El aturdido se tambalea con los dibujos del daño.
 const SAME: Dictionary[StringName, StringName] = { &"stun": &"hurt" }
 const RECOIL: float = 3.0
+## Velocidad a la que el clip de andar va como se dibujó. El pesado da pasos más lentos y el ligero, más rápidos.
+const STROLL: float = 62.0
 ## Estela: más rápido que esto deja su silueta cada tanto, y cada una dura un poco.
 const DASH: float = 170.0
 const GHOST_EVERY: float = 0.03
 const GHOST_LIFE: float = 0.2
 
 var facing: Vector2 = Vector2.DOWN
-var walk_speed: float = 1.0
 var flies: bool = false
 ## Hoja reducida en memoria normal, para romperse al morir.
 var small: Image
@@ -40,6 +41,9 @@ var _recoil: Vector2 = Vector2.ZERO
 ## Segundos que el golpe se repite en bucle: quien rueda.
 var _spin: float = 0.0
 var _foot: int = -1
+var _gait := Gait.new()
+## Lo que corre sin nada que lo frene ni lo acelere.
+var _cruise: float = 0.0
 ## Dónde está cada dibujo (seis enteros por dibujo), cuántos hay por lado, y la celda y los pies con que se hicieron.
 var _table: PackedInt32Array
 var _count: int = 0
@@ -75,6 +79,7 @@ func setup(data: EnemyData, big: float) -> void:
 
 
 func _dress(data: EnemyData, big: float, table: PackedInt32Array, count: int, cell: int, feet: int) -> void:
+	_cruise = data.speed
 	_table = table
 	_count = count
 	_cell = cell
@@ -177,7 +182,8 @@ func _process(delta: float) -> void:
 	if _hold > 0.0:
 		_hold -= delta
 	else:
-		_time += delta * (walk_speed if _clip == &"walk" else 1.0)
+		_gait.track(global_position, delta)
+		_time += delta * (walk_pace() if _clip == &"walk" else 1.0)
 		_fall(delta)
 	var frame := _advance()
 	_turn()
@@ -194,6 +200,12 @@ func _process(delta: float) -> void:
 	shader.set_shader_parameter(&"amount", 1.0 if _flash > 0.0 else 0.0)
 	shader.set_shader_parameter(&"dither", 1.0 - _appear)
 	queue_redraw()
+
+
+## Con alas no se baja del ritmo normal: quien flota despacio sigue aleteando.
+func walk_pace() -> float:
+	var pace := _gait.pace(_cruise)
+	return maxf(pace, 1.0) if flies else pace * sqrt(maxf(_cruise, 1.0) / STROLL) if _cruise > 0.0 else 1.0
 
 
 ## Dibujo que toca; al acabar una animación de una pasada, vuelve a la de fondo.

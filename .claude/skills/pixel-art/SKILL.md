@@ -60,6 +60,25 @@ Referencia por dibujo, en milisegundos (preparar · estela ×3 · seguir · volv
 - Si solo hay sitio para pocos dibujos, gasta en las poses clave y rellena con pelo, tela y estela.
 - Fuego: seis dibujos de 0,1 s; una ese que se parte en eses pequeñas.
 
+## Andar y correr
+- Dos poses mandan: **contacto** (piernas abiertas, cuerpo en lo más bajo) y **paso** (una pierna bajo el cuerpo, en lo más alto). El brazo va al contrario que la pierna.
+- **El pie no patina**: el clip va a la velocidad real. Lo hace `Gait` (`entities/gait.gd`); un enemigo nuevo solo necesita su `speed` en `EnemyData`. Lo pesado da pasos más
+  lentos, lo ligero más rápidos, y quien vuela nunca baja de su aleteo.
+
+| Se ve… | Arréglalo |
+|---|---|
+| Patina | ajusta el paso a la velocidad; comprueba que hay pose de contacto |
+| Flota | acorta la caída, aplasta al tocar suelo, pausa en el golpe |
+| Rígido | falta preparación, o todo para a la vez: que tela, pelo y arma lleguen 40–80 ms después, y en curva |
+| Flojo | quita dibujos de en medio y sostén la pose clave |
+| Blando o lento | recorta la duración un 30 % antes de añadir nada |
+
+Cuatro dibujos buenos valen más que doce del montón.
+
+## Medir una hoja
+Referencia del 1 de enero de 2027: 16–51 colores por criatura, ningún píxel medio transparente y 0,3–3,8 % de píxeles sin vecino igual. Una hoja nueva por encima de eso está sucia.
+Dos colores casi iguales de la misma rampa sobran: junta los dos. El destello de un golpe dura dos dibujos y deja ver la forma; una silueta blanca larga la borra.
+
 ## Acabar
 Mira a tamaño de juego, no ampliado; en gris; en negro; sobre el suelo **más parecido** a su color; y en movimiento con `tools/test/capture.sh`. Cambia el
 guion y vuelve a generar: la imagen no se retoca. Nada de otros se copia; se aprende el método.

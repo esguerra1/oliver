@@ -97,6 +97,13 @@ func _bestiary() -> void:
 		await wait(0.6)
 	check(str(seen) == str([&"windup", &"strike", &"roar", &"cast"]), "dos ataques con aviso y golpe distintos %s" % [seen])
 	check(foe.visual.current() in [&"idle", &"walk"], "y al acabar vuelve a su reposo")
+	# Las patas siguen al suelo: el mismo bicho da más pasos cuanto más deprisa avanza.
+	var paces: Array[float] = []
+	for speed: float in [20.0, 40.0, 60.0]:
+		for i in 30:
+			foe.visual._gait.track(Vector2(speed * i / 60.0, 0), 1.0 / 60.0)
+		paces.append(foe.visual.walk_pace())
+	check(paces[0] < paces[1] and paces[1] < paces[2], "el paso va con lo que avanza, sin patinar %s" % [paces])
 	foe._strike(99)
 	check(foe.visual.current() == &"strike", "un ataque desconocido que llega por la red no rompe nada")
 	foe.queue_free()

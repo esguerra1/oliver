@@ -17,6 +17,11 @@ description: "Crear o mejorar mazmorras, mapas, enemigos y jefes de Velo de Éte
 5. Es una entrada en `run/biomes.gd` más su mapa (guiones en `tools/world/`). Suelo, obstáculos y luz con tono propio y buen contraste
    entre lo pisable y lo que no.
 
+## Cada encuentro
+- Se diseña como **una decisión**: a quién tumbo primero, dónde me pongo, cuándo gasto la habilidad. Si solo cambia el número de enemigos, es el mismo encuentro.
+- Se añade **una presión nueva cada vez** (distancia, suelo peligroso, escudo) y se deja probar sola antes de mezclarla.
+- Repetir, morir o volver a entrar no da el premio dos veces ni deja avisos o peligros de la vez anterior.
+
 ## El camino hasta el jefe
 Lo que hace entretenida una mazmorra (WoW, Hades, Unexplored): que cada parte pida algo distinto y que el sitio se recuerde.
 - **Cada zona se recorre de otra manera**: la Arboleda es una S por el bosque, el Páramo un anillo con puente, las Dunas un mar abierto, el Santuario

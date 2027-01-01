@@ -24,6 +24,8 @@ const ROWS: int = 5
 const OCTANT_ROW: Array[int] = [2, 1, 0, 1, 2, 3, 4, 3]
 ## Grados que hay que pasarse del límite para girar: evita el parpadeo entre dos direcciones.
 const TURN_MARGIN: float = 0.09
+## Velocidad a la que el clip de correr va como se dibujó.
+const CRUISE: float = 120.0
 const FLASH_SHADER: Shader = preload("res://fx/flash.gdshader")
 
 static var CLIPS: Dictionary[StringName, Clip] = {
@@ -78,6 +80,7 @@ var _leap_time: float = 0.0
 var _leap_total: float = 0.0
 var _leap_height: float = 0.0
 var _last_step: int = -1
+var _gait := Gait.new()
 var _cape: Cape
 var _aura: Aura
 var _race: StringName = &""
@@ -117,7 +120,8 @@ func _process(delta: float) -> void:
 	if _hold > 0.0:
 		_hold -= delta
 	else:
-		_time += delta
+		_gait.track(global_position, delta)
+		_time += delta * (_gait.pace(CRUISE) if _state == &"run" and _action == &"" else 1.0)
 		_tick_leap(delta)
 	if _action != &"" and _time * CLIPS[_action].fps * _action_speed >= CLIPS[_action].count and not CLIPS[_action].loop:
 		_action = &""

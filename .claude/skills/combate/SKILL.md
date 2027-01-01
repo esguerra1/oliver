@@ -27,6 +27,16 @@ Parte de cómo lo hacen los RPG de acción, los juegos tipo Souls y los de horda
 - El último de un grupo cae con más fuerza, hay un respiro, suena la salida y aparece el premio.
 - Que sea divertido, no perfecto: los enemigos no atacan todos a la vez y no acorralan fuera de la vista.
 
+## Antes de programar un ataque
+Una línea con todo, suyo o enemigo: **qué responde quien lo recibe** · preparar · golpear · volver · alcance y forma · hasta cuándo apunta · qué lo corta · coste y espera · qué se ve y
+se oye al fallar, acertar y ser parado. Si no sabes qué se responde, todavía no es un ataque.
+- **Apunta y se compromete**: deja de girar antes de golpear. Girar y pegar a la vez no se puede leer.
+- **Un golpe cuenta una vez por objetivo**, aunque el arma lo cruce varios dibujos o llegue dos veces por la red.
+- El reparto de turnos ya existe (`MELEE_TOKENS`, `RANGED_TOKENS` en `enemy.gd`): un ataque nuevo pasa por él. Nadie hiere desde fuera de la pantalla.
+- Cada defensa sirve para algo distinto. Si una lo resuelve todo, las demás sobran.
+- **La segunda fase cambia la respuesta, no el ritmo aprendido**: un segundo corte que tarda tras un gesto conocido, dos peligros a la vez. Lo aprendido antes sigue valiendo.
+- Aviso por partes: pose desde el principio → tiembla hacia el 40 % → destello en la punta del arma hacia el 60 % → golpe.
+
 ## Armas y razas
 - Los tiempos de cada golpe (preparar, estela, sostener, volver) y su tabla están en `pixel-art`. El peso se da sosteniendo el final, no alargando la estela.
 - Cada una cambia **qué haces**, no solo cuánto dañas: alcance, ritmo, movimiento y para qué momento sirve. Antes de añadir una, di en
@@ -37,3 +47,4 @@ Parte de cómo lo hacen los RPG de acción, los juegos tipo Souls y los de horda
 ## Comprobar
 Captura el golpe fotograma a fotograma y míralo. Juega con el dedo: ¿acierta a lo que apuntabas? Con cuatro jugadores, ¿se ven los
 avisos? Los números, con `revisar-balance`.
+Prueba también lo feo: esquivar antes y después de tiempo, hacia el lado malo, pulsar muchas veces, cortar el ataque a medias y morir a la vez.

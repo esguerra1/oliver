@@ -18,6 +18,14 @@ El método está adaptado de [Claude Code Game Studios](https://github.com/donch
 | `rendimiento` | perf-profile, soak-test |
 | `publicar` | smoke-check, release-checklist |
 
+Con lo que servía de otras skills públicas, leídas enteras o por capítulos y reescritas para este juego (enero de 2027):
+
+| Aquí | Sale de |
+|---|---|
+| `combate`, `nueva-zona` | [mengto/skills](https://github.com/mengto/skills) `e822e1e`, MIT: design-action-combat, design-game-encounters, game-bosses, tune-enemy-ai, pixel-game |
+| `arte-y-efectos` | la misma (create-game-vfx, game-vfx, pixel-game); [skills-for-antigravity](https://github.com/omer-metin/skills-for-antigravity) `e8dcf4e`, Apache 2.0: vfx-realtime; [godotprompter](https://github.com/jame581/godotprompter) `30da60c`, MIT: particles-vfx |
+| `pixel-art` | skills-for-antigravity: pixel-art-sprites; [motion-design-skills](https://github.com/iart-ai/motion-design-skills) `1af5229`, MIT: animation-principles |
+
 `find-skills` es la original de [Vercel](https://github.com/vercel-labs/skills) (licencia MIT, copia en su carpeta), versión `d39719a`, sin cambios: busca skills
 públicas. Las que se instalen se leen antes enteras y solo con el sí de la persona. En la nube se lanza con
 `NODE_USE_ENV_PROXY=1 npx skills find tema`; sin eso, da «Search request failed».

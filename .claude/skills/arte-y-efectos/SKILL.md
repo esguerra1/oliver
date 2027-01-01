@@ -49,6 +49,14 @@ La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuel
 - Tiempos: entra en 1–2 dibujos, golpea y se va en curva, rápido al principio y suave al final. Lo que ya no hace daño se apaga enseguida.
 - Cada golpe deja polvo, chispas o trozos **del material** golpeado. Todo entra y sale; nada aparece ni desaparece de golpe.
 - El clima se mueve en capas (cerca y lejos) y toca el suelo y al personaje: ceniza, arena, nieve.
+- Antes de hacer uno, di: qué lo dispara, de quién es, cuánto dura, qué significa, cuántos a la vez como mucho, quién lo limpia y cómo se ve en gráficos bajos.
+  Aviso, acierto, fallo, parada y estado se distinguen **sin sonido**.
+- El impacto sale **en el cuerpo golpeado**, no entre los dos, y las chispas siguen el sentido del golpe.
+- Lo que da luz (magia, lava, filo) se **suma** al fondo; lo que tapa (humo, polvo, trozos) se **mezcla**. Al revés, el humo brilla y la magia se apaga. Míralo sobre suelo claro y oscuro.
+- Estela de arma: una media luna en tres tonos con puntas finas, que adelgaza a saltos (cuatro pasos) y no con un fundido liso. Cálida la enemiga, fría o de su color la propia.
+- Lo que dura mucho no puede verse reiniciar: cada partícula nace en un momento y vive un tiempo distinto (±20 %).
+- En el celular lo caro es **el trozo de pantalla que se pinta varias veces**: pocas partículas grandes y transparentes encimadas pesan más que muchas pequeñas.
+- Un dueño que muere o se va se lleva sus efectos; limpiar dos veces no rompe nada.
 - Cada efecto tiene presupuesto. En gráficos bajos hay menos partículas, pero los avisos se ven igual. Mide con `rendimiento`.
 
 ## Sonido
