@@ -66,9 +66,27 @@ func _ready() -> void:
 		if not reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 16.0):
 			print("  FALLA  no se puede pisar ", at)
 			fails += 1
+	fails += _scatter(arena, reached)
 	print("  %s  nadie sale del mapa (%d casillas alcanzables)" % ["FALLA" if escaped else "OK   ", reached.size()])
 	fails += await _push(arena, reached)
 	get_tree().quit(1 if fails > 0 or escaped else 0)
+
+
+## Lo que se reparte al azar (ecos, recursos, enemigos) cae donde se llega andando: había ecos entre las rocas de fuera.
+func _scatter(arena: Arena, reached: Dictionary[Vector2i, bool]) -> int:
+	var spots: Array = arena.run.biome.chests + arena.run.biome.camps.map(func(camp: Array) -> Vector2: return camp[0])
+	spots.append_array(arena.run.biome.monoliths.values().map(func(stone: Dictionary) -> Vector2: return stone.at + Vector2(0, 60)))
+	var fails := 0
+	for center: Vector2 in spots:
+		var lost := 0
+		for i in 300:
+			var cell := Vector2i((NavGrid.of(self).random_open(center, 50.0, 110.0) / STEP).round())
+			if not [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN].any(func(side: Vector2i) -> bool: return reached.has(cell + side)):
+				lost += 1
+		if lost > 0:
+			print("  FALLA  cerca de %s, %d de 300 cosas caen donde no se llega" % [center, lost])
+			fails += 1
+	return fails
 
 
 ## Un golpe brutal contra cada muro no saca a nadie del mapa (pasó en las Dunas).

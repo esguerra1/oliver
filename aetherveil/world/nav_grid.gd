@@ -117,12 +117,23 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	return _grid.get_point_path(start, goal, true)
 
 
+## Un sitio libre al azar al que se llega andando: entre las rocas de fuera también hay huecos libres, pero nadie llega.
+## Da el centro de la casilla, que es el punto comprobado con la física.
 func random_open(center: Vector2, near: float, far: float) -> Vector2:
 	for i in 24:
-		var at := center + Vector2.from_angle(randf() * TAU) * randf_range(near, far)
-		if is_open(at) and (is_clear(center, at) or i > 14):
+		var cell := Vector2i(((center + Vector2.from_angle(randf() * TAU) * randf_range(near, far)) / CELL).floor())
+		var at := (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
+		if _inside.has(cell) and (is_clear(center, at) or i > 14):
 			return at
-	return center
+	# Sitio apretado: lo pisable más cercano.
+	var best := center
+	var least := INF
+	for cell in _inside:
+		var at := (Vector2(cell) + Vector2(0.5, 0.5)) * CELL
+		if at.distance_squared_to(center) < least:
+			least = at.distance_squared_to(center)
+			best = at
+	return best
 
 
 ## ¿Pegado a una pared? Lo que crece o se pica sale ahí, no en mitad del camino.

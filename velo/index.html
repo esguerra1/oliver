@@ -109,7 +109,7 @@ body {
 		Object.defineProperty(window, 'devicePixelRatio', { configurable: true, enumerable: true, get: () => Math.min(real.get.call(window) || 1, 2) });
 	}
 	// Los pone build_web.py: { archivo: huella }.
-	const STAMPS = {"index.js": "42ecb4efcc", "index.pck": "6e2461e35f", "index.wasm": "84b45cdf6d"};
+	const STAMPS = {"index.js": "42ecb4efcc", "index.pck": "6009e76239", "index.wasm": "84b45cdf6d"};
 	const load = window.fetch.bind(window);
 	window.fetch = (what, options) => load(STAMPS[what] ? what + '?v=' + STAMPS[what] : what, options);
 	const Velo = window.Velo = { playing: false, back: null, hide: null, last: '', keepWindowed: false };
@@ -522,7 +522,7 @@ if (typeof module !== 'undefined') module.exports = { CloudSaveManager };
 
 		<script src="index.js?v=42ecb4efcc"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":23189344,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":23189568,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
