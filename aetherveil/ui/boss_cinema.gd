@@ -11,6 +11,8 @@ const PAN_TIME: float = 0.8
 const BACK_TIME: float = 0.4
 ## Lo menos que se ve una frase; una larga, lo que se tarda en decirla.
 const QUOTE_TIME: float = 3.0
+## Lo que sobresale por encima de la cabeza: alas, cuernos, la jaula.
+const CROWN: float = 34.0
 ## Segundos por letra cuando provoca en plena pelea: se lee de un golpe de vista.
 const TAUNT_PACE: float = 0.008
 ## Desde cuándo se puede saltar: que no la salte el toque con el que se venía jugando.
@@ -84,7 +86,7 @@ func play_boss_intro(config: BossIntro, boss: Boss) -> void:
 	_camera = player.camera
 	_camera.held = true
 	_pan = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_pan.tween_property(_camera, ^"global_position", boss.global_position - Vector2(0, 46), PAN_TIME)
+	_pan.tween_property(_camera, ^"global_position", _eye(boss, config.zoom), PAN_TIME)
 	# Se acerca despacio durante toda la entrada, no de golpe.
 	_pan.tween_property(_camera, ^"zoom", Vector2.ONE * config.zoom, boss.reveal_at())
 	_fx = BossIntroFx.spawn(boss, config)
@@ -108,6 +110,12 @@ func play_boss_intro(config: BossIntro, boss: Boss) -> void:
 		boss.hurry()
 
 
+## Adónde mira la cámara: a los más altos, más arriba, para que se les vea entera la corona entre las dos bandas.
+func _eye(boss: Boss, zoom: float) -> Vector2:
+	var half := (size.y * 0.5 - BAR) / zoom
+	return boss.global_position - Vector2(0, clampf(boss.data.bar_height + CROWN - half, 46.0, 96.0))
+
+
 ## Un plano corto en plena pelea: bandas, y la cámara se acerca a él y vuelve. Nadie puede pegarle mientras (Boss). Con
 ## `hush`, además, se va la música hasta que acabe.
 func scene(boss: Boss, seconds: float, zoom: float, hush: bool) -> void:
@@ -123,7 +131,7 @@ func scene(boss: Boss, seconds: float, zoom: float, hush: bool) -> void:
 		Sfx.music(&"")
 	var start := camera.global_position
 	var pan := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	pan.tween_property(camera, ^"global_position", boss.global_position - Vector2(0, 46), minf(0.9, seconds * 0.3))
+	pan.tween_property(camera, ^"global_position", _eye(boss, zoom), minf(0.9, seconds * 0.3))
 	pan.tween_property(camera, ^"zoom", Vector2.ONE * zoom, seconds * 0.7)
 	await get_tree().create_timer(seconds - BACK_TIME).timeout
 	pan.kill()

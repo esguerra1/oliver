@@ -113,7 +113,7 @@ func _drops(biomes: Dictionary, enemies: GDScript, items: GDScript) -> void:
 			cells.append("%s → %s" % [tables.ODDS[id][i], snappedf(100.0 * high[i] / total, 0.01)])
 		print("%s | %s" % [tables.NAMES[id], " | ".join(cells)])
 	print("\n# Piezas por incursión (Eco 1, sin suerte, 3 cofres, con el Ritual)\nincursión | dificultad | %s | en total" % " | ".join(items.RARITY_NAMES))
-	for key: StringName in [&"grove", &"quartz"]:
+	for key: StringName in [&"grove", &"quartz", &"court"]:
 		for difficulty in 3:
 			var scale: float = [1.0, 1.5, 2.5][difficulty]
 			var counts := [0, 0, 0, 0, 0]
