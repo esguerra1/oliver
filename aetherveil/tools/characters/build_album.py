@@ -18,7 +18,7 @@ def small_boxes() -> dict:
 
 
 def boss_boxes() -> dict:
-    text = (ROOT / "entities/enemies/boss_frames.gd").read_text()
+    text = (ROOT / "entities/enemies/boss_frames.gd").read_text().split("static var MARKS")[0]
     return {name: tuple(map(int, data.split(",")))[:4]
             for name, data in re.findall(r'&"(\w+)": PackedInt32Array\(\[([^\]]+)\]', text)}
 

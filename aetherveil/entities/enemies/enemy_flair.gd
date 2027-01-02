@@ -23,6 +23,10 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"prism_golem": { "core": Vector2(12, 34), "color": "#ffd45e", "bits": &"frost", "drip": 0.5, "farewell": PulseFx.Kind.GLYPH },
 	&"glass_wasp": { "core": Vector2(4, 10), "color": "#8ff5e4", "bits": &"frost", "drip": 0.6, "farewell": PulseFx.Kind.DOTTED_RING },
 	&"sun_beetle": { "core": Vector2(0, 14), "color": "#ffd45e", "bits": &"ember", "drip": 0.8, "farewell": PulseFx.Kind.GLYPH },
+	&"dusk_hound": { "core": Vector2(20, 30), "color": "#ffb84a", "bits": &"shadow", "drip": 0.2, "farewell": PulseFx.Kind.SWIRL },
+	&"gnomon_guard": { "core": Vector2(6, 46), "color": "#ffd45e", "bits": &"gold", "drip": 0.9, "heavy": true, "farewell": PulseFx.Kind.DOTTED_RING },
+	&"dawnless_lamplighter": { "core": Vector2(18, 34), "color": "#ffb84a", "bits": &"ember", "drip": 0.35, "farewell": PulseFx.Kind.SWIRL },
+	&"blind_astronomer": { "core": Vector2(0, 44), "color": "#c9b4ff", "bits": &"ether", "drip": 0.4, "farewell": PulseFx.Kind.GLYPH },
 }
 ## Chispas que corren hacia el punto de luz.
 const MOTES: int = 7

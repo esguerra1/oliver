@@ -61,6 +61,8 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 	var volt := Color("#ffd23a")
 	# Rojo intenso: sobre arena dorada y cristal violeta es lo único que salta a la vista.
 	var glass := Color("#ff2448")
+	# Sobre hierba vino y mármol claro, un rojo casi naranja.
+	var dusk := Color("#ff4a2e")
 	var list: Array[EnemyData] = [
 		_make(&"sporeling", "Esporín", { "cry": &"cry_sporeling", "cell": 64, "foot": 52, "health": 46.0, "speed": 66.0, "radius": 7.0, "poise": 26.0, "amber": 5, "xp": 9, "ultimate": 4.0, "material": &"spore", "bar_height": 34.0 }, [
 			EnemyAttack.make(CIRCLE, 0.55, 9.0, { "radius": 26.0, "far": 62.0, "cooldown": 1.9, "lunge": 34.0, "leap": 22.0, "knockback": 130.0, "fx": &"spore", "element": &"spore" }),
@@ -136,6 +138,23 @@ static func _build() -> Dictionary[StringName, EnemyData]:
 		]),
 		_make(&"crystal_oracle", "Oráculo de Cristal", { "cell": 208, "foot": 162, "health": 3000.0, "speed": 0.0, "radius": 40.0, "mass": 90.0, "poise": 480.0, "armor": 0.10, "tier": 3, "amber": 270, "xp": 740, "ultimate": 3.0, "material": &"quartz", "bar_height": 132.0, "cry": &"crystal_oracle_cry" }, []),
 		_make(&"salt_leviathan", "Leviatán de Sal", { "cell": 192, "foot": 146, "health": 2700.0, "speed": 24.0, "radius": 28.0, "mass": 90.0, "poise": 470.0, "armor": 0.10, "tier": 3, "amber": 250, "xp": 680, "ultimate": 3.0, "material": &"salt", "bar_height": 122.0, "cry": &"salt_leviathan_cry" }, []),
+		# --- Ruinas del Eclipse: los mismos avisos de siempre, con menos respiro entre ellos
+		_make(&"dusk_hound", "Can de Penumbra", { "cell": 120, "foot": 90, "health": 128.0, "speed": 122.0, "radius": 11.0, "mass": 1.5, "poise": 52.0, "recover": 0.6, "amber": 19, "xp": 38, "ultimate": 6.0, "material": &"shadow", "bar_height": 48.0, "cry": &"cry_sapro_beast" }, [
+			EnemyAttack.make(CONE, 0.42, 17.0, { "radius": 46.0, "angle_degrees": 100.0, "far": 42.0, "cooldown": 1.5, "knockback": 150.0, "fx": &"claw", "lunge": 14.0, "color": dusk }),
+			EnemyAttack.make(LINE, 0.58, 23.0, { "length": 165.0, "width": 26.0, "near": 62.0, "far": 158.0, "cooldown": 3.6, "knockback": 240.0, "fx": &"claw", "lunge": 158.0, "leap": 16.0, "color": dusk, "clip": &"roar" }),
+		]),
+		_make(&"gnomon_guard", "Centinela del Gnomon", { "cell": 152, "foot": 120, "health": 285.0, "speed": 46.0, "radius": 14.0, "mass": 3.6, "poise": 128.0, "armor": 0.12, "tier": 1, "shield": true, "recover": 1.0, "amber": 31, "xp": 62, "ultimate": 8.0, "material": &"marble", "bar_height": 92.0, "cry": &"cry_bronze_guard" }, [
+			EnemyAttack.make(CONE, 0.65, 24.0, { "radius": 62.0, "angle_degrees": 120.0, "far": 54.0, "cooldown": 2.3, "knockback": 260.0, "fx": &"claw", "lunge": 12.0, "color": dusk }),
+			EnemyAttack.make(LINE, 0.95, 26.0, { "length": 185.0, "width": 24.0, "near": 50.0, "far": 175.0, "cooldown": 5.0, "knockback": 220.0, "fx": &"quake", "color": dusk, "clip": &"roar" }),
+		]),
+		_make(&"dawnless_lamplighter", "Farolero sin Alba", { "cell": 152, "foot": 124, "health": 120.0, "speed": 54.0, "radius": 10.0, "mass": 1.3, "poise": 44.0, "keep_away": 120.0, "amber": 20, "xp": 39, "ultimate": 6.0, "material": &"ember", "bar_height": 88.0, "cry": &"cry_thorn_shaman" }, [
+			EnemyAttack.make(CIRCLE, 0.85, 18.0, { "radius": 30.0, "far": 210.0, "cooldown": 2.8, "ranged": true, "at_target": true, "arch": 56.0, "small": true, "fx": &"fire", "element": &"fire", "damage_type": ELEMENTAL, "color": dusk }),
+			EnemyAttack.make(CIRCLE, 1.1, 19.0, { "radius": 27.0, "far": 195.0, "cooldown": 6.5, "ranged": true, "at_target": true, "count": 4, "spread": 52.0, "arch": 74.0, "fx": &"fire", "element": &"fire", "damage_type": ELEMENTAL, "color": dusk, "clip": &"roar" }),
+		]),
+		_make(&"blind_astronomer", "Astrónomo Ciego", { "cell": 144, "foot": 112, "health": 138.0, "speed": 58.0, "radius": 10.0, "mass": 1.0, "poise": 48.0, "flies": true, "keep_away": 104.0, "amber": 23, "xp": 45, "ultimate": 6.0, "material": &"gold", "bar_height": 88.0, "cry": &"cry_sand_djinn" }, [
+			EnemyAttack.make(CIRCLE, 0.75, 17.0, { "radius": 24.0, "far": 200.0, "cooldown": 2.7, "ranged": true, "at_target": true, "count": 2, "spread": 40.0, "arch": 30.0, "small": true, "fx": &"flash", "damage_type": ELEMENTAL, "color": dusk }),
+			EnemyAttack.make(LINE, 1.0, 20.0, { "length": 210.0, "width": 20.0, "far": 195.0, "cooldown": 5.5, "ranged": true, "count": 3, "spread": 32.0, "arch": 0.0, "fx": &"prism_line", "element": &"prismatic", "damage_type": ELEMENTAL, "color": dusk, "clip": &"roar" }),
+		]),
 	]
 	var table: Dictionary[StringName, EnemyData] = {}
 	for data in list:

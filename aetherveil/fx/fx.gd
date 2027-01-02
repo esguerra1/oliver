@@ -16,7 +16,7 @@ const ELEMENT_DEBRIS: Dictionary[StringName, StringName] = {
 }
 
 ## Materiales que suenan a piedra al golpearlos.
-const HARD: Array[StringName] = [&"stone", &"ice", &"lava", &"quartz", &"bronze", &"gold", &"coral", &"salt"]
+const HARD: Array[StringName] = [&"stone", &"ice", &"lava", &"quartz", &"bronze", &"gold", &"coral", &"salt", &"marble"]
 const ELEMENT_SOUNDS: Dictionary[StringName, StringName] = {
 	&"fire": &"hit_fire", &"ice": &"hit_ice", &"water": &"hit_ice", &"spore": &"hit_spore", &"shadow": &"hit_shadow", &"electric": &"hit_electric", &"prismatic": &"hit_light", &"light": &"hit_light",
 }

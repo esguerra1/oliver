@@ -423,6 +423,7 @@ func _return() -> void:
 	Album.note(profile, &"vulcanor")
 	check(steps == [&"sporeling", &"vulcanor"] and Album.stars(profile, &"sporeling") == 1, "el álbum paga cada paso una sola vez")
 	check(EnemyData.DB.keys().all(func(id: StringName) -> bool: return Album.NOTES.has(id) and Album.portrait(id).get_image().get_used_rect().has_area()), "todos los enemigos tienen consejo y retrato")
+	check(EnemyData.DB.keys().all(func(id: StringName) -> bool: return load("res://assets/enemies/shatter/%s.png" % id) is Image), "todos los enemigos se pueden romper al morir")
 	profile.cleared = { &"grove": 1 }
 	profile.defeated[&"moss_colossus"] = 1
 	profile.weekly = WeeklyBoss.blank()

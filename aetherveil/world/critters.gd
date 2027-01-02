@@ -11,6 +11,7 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"cinder": { "count": 8, "colors": ["#ff9a3d", "#ffd45e"], "flies": true, "speed": 24.0 },
 	&"dunes": { "count": 7, "colors": ["#7a4a32", "#8f5f3a"], "flies": false, "speed": 14.0 },
 	&"quartz": { "count": 10, "colors": ["#ece0ff", "#9ff0f4", "#ffe07a"], "flies": true, "speed": 22.0 },
+	&"eclipse": { "count": 9, "night": "#ffcf8a", "colors": ["#3a2444", "#ffcf8a", "#c8603c"], "flies": true, "speed": 15.0 },
 	&"sunken": { "count": 16, "colors": ["#ff9a92", "#ffd98a", "#bff6ff"], "flies": false, "speed": 20.0, "water": true },
 }
 
