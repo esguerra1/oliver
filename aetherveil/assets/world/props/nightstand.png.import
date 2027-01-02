@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dctphfcro2nh3"
-path="res://.godot/imported/arc_lamp.png-3e41c43f67a6b441eb1ab9e702646862.ctex"
+uid="uid://dto5lr8nlp5st"
+path="res://.godot/imported/nightstand.png-4d097e58d05f074858d1483c4fb994c1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/props/arc_lamp.png"
-dest_files=["res://.godot/imported/arc_lamp.png-3e41c43f67a6b441eb1ab9e702646862.ctex"]
+source_file="res://assets/world/props/nightstand.png"
+dest_files=["res://.godot/imported/nightstand.png-4d097e58d05f074858d1483c4fb994c1.ctex"]
 
 [params]
 

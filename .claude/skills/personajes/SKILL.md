@@ -64,6 +64,13 @@ Al rehacer a alguien conocido se conserva su silueta: es suya, no nuestra.
 Tres cortes (`tools/characters/build_armor.py`: cuero, placas, gala) en gris, y cada conjunto pone su tinta (`ArmorFrames.LOOKS`): una hoja por corte vale para las cuatro
 razas y todos los conjuntos. Un conjunto nuevo es una línea de colores. El casco no tapa lo que dice la raza (cuernos, sombrero): se dibuja la cabeza sin pelo suelto.
 
+## Mascotas (10.3)
+- Son **crías de monstruos**, no perros con disfraz: cada una su cuerpo y su forma de andar (`tools/characters/pets.py`).
+- Evolucionan **dentro de su especie**: la mariposa crece en mariposa. Cría: cabeza grande y dos rasgos; adulta: se estira y gana una pieza; plena: silueta nueva, luz propia y
+  el detalle que presume. Nunca un cambio de color y ya.
+- Un Eco es su jefe en pequeño: mismos colores y el rasgo por el que se le reconoce. Una zona nueva trae el suyo: entrada en `Biomes`, dibujo en `pets.py`, huevo en `build_icons6.py`.
+- Hoja de 12 × 6 celdas de 80, pie en 62; la última fila son comer, dormir y saltar.
+
 ## Antes de darlo por bueno
 En negro, en gris, a tamaño real sobre su suelo, junto a sus vecinos y en movimiento. Y la pregunta dura: ¿esto podría estar en otro juego?
 Si sí, falta nuestro motivo.

@@ -375,26 +375,6 @@ def crate():
     return p.image()
 
 
-def coffer():
-    """Arcón: tapa abombada de tablas, cantoneras de hierro y cerradura."""
-    p = Pix(46, 38, 14)
-    for y in range(3, 19):
-        half = 21 if y > 8 else 21 - (8 - y) * .6
-        for x in range(int(23 - half), int(23 + half) + 1):
-            put(p, x, y, WOOD, 5 - (y > 6) - (y > 11) - (y > 15) - 2 * ((y - 3) % 5 == 4) - (x > 36))
-    box(p, 2, 19, 44, 35, WOOD[2])
-    for y in range(20, 35):
-        for x in range(3, 43):
-            put(p, x, y, WOOD, 1 if (y - 20) % 7 == 6 else 3 - (x > 32) - (chip(x // 9, (y - 20) // 7) > .7))
-    box(p, 1, 17, 45, 21, IRON[1]), box(p, 2, 18, 44, 19, IRON[4])
-    for x in (2, 12, 30, 39):
-        box(p, x, 4, x + 5, 35, IRON[1]), box(p, x + 1, 4, x + 3, 34, IRON[3]), box(p, x + 1, 4, x + 2, 12, IRON[4])
-        for y in (7, 14, 24, 31):
-            p.dot(x + 2, y, IRON[5])
-    beam(p, 19, 15, 28, 27, GOLD, -1), box(p, 22, 19, 25, 22, DARK[0]), box(p, 23, 21, 24, 24, DARK[0])
-    return p.image()
-
-
 def bale(p, x0, y0, w=24, d=8, h=12):
     """Paca: pajas peinadas, cuerda doble."""
     for y in range(y0, y0 + d + h):
@@ -470,7 +450,7 @@ def lantern():
 
 
 ALL = dict(furnace=furnace, oven=oven, alembic=alembic, anvil=anvil, workbench=workbench, relic_dais=relic_dais, well=well, beehive=beehive, trough=lambda: trough(False), trough_full=lambda: trough(True),
-           mailbox=mailbox, barrel=barrel, crate=crate, coffer=coffer, hay=hay, pumpkins=pumpkins, urn=urn, lantern=lantern)
+           mailbox=mailbox, barrel=barrel, crate=crate, hay=hay, pumpkins=pumpkins, urn=urn, lantern=lantern)
 if __name__ == '__main__':
     for name, draw in ALL.items():
         draw().save(os.path.join(ROOT, 'assets', 'world', 'props', name + '.png'), optimize=True)

@@ -197,166 +197,166 @@ flip = true
 position = Vector2(-452, 75)
 kind = &"anvil"
 
-[node name="hedge_42" parent="." instance=ExtResource("1")]
+[node name="coffer_42" parent="." instance=ExtResource("1")]
+position = Vector2(-327, 84)
+kind = &"coffer"
+
+[node name="coffer_43" parent="." instance=ExtResource("1")]
+position = Vector2(694, 88)
+kind = &"coffer"
+
+[node name="coffer_44" parent="." instance=ExtResource("1")]
+position = Vector2(-69, 436)
+kind = &"coffer"
+
+[node name="hedge_45" parent="." instance=ExtResource("1")]
 position = Vector2(-68, 290)
 kind = &"hedge"
 
-[node name="hedge_43" parent="." instance=ExtResource("1")]
+[node name="hedge_46" parent="." instance=ExtResource("1")]
 position = Vector2(61, 294)
 kind = &"hedge"
 flip = true
 
-[node name="hedge_44" parent="." instance=ExtResource("1")]
+[node name="hedge_47" parent="." instance=ExtResource("1")]
 position = Vector2(-170, 300)
 kind = &"hedge"
 
-[node name="hedge_45" parent="." instance=ExtResource("1")]
+[node name="hedge_48" parent="." instance=ExtResource("1")]
 position = Vector2(170, 300)
 kind = &"hedge"
 flip = true
 
-[node name="hedge_46" parent="." instance=ExtResource("1")]
+[node name="hedge_49" parent="." instance=ExtResource("1")]
 position = Vector2(-410, -116)
 kind = &"hedge"
 
-[node name="hedge_47" parent="." instance=ExtResource("1")]
+[node name="hedge_50" parent="." instance=ExtResource("1")]
 position = Vector2(410, -116)
 kind = &"hedge"
 flip = true
 
-[node name="hedge_48" parent="." instance=ExtResource("1")]
+[node name="hedge_51" parent="." instance=ExtResource("1")]
 position = Vector2(-642, -120)
 kind = &"hedge"
 
-[node name="hedge_49" parent="." instance=ExtResource("1")]
+[node name="hedge_52" parent="." instance=ExtResource("1")]
 position = Vector2(650, -124)
 kind = &"hedge"
 flip = true
 
-[node name="hedge_50" parent="." instance=ExtResource("1")]
+[node name="hedge_53" parent="." instance=ExtResource("1")]
 position = Vector2(-640, 140)
 kind = &"hedge"
 
-[node name="hedge_51" parent="." instance=ExtResource("1")]
+[node name="hedge_54" parent="." instance=ExtResource("1")]
 position = Vector2(640, 140)
 kind = &"hedge"
 flip = true
 
-[node name="weapon_rack_52" parent="." instance=ExtResource("1")]
-position = Vector2(-300, 70)
+[node name="weapon_rack_55" parent="." instance=ExtResource("1")]
+position = Vector2(-290, 70)
 kind = &"weapon_rack"
 
-[node name="weapon_rack_53" parent="." instance=ExtResource("1")]
+[node name="weapon_rack_56" parent="." instance=ExtResource("1")]
 position = Vector2(400, 170)
 kind = &"weapon_rack"
 
-[node name="planter_bed_54" parent="." instance=ExtResource("1")]
+[node name="planter_bed_57" parent="." instance=ExtResource("1")]
 position = Vector2(-130, 146)
 kind = &"planter_bed"
 
-[node name="planter_bed_55" parent="." instance=ExtResource("1")]
+[node name="planter_bed_58" parent="." instance=ExtResource("1")]
 position = Vector2(130, 146)
 kind = &"planter_bed"
 flip = true
 
-[node name="planter_bed_56" parent="." instance=ExtResource("1")]
+[node name="planter_bed_59" parent="." instance=ExtResource("1")]
 position = Vector2(-139, 336)
 kind = &"planter_bed"
 
-[node name="planter_bed_57" parent="." instance=ExtResource("1")]
+[node name="planter_bed_60" parent="." instance=ExtResource("1")]
 position = Vector2(142, 330)
 kind = &"planter_bed"
 flip = true
 
-[node name="planter_bed_58" parent="." instance=ExtResource("1")]
+[node name="planter_bed_61" parent="." instance=ExtResource("1")]
 position = Vector2(-330, -118)
 kind = &"planter_bed"
 
-[node name="planter_bed_59" parent="." instance=ExtResource("1")]
+[node name="planter_bed_62" parent="." instance=ExtResource("1")]
 position = Vector2(330, -118)
 kind = &"planter_bed"
 flip = true
 
-[node name="planter_bed_60" parent="." instance=ExtResource("1")]
+[node name="planter_bed_63" parent="." instance=ExtResource("1")]
 position = Vector2(-560, 138)
 kind = &"planter_bed"
 
-[node name="planter_bed_61" parent="." instance=ExtResource("1")]
+[node name="planter_bed_64" parent="." instance=ExtResource("1")]
 position = Vector2(560, 130)
 kind = &"planter_bed"
 flip = true
 
-[node name="topiary_62" parent="." instance=ExtResource("1")]
-position = Vector2(-270, 52)
+[node name="topiary_65" parent="." instance=ExtResource("1")]
+position = Vector2(-264, 52)
 kind = &"topiary"
 
-[node name="topiary_63" parent="." instance=ExtResource("1")]
+[node name="topiary_66" parent="." instance=ExtResource("1")]
 position = Vector2(270, 52)
 kind = &"topiary"
 flip = true
 
-[node name="topiary_64" parent="." instance=ExtResource("1")]
+[node name="topiary_67" parent="." instance=ExtResource("1")]
 position = Vector2(-268, 328)
 kind = &"topiary"
 
-[node name="topiary_65" parent="." instance=ExtResource("1")]
+[node name="topiary_68" parent="." instance=ExtResource("1")]
 position = Vector2(268, 328)
 kind = &"topiary"
 flip = true
 
-[node name="topiary_66" parent="." instance=ExtResource("1")]
+[node name="topiary_69" parent="." instance=ExtResource("1")]
 position = Vector2(-710, 250)
 kind = &"topiary"
 
-[node name="topiary_67" parent="." instance=ExtResource("1")]
+[node name="topiary_70" parent="." instance=ExtResource("1")]
 position = Vector2(722, 250)
 kind = &"topiary"
 flip = true
 
-[node name="hay_68" parent="." instance=ExtResource("1")]
+[node name="hay_71" parent="." instance=ExtResource("1")]
 position = Vector2(-448, 139)
 kind = &"hay"
 
-[node name="hay_69" parent="." instance=ExtResource("1")]
+[node name="hay_72" parent="." instance=ExtResource("1")]
 position = Vector2(477, 212)
 kind = &"hay"
 
-[node name="banner_post_70" parent="." instance=ExtResource("1")]
+[node name="banner_post_73" parent="." instance=ExtResource("1")]
 position = Vector2(-54, -114)
 kind = &"banner_post"
 
-[node name="banner_post_71" parent="." instance=ExtResource("1")]
+[node name="banner_post_74" parent="." instance=ExtResource("1")]
 position = Vector2(53, -114)
 kind = &"banner_post"
 flip = true
 
-[node name="tavern_table_72" parent="." instance=ExtResource("1")]
+[node name="tavern_table_75" parent="." instance=ExtResource("1")]
 position = Vector2(-478, 351)
 kind = &"tavern_table"
 
-[node name="tavern_table_73" parent="." instance=ExtResource("1")]
+[node name="tavern_table_76" parent="." instance=ExtResource("1")]
 position = Vector2(-300, 402)
 kind = &"tavern_table"
 
-[node name="tavern_table_74" parent="." instance=ExtResource("1")]
+[node name="tavern_table_77" parent="." instance=ExtResource("1")]
 position = Vector2(-338, 428)
 kind = &"tavern_table"
 
-[node name="tavern_table_75" parent="." instance=ExtResource("1")]
+[node name="tavern_table_78" parent="." instance=ExtResource("1")]
 position = Vector2(-456, 424)
 kind = &"tavern_table"
-
-[node name="coffer_76" parent="." instance=ExtResource("1")]
-position = Vector2(-327, 84)
-kind = &"coffer"
-
-[node name="coffer_77" parent="." instance=ExtResource("1")]
-position = Vector2(699, 86)
-kind = &"coffer"
-
-[node name="coffer_78" parent="." instance=ExtResource("1")]
-position = Vector2(-60, 435)
-kind = &"coffer"
 
 [node name="brazier_tall_79" parent="." instance=ExtResource("1")]
 position = Vector2(-68, -170)
@@ -614,7 +614,7 @@ kind = &"bush_lilac"
 flip = true
 
 [node name="crate_136" parent="." instance=ExtResource("1")]
-position = Vector2(-278, 78)
+position = Vector2(-279, 80)
 kind = &"crate"
 
 [node name="crate_137" parent="." instance=ExtResource("1")]
@@ -634,7 +634,7 @@ position = Vector2(486, 314)
 kind = &"crate"
 
 [node name="crate_141" parent="." instance=ExtResource("1")]
-position = Vector2(-104, 430)
+position = Vector2(-116, 430)
 kind = &"crate"
 
 [node name="bench_142" parent="." instance=ExtResource("1")]

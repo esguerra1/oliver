@@ -1,119 +1,147 @@
-"""Pinta el interior de la cabaña, uno por nivel: pared de tablas o de yeso, ventanas al vacío estrellado, suelo de madera y alfombra.
+"""Pinta el cuarto de la cabaña, uno por nivel: pared del fondo, suelo de tablas, ventanas al vacío y la alfombra de la casa.
 
   python3 tools/world/build_house.py      assets/world/house_{1,2,3}.png y su alfombra, house_rug_{1,2,3}.png
 
-Los muebles son WorldProp y los coloca HomeGround (HomeState.ROOMS tiene las mismas medidas que SIZES).
+Los muebles son WorldProp (parlor.py) y los coloca HomeGround.FURNITURE; HomeGround.ROOMS tiene las mismas medidas que SIZES.
+El suelo va más oscuro y apagado que los muebles para que se despeguen; cada casa cambia de pared: troncos, cal con entramado, papel pintado.
 """
+import math
 import os
 import random
 
-import numpy as np
-from PIL import Image
+from garden import INK, LEAF, ROOT, WOOD, Pix, hx
+from houses import DARK, GLASS, GOLD, LIME, beam, bloom, box, chip, dim, put, slant
+from parlor import LINEN, OAK, WINE, rug
+from town import MARBLE, VIOLET
+from yard import PLUM, TEAL
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 W, H = 720, 420
 CX, CY = 360, 230                                                    # (0, 0): centro del suelo
-SIZES = ((200, 116), (276, 140), (356, 168))                          # ancho y alto del suelo
-WALL = 62
-WINDOWS = ((-66,), (52,), (60,))                                        # donde no cuelga nada (Decor.ROOM_SPOTS) ni hay mueble alto
-hx = lambda s: [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in s.split()]
-INK = hx('#0d0a16 #17101f #241a30')
-WOOD = hx('#3e2830 #6a4440 #8a5c4a #a87a5a #d0a578')
-FLOOR = hx('#4a3038 #6e4a44 #845a4c #986c56 #b48a68')
-PLASTER = hx('#5a4a60 #8a7480 #b09a98 #d0bcac #ece0c8')
-RUGS = (hx('#5a2a52 #8a4468 #b8667a #ffd98a'), hx('#2f2a6a #5a48b8 #7f6be0 #8ff5e4'), hx('#1f4a5a #2f7a86 #5ab8b4 #ffd98a'))
-SKY = hx('#171634 #2e2b5e #5a48b8 #8ff5e4')
+SIZES = ((220, 124), (440, 184), (560, 216))                          # ancho y alto del suelo
+WALL = 76
+WINDOWS = ((-80,), (-192,), (-250, -200))
+VOID = hx('#0d0a16 #17101f')
+FLOOR = hx('#33222a #4c3336 #60423e #734f47 #875f52 #a07462')
+PAPER = hx('#241838 #33224c #412c5e #543a74 #6e4e90')
+SKY = hx('#14122e #241f4e #3a3176 #5a48b8 #a48cf0 #e6fff6')
+DRAPE = (WINE, TEAL, PLUM)
+RUGS = ((WINE, GOLD, 'step', 104, 48), (TEAL, GOLD, 'leaf', 140, 64), (PLUM, GOLD, 'step', 160, 76))
 
-for level, (w, h) in enumerate(SIZES):
-    rnd = random.Random(level + 3)
-    img = np.zeros((H, W, 3), np.uint8)
-    img[:] = INK[0]
-    x0, x1, y0, y1 = CX - w // 2, CX + w // 2, CY - h // 2, CY + h // 2
-    # suelo: tablas a lo largo con juntas y vetas
+
+def floor(p, x0, y0, x1, y1):
+    """Tablas a lo largo: cada una con su tono, veta, testa y clavos; oscurece contra las paredes."""
     for y in range(y0, y1):
-        row, inside = divmod(y - y0, 9)
-        shift = (row * 37) % 52
-        for x in range(x0, x1):
-            plank, along = divmod(x - x0 + shift, 52)
-            t = 2 + ((row * 7 + plank * 13) % 5 == 0) - ((row * 5 + plank * 3) % 4 == 0)
-            if inside == 0 or along == 0:
-                t = 0
-            elif inside == 1:
-                t += 1
-            elif (x * 3 + row * 29 + (y % 3) * 11) % 41 == 0:
-                t -= 1
-            img[y, x] = FLOOR[max(0, min(4, t))]
-    img[y0:y0 + 5, x0:x1] = (img[y0:y0 + 5, x0:x1] * .62).astype(np.uint8)      # sombra de la pared
-    # pared del fondo
-    top = y0 - WALL
+        row, v = divmod(y - y0, 11)
+        x, k = x0 - int(chip(row, 3) * 50), 0
+        while x < x1:
+            long = 46 + int(chip(row, k, 5) * 40)
+            tone = 3 + (chip(row, k, 9) > .7) - (chip(row, k, 11) > .72)
+            for i in range(max(0, x0 - x), min(long, x1 - x)):
+                a = x + i
+                grain = math.sin(i * .12 + row * 2 + math.sin(v * .9 + k) * 1.3) > .93 or chip(a // 5, y, 4) > .95
+                t = 0 if v == 0 or i == 0 else tone + (v == 1) - (v == 10) - grain
+                if i in (3, long - 3) and v in (3, 8):
+                    t = 1
+                near = min(a - x0, x1 - 1 - a, (y - y0) * .7)
+                put(p, a, y, FLOOR, max(0, t - (near < 3) - (near < 9 and (a + y) % 2 == 0)))
+            x, k = x + long, k + 1
+
+
+def wall(p, level, x0, x1, top, y0):
     for y in range(top, y0):
         v = y - top
         for x in range(x0, x1):
             u = x - x0
-            if level == 0 or v > WALL - 20:                                  # tablas (zócalo si es de yeso)
-                t = 0 if u % 13 == 0 else 3 if u % 13 == 1 else 2 - ((u // 13) % 3 == 0) + ((u * 7 + v * 5) % 47 == 0)
-                c = WOOD[t]
-            else:
-                c = PLASTER[3 if (u * 5 + v * 11) % 53 else 2] if level == 1 else PLASTER[4 if (u // 9 + v // 9) % 2 else 3]
-            img[y, x] = c
-    img[y0 - 20:y0 - 18, x0:x1] = WOOD[4]
-    img[y0 - 3:y0, x0:x1] = WOOD[0]
-    img[top:top + 5, x0:x1] = WOOD[1]
-    img[top + 4, x0:x1] = WOOD[0]
-    for i in range(1, 3 + level):                                           # vigas verticales
-        x = x0 + w * i // (3 + level)
-        img[top:y0, x - 3:x + 3] = WOOD[1]
-        img[top:y0, x - 3] = WOOD[3]
-        img[top:y0, x + 2] = WOOD[0]
-    # ventanas con vistas al vacío
+            if level == 0:                                                               # troncos
+                r = v % 13
+                put(p, x, y, WOOD, 0 if r == 0 else 3 + (r in (2, 3)) - (r > 8) - (r > 10) - (chip(x // 9, v // 13, r // 4) > .84))
+            elif level == 1:                                                             # cal
+                put(p, x, y, LIME, 2 + (chip(x // 9, y // 5) > .5) - (chip(x // 4, y // 3, 7) > .93) - (v < 9) - (v < 6))
+            else:                                                                        # papel con ramo de oro
+                a, b = u % 28 - 14, (v + (14 if (u // 28) % 2 else 0)) % 28 - 14
+                d = abs(a) / 9 + abs(b) / 12
+                flower = math.hypot(a, b) < 2.4
+                vine = .82 < d < 1.0 or abs(a) < 1 and 4 < abs(b) < 10
+                leaf = math.hypot(abs(a) - 4, abs(b) - 5) < 2.1
+                put(p, x, y, GOLD if flower else PAPER, 1 + (a < 0) if flower else 4 if leaf and a < 0 else 3 if leaf or vine else 1 + (u // 14) % 2 - (v < 9))
+    if level == 1:                                                                       # entramado que aguanta el techo
+        n = 6
+        for i in range(n + 1):
+            x = x0 + (x1 - x0 - 7) * i // n
+            beam(p, x, top, x + 8, y0, OAK)
+        beam(p, x0, top + 22, x1, top + 28, OAK)
+    if level:                                                                            # zócalo de cuarterones
+        low = y0 - (22 if level == 1 else 28)
+        for x in range(x0, x1, 22):
+            for y in range(low + 5, y0 - 5):
+                for i in range(min(22, x1 - x)):
+                    e = min(i - 2, 19 - i, y - low - 7, y0 - 8 - y)
+                    put(p, x + i, y, OAK, 3 if e < 0 else 1 if e == 0 else 2 + (e == 1 and i < 11))
+        beam(p, x0, low, x1, low + 6, OAK, 1), beam(p, x0, y0 - 6, x1, y0, OAK, 0)
+    else:
+        beam(p, x0, y0 - 6, x1, y0, OAK, 0)
+    beam(p, x0, top, x1, top + 8, OAK, 0 if level < 2 else 1)                            # viga de cabeza
+    if level == 2:
+        for x in range(x0 + 4, x1 - 3, 8):
+            box(p, x, top + 8, x + 4, top + 11, OAK[3]), p.dot(x + 1, top + 4, GOLD[2])
+
+
+def window(p, cx, y0, w, h, cloth, seed):
+    """Ventana de cuarterones al cielo violeta, con cortinas recogidas y jardinera."""
+    rnd = random.Random(seed)
+    x0, x1 = cx - w // 2, cx + w // 2
+    beam(p, x0 - 4, y0 - 4, x1 + 4, y0 + h + 4, OAK, 1)
+    for y in range(y0, y0 + h):
+        for x in range(x0, x1):
+            cloud = math.sin(x * .2 + seed) + math.cos(y * .33 + x * .11)
+            put(p, x, y, SKY, 1 + (cloud > .4) + (cloud > 1.2) + (y > y0 + h * .7))
+    for _ in range(12):
+        p.dot(x0 + rnd.randrange(w), y0 + rnd.randrange(h), SKY[rnd.choice((4, 5))])
+    p.ball(x0 + w * .68, y0 + 8, 4, 4, hx('#a48cf0 #d8c8ff #f6f0ff'))
+    box(p, cx - 1, y0, cx + 1, y0 + h, OAK[4]), box(p, x0, y0 + h // 2 - 1, x1, y0 + h // 2 + 1, OAK[4])
+    box(p, cx, y0, cx + 1, y0 + h, OAK[2])
+    for s in (-1, 1):
+        for y in range(y0 - 3, y0 + h + 7):
+            v = (y - y0 + 3) / (h + 10)
+            wide = 10 - 6 * math.sin(min(1, v / .66) * math.pi / 2) + (max(0, v - .66) * 13)
+            for i in range(int(wide) + 1):
+                x = x0 - 4 + i if s < 0 else x1 + 3 - i
+                put(p, x, y, GOLD if .62 < v < .68 else cloth, 3 + (i % 4 == 1) - (i % 4 == 3) - (s > 0) * .6 - (v < .08))
+    beam(p, x0 - 8, y0 - 7, x1 + 8, y0 - 3, GOLD, -1)
+    beam(p, x0 - 5, y0 + h + 3, x1 + 5, y0 + h + 8, OAK, 1)
+    bloom(p, x0 + 7, y0 + h + 2, w - 14, .6)
+
+
+for level, (w, h) in enumerate(SIZES):
+    p = Pix(W, H, level)
+    box(p, 0, 0, W, H, VOID[0])
+    x0, x1, y0, y1 = CX - w // 2, CX + w // 2, CY - h // 2, CY + h // 2
+    top = y0 - WALL
+    floor(p, x0, y0, x1, y1)
+    wall(p, level, x0, x1, top, y0)
+    dim(p, x0, y0, x1, y0 + 5, .6), dim(p, x0, y0 + 5, x1, y0 + 9, .8)                   # la pared da sombra al suelo
     for at in WINDOWS[level]:
-        x = CX + at - 13
-        img[top + 10:top + 38, x - 2:x + 28] = WOOD[0]
-        img[top + 11:top + 37, x - 1:x + 27] = WOOD[4]
-        for yy in range(top + 13, top + 35):
-            for xx in range(x + 1, x + 25):
-                img[yy, xx] = SKY[1 if (yy + xx // 5) % 13 < 8 else 0]
-        for _ in range(9):
-            img[top + 13 + rnd.randrange(22), x + 1 + rnd.randrange(24)] = SKY[rnd.choice((2, 3))]
-        img[top + 23:top + 25, x + 1:x + 25] = WOOD[3]
-        img[top + 13:top + 35, x + 12:x + 14] = WOOD[3]
-        cloth = RUGS[level]
-        for yy in range(top + 11, top + 34):
-            for side in (0, 1):
-                for q in range(max(2, 8 - (yy - top - 11) // 4)):
-                    xx = x - 1 + q if side == 0 else x + 26 - q
-                    img[yy, xx] = cloth[1 + (q % 3 == 0)]
-        img[top + 9:top + 11, x - 5:x + 31] = WOOD[4]
-    # alfombra ovalada con cenefa
-    Y, X = np.mgrid[0:H, 0:W]
-    d = np.hypot((X - CX) / (w * .24), (Y - CY - 14) / (h * .27))
-    a = np.arctan2((Y - CY - 14) / (h * .27), (X - CX) / (w * .24))
-    rug = RUGS[level]
-    bare = img.copy()
-    for limit, color in ((1.0, 0), (.95, 1), (.82, 3), (.77, 1), (.5, 2), (.44, 1)):
-        img[d < limit] = rug[color]
-    img[(d < .72) & (d > .55) & (np.abs(np.sin(a * 6)) > .86)] = rug[3]
-    img[(d < .3) & (np.abs(np.sin(a * 2)) < .5 - d)] = rug[3]
-    # la alfombra va aparte: se quita al poner otra (Decor.ROOM)
-    x2, y2, x3, y3 = int(CX - w * .24) - 1, int(CY + 14 - h * .27) - 1, int(CX + w * .24) + 2, int(CY + 14 + h * .27) + 2
-    Image.fromarray(np.dstack([img, (d < 1.0) * np.uint8(255)])[y2:y3, x2:x3]).save(os.path.join(ROOT, 'assets', 'world', 'house_rug_%d.png' % (level + 1)), optimize=True)
-    img = bare
-    # paredes laterales y frontal, vistas de canto
-    img[top - 6:y1 + 10, x0 - 8:x0] = WOOD[1]
-    img[top - 6:y1 + 10, x1:x1 + 8] = WOOD[1]
-    img[top - 6:top, x0 - 8:x1 + 8] = WOOD[3]
-    img[y1:y1 + 10, x0 - 8:x1 + 8] = WOOD[1]
-    img[y1:y1 + 2, x0:x1] = WOOD[3]
-    img[top - 6:y1 + 10, x0 - 8] = WOOD[3]
-    img[top - 6:y1 + 10, x1 + 7] = WOOD[0]
-    img[y1 + 9, x0 - 8:x1 + 8] = WOOD[0]
-    # puerta abierta al sur: felpudo y luz de fuera
-    img[y1 - 1:y1 + 10, CX - 15:CX + 15] = SKY[2]
-    img[y1 + 5:y1 + 10, CX - 13:CX + 13] = SKY[3]
-    img[y1 - 12:y1 - 2, CX - 13:CX + 13] = rug[0]
-    img[y1 - 11:y1 - 3, CX - 12:CX + 12] = rug[2]
-    img[y1 - 9:y1 - 5, CX - 9:CX + 9:3] = rug[3]
-    for x in (CX - 17, CX + 15):
-        img[y1 - 2:y1 + 10, x:x + 2] = WOOD[4]
-    Image.fromarray(img).save(os.path.join(ROOT, 'assets', 'world', 'house_%d.png' % (level + 1)), optimize=True)
+        cx = CX + at
+        window(p, cx, top + 15, 32, 26, DRAPE[level], level * 9 + at)
+        for y in range(y0 + 9, min(y1, y0 + 52)):                                        # luna en el suelo, cortada por los cuarterones
+            for x in range(x0, x1):
+                u, v = x - cx - (y - y0) * .35, y - y0 - 9
+                if abs(u) < 17 and abs(u) > 1 and v % 22 > 1:
+                    r, g, b = (int(c) for c in p.a[y, x, :3])
+                    p.a[y, x, :3] = (min(255, r * 1.06 + 6), min(255, g * 1.06 + 8), min(255, b * 1.14 + 26))
+    for s in (x0 - 10, x1):                                                              # muros laterales y frontal, vistos por arriba
+        beam(p, s, top - 6, s + 10, y1 + 12, OAK, -1)
+    beam(p, x0 - 10, top - 8, x1 + 10, top + 1, OAK, 0)
+    beam(p, x0 - 10, y1, x1 + 10, y1 + 12, OAK, -1)
+    for s in (CX - 24, CX + 16):                                                         # jambas de la puerta
+        beam(p, s, y1 - 4, s + 8, y1 + 13, OAK, 1)
+    box(p, CX - 16, y1, CX + 16, y1 + 12, SKY[2]), box(p, CX - 14, y1 + 5, CX + 14, y1 + 12, SKY[3]), box(p, CX - 10, y1 + 9, CX + 10, y1 + 12, SKY[4])
+    for y in range(y1 - 15, y1 - 3):                                                     # felpudo
+        for x in range(CX - 18, CX + 18):
+            e = min(x - CX + 18, CX + 17 - x, y - y1 + 15, y1 - 4 - y)
+            put(p, x, y, GOLD if e == 1 else DRAPE[level], 1 if e == 1 else 1 + (e > 1) + ((x + y) % 4 == 0 and e > 1))
+    img = p.image(below=1)
+    img.convert('RGB').save(os.path.join(ROOT, 'assets', 'world', 'house_%d.png' % (level + 1)), optimize=True)
+    ramp, trim, kind, rw, rh = RUGS[level]
+    rug(ramp, trim, kind, rw, rh).save(os.path.join(ROOT, 'assets', 'world', 'house_rug_%d.png' % (level + 1)), optimize=True)
 print('casas', len(SIZES))

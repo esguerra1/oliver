@@ -52,6 +52,7 @@ func _run() -> void:
 		if frames.AT.has(grown):
 			out.bosses[grown] = "%s, transformado" % biome.boss_name
 	var pets: Dictionary = load("res://entities/pet/pet_db.gd").ALL
+	out.pet_forms = load("res://entities/pet/pet_db.gd").FORM_NAMES
 	for id: StringName in pets:
 		out.pets[id] = pets[id].name
 	for id: StringName in body.CLIPS:

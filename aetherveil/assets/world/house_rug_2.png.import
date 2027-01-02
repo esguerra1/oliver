@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://6dfvxf4mbvkn"
-path="res://.godot/imported/portal.png-9c01cb62e9c0b510c02d3d24237b71e3.ctex"
+uid="uid://c23eumxcy1st3"
+path="res://.godot/imported/house_rug_2.png-e1815e65dddb5635109a4c3bee73040e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/props/portal.png"
-dest_files=["res://.godot/imported/portal.png-9c01cb62e9c0b510c02d3d24237b71e3.ctex"]
+source_file="res://assets/world/house_rug_2.png"
+dest_files=["res://.godot/imported/house_rug_2.png-e1815e65dddb5635109a4c3bee73040e.ctex"]
 
 [params]
 

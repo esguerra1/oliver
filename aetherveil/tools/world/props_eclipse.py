@@ -162,8 +162,6 @@ def piedra_hora():
     for i in range(11): w = 13 - i * .75; bloque(s, int(-w), int(w), 15 + i * 9, 24 + i * 9, 2, 'noche' if i % 4 == 3 else 'marmol', 3 + i, 20 + i)
     for i in range(5): s.ball(0, 24 + i * 13, 16, (2.2 - i * .2, 4, 1.6), 'sol', 30, 90)
     aro(s, 0, 108, 2, 25, 2.6, 31, .9, pi / 2, 'oro', 90, 60); eclipse(s, 0, 108, 6, 8, 32); return s.image()
-def trofeo():
-    s = S(64); W.block(s, -11, 11, 0, 7, 9, 'marmol2', 1, 1); W.block(s, -8, 8, 7, 14, 7, 'marmol', 2, 2); aro(s, 0, 30, 0, 11, 1.8, 3, .9, pi / 2, 'oro', 50); eclipse(s, 0, 30, 1, 5, 4); return s.image()
 def brasero():
     s = S(110); W.block(s, -11, 11, 0, 8, 11, 'marmol2', 1, 2); s.rod((0, 7, 0), (0, 24, 0), 4, 6, 'marmol', 2, n=14); s.ball(0, 28, 0, (15, 5.5, 12), 'noche', 3); s.ball(0, 31, 0, (15.6, 2, 12.6), 'oro', 4, 1)
     for x, h, r in ((-6, 9, 4.4), (6, 11, 4.6), (0, 18, 6)): s.rod((x, 32, 1), (x * .5, 32 + h, 1), r, .6, 'sol', 5, 2, n=12)
@@ -172,5 +170,5 @@ ECLIPSE = dict(
     marble_column=lambda: columna(74, False), marble_column_broken=lambda: columna(46), marble_stump=lambda: columna(24), fallen_column=caida, sun_lamp=farol, sundial=lambda: reloj(False), sun_brazier=brasero,
     ruin_house_a=lambda: casa(1), ruin_house_b=lambda: casa(2, 52), ruin_house_c=lambda: casa(3, 58, 'cielo'), tree_dusk_a=lambda: arbol(3), tree_dusk_b=lambda: arbol(8), tree_dusk_c=lambda: arbol(12),
     sunflowers=lambda: girasoles(3, 1), sunflowers_b=lambda: girasoles(4, 5), veiled_statue=estatua, feast_table=mesa, telescope=telescopio, ruin_wall_a=lambda: muro(1), ruin_wall_b=lambda: muro(2),
-    marble_rubble=lambda: cascotes(1), marble_rubble_b=lambda: cascotes(2), easel=caballete, monolith_hour=piedra_hora, trophy_eclipse=trofeo,
+    marble_rubble=lambda: cascotes(1), marble_rubble_b=lambda: cascotes(2), easel=caballete, monolith_hour=piedra_hora,
     node_wood_eclipse=W.dressed(W.node_wood, trunk='tallo', glow='oro', leaf2='ocaso'), node_ore_eclipse=W.dressed(W.node_ore, basalt='marmol2', lava='sol'), node_fiber_eclipse=W.node_bloom('ocaso', 'flor', 28))

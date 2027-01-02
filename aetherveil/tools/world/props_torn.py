@@ -147,12 +147,6 @@ def names_stone():
     return s.image()
 
 
-def trophy_mire():
-    s = S(64); W.block(s, -11, 11, 0, 7, 9, 'rama', 1, 1); s.ball(0, 10, 0, (9, 3, 7), 'cera', 2, 2); s.ball(0, 24, 0, (9, 11, 6), 'limo', 3); s.ball(0, 23, 4, (6, 8, 4), 'junco', 4, 2)
-    for x in (-1, 1): s.ball(x * 2.6, 25, 8, (1.6, 1.2, .8), 'rosa', 5, 6); s.rod((x * 6, 30, 0), (x * 13, 41, -1), 2, .6, 'rama', 6, 1, n=10)
-    flame(s, 0, 34, 2, 8, 7, 'rosa', 5); return s.image()
-
-
 # ------------------------------------------------------------------------------------------------ Cumbres Escarchadas
 def frost_cabin(seed):
     def f():
@@ -268,12 +262,6 @@ def tally_stone():
     s.ball(0, 98, 2, (15, 5, 9), 'nieve', 34, 4); [s.rod((x, 20, 20), (x, 9 + x % 4, 20), 2, .4, 'hielo', 35, 95, n=10) for x in (-15, 13)]; return s.image()
 
 
-def trophy_peaks():
-    s = S(64); W.block(s, -11, 11, 0, 7, 9, 'hierro', 1, 1)
-    for i in range(20): u = i / 19; r = 4 + 8 * u ** .6 + 2 * (u > .85); s.ball(0, 34 - 20 * u, 0, (r, 1.4, r), 'hierro', 2 + (.7 < u < .82), 1)
-    s.ball(0, 12, 4, (2.6, 3, 2.6), 'hilo', 4, 4); aro(s, 0, 37, 0, 3.4, 1.2, 5, .01, 0, 'filo', 14, 2); s.ball(0, 34, 0, (6, 1.6, 5), 'nieve', 6, 3); return s.image()
-
-
 # ------------------------------------------------------------------------------------------------ La Corte del Caos
 def seam(s, pts, part=60, front=12, r=.9):
     """Grieta cosida con oro."""
@@ -379,18 +367,12 @@ def vow_stone():
     aro(s, 0, 108, 2, 19, 2.2, 14, .7, pi / 2, 'orla', 70, 20); cord(s, ((18, 108, 4), (24, 60, 10), (10, 18, 16)), 15, 'hilo', 40, 10, 10, 1.3); cord(s, ((-18, 104, 4), (-20, 40, 10)), 15, 'hilo', 40, 14, 10, 1.3); return s.image()
 
 
-def trophy_court():
-    s = S(64); W.block(s, -11, 11, 0, 7, 9, 'telar', 1, 1); W.block(s, -8, 8, 7, 11, 7, 'loza2', 2, 2); s.ball(0, 25, 0, (9, 11, 6), 'loza', 3, 1); s.ball(0, 31, -2, (10, 8, 6), 'velo', 4, 1)
-    for x in (-1, 1): s.rod((x * 1.6, 26, 6), (x * 5.6, 27, 4), .9, .8, 'vacio', 5, 6, n=6); s.rod((x * 6, 35, 0), (x * 11, 45, -1), 2, .6, 'orla', 6, 2, n=10)
-    s.ball(0, 19, 6, (1.8, 1.1, .7), 'hilo', 7, 6); seam(s, ((3, 34, 4), (5, 27, 5), (2, 21, 6)), 8, 9); return s.image()
-
-
 MIRE = dict(willow_a=willow(1), willow_b=willow(2), willow_c=willow(5, 2), name_tree=willow(7, 5, 1.35), name_boat=name_boat, ink_reeds=ink_reeds(1), ink_reeds_b=ink_reeds(4), name_post=name_post, mire_bell=mire_bell, ink_lily=ink_lily,
-            stilt_hut_a=stilt_hut(1), stilt_hut_b=stilt_hut(4), mirror_mourner=mirror_mourner, wax_lamp=wax_lamp, mire_rock=mire_rock(1), mire_rock_b=mire_rock(3), drowned_root=drowned_root(1), drowned_root_b=drowned_root(2), monolith_names=names_stone, trophy_mire=trophy_mire,
+            stilt_hut_a=stilt_hut(1), stilt_hut_b=stilt_hut(4), mirror_mourner=mirror_mourner, wax_lamp=wax_lamp, mire_rock=mire_rock(1), mire_rock_b=mire_rock(3), drowned_root=drowned_root(1), drowned_root_b=drowned_root(2), monolith_names=names_stone,
             node_wood_mire=W.dressed(W.node_wood, trunk='rama', glow='rosa', stem='cera', leaf2='musgo'), node_ore_mire=W.dressed(W.node_ore, basalt='limo', lava='rosa'), node_fiber_mire=W.node_bloom('junco', 'rosa', 28))
 PEAKS = dict(frost_cabin_a=frost_cabin(1), frost_cabin_b=frost_cabin(2), rope_post=rope_post, snow_pine_a=snow_pine(1), snow_pine_b=snow_pine(4), frost_cage=frost_cage, hook_rack=hook_rack, frozen_hand=frozen_hand, count_fire=count_fire, cell_door=cell_door, cell_lamp=cell_lamp, winch=winch,
-             ice_cluster=ice_cluster(1), ice_cluster_b=ice_cluster(2), snow_rock=snow_rock(1), snow_rock_b=snow_rock(2), monolith_count=tally_stone, trophy_peaks=trophy_peaks,
+             ice_cluster=ice_cluster(1), ice_cluster_b=ice_cluster(2), snow_rock=snow_rock(1), snow_rock_b=snow_rock(2), monolith_count=tally_stone,
              node_wood_peaks=W.dressed(W.node_wood, trunk='tabla', glow='hielo', stem='nieve', leaf2='pino'), node_ore_peaks=W.dressed(W.node_ore, basalt='hierro', lava='hielo'), node_fiber_peaks=W.node_bloom('pino', 'hilo', 26))
 COURT = dict(needle_pillar=needle_pillar(1), needle_pillar_b=needle_pillar(2), great_spindle=great_spindle, porcelain_mourner=porcelain_mourner(1), porcelain_mourner_b=porcelain_mourner(2), porcelain_headless=porcelain_mourner(3), vow_candles=vow_candles, torn_curtain=torn_curtain(1), torn_curtain_b=torn_curtain(2),
-             kintsugi_column=kintsugi_column(78), kintsugi_column_broken=kintsugi_column(44, False), mask_heap=mask_heap, cut_threads=cut_threads(1), cut_threads_b=cut_threads(6), great_loom=great_loom, monolith_vow=vow_stone, trophy_court=trophy_court,
+             kintsugi_column=kintsugi_column(78), kintsugi_column_broken=kintsugi_column(44, False), mask_heap=mask_heap, cut_threads=cut_threads(1), cut_threads_b=cut_threads(6), great_loom=great_loom, monolith_vow=vow_stone,
              node_wood_court=W.dressed(W.node_wood, trunk='telar', glow='orla', stem='loza', leaf2='velo'), node_ore_court=W.dressed(W.node_ore, basalt='loza2', lava='orla'), node_fiber_court=W.node_bloom('velo', 'loza', 28))

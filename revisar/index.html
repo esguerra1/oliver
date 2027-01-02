@@ -150,7 +150,7 @@ function cut(item, art, clip, row) {
 	const size = item.kind === 'boss' && data.cells.sizes[key];
 	const each = foe ? data.foes.count : tables.count, side = foe ? foe[0] : size ? size[0] : tables.cell, feet = foe ? foe[1] : size ? size[1] : tables.foot;
 	const w = table ? side : item.kind === 'pet' ? sheet.width / 12 : item.kind === 'fx' ? sheet.width / item.grid[0] : sheet.width;
-	const h = table ? side : item.kind === 'pet' ? sheet.height / 5 : item.kind === 'fx' ? sheet.height / item.grid[1] : sheet.height;
+	const h = table ? side : item.kind === 'pet' ? sheet.height / 6 : item.kind === 'fx' ? sheet.height / item.grid[1] : sheet.height;
 	const wrap = Math.min(count, Math.max(1, Math.floor(4000 / w)));
 	const strip = document.createElement('canvas');
 	strip.width = w * wrap; strip.height = h * Math.ceil(count / wrap);
@@ -169,7 +169,7 @@ function cut(item, art, clip, row) {
 			}
 			continue;
 		}
-		pen.drawImage(sheet, (first + i) * w, row * h, w, h, x, y, w, h);
+		pen.drawImage(sheet, (first + i) * w, (clip[5] ?? row) * h, w, h, x, y, w, h);
 	}
 	const ink = data.inks[key];
 	if (ink && (foe || item.kind === 'boss')) {

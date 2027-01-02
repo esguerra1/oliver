@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnud36tx1kslq"
-path="res://.godot/imported/fence.png-eed82b73cd7fe32bca9403763edf9a64.ctex"
+uid="uid://g56eq2ok2f6"
+path="res://.godot/imported/fish.png-b46ca6d150b570ac08e98ad2ec4206c2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/props/fence.png"
-dest_files=["res://.godot/imported/fence.png-eed82b73cd7fe32bca9403763edf9a64.ctex"]
+source_file="res://assets/world/live/fish.png"
+dest_files=["res://.godot/imported/fish.png-b46ca6d150b570ac08e98ad2ec4206c2.ctex"]
 
 [params]
 

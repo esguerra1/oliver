@@ -81,6 +81,14 @@ Nada de compras con dinero, prisas falsas ni castigos por no entrar.
 - El aspecto va aparte de las cifras (`guise`). Solo se copia lo que ya se ha tenido, y lo que llega de otros pasa por `Suit.read`.
 - Los títulos cuentan lo que hiciste, nunca lo que compraste (`Titles`). Uno nuevo: su línea en `ALL` y, si cuenta algo, su marca en `COUNTED`.
 
+## La isla (10.3)
+- **Tres esperas**: lo de minutos madura jugando, lo de una o dos horas da el plato de la próxima incursión y lo de media noche nace por mutación. Un solo plato activo y tope de
+  dos o tres en lo más fuerte: la huerta ayuda, no sustituye.
+- **Lo que espera se llena jugando**: el diario se escribe al pelear y el nido se adelanta al ganar. Nada se marchita ni castiga por no entrar.
+- La felicidad solo suma al fruto de los diarios (hasta un 40%). Ni daño ni vida.
+- Lo que llega por suerte (mutación, Huevo de Eco) tiene racha asegurada, y se cuenta en la pantalla de resultados.
+- Ayudar a un amigo cuenta una vez al día por persona y se agradece con tope: nadie gana regando sin parar.
+
 ## Economía: que ganar cueste y gastar apetezca
 - **Entradas y salidas.** Cada moneda que entra (enemigos, cofres, reciclar) necesita una salida que siga siendo apetecible a nivel alto: templar,
   forjar, adornos. Si solo entra, los precios dejan de significar nada. Lo que entra se aprieta con un solo número: `EconomyManager.PAY`.

@@ -11,9 +11,9 @@ import numpy as np
 from PIL import Image
 
 from garden import ROOT, hx
-from houses import chip
+from houses import DARK, GOLD, chip
 from town import TEAL, into_gate
-from yard import FIRE
+from yard import FIRE, PLUM
 
 N = 10
 AIR = hx('#1c1244 #37248a #6a45c8 #a47ef0 #8ff5e4 #e6fff6')
@@ -97,7 +97,36 @@ def fountain():
     return out
 
 
+def fish():
+    """Tres peces que van y vienen cada uno por su vuelta, y burbujas que suben."""
+    w, h, n = 50, 24, 24
+    out = np.zeros((h, w * n, 4), np.uint8)
+    SCHOOL = ((FIRE, 24, 7, 19, 3, 0., 5), (GOLD, 26, 15, 16, 3, 2.4, 4), (PLUM, 22, 11, 13, 5, 4.4, 4))
+    for f in range(n):
+        t = f / n * TAU
+        def spot(x, y, c):
+            if 0 <= int(y) < h and 0 <= int(x) < w:
+                out[int(y), int(x) + f * w] = (*c, 255)
+        for i in range(3):
+            life = (f / n + i / 3) % 1
+            spot(41 + 1.6 * math.sin(life * 9 + i), h - 1 - life * (h - 2), TEAL[4])
+        for ramp, cx, cy, rx, ry, at, size in SCHOOL:
+            x, y, way = cx + rx * math.sin(t + at), cy + ry * math.cos(t + at), 1 if math.cos(t + at) > 0 else -1
+            wag = math.sin(t * 6 + at)
+            long = size * max(.45, min(1, abs(math.cos(t + at)) * 2.4))                    # al girar se ve de frente
+            for a in range(-int(long), int(long) + 1):
+                u = a / max(1, long)
+                for b in range(-2, 3):
+                    if u * u + (b / 2.3) ** 2 <= 1:
+                        spot(x + a, y + b, ramp[3 - (b > 0) - (abs(a) % 3 == 1)])
+            for a in range(3):
+                for b in range(-a, a + 1):
+                    spot(x - way * (long + a), y + b + wag * .8, ramp[1 + (b < 0)])
+            spot(x + way * (long - 1.5), y - .6, DARK[0])
+    return out
+
+
 os.makedirs(os.path.join(ROOT, 'assets', 'world', 'live'), exist_ok=True)
-for name, a in (('fire_s', flame(5, 9)), ('fire_m', flame(9, 16)), ('fire_l', flame(13, 25)), ('veil', veil()), ('fountain', fountain())):
+for name, a in (('fire_s', flame(5, 9)), ('fire_m', flame(9, 16)), ('fire_l', flame(13, 25)), ('veil', veil()), ('fountain', fountain()), ('fish', fish())):
     Image.fromarray(a).save(os.path.join(ROOT, 'assets', 'world', 'live', name + '.png'), optimize=True)
     print(name, a.shape[1], a.shape[0])

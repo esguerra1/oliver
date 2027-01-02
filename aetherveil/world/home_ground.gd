@@ -6,14 +6,22 @@ extends Node2D
 ## El interior está lejos del terreno, en el mismo mapa: se entra y se sale por la puerta sin cambiar de escena.
 const ROOM_AT := Vector2(0, -1600)
 ## Suelo de cada nivel, igual que SIZES en tools/world/build_house.py.
-const ROOMS: Array[Vector2] = [Vector2(200, 116), Vector2(276, 140), Vector2(356, 168)]
-const WALL: float = 62.0
+const ROOMS: Array[Vector2] = [Vector2(220, 124), Vector2(440, 184), Vector2(560, 216)]
+## Alto de la pared del fondo.
+const WALL: float = 76.0
 const PICTURE_CENTER := Vector2(360, 230)
-## Muebles por nivel: objeto, sitio respecto al centro del suelo. Los niveles se suman a lo que cambia de sitio.
+## Muebles por nivel: objeto y sitio respecto al centro del suelo. La chimenea manda y los asientos la miran; lo alto va contra la pared,
+## cada zona (dormir, leer, cocinar) en su lado, y entre dos cosas siempre se pasa (lo comprueba la prueba v103).
 const FURNITURE: Array[Array] = [
-	[[&"fireplace", Vector2(0, -50)], [&"home_bed", Vector2(-76, -34)], [&"coffer", Vector2(72, -44)], [&"plant", Vector2(88, 44)], [&"table", Vector2(-66, 28)]],
-	[[&"fireplace", Vector2(0, -62)], [&"home_bed", Vector2(-112, -44)], [&"coffer", Vector2(58, -56)], [&"bookshelf", Vector2(-58, -62)], [&"table", Vector2(-98, 34)], [&"plant", Vector2(126, 56)], [&"plant", Vector2(-126, 58)], [&"stand", Vector2(104, -34)]],
-	[[&"fireplace", Vector2(0, -76)], [&"home_bed", Vector2(-150, -56)], [&"coffer", Vector2(60, -70)], [&"bookshelf", Vector2(-60, -76)], [&"bookshelf", Vector2(-102, -76)], [&"table", Vector2(-132, 30)], [&"table", Vector2(132, 30)], [&"plant", Vector2(164, 68)], [&"plant", Vector2(-164, 68)], [&"plant", Vector2(160, -72)], [&"stand", Vector2(116, -48)], [&"candles_b", Vector2(-44, 74)], [&"candles_b", Vector2(44, 74)]],
+	[[&"fireplace", Vector2(0, -48)], [&"home_bed", Vector2(-80, -12)], [&"coffer", Vector2(80, -42)], [&"table", Vector2(-60, 44)], [&"plant", Vector2(96, 54)]],
+	[[&"fireplace", Vector2(0, -78)], [&"home_bed", Vector2(-192, -42)], [&"bookshelf", Vector2(-133, -78)], [&"coffer", Vector2(-80, -72)], [&"counter", Vector2(152, -78)], [&"table", Vector2(150, -8)], [&"stand", Vector2(-188, -2)], [&"plant", Vector2(88, -74)]],
+	[[&"fireplace", Vector2(0, -94)], [&"home_bed", Vector2(-250, -58)], [&"coffer", Vector2(-250, -14)], [&"stand", Vector2(-194, -82)], [&"bookshelf", Vector2(-138, -94)], [&"desk", Vector2(-170, 6)], [&"counter", Vector2(222, -94)], [&"table", Vector2(196, 2)], [&"plant", Vector2(264, 24)], [&"plant", Vector2(-264, 30)]],
+]
+## Trofeos: una fila frente a la puerta; en la casa grande, el de Maitehk va aparte, junto al fuego, y los que faltan dejan su pedestal vacío.
+const TROPHIES: Array[Array] = [
+	[],
+	[Vector2(-58, 84), Vector2(58, 84), Vector2(-114, 84), Vector2(114, 84), Vector2(-170, 84), Vector2(170, 84)],
+	[Vector2(-64, 100), Vector2(64, 100), Vector2(-120, 100), Vector2(120, 100), Vector2(-176, 100), Vector2(176, 100), Vector2(-234, 100), Vector2(234, 100), Vector2(142, -86)],
 ]
 const BARN := Vector2(-500, -18)
 const TROUGH := Vector2(-452, 6)
@@ -393,7 +401,7 @@ func _furnish(level: int) -> void:
 	if _shown.room[0] == "":
 		var rug := Sprite2D.new()
 		rug.texture = load("res://assets/world/house_rug_%d.png" % level)
-		rug.position = Vector2(0, 14)
+		rug.position = Decor.ROOM_SPOTS[level - 1][0]
 		rug.z_index = -1
 		_room.add_child(rug)
 	var walls := StaticBody2D.new()
@@ -416,19 +424,24 @@ func _furnish(level: int) -> void:
 		elif item[0] == &"stand":
 			_dress(item[1])
 		elif item[0] == &"home_bed" and _link.is_mine():
-			_use(item[1] + Vector2(0, 14), "Descansar", &"", _room, _sleep, 30.0)
-		elif item[0] == &"table":
+			_use(item[1] + Vector2(38 if level == 1 else 36, -16), "Descansar", &"", _room, _sleep, 30.0)
+		elif item[0] == (&"table" if level == 1 else &"counter"):
 			_use(item[1] + Vector2(0, 12), "Cocinar", &"home_kitchen", _room, Callable(), 30.0)
 		elif item[0] == &"fireplace":
-			_room.add_child(HearthSparks.at(item[1] + Vector2(0, -6)))
+			_room.add_child(HearthSparks.at(item[1] + Vector2(0, -12)))
 	_hang(level, half)
+	var spots: Array = TROPHIES[level - 1]
 	var won := TROPHY_ORDER.filter(func(id: String) -> bool: return id in _shown.trophies)
-	if level > 1:
+	if level == 3:
+		for i in spots.size():
+			_prop(StringName("trophy_" + (TROPHY_ORDER[i] if TROPHY_ORDER[i] in won else "empty")), spots[i], _room)
+	else:
+		won = won.slice(-spots.size()) if not spots.is_empty() else []
 		for i in won.size():
-			_prop(StringName("trophy_" + won[i]), Vector2(-half.x + 22 + i * 24.0, half.y - 8) if i < 2 else Vector2(half.x - 20 - (i - 2) * 20.0, half.y - 8) if i < 5 else Vector2((half.x - 14) * (1 if i % 2 else -1), half.y - 34 - 26 * ((i - 5) / 2)), _room)
+			_prop(StringName("trophy_" + won[i]), spots[i], _room)
 	_use(Vector2(0, half.y - 4), "Salir", &"", _room, func(player: PlayerController) -> void: _walk(player, false), 22.0)
 	if _link.is_mine():
-		_use(Vector2(0, -half.y + 26), "Mejorar la cabaña", &"build_cabin", _room, Callable(), 24.0)
+		_use(Vector2(0, -half.y + 30), "Mejorar la cabaña", &"build_cabin", _room, Callable(), 24.0)
 
 
 ## Alfombra, paredes y suelo de dentro: lo puesto o, en la propia, la marca de un rincón libre.
@@ -440,7 +453,7 @@ func _hang(level: int, _half: Vector2) -> void:
 			var piece := _prop(StringName(id), at, _room)
 			if Decor.ROOM[i] == &"rug":
 				piece.z_index = -1
-				piece.position.y += 24.0
+				piece.position.y += 38.0
 			elif Decor.ROOM[i] == &"wall":
 				piece.z_index = -1
 			elif int(Decor.ALL[StringName(id)].get("slots", 0)) > 0 and _link.is_mine():
@@ -448,7 +461,7 @@ func _hang(level: int, _half: Vector2) -> void:
 		elif _link.is_mine() and Decor.ROOM[i] != &"rug":
 			_room.add_child(DecorSpot.create(at))
 		if _link.is_mine():
-			var feet := Vector2(at.x, -_half.y + 20.0) if Decor.ROOM[i] == &"wall" else at + Vector2(0, 30 if int(Decor.ALL[StringName(id)].get("slots", 0) if id != "" else 0) > 0 else 8)
+			var feet := Vector2(at.x + 30.0 * signf(at.x), -_half.y + 34.0) if Decor.ROOM[i] == &"wall" else at + Vector2(0, 30 if int(Decor.ALL[StringName(id)].get("slots", 0) if id != "" else 0) > 0 else 8)
 			_use(feet, {&"rug": "Alfombra", &"wall": "Pared", &"floor": "Mueble"}[Decor.ROOM[i]], &"home_room", _room, func(_player: PlayerController) -> void: DecorWindow.spot = i, 20.0)
 
 
@@ -486,13 +499,15 @@ func _frame(camera: Camera2D) -> void:
 	if not _inside:
 		GameMap.of(self).limit_camera(camera)
 		return
-	# La habitación entera cabe en pantalla: la cámara se queda quieta, centrada en ella.
+	# Si el cuarto cabe, la cámara se queda quieta en su centro; si no, acompaña sin salirse de él.
 	var view := camera.get_viewport_rect().size / camera.zoom
-	var corner := ROOM_AT - Vector2(0, WALL * 0.5) - view * 0.5
+	var room := Rect2(ROOM_AT - ROOMS[_shown.levels.cabin - 1] * 0.5 - Vector2(18, WALL + 14), ROOMS[_shown.levels.cabin - 1] + Vector2(36, WALL + 62))
+	var size := room.size.max(view)
+	var corner := room.get_center() - size * 0.5
 	camera.limit_left = floori(corner.x)
 	camera.limit_top = floori(corner.y)
-	camera.limit_right = ceili(corner.x + view.x)
-	camera.limit_bottom = ceili(corner.y + view.y)
+	camera.limit_right = ceili(corner.x + size.x)
+	camera.limit_bottom = ceili(corner.y + size.y)
 
 
 # --- Vida ---------------------------------------------------------------------------------------------

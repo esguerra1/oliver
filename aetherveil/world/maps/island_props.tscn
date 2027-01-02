@@ -65,29 +65,29 @@ kind = &"tree_apple"
 position = Vector2(-380, 262)
 kind = &"tree_apple"
 
-[node name="hay_14" parent="." instance=ExtResource("1")]
-position = Vector2(-576, 46)
-kind = &"hay"
-
-[node name="hay_15" parent="." instance=ExtResource("1")]
-position = Vector2(-576, 88)
-kind = &"hay"
-
-[node name="hay_16" parent="." instance=ExtResource("1")]
-position = Vector2(-246, 298)
-kind = &"hay"
-
-[node name="hay_17" parent="." instance=ExtResource("1")]
-position = Vector2(556, 8)
-kind = &"hay"
-
-[node name="coffer_18" parent="." instance=ExtResource("1")]
+[node name="coffer_14" parent="." instance=ExtResource("1")]
 position = Vector2(-134, 298)
 kind = &"coffer"
 
-[node name="coffer_19" parent="." instance=ExtResource("1")]
-position = Vector2(-186, 298)
+[node name="coffer_15" parent="." instance=ExtResource("1")]
+position = Vector2(-191, 300)
 kind = &"coffer"
+
+[node name="hay_16" parent="." instance=ExtResource("1")]
+position = Vector2(-576, 46)
+kind = &"hay"
+
+[node name="hay_17" parent="." instance=ExtResource("1")]
+position = Vector2(-576, 88)
+kind = &"hay"
+
+[node name="hay_18" parent="." instance=ExtResource("1")]
+position = Vector2(-246, 298)
+kind = &"hay"
+
+[node name="hay_19" parent="." instance=ExtResource("1")]
+position = Vector2(556, 8)
+kind = &"hay"
 
 [node name="tool_rack_20" parent="." instance=ExtResource("1")]
 position = Vector2(560, -234)

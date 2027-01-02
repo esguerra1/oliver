@@ -25,7 +25,7 @@ const BREAKABLE: Array[StringName] = [&"crate", &"barrel", &"urn"]
 ## En el hub no se rompe nada.
 static var breaking: bool = true
 
-## radius: colisión (0 = se atraviesa). shadow: radio de la sombra. glow/at/size: luz.
+## box: lo que pisa un mueble, ancho y fondo desde su base. radius: lo mismo para lo redondo (sin ninguno, se atraviesa). shadow: radio de la sombra. glow/at/size: luz.
 const KINDS: Dictionary[StringName, Dictionary] = {
 	&"tree_a": { "radius": 7.0, "shadow": 24.0, "sway": true, "tall": true },
 	&"tree_b": { "radius": 7.0, "shadow": 22.0, "sway": true, "tall": true },
@@ -60,9 +60,8 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"anvil": { "radius": 9.0, "length": 6.0, "shadow": 14.0 },
 	&"board": { "radius": 7.0, "length": 20.0, "shadow": 0.0, "tall": true },
 	&"barrel": { "radius": 9.0, "shadow": 12.0 },
-	&"table": { "radius": 16.0, "shadow": 22.0, "glow": Color("#f0953e"), "at": Vector2(0, -16), "size": 0.8 },
+	&"table": { "box": Vector2(80, 24), "shadow": 0.0 },
 	&"stall": { "radius": 14.0, "length": 34.0, "shadow": 0.0, "tall": true, "glow": Color("#f0953e"), "at": Vector2(0, -50), "size": 1.2 },
-	&"portal": { "radius": 9.0, "length": 30.0, "shadow": 0.0, "glow": Color("#8d63e8"), "at": Vector2(0, -44), "size": 2.0 },
 	&"root_arch": { "shadow": 0.0, "tall": true },
 	&"tree_burnt": { "radius": 7.0, "shadow": 24.0, "tall": true },
 	&"tree_burnt_b": { "radius": 7.0, "shadow": 24.0, "tall": true },
@@ -94,16 +93,18 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"monolith_sun": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#ffb84a"), "at": Vector2(0, -52), "size": 1.3 },
 	&"monolith_moon": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#3fd0c9"), "at": Vector2(0, -52), "size": 1.3 },
 	&"tent_sand": { "radius": 19.0, "shadow": 28.0 },
-	&"home_bed": { "radius": 10.0, "length": 12.0, "shadow": 0.0 },
-	&"fireplace": { "radius": 8.0, "length": 24.0, "shadow": 0.0, "glow": Color("#ff9a3d"), "at": Vector2(0, -14), "size": 1.9 },
-	&"bookshelf": { "radius": 7.0, "length": 16.0, "shadow": 0.0 },
-	&"coffer": { "radius": 7.0, "length": 14.0, "shadow": 18.0 },
-	&"plant": { "radius": 6.0, "shadow": 10.0 },
-	&"stand": { "radius": 9.0, "shadow": 16.0 },
-	&"trophy_grove": { "radius": 8.0, "shadow": 11.0, "glow": Color("#8df0a0"), "at": Vector2(0, -26), "size": 0.5 },
-	&"trophy_cinder": { "radius": 8.0, "shadow": 11.0, "glow": Color("#ff7a2e"), "at": Vector2(0, -26), "size": 0.5 },
-	&"trophy_dunes": { "radius": 8.0, "shadow": 11.0, "glow": Color("#ffd98a"), "at": Vector2(0, -26), "size": 0.5 },
-	&"trophy_sunken": { "radius": 8.0, "shadow": 11.0, "glow": Color("#7fe6f5"), "at": Vector2(0, -26), "size": 0.5 },
+	&"home_bed": { "box": Vector2(54, 44), "shadow": 0.0 },
+	&"fireplace": { "box": Vector2(96, 12), "shadow": 0.0, "glow": Color("#ff9a3d"), "at": Vector2(0, -18), "size": 2.2, "live": [[&"fire_l", Vector2(-1, -3)]] },
+	&"bookshelf": { "box": Vector2(56, 14), "shadow": 0.0 },
+	&"counter": { "box": Vector2(82, 20), "shadow": 0.0 },
+	&"desk": { "box": Vector2(66, 24), "shadow": 0.0 },
+	&"coffer": { "box": Vector2(50, 16), "shadow": 0.0 },
+	&"plant": { "box": Vector2(22, 12), "shadow": 12.0, "sway": true },
+	&"stand": { "box": Vector2(50, 20), "shadow": 0.0 },
+	&"trophy_grove": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#3b6443"), "at": Vector2(0, -48), "size": 0.8 },
+	&"trophy_cinder": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#6b3313"), "at": Vector2(0, -48), "size": 0.8 },
+	&"trophy_dunes": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#6b5b39"), "at": Vector2(0, -48), "size": 0.8 },
+	&"trophy_sunken": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#356066"), "at": Vector2(0, -48), "size": 0.8 },
 	&"cabin_1": { "radius": 16.0, "length": 44.0, "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -24), "size": 2.0 },
 	&"cabin_2": { "radius": 18.0, "length": 66.0, "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -24), "size": 2.4 },
 	&"cabin_3": { "radius": 20.0, "length": 92.0, "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.9 },
@@ -143,15 +144,13 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"wall_map": {},
 	&"wall_banner": {},
 	&"wall_horns": {},
-	&"arcon": { "radius": 7.0, "length": 12.0, "shadow": 18.0 },
-	&"arcon_gold": { "radius": 7.0, "length": 12.0, "shadow": 18.0 },
-	&"armchair": { "radius": 9.0, "shadow": 16.0 },
-	&"fish_tank": { "radius": 8.0, "length": 12.0, "shadow": 18.0, "glow": Color("#4fc8e0"), "at": Vector2(0, -22), "size": 0.7 },
-	&"globe": { "radius": 7.0, "shadow": 11.0 },
-	&"game_table": { "radius": 12.0, "shadow": 22.0 },
+	&"arcon": { "box": Vector2(50, 16), "shadow": 0.0 },
+	&"arcon_gold": { "box": Vector2(50, 16), "shadow": 0.0 },
+	&"armchair": { "box": Vector2(48, 24), "shadow": 0.0 },
+	&"fish_tank": { "box": Vector2(58, 16), "shadow": 0.0, "glow": Color("#4fc8e0"), "at": Vector2(0, -40), "size": 1.0, "live": [[&"fish", Vector2(0, -32)]] },
+	&"globe": { "box": Vector2(28, 14), "shadow": 14.0 },
+	&"game_table": { "box": Vector2(84, 26), "shadow": 0.0 },
 	&"mill": { "radius": 24.0, "length": 12.0, "shadow": 0.0, "tall": true },
-	&"bed": {},
-	&"fence": { "radius": 4.0, "length": 36.0, "shadow": 0.0 },
 	&"alembic": { "radius": 12.0, "length": 28.0, "shadow": 0.0, "tall": true, "glow": Color("#3fd0c9"), "at": Vector2(-9, -44), "size": 1.0, "live": [[&"fire_s", Vector2(-14, -48)]] },
 	&"sign": { "radius": 4.0, "shadow": 9.0 },
 	&"boat": { "radius": 12.0, "length": 80.0, "shadow": 0.0, "tall": true, "glow": Color("#8d63e8"), "at": Vector2(0, -60), "size": 1.6 },
@@ -187,7 +186,7 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"spire_cyan": { "radius": 14.0, "shadow": 22.0, "tall": true, "glow": Color("#3fd0c9"), "at": Vector2(0, -44), "size": 1.15 },
 	&"great_prism": { "radius": 30.0, "length": 96.0, "shadow": 0.0, "glow": Color("#8d63e8"), "at": Vector2(0, -70), "size": 2.3 },
 	&"prism_lamp": { "radius": 6.0, "shadow": 9.0, "glow": Color("#ffb84a"), "at": Vector2(0, -34), "size": 1.4 },
-	&"trophy_quartz": { "radius": 8.0, "shadow": 11.0, "glow": Color("#c9a0ff"), "at": Vector2(0, -26), "size": 0.5 },
+	&"trophy_quartz": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#54436b"), "at": Vector2(0, -48), "size": 0.8 },
 	# Ruinas del Eclipse
 	&"marble_column": { "radius": 12.0, "shadow": 17.0, "tall": true },
 	&"marble_column_broken": { "radius": 12.0, "shadow": 17.0, "tall": true },
@@ -213,7 +212,7 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"tree_dusk_b": { "radius": 7.0, "shadow": 24.0, "sway": true, "tall": true },
 	&"tree_dusk_c": { "radius": 7.0, "shadow": 23.0, "sway": true, "tall": true },
 	&"monolith_hour": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#ffb84a"), "at": Vector2(0, -106), "size": 1.5 },
-	&"trophy_eclipse": { "radius": 8.0, "shadow": 11.0, "glow": Color("#ffb84a"), "at": Vector2(0, -26), "size": 0.5 },
+	&"trophy_eclipse": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#6b4d1f"), "at": Vector2(0, -48), "size": 0.8 },
 	&"crystal_solar": { "radius": 9.0, "shadow": 13.0, "glow": Color("#ffb84a"), "at": Vector2(0, -20), "size": 1.4 },
 	# Pantanos de Éter Negro
 	&"willow_a": { "radius": 8.0, "shadow": 24.0, "sway": true, "tall": true },
@@ -235,7 +234,7 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"drowned_root": { "radius": 12.0, "length": 22.0, "shadow": 0.0 },
 	&"drowned_root_b": { "radius": 12.0, "length": 22.0, "shadow": 0.0 },
 	&"monolith_names": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#c25fa8"), "at": Vector2(0, -62), "size": 1.5 },
-	&"trophy_mire": { "radius": 8.0, "shadow": 11.0, "glow": Color("#ff9cc4"), "at": Vector2(0, -26), "size": 0.5 },
+	&"trophy_mire": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#6b4152"), "at": Vector2(0, -48), "size": 0.8 },
 	# Cumbres Escarchadas
 	&"frost_cabin_a": { "radius": 16.0, "length": 44.0, "shadow": 0.0, "tall": true },
 	&"frost_cabin_b": { "radius": 16.0, "length": 44.0, "shadow": 0.0, "tall": true },
@@ -254,7 +253,7 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"snow_rock": { "radius": 13.0, "length": 8.0, "shadow": 18.0 },
 	&"snow_rock_b": { "radius": 13.0, "length": 8.0, "shadow": 18.0 },
 	&"monolith_count": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#3f8fb8"), "at": Vector2(0, -56), "size": 1.5 },
-	&"trophy_peaks": { "radius": 8.0, "shadow": 11.0, "glow": Color("#aadcee"), "at": Vector2(0, -26), "size": 0.5 },
+	&"trophy_peaks": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#475c63"), "at": Vector2(0, -48), "size": 0.8 },
 	# La Corte del Caos
 	&"needle_pillar": { "radius": 9.0, "shadow": 14.0, "tall": true },
 	&"needle_pillar_b": { "radius": 9.0, "shadow": 14.0, "tall": true },
@@ -272,7 +271,8 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"cut_threads_b": { "shadow": 0.0 },
 	&"great_loom": { "radius": 20.0, "length": 130.0, "shadow": 0.0, "tall": true, "glow": Color("#d8402c"), "at": Vector2(0, -150), "size": 3.4 },
 	&"monolith_vow": { "radius": 19.0, "shadow": 26.0, "tall": true, "glow": Color("#ffb84a"), "at": Vector2(0, -70), "size": 1.6 },
-	&"trophy_court": { "radius": 8.0, "shadow": 11.0, "glow": Color("#f0604c"), "at": Vector2(0, -26), "size": 0.5 },
+	&"trophy_court": { "box": Vector2(44, 20), "shadow": 0.0, "glow": Color("#64281f"), "at": Vector2(0, -48), "size": 1.1 },
+	&"trophy_empty": { "box": Vector2(38, 16), "shadow": 0.0 },
 	&"fallen_tree": { "radius": 10.0, "length": 78.0, "shadow": 0.0 },
 	&"shrine_spore": { "radius": 10.0, "length": 20.0, "shadow": 17.0, "glow": Color("#3fd0c9"), "at": Vector2(0, -20), "size": 1.1 },
 	&"geyser": { "radius": 20.0, "shadow": 27.0, "glow": Color("#ff7a2e"), "at": Vector2(0, -18), "size": 1.3 },
@@ -359,7 +359,7 @@ func _rebuild() -> void:
 	sprite.offset.y = BELOW - sprite.texture.get_height() / 2.0
 	sprite.flip_h = flip
 	sprite.material = SWAY if data.get("sway", false) else null
-	_setup_collision(data.get("radius", 0.0), data.get("length", 0.0))
+	_setup_collision(data)
 	_setup_glow(data)
 	_setup_live(data)
 	if not Engine.is_editor_hint():
@@ -463,15 +463,24 @@ func _tick_bend(delta: float) -> void:
 	sprite.skew = clampf(_bend * 0.03, -0.5, 0.5)
 
 
-func _setup_collision(radius: float, half_length: float) -> void:
+func _setup_collision(data: Dictionary) -> void:
 	var shape: CollisionShape2D = $Shape
-	shape.set_deferred(&"disabled", radius <= 0.0)
+	var radius: float = data.get("radius", 0.0)
+	var length: float = data.get("length", 0.0)
+	shape.rotation = 0.0
+	shape.set_deferred(&"disabled", radius <= 0.0 and not data.has("box"))
+	if data.has("box"):
+		var box := RectangleShape2D.new()
+		box.size = data.box
+		shape.shape = box
+		shape.position.y = -box.size.y * 0.5
+		return
 	if radius <= 0.0:
 		return
-	if half_length > 0.0:
+	if length > 0.0:
 		var capsule := CapsuleShape2D.new()
 		capsule.radius = radius
-		capsule.height = (half_length + radius) * 2.0
+		capsule.height = (length + radius) * 2.0
 		shape.shape = capsule
 		shape.rotation = PI / 2.0
 	else:

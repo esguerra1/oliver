@@ -624,26 +624,6 @@ def nexus_heart():
 
 
 # ---------------------------------------------------------------- mobiliario
-def arc_lamp():
-    """Farola de éter: pie de bronce, tallo y cristal en su jaula."""
-    p = Pix(28, 66, 32)
-    for j, w in enumerate((7, 7, 6, 4, 3)):
-        for x in range(-w, w + 1):
-            put(p, 14 + x, 62 - j, MARBLE, 4 - (x > 1) - (j == 0) * 2)
-    for y in range(26, 58):
-        for x in (-1, 0, 1):
-            put(p, 14 + x, y, GOLD, (2, 2, 1)[x + 1] - (y % 9 == 0) + (y % 9 == 1))
-    for j in range(20):
-        half = 6 * math.sin(min(1, (j + 2) / 14) * math.pi * .62)
-        for x in range(int(-half), int(half) + 1):
-            put(p, 14 + x, 5 + j, VIOLET, 5 if x < -half * .2 else 4 - (x > half * .5))
-    for s in (-1, 1):
-        for j in range(16):
-            put(p, 14 + s * (7.4 * math.sin((j + 2) / 19 * math.pi)), 8 + j, GOLD, 2 - (s > 0))
-    for x in range(-5, 6):
-        put(p, 14 + x, 25, GOLD, 2 - (x > 1)), put(p, 14 + x, 26, GOLD, 1)
-    put(p, 14, 3, GOLD, 3), put(p, 14, 4, GOLD, 3)
-    return p.image()
 
 
 def bench():
@@ -944,7 +924,7 @@ def watchtower():
 
 
 ALL = dict(citadel=citadel, smithy=smithy, tavern=tavern, archive=archive, observatory=observatory, pavilion=pavilion, stall=lambda: stall('fruit'), stall_fish=lambda: stall('fish'), stall_cloth=lambda: stall('cloth'),
-           nexus_heart=nexus_heart, arc_lamp=arc_lamp, bench=bench, hedge=hedge, banner_post=banner_post, tavern_table=tavern_table, weapon_rack=weapon_rack, target=target, wagon=wagon, board=board,
+           nexus_heart=nexus_heart, bench=bench, hedge=hedge, banner_post=banner_post, tavern_table=tavern_table, weapon_rack=weapon_rack, target=target, wagon=wagon, board=board,
            campfire=campfire, watchtower=watchtower, **{'town_%d' % i: (lambda i=i: town_house(i)) for i in (1, 2, 3)})
 if __name__ == '__main__':
     for name in sys.argv[1:] or ALL:

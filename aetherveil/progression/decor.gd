@@ -15,9 +15,9 @@ const ROOM: Array[StringName] = [&"rug", &"wall", &"floor", &"wall", &"floor", &
 const OPEN: Array[int] = [0, 3, 5, 7]
 ## Dónde cae cada uno en cada nivel de la cabaña, desde el centro del suelo.
 const ROOM_SPOTS: Array[Array] = [
-	[Vector2(0, 14), Vector2(62, -58), Vector2(52, 34)],
-	[Vector2(0, 14), Vector2(-108, -70), Vector2(96, 38), Vector2(104, -70), Vector2(40, 46)],
-	[Vector2(0, 14), Vector2(-150, -84), Vector2(76, 40), Vector2(124, -84), Vector2(-76, 40), Vector2(66, -18), Vector2(-76, -18)],
+	[Vector2(0, 8), Vector2(78, -76), Vector2(62, 30)],
+	[Vector2(0, 0), Vector2(-80, -106), Vector2(-88, 2), Vector2(80, -106), Vector2(72, 2)],
+	[Vector2(0, 14), Vector2(-80, -122), Vector2(-88, 20), Vector2(80, -122), Vector2(88, 20), Vector2(-80, -84), Vector2(80, -84)],
 ]
 ## Huecos que pueden llegar a sumar los arcones.
 const MOST_SLOTS: int = 25

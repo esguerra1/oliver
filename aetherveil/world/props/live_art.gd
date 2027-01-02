@@ -5,7 +5,7 @@ extends Sprite2D
 const FOLDER := "res://assets/world/live/%s.png"
 ## Cuántos dibujos tiene cada tira y a cuántos por segundo va.
 const SHEETS: Dictionary[StringName, Array] = {
-	&"fire_s": [10, 11.0], &"fire_m": [10, 11.0], &"fire_l": [10, 10.0], &"veil": [16, 9.0], &"fountain": [10, 10.0],
+	&"fire_s": [10, 11.0], &"fire_m": [10, 11.0], &"fire_l": [10, 10.0], &"veil": [16, 9.0], &"fountain": [10, 10.0], &"fish": [24, 7.0],
 }
 
 var _pace: float = 10.0

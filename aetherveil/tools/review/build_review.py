@@ -35,13 +35,13 @@ TAILS = {"_ash": " de ceniza", "_quartz": " de cuarzo", "_sand": " de arena", "_
     "_eclipse": " del eclipse", "_mire": " del pantano", "_peaks": " de las cumbres", "_court": " de la corte"}
 STEMS = {"node_fiber": "Recurso: fibra", "node_ore": "Recurso: mineral", "node_wood": "Recurso: madera", "rock": "Roca", "pillar": "Pilar", "wall": "Muro", "monolith": "Monolito", "crystal": "Cristal", "spire": "Aguja", "coral": "Coral", "tent": "Tienda",
     "trophy": "Trofeo", "crop_cactus": "Cactus solar", "crop_ember": "Pimiento de brasa", "crop_glow": "Hongo luminoso", "crop_salt": "Coral de sal",
-    "crop_wheat": "Trigo de éter", "run": "Viñeta: mazmorra", "tree": "Árbol"}
+    "crop_wheat": "Trigo de éter", "crop_moonroot": "Raíz Lunar", "crop_stormbloom": "Flor de tormenta", "crop_sunheart": "Corazón de sol", "egg_echo": "Huevo de Eco", "run": "Viñeta: mazmorra", "tree": "Árbol"}
 NAMES = {
     # Escenario
-    "alembic": "Alambique", "anvil": "Yunque", "barrel": "Barril", "bed": "Huerto", "board": "Tablón", "boat": "Barco", "bones": "Costillas",
+    "alembic": "Alambique", "anvil": "Yunque", "barrel": "Barril", "board": "Tablón", "boat": "Barco", "bones": "Costillas",
     "bookshelf": "Estantería", "brain_coral": "Coral cerebro", "brazier": "Brasero", "bush": "Arbusto", "bush_flower": "Arbusto con flores",
     "bush_frost": "Arbusto helado", "bush_violet": "Arbusto violeta", "cabin_1": "Cabaña 1", "cabin_2": "Cabaña 2", "cabin_3": "Cabaña 3", "cactus": "Cactus",
-    "campfire": "Hoguera", "coffer": "Cofre", "crate": "Caja", "dry_bush": "Matojo seco", "fence": "Valla", "fern": "Helecho", "fireplace": "Chimenea",
+    "campfire": "Hoguera", "coffer": "Cofre", "crate": "Caja", "dry_bush": "Matojo seco", "fern": "Helecho", "fireplace": "Chimenea",
     "furnace": "Horno", "great_forge": "Gran Fragua", "great_idol": "Gran ídolo", "great_prism": "Gran prisma", "great_shell": "Gran concha",
     "great_tree": "Gran árbol", "home_bed": "Cama", "kelp": "Alga 1", "kelp_b": "Alga 2", "lantern": "Farol", "log": "Tronco", "mill": "Molino",
     "mushroom_big": "Seta grande", "mushroom_small": "Seta pequeña", "nexus_heart": "Corazón del Nexo", "node_fiber": "Recurso: fibra", "node_ore": "Recurso: mineral",
@@ -52,7 +52,7 @@ NAMES = {
     "node_ore_quartz": "Recurso: mineral (Cristal)", "node_ore_sunken": "Recurso: mineral (Mar)", "node_wood_cinder": "Recurso: madera (Páramo)", "node_wood_dunes": "Recurso: madera (Dunas)",
     "node_wood_quartz": "Recurso: madera (Cristal)", "node_wood_sunken": "Recurso: madera (Mar)",
     "node_solar": "Recurso: cristal solar", "node_wood": "Recurso: madera", "palm": "Palmera 1", "palm_b": "Palmera 2", "pearl_lamp": "Lámpara de perla",
-    "pine": "Pino", "pine_frost": "Pino helado", "plant": "Maceta", "portal": "Portal", "prism_lamp": "Lámpara de prisma", "reeds": "Juncos",
+    "pine": "Pino", "portal": "Portal", "pine_frost": "Pino helado", "plant": "Maceta", "prism_lamp": "Lámpara de prisma", "reeds": "Juncos",
     "rock_a": "Roca mediana", "rock_b": "Roca pequeña", "rock_big": "Roca grande", "root_arch": "Arco de raíz", "sign": "Cartel", "stall": "Puesto",
     "stand": "Pedestal", "table": "Mesa", "tent": "Tienda de campaña", "tree_a": "Árbol 1", "tree_b": "Árbol 2", "tree_burnt": "Árbol quemado 1",
     "tree_burnt_b": "Árbol quemado 2", "tree_coral": "Árbol coral", "urn": "Urna",
@@ -102,6 +102,24 @@ NAMES = {
     "winch": "Torno", "monolith_count": "Monolito del recuento", "monolith_hour": "Monolito de la hora", "monolith_names": "Monolito de los nombres",
     "monolith_vow": "Monolito de la promesa", "thread_spindle": "Huso del Sí",
     "house_1": "Interior de la casa 1", "house_2": "Interior de la casa 2", "house_3": "Interior de la casa 3",
+    # La ciudad, la isla y los muebles (10.3)
+    "archive": "Archivo", "arcon": "Arcón", "arcon_gold": "Arcón dorado", "armchair": "Sillón", "banner_post": "Poste con estandarte", "barn_1": "Establo 1",
+    "barn_2": "Establo 2", "barn_3": "Establo 3", "beehive": "Colmena", "bench": "Banco", "brazier_tall": "Brasero alto", "bush_berry": "Arbusto con bayas",
+    "bush_lilac": "Arbusto lila", "bush_round": "Arbusto redondo", "bush_wisteria": "Arbusto de glicina", "candles_a": "Velas 1", "candles_b": "Velas 2",
+    "chop_block": "Tocón con hacha", "citadel": "Ciudadela", "fish_tank": "Pecera", "flowers_blue": "Flores azules", "flowers_gold": "Flores doradas",
+    "flowers_pink": "Flores rosas", "flowers_red": "Flores rojas", "flowers_white": "Flores blancas", "game_table": "Mesa de juego", "globe": "Globo del mundo",
+    "glow_lily": "Lirio de luz 1", "glow_lily_b": "Lirio de luz 2", "hay": "Paca de heno", "hay_stack": "Montón de heno", "hedge": "Seto", "lilies": "Nenúfares",
+    "mailbox": "Buzón", "observatory": "Observatorio", "oven": "Horno de pan", "pavilion": "Carpa del mercado", "planter_bed": "Jardinera", "pumpkins": "Calabazas",
+    "rail_fence": "Valla", "rail_post": "Poste de la valla", "rail_side": "Valla de lado", "relic_dais": "Pedestal de la reliquia", "rowboat": "Bote",
+    "rug_ember": "Alfombra de brasa", "rug_leaf": "Alfombra de hojas", "rug_moon": "Alfombra de luna", "ruin_arch": "Arco en ruinas",
+    "seed_boxes": "Cajas de semillas", "smithy": "Herrería", "stall_cloth": "Puesto de telas", "stall_fish": "Puesto de pescado", "statue": "Estatua",
+    "street_lamp": "Farol de la ciudad", "sunflower_row": "Hilera de girasoles", "target": "Diana", "tavern": "Taberna", "tavern_table": "Mesa de la taberna",
+    "tool_rack": "Herramientas", "topiary": "Arbusto podado", "town_1": "Casa de la ciudad 1", "town_2": "Casa de la ciudad 2", "town_3": "Casa de la ciudad 3",
+    "tree_apple": "Manzano", "tree_plum": "Ciruelo", "tree_round": "Árbol redondo", "trough": "Comedero vacío", "trough_full": "Comedero lleno", "wagon": "Carreta",
+    "wall_banner": "Estandarte de pared", "wall_horns": "Cuernos de pared", "wall_map": "Mapa de pared", "watchtower": "Torre del muelle", "weed_0": "Hierbajo 1",
+    "weed_1": "Hierbajo 2", "well": "Pozo", "willow": "Sauce azul", "wisteria": "Glicina morada", "wisteria_rose": "Glicina rosa", "workbench": "Banco de trabajo",
+    "arcane_ring": "Círculo de la plaza", "house_rug_1": "Alfombra de la casa 1", "house_rug_2": "Alfombra de la casa 2", "house_rug_3": "Alfombra de la casa 3",
+    "stage": "Tarima del personaje", "egg_beast": "Huevo de raíz", "egg_moth": "Huevo de éter",
 }
 
 
@@ -150,12 +168,16 @@ def main() -> None:
         return {"kind": "boss", "clips": common[:2] + acts + common[2:]}
 
     foe = clips(FOE, game["enemy_clips"])
-    pet = [["Andar", 0, 8, 13, True], ["Quieto", 8, 4, 5, True]]
+    # El sexto número es la fila: las tres últimas no miran a ningún lado.
+    pet = [["Andar", 0, 8, 13, True], ["Quieto", 8, 4, 5, True], ["Comer", 0, 4, 7, True, 5], ["Dormir", 4, 4, 2.4, True, 5], ["Alegrarse", 8, 4, 7, True, 5]]
     # Todo dibujo de criatura entra por su archivo, también uno que aún no esté en el bestiario.
     for path in sorted((ASSETS / "enemies").glob("*.png")):
         key = path.stem
-        group = "Jefes" if key in game["bosses"] else "Mascotas" if key.startswith("pet_") else "Enemigos"
-        add(group, f"enemies/{key}", game["bosses"].get(key) or game["pets"].get(key) or game["enemies"].get(key, ""), **(boss(key) if key in game["bosses"] else {"kind": "pet", "clips": pet} if key in game["pets"] else {"kind": "foe"}))
+        group = "Jefes" if key in game["bosses"] else "Enemigos"
+        add(group, f"enemies/{key}", game["bosses"].get(key) or game["enemies"].get(key, ""), **(boss(key) if key in game["bosses"] else {"kind": "foe"}))
+    for key, name in game["pets"].items():
+        for form in range(3):
+            add("Mascotas", f"enemies/pets/{key}_{form}", f"{name}: {game['pet_forms'][form].lower()}", kind="pet", clips=pet)
     for key, name in game["races"].items():
         add("Personajes", f"characters/{key}", name, kind="body", race=key)
     for key, name in game["people"].items():

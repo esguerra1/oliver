@@ -95,8 +95,16 @@ vida, les rompes la postura, vuelves tras perder). Solo hablan los jefes; los en
 **Monedas** (`EconomyManager` tiene todos los precios): el Ámbar paga lo de cada día (mejoras, pociones, semillas, reliquias); las Lágrimas, lo que
 exige riesgo (forja especial, fusión de runas, isla); los Fragmentos, el Bazar y los huevos raros. `Salvage` recicla y `DailyRewards` es el regalo diario.
 
-**Isla del Nexo** (`HomeState`, `HomeGround`): cinco cultivos que se riegan y abonan, cocina y alquimia, cofre ampliable, cama («Bien Descansado»), corral
-con afinidad, un ayudante que sale de encargo (`Workers`) y ocho rincones para **adornos** (`Decor`), la meta larga del ámbar.
+**Isla del Nexo** (`HomeState`, `HomeGround`): día y noche (o una luz elegida, `HomeState.THEMES`), y quién puede venir. **Huerta** en tres escalones (`CROPS.tier`): de diario,
+que madura al ganar una incursión; de caldo, de una o dos horas; y raros, que solo nacen de una **mutación** según el cielo. Un amigo adelanta un 15% al regar. **Cocina**: un solo
+plato a la vez. **Ayudante** (`Workers`): de encargo por ámbar o con un **diario de caza** lleno (`Diary`), que se escribe al pelear. **Cabaña** con muebles, arcones y paredes
+(`Decor.ROOM`), y el pedestal con la reliquia de un jefe. Todo suma **felicidad** (`Happiness`): más fruto de los diarios, nunca fuerza.
+
+**Mascotas** (`PetDB`, `Pet`, `HomePet`): quince criaturas con tres formas cada una (`tools/characters/build_pets.py`); crecen dentro de su especie con nivel y corazones. Comen
+golosinas y cosecha, y cuatro pasean por el establo. Los jefes dejan muy rara vez un **Huevo de Eco** (racha asegurada en `DropTables`) que se incuba en el nido.
+
+**La Raíz Flotante** es la ciudad de la que se sale: la dibujan `tools/world/{town,dusk,live}.py` y la coloca `build_hub.py`. Los fuegos, el Velo y la fuente son `LiveArt`;
+la gente que pasea, `Townsfolk` (solo en cada pantalla); siempre anochece (`DayCycle.CITY`).
 
 Cada monolito purificado da a elegir una **bendición** (`Boons`) que dura toda la incursión. Hay cofres fuera del camino, élites con
 rasgo (veloz, blindado, volátil) y un resumen con rango al terminar.

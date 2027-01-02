@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://eqw8fp5vs2vt"
-path="res://.godot/imported/bed.png-20e963fd4e9279d3e6313c2083a86fa5.ctex"
+uid="uid://dg4jsvi5r6kt"
+path="res://.godot/imported/trophy_empty.png-fdeb2dd53adc705c1171fbe24bf20079.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/world/props/bed.png"
-dest_files=["res://.godot/imported/bed.png-20e963fd4e9279d3e6313c2083a86fa5.ctex"]
+source_file="res://assets/world/props/trophy_empty.png"
+dest_files=["res://.godot/imported/trophy_empty.png-fdeb2dd53adc705c1171fbe24bf20079.ctex"]
 
 [params]
 

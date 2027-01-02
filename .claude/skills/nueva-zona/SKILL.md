@@ -71,6 +71,16 @@ lista de `maps` y `biomes` en `run.sh`.
   (lo comprueba `run.sh v6`). Si no le pega cubrirse, cambia `_defend()`: Shar-Khet se hunde en la arena.
 - Llega al jefe **andando** (`tools/test/run.sh gate`): una prueba que teletransporta no ve si algo corta el paso.
 
+## Sitios para vivir: la ciudad y la isla (10.3)
+- **Nada flota ni sobra.** Cada objeto pisa suelo firme, no tapa un camino y tiene un porqué junto a lo que lo rodea (leña junto al horno, mesas ante la taberna). Lo
+  vigila `Ground.settle` en `tools/world/terrain.py`: recoloca lo suelto, quita lo que no cabe y se detiene si un edificio o un farol se queda sin sitio.
+- **Un centro y calles que lo miran.** Punto alto al norte que se ve desde todas partes (la ciudadela), plaza redonda, avenida y barrios por oficio. Simetría en lo grande,
+  desorden pequeño en lo que se usa. Entre una cosa que mirar y la siguiente, menos de media pantalla.
+- **Calles libres**: lo que pisa la gente va en `taken` antes de colocar nada. Comprueba con un rayo que ningún paseo de `Townsfolk.LINKS` cruza algo macizo.
+- **Suelo pintado entero** (césped con matas, losas con junta y borde, tierra con piedras) y no un mosaico: se ve denso sin gastar objetos.
+- **Vida**: fuego, agua y luz con `LiveArt`; humo con `ChimneySmoke`; gente que va a algún sitio. Lo quieto de una hoguera se dibuja solo con las brasas: la llama va encima.
+- Una ciudad es de una sola hora (`DayCycle.CITY`): más clara que la noche, con la luz cálida en ventanas y faroles contra el violeta.
+
 ## Arte ajeno
 Solo con licencia que lo permita; anota autoría y licencia junto a los créditos. Lo visto como referencia de pose no se copia.
 CC0 se usa libremente; con CC-BY hay que nombrar al autor **dentro del juego**. Dónde buscar: OpenGameArt, itch.io (licencia según autor),

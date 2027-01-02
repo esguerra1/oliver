@@ -45,6 +45,14 @@ Un **ramo** de hojas iguales en forma y tamaño, en tres claridades, repetido po
 Lo horizontal se ve algo desde arriba y lo vertical de frente, con la **misma inclinación en todo** (`SIN`, `COS` en `figure.py`). Una pieza con otra inclinación
 canta más que un mal color.
 
+## Casas y oficios (10.3)
+- Una casa es cuerpo, tejado y cimiento: zócalo de piedra, entramado de madera que **aguanta** algo (pie derecho, carrera, tornapuntas), alero con sombra, tejas por hiladas
+  que se acortan hacia arriba y una chimenea que baja hasta un hogar. Cada nivel añade un volumen (porche, ala, torre), no solo tamaño. Piezas en `houses.py`.
+- La puerta manda la escala: 1,3 veces el jugador. Ventanas a la altura de los ojos y del mismo ancho en toda la fachada.
+- Un taller se entiende por lo que hace: boca encendida, fuelle, cubo de temple, virutas. `yard.py` para la isla, `town.py` para la ciudad.
+- Arquitectura de la ciudad: sillar malva con juntas, franjas doradas, cúpulas de vidrio con nervios, puertas de vidriera rosa, ventanas ámbar. Un solo lenguaje para todo.
+- Árboles llorones: ramas que salen del tronco, copa en racimos y tiras que cuelgan con punta clara. `dusk.py`.
+
 ## Animar un golpe
 Referencia por dibujo, en milisegundos (preparar · estela ×3 · seguir · volver):
 | Arma | Tiempos | Total |
