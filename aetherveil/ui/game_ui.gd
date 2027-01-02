@@ -592,6 +592,7 @@ func _process(delta: float) -> void:
 		arena.visible = not opening.playing
 	wheel.tick(player, not busy() and player.life_state == PlayerController.LifeState.ALIVE, delta)
 	hud.visible = not editor.active()
+	top.face_shown = hud.visible
 	player.input_enabled = not busy() and not wheel.is_open() and not cinema.playing and not cinema.watching
 	# Alejarse del puesto lo cierra.
 	if _window_origin != null and (not is_instance_valid(_window_origin) or _window_origin.global_position.distance_to(player.global_position) > 80.0):

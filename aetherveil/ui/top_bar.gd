@@ -1,6 +1,6 @@
 class_name TopBar
 extends Control
-## Arriba a la derecha: menú, chat, mochila y la nube del guardado. También la vista previa del último mensaje.
+## Arriba a la derecha: menú, chat, mochila y la nube del guardado. Arriba a la izquierda, tu retrato abre la ficha. También la vista previa del último mensaje.
 
 signal service_wanted(id: StringName)
 
@@ -9,6 +9,8 @@ const SIDE := Vector2(24, 22)
 const GAP: float = 8.0
 const EDGE := Vector2(6, 6)
 const BUTTONS: Array[StringName] = [&"menu", &"chat", &"inventory"]
+## Tu retrato, que pinta el Hud: tocarlo abre la ficha.
+const FACE := Rect2(4, 4, 48, 50)
 ## El aviso breve: lo que dura, lo que tarda en irse y a qué altura del borde de abajo sale (sobre las pociones).
 const HINT: float = 1.5
 const HINT_FADE: float = 0.6
@@ -17,6 +19,8 @@ const PREVIEW: float = 5.0
 ## Marcas (✓) de nube recién guardada, en segundos.
 const SAVED: float = 2.5
 
+## Falso mientras el Hud no se ve (al decorar).
+var face_shown: bool = true
 var _author: String = ""
 var _text: String = ""
 var _channel: StringName = &"local"
@@ -73,6 +77,8 @@ func button_at(at: Vector2) -> StringName:
 	for id in _buttons():
 		if _spot(id).grow(3).has_point(at):
 			return id
+	if face_shown and FACE.has_point(at) and Awakening.is_open(SaveManager.profile, &"character"):
+		return &"character"
 	return &""
 
 

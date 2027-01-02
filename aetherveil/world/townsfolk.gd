@@ -22,6 +22,8 @@ const REST := Vector2(1.5, 6.0)
 const GESTURES: Array[StringName] = [&"wave", &"use", &"cheer", &"use", &"drink"]
 ## A esta distancia dos que descansan se miran y charlan.
 const CHAT: float = 46.0
+## Y más juntos que esto se pisarían.
+const ELBOW: float = 14.0
 
 class Walker:
 	var visual: CharacterVisual
@@ -77,8 +79,14 @@ func _stroll(one: Walker, delta: float) -> void:
 		var before := one.from
 		one.from = one.to
 		one.to = _next(one.from, before)
-		if randf() < 0.45:
+		var near := _beside(one)
+		# De dos en dos: si ya hay pareja, o no hay sitio para ponerse al lado, sigue su camino.
+		if randf() < 0.45 and (near == null or (_beside(near) == null and near.visual.position.distance_to(one.visual.position) > ELBOW)):
 			one.rest = randf_range(REST.x, REST.y)
+			# Una charla dura más que una parada. Se decide una vez, al llegar: si cada uno alargase la del otro, no acabaría nunca.
+			if near != null:
+				one.rest = maxf(one.rest, near.rest)
+				near.rest = one.rest
 			one.gesture = randf_range(0.4, 1.4)
 			one.visual.set_state(&"idle")
 
@@ -89,9 +97,6 @@ func _linger(one: Walker, delta: float) -> void:
 	var friend := _beside(one)
 	if friend != null:
 		one.visual.facing = one.visual.position.direction_to(friend.visual.position)
-		# Una charla dura más que una parada: el que llega primero espera.
-		if friend.rest > one.rest:
-			one.rest = friend.rest
 	if one.gesture <= 0.0:
 		one.gesture = randf_range(1.8, 3.6)
 		if friend != null or randf() < 0.3:

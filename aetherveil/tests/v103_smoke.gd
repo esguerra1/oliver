@@ -252,6 +252,21 @@ func _city() -> void:
 	check(flames.size() >= 8, "fuegos, fuente y Velo con vida (%d)" % flames.size())
 	await wait(2.5)
 	check(range(people.size()).any(func(i: int) -> bool: return people[i].position.distance_to(at[i]) > 10.0), "que pasea")
+	# Tres minutos de paseo de golpe: nadie se queda plantado ni se hace un corro en un cruce.
+	var still: Array[float] = []
+	still.resize(people.size())
+	still.fill(0.0)
+	var longest := 0.0
+	var crowd := 0
+	for step in 1800:
+		at = people.map(func(one: Node2D) -> Vector2: return one.position)
+		folk._process(0.1)
+		for i in people.size():
+			still[i] = still[i] + 0.1 if people[i].position == at[i] else 0.0
+			longest = maxf(longest, still[i])
+			if still[i] > 0.0:
+				crowd = maxi(crowd, range(people.size()).filter(func(j: int) -> bool: return still[j] > 0.0 and people[j].position.distance_to(people[i].position) < Townsfolk.CHAT).size())
+	check(longest < 15.0 and crowd <= 2, "nadie se queda pegado (parada más larga %.0f s, corro de %d)" % [longest, crowd])
 	check(range(flames.size()).any(func(i: int) -> bool: return flames[i].frame != frames[i]), "y las llamas se mueven")
 
 
@@ -287,6 +302,12 @@ func _island() -> void:
 	await wait(2.4)
 	main.ui.close()
 	check(main.arena.home.is_mine() and not main.arena.find_children("*", "HomePet", true, false).is_empty(), "en la isla pasean las mascotas")
+	check(main.ui.top.button_at(main.ui.top.position + Vector2(28, 28)) == &"character", "tocar tu retrato abre la ficha")
+	main.ui.touch._press(0, main.ui.top.position + Vector2(28, 28))
+	await wait(0.3)
+	check(main.ui._window is CharacterWindow, "con el dedo también")
+	main.ui.close()
+	await wait(0.3)
 	await _open(&"home_island")
 	check(await _press("Atardecer"), "se compra otra luz")
 	await wait(0.9)
