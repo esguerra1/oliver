@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dr4o6616ceka5"
+path="res://.godot/imported/snow_lure.png-ef2056fb0e6758b43dc0aca89c12a614.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/snow_lure.png"
+dest_files=["res://.godot/imported/snow_lure.png-ef2056fb0e6758b43dc0aca89c12a614.image"]
+
+[params]
+

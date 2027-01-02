@@ -505,9 +505,10 @@ func _draw_boss(boss: Boss, title: String) -> void:
 		draw_colored_polygon([tip + Vector2(-6, 0), tip + Vector2(0, -6), tip + Vector2(6, 0), tip + Vector2(0, 6)], UiKit.INK)
 		draw_colored_polygon([tip + Vector2(-4, 0), tip + Vector2(0, -4), tip + Vector2(4, 0), tip + Vector2(0, 4)], Color("#e0b45c"))
 	# Donde cambia de fase.
-	var mark := area.position + Vector2(roundf(wide * BossRules.RAGE_AT), 0)
-	draw_rect(Rect2(mark - Vector2(1, 0), Vector2(1, 8)), UiKit.INK)
-	draw_rect(Rect2(mark, Vector2(1, 8)), Color("#ffe9b8"))
+	for part: float in boss.marks():
+		var mark := area.position + Vector2(roundf(wide * part), 0)
+		draw_rect(Rect2(mark - Vector2(1, 0), Vector2(1, 8)), UiKit.INK)
+		draw_rect(Rect2(mark, Vector2(1, 8)), Color("#ffe9b8"))
 	# Guardia: al vaciarla queda aturdido.
 	var charging := boss.is_charging()
 	var broken := boss.state == Enemy.State.STUN

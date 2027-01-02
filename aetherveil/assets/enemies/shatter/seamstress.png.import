@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://krd1j0cqwoqr"
+path="res://.godot/imported/seamstress.png-35e47de717fb929bf6f0d323b6a11933.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/seamstress.png"
+dest_files=["res://.godot/imported/seamstress.png-35e47de717fb929bf6f0d323b6a11933.image"]
+
+[params]
+

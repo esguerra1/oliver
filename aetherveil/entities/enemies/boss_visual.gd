@@ -31,7 +31,16 @@ const RAGE: Dictionary[StringName, Array] = {
 	&"dune_devourer": [["#1c8f96", "#35c4c0", "#8ff0dc", "#eafff6", "#125f6c"], RED, GLOW, RED],
 	&"salt_leviathan": [["#2aa8e0", "#6fe2ff", "#d0fbff", "#ffffff", "#1a6cae"], ["#c07a1c", "#f4d036", "#fff07a", "#ffffff", "#7a5412"], GLOW, RED],
 	&"crystal_oracle": [["#c07a1c", "#f4b436", "#ffe07a", "#fffbe0", "#7a4412"], RED, ["#1f7f9c", "#3fc4d8", "#9ff0f4", "#ffffff", "#125066"], ["#9c1f6a", "#e04a9a", "#ff9fd0", "#ffffff", "#5c1246"]],
+	# El último sol se pone: la brasa pasa a violeta.
+	&"ekkarion": [LAVA, ["#7a2a9c", "#c04cff", "#e6a0ff", "#ffffff", "#3c1460"], FLAME, ["#5a3cff", "#9f8cff", "#d4c8ff", "#ffffff", "#2c1a8c"]],
+	# La tinta rosa de los nombres se le vuelve agua encendida.
+	&"naerun": [["#c83a8c", "#ff6fb4", "#ffb6dc", "#fff2fa", "#6a1a58"], ["#0f9c96", "#3ff0dc", "#a8fff0", "#ffffff", "#0a4a5c"], GLOW, RED],
+	# Estos dos no se tiñen: cambian de cuerpo entero.
+	&"morvath": [["#b8201c", "#ff4a2c", "#ff9a50", "#fff0c0", "#5c0c12"], ["#d81830", "#ff2c48", "#ff8070", "#ffe8d8", "#6c0818"], GLOW, GLOW],
+	&"maitehk": [["#a01c3c", "#e03a4c", "#ff7a5c", "#ffe2b0", "#5a0e2a"], ["#c81840", "#ff3a50", "#ff8a68", "#fff0d0", "#6c0c2c"], GLOW, GLOW],
 }
+
+const SHEET := "res://assets/enemies/%s.png"
 
 enum Part { READY, HIT, REST }
 
@@ -39,6 +48,8 @@ var burning: bool = false
 ## En guardia: recogido y con los brazos por delante (segundo dibujo del cambio de fase).
 var guarding: bool = false
 var _id: StringName
+## Hoja que lleva puesta: la suya o la de su segunda forma.
+var _sheet: StringName
 var _part: Part = Part.READY
 var _seconds: float = 1.0
 var _hung: bool = false
@@ -52,7 +63,15 @@ var _aura: Sprite2D
 
 func setup(data: EnemyData, big: float) -> void:
 	_id = data.id
-	_dress(data, big, BossFrames.AT[_id], BossFrames.COUNT, BossFrames.CELL, BossFrames.FOOT)
+	_sheet = _id
+	var lot: Array = BossFrames.SIZES.get(_id, [BossFrames.CELL, BossFrames.FOOT])
+	_dress(data, big, BossFrames.AT[_id], BossFrames.COUNT, lot[0], lot[1])
+	# La segunda forma se va cargando mientras dura su entrada.
+	if BossFrames.AT.has(second()):
+		ResourceLoader.load_threaded_request(SHEET % second())
+	# Su estela va en un nodo aparte: necesita los tonos de su hoja, que solo sabe leer el sombreador.
+	_lay_trail()
+	_dye(_trail.material, BossFrames.INK[_sheet])
 	_dangles = BossDangles.hang(self, _id)
 	_flow = BossFlow.of(_id)
 	add_child(_flow)
@@ -94,7 +113,7 @@ func _wave(delta: float) -> void:
 	_flow.front().visible = alive
 	if not alive:
 		return
-	var marks: PackedInt32Array = BossFrames.MARKS[_id]
+	var marks: PackedInt32Array = BossFrames.MARKS[_sheet]
 	var side := -1.0 if sprite.flip_h else 1.0
 	var grips := PackedVector2Array()
 	for i in 2:
@@ -134,6 +153,22 @@ func play(clip: StringName, seconds: float = 0.0) -> void:
 	_speed = 1.0 if seconds <= 0.0 or is_act(clip) else float(BossFrames.CLIPS[clip][1]) / float(PACE[clip][0]) / seconds
 
 
+## Viste otro Sprite2D con su dibujo de lanzar un ataque, mirando hacia `angle`. Para sus ecos.
+func pose(other: Sprite2D, clip: StringName, angle: float) -> void:
+	var octant := posmod(roundi(angle / (PI / 4.0)), 8)
+	var frame := BossFrames.FIRST + (String(clip).unicode_at(0) - 97) * (BossFrames.READY + BossFrames.HIT + BossFrames.REST) + BossFrames.READY
+	var at := (CharacterVisual.OCTANT_ROW[octant] * _count + frame) * 6
+	other.texture = sprite.texture
+	other.material = ShaderMaterial.new()
+	(other.material as ShaderMaterial).shader = CharacterVisual.FLASH_SHADER
+	_dye(other.material, BossFrames.INK[_sheet])
+	other.centered = false
+	other.region_enabled = true
+	other.region_rect = Rect2(_table[at], _table[at + 1], _table[at + 2], _table[at + 3])
+	other.flip_h = octant in [3, 4, 5]
+	other.offset = Vector2(-_table[at + 4] - _table[at + 2] if other.flip_h else _table[at + 4], _table[at + 5])
+
+
 ## En el aire, o lanzado: se queda en el primer dibujo del golpe hasta caer.
 func hang() -> void:
 	_hung = is_act(_clip)
@@ -154,8 +189,27 @@ func striking() -> bool:
 	return is_act(_clip) and (_hung or _part == Part.HIT)
 
 
+func second() -> StringName:
+	return StringName("%s_2" % _id)
+
+
+## Quien cambia de cuerpo estrena su segunda hoja; la primera se suelta.
+func change(phase: int) -> void:
+	if phase < 2 or _sheet == second() or not BossFrames.AT.has(second()):
+		return
+	_sheet = second()
+	_table = BossFrames.AT[_sheet]
+	sprite.texture = ResourceLoader.load_threaded_get(SHEET % _sheet) if ResourceLoader.load_threaded_get_status(SHEET % _sheet) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE else load(SHEET % _sheet)
+	small = load("res://assets/enemies/shatter/%s.png" % _sheet)
+	_ghosts.clear()
+	_dye(sprite.material, BossFrames.INK[_sheet])
+	_dye(_trail.material, BossFrames.INK[_sheet])
+
+
 ## La furia enciende el núcleo y los ojos: cambia tonos exactos de la hoja por otros.
 func burn() -> void:
+	if burning:
+		return
 	var from: PackedVector3Array = []
 	var to: PackedVector3Array = []
 	for i in 10:

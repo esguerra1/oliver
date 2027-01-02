@@ -20,6 +20,8 @@ import build_characters as B
 from atlas import halves, pack, trim
 import creature as E
 import figure as F
+import ink
+import boss_ekkarion, boss_maitehk, boss_morvath, boss_naerun  # noqa: E401
 
 TAU, sin, cos, pi = math.tau, math.sin, math.cos, math.pi
 Raster, shard = E.Raster, E.shard
@@ -614,7 +616,23 @@ ORACLE = dict(draw=crystal_oracle, front=True, scale=1.6, still=SEER, keys=dict(
     e=('Repulsión', dict(dy=-3., ln=-8., eye=1.4, halo=21., spin=-1., lit=1., core=1.35, lh=(12., 46., 6., 1.), rh=(12., 46., 6., 1.)), dict(ln=11., eye=2., halo=40., ray=13., spin=.8, lit=1., core=1.5, bed=1.5, lh=(24., 42., 36., 1.8), rh=(24., 42., 36., 1.8)),
        dict(ln=7., hd=-3., eye=.45, core=.75, lh=(32., 22., 18., -1.), rh=(32., 22., 18., -1.)))))
 
-BOSSES = dict(moss_colossus=COLOSSUS, vulcanor=VULCANOR, dune_devourer=DEVOURER, salt_leviathan=LEVIATHAN, crystal_oracle=ORACLE)
+
+def modelled(m, **size):
+    """Los jefes de las Páginas Arrancadas: cada uno tiene su archivo con el dibujo y sus posturas."""
+    def draw(R, y, P, a):
+        head, back = m.draw(R, y, P, a)
+        mark(R, y + P['tw'], head, back)
+    return dict(draw=draw, still=m.STILL, keys=m.KEYS, acts=m.ACTS, finish=getattr(m, 'finish', None), **size)
+
+
+EKKARION = modelled(boss_ekkarion, scale=1.3, cell=360, foot=280, front=True)
+NAERUN = modelled(boss_naerun, scale=1.16, cell=400, foot=310, front=True)
+MORVATH = modelled(boss_morvath, scale=.94, cell=440, foot=350, front=True)
+MAITEHK = modelled(boss_maitehk, scale=1.28, cell=440, foot=330)
+# *_2: la segunda forma de quien cambia de cuerpo (BossVisual la carga aparte al enfurecerse).
+BOSSES = dict(moss_colossus=COLOSSUS, vulcanor=VULCANOR, dune_devourer=DEVOURER, salt_leviathan=LEVIATHAN, crystal_oracle=ORACLE,
+              ekkarion=EKKARION, naerun=NAERUN, morvath=MORVATH, morvath_2={**boss_morvath.second(MORVATH), 'scale': .92}, maitehk=MAITEHK, maitehk_2={**boss_maitehk.second(MAITEHK), 'scale': 1.25})
+size = lambda name: (BOSSES[name].get('cell', CELL), BOSSES[name].get('foot', FOOT))
 
 
 def acts_with_air(boss):
@@ -625,7 +643,8 @@ def acts_with_air(boss):
 def row(job):
     name, r = job
     boss = BOSSES[name]
-    F.FOOT = float(FOOT)
+    cell, foot = size(name)
+    F.FOOT = float(foot)
     air = acts_with_air(boss)
     plain = {**boss, 'acts': {k: v[:4] for k, v in boss['acts'].items()}}
     frames = poses(plain)
@@ -634,14 +653,16 @@ def row(job):
             frames[FIRST + n * (READY + HIT + REST) + READY] = ({**boss['still'], **air[act]}, 2., 0)
     out, cut, marks = [], False, []
     for P, a, gone in frames:
-        R = Raster(CELL, boss['scale'])
+        R = Raster(cell, boss['scale'])
         boss['draw'](R, math.radians(B.YAWS[r]), P, a)
         R.cuts = (-.16, .14, .94)                                               # color plano, con la sombra de corte duro
         o = R.draw()[0]
         marks.extend(R.marks)
+        if boss.get('finish'):
+            boss['finish'](o, (cell / 2 + R.marks[0], foot + R.marks[1]), math.radians(B.YAWS[r]), P)
         if gone:
             E.dissolve(o, gone, 7)
-        piece, edge = trim(o, FOOT)
+        piece, edge = trim(o, foot)
         out.append(piece)
         cut |= edge
     return out, cut, marks
@@ -658,18 +679,19 @@ def side(boss, r, i):
 
 def save(name, rows):
     cells = [rows[side(BOSSES[name], r, i)][0][i] for r in range(5) for i in range(TOTAL)]
-    sheet, spots = pack([c[0] for c in cells], WIDE)
-    Image.fromarray(sheet).save(os.path.join(ROOT, 'assets', 'enemies', name + '.png'), optimize=True)
+    sheet, spots = pack([c[0] for c in cells], 4096 if name.endswith('_2') or name == 'maitehk' else WIDE)
+    index, tones = ink.split(sheet)
+    Image.fromarray(index).save(os.path.join(ROOT, 'assets', 'enemies', name + '.png'), optimize=True)
     # Lo que se rompe en pedazos al final: el último dibujo entero de cada lado, a la mitad y uno bajo otro.
     last = COLUMNS['death'][0] + 6
-    small = halves([cells[r * TOTAL + last] for r in range(5)], CELL, FOOT)
+    small = halves([cells[r * TOTAL + last] for r in range(5)], *size(name))
     Image.fromarray(small).save(os.path.join(ROOT, 'assets', 'enemies', 'shatter', name + '.png'), optimize=True)
     flat = []
     for i, (o, ox, oy) in enumerate(cells):
         flat += [*spots[i], o.shape[1], o.shape[0], int(ox), int(oy)]
-    print(name, sheet.shape[1::-1], '%.1f MB' % (sheet.size / 1e6), 'CORTADO' if any(q[1] for q in rows) else '')
+    print(name, sheet.shape[1::-1], '%.1f MB' % (index.size / 1e6), 'CORTADO' if any(q[1] for q in rows) else '')
     marks = [v for r in range(5) for i in range(TOTAL) for v in rows[side(BOSSES[name], r, i)][2][i * 4:i * 4 + 4]]
-    return flat, marks
+    return flat, marks, tones
 
 
 def write(tables):
@@ -677,8 +699,12 @@ def write(tables):
     path = os.path.join(ROOT, 'entities', 'enemies', 'boss_frames.gd')
     old = open(path).read() if os.path.exists(path) else ''
     lines = {n: re.findall(r'&"%s": PackedInt32Array\(\[([\d,\- ]+)\]' % n, old) for n in BOSSES}
-    lines.update({n: [', '.join(map(str, flat)) for flat in both] for n, both in tables.items()})
+    lines.update({n: [', '.join(map(str, flat)) for flat in both[:2]] for n, both in tables.items()})
+    tones = dict(re.findall(r'&"(\w+)": "([0-9a-f]+)"', old))
+    tones.update({n: both[2] for n, both in tables.items()})
+    inks = '\n'.join('\t&"%s": "%s",' % (n, tones[n]) for n in BOSSES if n in tones)
     acts = '\n'.join('\t&"%s": [%s],' % (n, ', '.join('"%s"' % BOSSES[n]['acts'][k][0] for k in ACTS)) for n in BOSSES)
+    sizes = ', '.join('&"%s": [%d, %d]' % (n, *size(n)) for n in BOSSES if size(n) != (CELL, FOOT))
     clips = ', '.join('&"%s": [%d, %d]' % (k, *v) for k, v in COLUMNS.items())
     body, marks = ('\n'.join('\t&"%s": PackedInt32Array([%s]),' % (n, lines[n][k]) for n in BOSSES if len(lines[n]) > k) for k in (0, 1))
     open(path, 'w').write(f'''class_name BossFrames
@@ -688,6 +714,12 @@ def write(tables):
 const COUNT: int = {TOTAL}
 const CELL: int = {CELL}
 const FOOT: int = {FOOT}
+## Tonos de cada hoja, seis cifras cada uno: la imagen guarda su número, no el color (tools/characters/ink.py).
+const INK: Dictionary[StringName, String] = {{
+{inks}
+}}
+## Los que se dibujan en un lienzo más grande: [lado, pies].
+const SIZES: Dictionary[StringName, Array] = {{ {sizes} }}
 ## animación -> [primer dibujo, cuántos]
 const CLIPS: Dictionary[StringName, Array] = {{ {clips} }}
 ## Los cinco ataques (a–e) van después, cada uno con preparación, golpe y recuperación.

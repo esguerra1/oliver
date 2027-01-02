@@ -71,6 +71,8 @@ func _process(delta: float) -> void:
 				# El primero lo tapa el nombre de la zona.
 				if i > 0 and not WARN.has(route[i].kind):
 					get_tree().call_group(&"service_listener", &"warn", route[i].name, Color("#f4e6c8"))
+	if is_instance_valid(_run.boss) and _run.boss.is_alive():
+		dark = maxf(dark, _run.boss.gloom())
 	DayCycle.gloom = move_toward(DayCycle.gloom, dark, delta * 0.9)
 
 

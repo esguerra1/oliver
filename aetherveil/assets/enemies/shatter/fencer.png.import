@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cybh7266cfff4"
+path="res://.godot/imported/fencer.png-447982246098b39df72c647498f6cf09.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/fencer.png"
+dest_files=["res://.godot/imported/fencer.png-447982246098b39df72c647498f6cf09.image"]
+
+[params]
+

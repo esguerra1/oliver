@@ -10,6 +10,7 @@ const FADE: float = 0.3
 ## Material que suelta, si es picudo y cómo suena al salir.
 const LOOKS: Dictionary[StringName, Array] = {
 	&"spore": [&"spore", false, &"fx_spore"], &"ember": [&"ember", false, &"fx_fire"], &"sand": [&"sand", true, &"fx_sand"],
+	&"sun": [&"gold", true, &"fx_prism_line"], &"name": [&"ether", false, &"fx_splash"], &"thread": [&"spark", true, &"fx_prism_line"],
 	&"water": [&"water", false, &"fx_splash"], &"quartz": [&"quartz", true, &"fx_prism_line"],
 }
 

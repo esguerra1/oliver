@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://7r7ir14ncmph"
+path="res://.godot/imported/bound_ones.png-252082ad9e5fcdc63e582c62cc535205.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/bound_ones.png"
+dest_files=["res://.godot/imported/bound_ones.png-252082ad9e5fcdc63e582c62cc535205.image"]
+
+[params]
+

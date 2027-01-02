@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://blniptsgxi7mi"
+path="res://.godot/imported/name_choir.png-9bc66dea37a3438fc88e14ef9b99aa55.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/name_choir.png"
+dest_files=["res://.godot/imported/name_choir.png-9bc66dea37a3438fc88e14ef9b99aa55.image"]
+
+[params]
+

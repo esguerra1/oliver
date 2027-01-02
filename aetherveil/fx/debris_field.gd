@@ -35,6 +35,11 @@ const MATERIALS: Dictionary[StringName, Dictionary] = {
 	&"water": { "colors": ["#8ff5e4", "#5ab4d6", "#d8fbff"], "size": [1, 2], "bounce": 0.0, "stay": 0.1, "speed": 70.0, "up": 120.0 },
 	&"steam": { "colors": ["#ffffff", "#d8e4ee", "#b7c6d6"], "size": [3, 5], "gravity": -0.05, "speed": 60.0, "up": 26.0, "life": 1.3, "drag": 2.5, "shrink": true },
 	&"coral": { "colors": ["#e0607a", "#ff9a92", "#1f8290", "#ffd6c0"], "size": [2, 3], "bounce": 0.45, "stay": 3.0, "speed": 105.0, "up": 160.0 },
+	&"bone": { "colors": ["#b8b0a0", "#ece4cc", "#827c78", "#8c1f2c"], "size": [2, 3], "bounce": 0.45, "stay": 3.2, "speed": 105.0, "up": 165.0 },
+	&"thread": { "colors": ["#ff4a54", "#c4243c", "#ffc4b4", "#fff4e0"], "size": [1, 3], "gravity": 0.07, "speed": 110.0, "up": 70.0, "life": 1.5, "drag": 2.6, "glow": true, "streak": true },
+	&"porcelain": { "colors": ["#fffaf0", "#e2d4da", "#aa98b4", "#d8a04c"], "size": [1, 4], "bounce": 0.5, "stay": 3.0, "speed": 120.0, "up": 170.0 },
+	&"wax": { "colors": ["#f4dca0", "#fff6d4", "#c89858", "#ffb13d"], "size": [1, 3], "bounce": 0.05, "stay": 2.6, "speed": 75.0, "up": 110.0 },
+	&"reed": { "colors": ["#8a9a5c", "#5c7048", "#c8c890", "#3c4c3c"], "size": [1, 3], "gravity": 0.2, "speed": 75.0, "up": 90.0, "life": 1.4, "drag": 2.0 },
 	&"salt": { "colors": ["#effbff", "#c4e2ec", "#46b8b4", "#ffffff"], "size": [2, 3], "bounce": 0.5, "stay": 2.6, "speed": 115.0, "up": 170.0, "glow": true },
 	&"leaf": { "colors": ["#56905f", "#7db56c", "#e0796b"], "size": [1, 2], "gravity": 0.12, "speed": 60.0, "up": 60.0, "life": 1.2, "drag": 2.5 },
 }

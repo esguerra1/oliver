@@ -191,6 +191,8 @@ func objective() -> String:
 	if won:
 		return "¡%s ha caído! Vuelve por el portal" % biome.boss_name.get_slice(",", 0)
 	if is_instance_valid(boss) and boss.is_alive():
+		if boss.goal() != "":
+			return boss.goal()
 		return ("Derrota a %s" % biome.boss_name.get_slice(",", 0)).replace("a Coloso", "al Coloso").replace("a Leviatán", "al Leviatán").replace("a Oráculo", "al Oráculo")
 	if channeling != &"" and trial.kind != &"waves":
 		return trial.objective()
@@ -249,7 +251,7 @@ func _physics_process(delta: float) -> void:
 		_place_nodes()
 	if won or not spawning:
 		return
-	var rate := WeatherManager.ether_echo_rate() * (2.0 if has_mod(&"echo") else 1.0) * (2.0 if is_instance_valid(boss) and boss.phase == 2 else 1.0)
+	var rate := WeatherManager.ether_echo_rate() * (2.0 if has_mod(&"echo") else 1.0) * (2.0 if is_instance_valid(boss) and boss.phase >= 2 else 1.0)
 	echo = minf(100.0, echo + ECHO_PER_SECOND * rate * delta)
 	EnemySpawner.of(self).echo_level = echo_level()
 	EnemySpawner.of(self).difficulty = difficulty

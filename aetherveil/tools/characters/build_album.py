@@ -2,11 +2,14 @@
 """Retratos del álbum (assets/ui/album.png): busto de cada enemigo y jefe, sacado de su hoja ya recortada.
    python3 tools/characters/build_album.py      Después de build_enemies.py o build_bosses.py."""
 import base64, re, struct
+import numpy as np
+import ink
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL, COLUMNS = 48, 8
+INKS = dict(re.findall(r'&"(\w+)": "([0-9a-f]+)"', (ROOT / "entities/enemies/boss_frames.gd").read_text()))
 
 
 def small_boxes() -> dict:
@@ -25,7 +28,10 @@ def boss_boxes() -> dict:
 
 def bust(name: str, box: tuple, shrink: int) -> Image.Image:
     x, y, w, h = box
-    art = Image.open(ROOT / f"assets/enemies/{name}.png").convert("RGBA").crop((x, y, x + w, y + h))
+    sheet = Image.open(ROOT / f"assets/enemies/{name}.png")
+    if sheet.mode == "L":
+        sheet = Image.fromarray(ink.join(np.array(sheet), INKS[name]))
+    art = sheet.convert("RGBA").crop((x, y, x + w, y + h))
     art = art.crop(art.getbbox())
     if shrink > 1:
         art = art.resize((art.width // shrink, art.height // shrink), Image.BOX)

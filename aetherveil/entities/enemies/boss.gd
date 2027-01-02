@@ -1,6 +1,6 @@
 class_name Boss
 extends Enemy
-## Base de los jefes: dos fases, repertorio de ataques con enfriamiento (BossMove), postura, reacciones (BossMind),
+## Base de los jefes: dos fases (o tres: BossWits «marks»), repertorio de ataques con enfriamiento (BossMove), postura, reacciones (BossMind),
 ## guardia y respuesta (BossWits), frenesí, entrada cinematográfica (BossIntro) y muerte. Cada jefe solo escribe _moveset(), _charged_attack(), _on_phase()
 ## y, si quiere, cómo alcanza a quien se aleja (reach), a quién llama (_minion) y su _entrance().
 ## Nunca encadena dos golpes imposibles: no empieza un ataque hasta que el anterior ha caído entero y ha dejado un hueco.
@@ -108,6 +108,30 @@ func _frame_duel() -> void:
 	player.camera.lookout = Vector2(gap.x * LOOK, minf(gap.y * LOOK, head + HEADROOM)).clamp(-LOOK_MOST, LOOK_MOST)
 
 
+## Partes de su vida en que cambia de fase, para la barra y para él.
+func marks() -> Array:
+	return BossWits.of(data.id).get("marks", [BossRules.RAGE_AT])
+
+
+## Lo que dura su entrada y cuándo ruge.
+func intro_time() -> float:
+	return BossWits.of(data.id).get("intro", INTRO_TIME)
+
+
+func reveal_at() -> float:
+	return BossWits.of(data.id).get("reveal", REVEAL_AT)
+
+
+func change_time() -> float:
+	var spawner := EnemySpawner.of(self)
+	return BossWits.of(data.id).get("change", BossRules.CHANGE_TIME[spawner.difficulty if spawner != null else 0])
+
+
+## Del golpe final al último fogonazo, cuando cae el botín.
+func fall_time() -> float:
+	return BossWits.of(data.id).get("fall", BossRules.LAST_FLASH)
+
+
 func _leave_duel() -> void:
 	var player := PlayerController.local(self)
 	if player != null and player.camera != null:
@@ -185,10 +209,10 @@ func _think(delta: float) -> void:
 		return
 	_reinforce()
 	_count += 1
-	if _count % BossRules.CHARGE_EVERY[phase - 1] == 0:
+	if _count % BossRules.CHARGE_EVERY[mini(phase, BossRules.CHARGE_EVERY.size()) - 1] == 0:
 		_charged_attack()
 		return
-	for i in int(_wits.chain[phase - 1]):
+	for i in int(_wits.chain[mini(phase, _wits.chain.size()) - 1]):
 		if randf() < _sharp(_wits.linked):
 			_links += 1
 	if _links > 0:
@@ -261,17 +285,18 @@ func _age(delta: float) -> void:
 
 
 func _check_phase() -> void:
-	if phase > 1 or health / max_health > BossRules.RAGE_AT:
+	var steps := marks()
+	if phase > steps.size() or health / max_health > float(steps[phase - 1]):
 		return
-	phase = 2
+	phase += 1
 	_help_left = _fight + BossRules.HELP_FIRST
 	_rush_left = 0.0
 	_links = 0
 	if guard_left > 0.0:
 		_lower_guard.rpc()
 	state = State.RECOVER
-	var spawner := EnemySpawner.of(self)
-	_state_left = BossRules.CHANGE_TIME[spawner.difficulty if spawner != null else 0]
+	_cancel_attack()
+	_state_left = change_time()
 	_rage.rpc(_state_left)
 	_on_phase()
 
@@ -327,6 +352,21 @@ func _riposte(who: PlayerController) -> void:
 	if blow.shape != TelegraphParams.Shape.CIRCLE:
 		options.rotation = facing.angle()
 	_fire(blow.shape, BossRules.RIPOSTE_WINDUP, blow.damage, options)
+
+
+## Servidor: `enemy` ha herido a alguien. Lo avisa el propio jugador.
+func has_hit(_player: PlayerController, _enemy: String) -> void:
+	pass
+
+
+## Qué hay que hacer ahora, si no basta con pegarle. Vacío, lo de siempre.
+func goal() -> String:
+	return ""
+
+
+## Cuánta luz se come, de 0 a 1 (RunRoute).
+func gloom() -> float:
+	return 0.0
 
 
 ## Alguien esquivó en el momento justo. Si era su respuesta, queda vendido.
@@ -411,6 +451,15 @@ func far_limit() -> float:
 	return BossRules.FAR
 
 
+## Lo que pasa a su alrededor mientras cambia de fase y mientras cae, en todos los peers. Por defecto, nada más.
+func _turn_scene(_seconds: float) -> void:
+	pass
+
+
+func _fall_scene(_seconds: float) -> void:
+	pass
+
+
 ## Al entrar en la segunda fase.
 func _on_phase() -> void:
 	pass
@@ -440,7 +489,7 @@ func _wake_up(wait: float) -> void:
 		visual.squash(Vector2(1.3, 0.7))
 		Fx.debris(self, global_position, data.material, 20, Vector2.ZERO, 1.4, 4.0)
 	visual.show()
-	var total := REVEAL_AT - wait
+	var total := reveal_at() - wait
 	visual.play(&"wake", total)
 	# Aquí se le encienden el núcleo y los ojos.
 	if not await _beat(total * 0.4):
@@ -465,6 +514,7 @@ func _arrive() -> void:
 	tree_exiting.connect(_leave_duel)
 	if phase > 1:
 		_body.burn()
+		_body.change(phase)
 		LairShift.begin(RunDirector.of(self), global_position)
 	_introduce.call_deferred()
 
@@ -476,7 +526,7 @@ func _introduce() -> void:
 	facing = Vector2.DOWN
 	get_tree().call_group(&"boss_cinema", &"play_boss_intro", BossIntro.of(data.id), self)
 	_entrance()
-	var waited := await _beat(REVEAL_AT)
+	var waited := await _beat(reveal_at())
 	announced = true
 	if not waited:
 		return
@@ -540,6 +590,12 @@ func _drift(ways: Array, speed: float, damage: float, options: Dictionary) -> vo
 		orb.velocity = Vector2.from_angle(way) * speed
 		orbs.append(orb)
 	_release_orbs.rpc(orbs, blow.to_dict())
+
+
+## Hacia su presa.
+func _aim_at_target() -> void:
+	if target != null:
+		facing = global_position.direction_to(target.global_position)
 
 
 ## Ángulos de un abanico centrado en `aim`, o de una vuelta entera.
@@ -846,23 +902,25 @@ func _rage(seconds: float) -> void:
 	visual.play(&"phase", seconds)
 	Fx.pulse(self, PulseFx.Kind.CONVERGE, body_center(), 120.0, Color("#ff7a5c"), seconds * 0.45, self)
 	Sfx.play(_sound("charge"), 0.0, global_position, 1.1)
-	await get_tree().create_timer(seconds * 0.5).timeout
+	_turn_scene(seconds)
+	await get_tree().create_timer(seconds * (0.5 if seconds < 2.0 else 0.72)).timeout
 	if not is_inside_tree() or state == State.DEAD:
 		return
 	_body.burn()
+	_body.change(phase)
 	ImpactFrame.strike(self, body_center())
 	LairShift.begin(RunDirector.of(self), global_position)
 	visual.flash(0.09)
 	visual.squash(Vector2(0.8, 1.25))
 	_shout()
-	_speak("rage")
+	_speak("rage" if phase < 3 else "last")
 	Fx.light(self, body_center(), Color("#ff8a5c"), 3.0, 0.6)
 	Fx.pulse(self, PulseFx.Kind.IMPACT_STAR, body_center(), 80.0, Color("#ffd0a0"), 0.4)
 	Fx.debris(self, body_center(), &"ember", 46, Vector2.ZERO, 2.6, 30.0)
 
 
 func linger() -> float:
-	return BossRules.DEATH_TIME
+	return fall_time() + BossRules.DEATH_TIME - BossRules.LAST_FLASH
 
 
 ## Se desmorona despacio, un último fogonazo y entonces cae el botín.
@@ -880,9 +938,10 @@ func _death(push: Vector2) -> void:
 	Sfx.play(_sound("death"))
 	_speak("fall")
 	RunRewards.tally(self)
-	var steps := 14
+	_fall_scene(fall_time())
+	var steps := roundi(14.0 * fall_time() / BossRules.LAST_FLASH)
 	for i in steps:
-		await get_tree().create_timer(BossRules.LAST_FLASH / steps).timeout
+		await get_tree().create_timer(fall_time() / steps).timeout
 		if not is_inside_tree():
 			return
 		var part := float(i) / steps

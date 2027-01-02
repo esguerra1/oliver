@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c4pqn6jvtjkdi"
+path="res://.godot/imported/ferryman.png-73b763cb808246b19a31c79c8a193a88.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/ferryman.png"
+dest_files=["res://.godot/imported/ferryman.png-73b763cb808246b19a31c79c8a193a88.image"]
+
+[params]
+

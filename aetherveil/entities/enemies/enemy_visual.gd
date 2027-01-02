@@ -55,6 +55,8 @@ var _feet: int = 0
 var tint: Color = Color("#d9ccff")
 var _was: Vector2 = Vector2.ZERO
 var _ghosts: Array[Ghost] = []
+## Las hojas de un solo canal pintan su estela con el mismo sombreador: va en un nodo aparte.
+var _trail: Node2D
 var _ghost_left: float = 0.0
 
 class Ghost:
@@ -95,6 +97,28 @@ func _dress(data: EnemyData, big: float, table: PackedInt32Array, count: int, ce
 	var shader := ShaderMaterial.new()
 	shader.shader = CharacterVisual.FLASH_SHADER
 	sprite.material = shader
+	if EnemyFrames.INK.has(data.id):
+		_dye(shader, EnemyFrames.INK[data.id])
+		_lay_trail()
+		_dye(_trail.material, EnemyFrames.INK[data.id])
+
+
+## Hoja de un solo canal: le dice al sombreador qué color es cada número.
+func _dye(shader: ShaderMaterial, tones: String) -> void:
+	var strip := Image.create_empty(256, 1, false, Image.FORMAT_RGBA8)
+	for i in tones.length() / 6:
+		strip.set_pixel(i + 1, 0, Color.html(tones.substr(i * 6, 6)))
+	shader.set_shader_parameter(&"ink", ImageTexture.create_from_image(strip))
+	shader.set_shader_parameter(&"inked", true)
+
+
+func _lay_trail() -> void:
+	_trail = Node2D.new()
+	_trail.material = ShaderMaterial.new()
+	(_trail.material as ShaderMaterial).shader = CharacterVisual.FLASH_SHADER
+	_trail.draw.connect(func() -> void: _draw_ghosts(_trail))
+	add_child(_trail)
+	move_child(_trail, 0)
 
 
 func reappear() -> void:
@@ -300,8 +324,15 @@ func _fall(delta: float) -> void:
 func _draw() -> void:
 	var half := Vector2(1.0, 0.45) * _shadow * 1.1 * (1.0 - clampf(z / 80.0, 0.0, 0.5)) * _appear
 	draw_texture_rect(WorldProp.SHADOW, Rect2(-half, half * 2.0), false, Color(0.0, 0.0, 0.0, 0.3))
+	if _trail != null:
+		_trail.queue_redraw()
+	else:
+		_draw_ghosts(self)
+
+
+func _draw_ghosts(on: CanvasItem) -> void:
 	for ghost in _ghosts:
 		var area := Rect2((ghost.at - global_position) / scale + ghost.offset, ghost.region.size)
 		if ghost.flip:
 			area.size.x = -area.size.x
-		draw_texture_rect_region(sprite.texture, area, ghost.region, Color(tint, 0.5 * ghost.left / GHOST_LIFE))
+		on.draw_texture_rect_region(sprite.texture, area, ghost.region, Color(tint, 0.5 * ghost.left / GHOST_LIFE))

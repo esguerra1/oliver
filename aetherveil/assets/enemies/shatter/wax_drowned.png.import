@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dck0tapjk2phb"
+path="res://.godot/imported/wax_drowned.png-3df5827ac6330fd6e9dec6f69b77a709.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/wax_drowned.png"
+dest_files=["res://.godot/imported/wax_drowned.png-3df5827ac6330fd6e9dec6f69b77a709.image"]
+
+[params]
+

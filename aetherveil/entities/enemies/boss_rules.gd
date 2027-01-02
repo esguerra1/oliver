@@ -20,7 +20,7 @@ const BROKEN_CRIT: float = 1.35
 const BROKEN_HIT: float = 1.15
 
 # --- Ataque Cargado: cada cuántos ataques, según la fase, y aviso mínimo que siempre se respeta.
-const CHARGE_EVERY: Array[int] = [5, 4]
+const CHARGE_EVERY: Array[int] = [5, 4, 4]
 const CHARGE_WINDUP: float = 2.6
 const CHARGE_LEAST: float = 2.0
 ## Ningún otro ataque avisa con menos tiempo que esto, por muy furioso que esté.
@@ -34,7 +34,7 @@ const CROWD_TIME: float = 1.6
 ## Entre una burla y la siguiente.
 const GLOAT_WAIT: float = 15.0
 const PREY_TIME: float = 2.6
-const REACT_WAIT: Array[float] = [8.0, 6.0]
+const REACT_WAIT: Array[float] = [8.0, 6.0, 5.0]
 const BLIND_WAIT: float = 11.0
 const BLIND_LONGEST: float = 1.5
 

@@ -7,7 +7,10 @@ TAU,sin,cos=math.tau,math.sin,math.cos
 import build_props as W, figure as F, creature as E, build_characters as B
 F.MAT.update({k:[F.hx(c) for c in v.split()] for k,v in dict(ocaso='#4a1638 #842a44 #c8504a #f2a65a #2c0e28',flor='#8a5a1c #d99a30 #ffd45e #fff3b0 #573716',tallo='#3a2a34 #5c4440 #86684e #b89868 #241a24',cristal='#16173a #2c3270 #5a66b8 #c8d4ff #0b0b20',
     madera='#3e2030 #6a3a3c #9a6048 #d09a68 #28141f',pan='#8a5230 #c48448 #ecbc74 #fff0c0 #573020',plomo='#2a2438 #463e58 #6e6484 #aaa0bc #18142a').items()})
-from foes_eclipse import *
+F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
+    marmol='#6b5a72 #a08fa0 #d2c2c0 #fff4e2 #3e2f48', marmol2='#43364e #6a5870 #93808f #c6b4b4 #271d31', vino='#3a1230 #66203f #9c3450 #dd6a68 #220a1e',
+    noche='#14101f #241c34 #3d3152 #6e5c86 #0b0812', oro='#6e3a1e #b06f2c #eab04a #fff0ae #3c1c1c', sol='#f0a63c #ffd76a #fff0b0 #fffdf0 #a8541e',
+    cielo='#16173a #24285a #454a8c #b8c4ff #0b0b20').items()})
 F.NAMES[:]=list(F.MAT)          # mármol, vino, noche, oro, sol, cielo
 S=W.Scene; pi=math.pi
 estria=lambda a,b: (a,lambda p,q,r: np.sin(p*13)>.55,b)

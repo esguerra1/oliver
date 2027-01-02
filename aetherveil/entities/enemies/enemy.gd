@@ -92,6 +92,16 @@ var _trail_left: float = 0.0
 
 ## Efectos propios de su especie; null en los jefes, que tienen los suyos.
 var _flair: EnemyFlair
+## Su maña; null si no tiene.
+var quirk: EnemyQuirk
+## Firmado: reparte el daño que recibe hasta que se acabe. Y con prisa: va y ataca más rápido.
+var _ward: float = 1.0
+var _ward_left: float = 0.0
+var _haste: float = 1.0
+var _haste_left: float = 0.0
+## Zonas que acaba de soltar, para quien repite el golpe (EnemyAttack.again).
+var _fired: Array[TelegraphParams] = []
+var _tie: ThreadTie
 
 @onready var visual: EnemyVisual = $Visual
 
@@ -120,6 +130,7 @@ func _ready() -> void:
 	var big := 1.2 if elite else 1.0
 	visual.setup(data, big)
 	_flair = EnemyFlair.attach(visual, data)
+	quirk = EnemyQuirk.attach(self)
 	var circle := CircleShape2D.new()
 	circle.radius = data.radius * big
 	$Shape.shape = circle
@@ -212,8 +223,10 @@ func _tick(delta: float) -> void:
 	_taunt_left -= delta
 	_blind_left -= delta
 	_slow_left -= delta
+	_ward_left -= delta
+	_haste_left -= delta
 	for i in _cooldowns.size():
-		_cooldowns[i] -= delta * (1.4 if affix == &"swift" else 1.0) * _pace
+		_cooldowns[i] -= delta * (1.4 if affix == &"swift" else 1.0) * _pace * (_haste if _haste_left > 0.0 else 1.0)
 	_back_off -= delta
 	if state != State.STUN:
 		_recover_poise(delta)
@@ -226,6 +239,8 @@ func _recover_poise(delta: float) -> void:
 ## Decide qué hacer. Boss la sustituye.
 func _think(delta: float) -> void:
 	walking = false
+	if quirk != null and quirk.think(delta):
+		return
 	match state:
 		State.APPEAR, State.RECOVER, State.STUN:
 			velocity = velocity.move_toward(Vector2.ZERO, 500.0 * delta)
@@ -336,7 +351,7 @@ func _separation() -> Vector2:
 func _steer(wish: Vector2, delta: float) -> void:
 	if _slow_left > 0.0:
 		wish *= _slow_amount
-	wish *= _speed_scale
+	wish *= _speed_scale * (_haste if _haste_left > 0.0 else 1.0)
 	velocity = velocity.move_toward(wish, data.speed * 7.0 * delta)
 	walking = velocity.length() > 9.0
 	if target == null and walking:
@@ -387,6 +402,7 @@ func begin_attack(attack: EnemyAttack, at: Vector2) -> void:
 	var relay := AttackRelay.of(self)
 	_tags.clear()
 	_roll.clear()
+	_fired.clear()
 	if attack.bounces > 0:
 		_ricochet(attack, relay)
 		return
@@ -406,6 +422,7 @@ func begin_attack(attack: EnemyAttack, at: Vector2) -> void:
 			params.position += _aim * minf(attack.lunge, global_position.distance_to(at))
 		params.rotation = angle
 		_tags.append(relay.fire(params))
+		_fired.append(params)
 		if attack.arch >= 0.0:
 			var landing := params.position
 			if params.shape == TelegraphParams.Shape.LINE:
@@ -465,14 +482,29 @@ func _release() -> void:
 	state = State.RECOVER
 	_state_left = data.recover + _roll_beat * _roll.size()
 	_strike.rpc(data.attacks.find(_attack))
+	if quirk != null and quirk.release():
+		return
+	if _attack != null and _attack.again > 0.0:
+		_echo_attack(_attack.again)
 	_attack = null
 	if not _roll.is_empty():
 		_roll_left = _roll_beat
 		_act.rpc(&"strike", _roll_beat * _roll.size())
 
 
+## El mismo golpe otra vez, donde cayó: el hilo que dejó la estocada se tensa, o pega el segundo.
+func _echo_attack(wait: float) -> void:
+	for params in _fired:
+		var second: TelegraphParams = params.duplicate()
+		second.windup = wait
+		second.damage *= 0.8
+		AttackRelay.of(self).fire(second)
+
+
 func _cancel_attack() -> void:
 	var relay := AttackRelay.of(self)
+	if quirk != null:
+		quirk.cancel()
 	if state == State.WINDUP and relay != null:
 		for tag in _tags:
 			relay.cancel(tag)
@@ -551,6 +583,23 @@ func shove(impulse: Vector2) -> void:
 	_impulse = (_impulse + impulse / data.mass).limit_length(620.0)
 
 
+## Otro firma por él: recibe solo esta parte del daño durante un rato.
+func ward(share: float, seconds: float) -> void:
+	_ward = share
+	_ward_left = seconds
+	show_quirk.rpc(&"ward", "", seconds)
+
+
+func warded() -> bool:
+	return _ward_left > 0.0
+
+
+func hasten(pace: float, seconds: float) -> void:
+	_haste = pace
+	_haste_left = seconds
+	show_quirk.rpc(&"haste", "", minf(seconds, 6.0))
+
+
 func slow(amount: float, seconds: float) -> void:
 	_slow_amount = amount
 	_slow_left = seconds
@@ -619,12 +668,17 @@ func receive_hit(hit: HitInfo) -> void:
 			if randf() < 0.35:
 				_status.rpc("Bloqueado", Color("#ffd45e"))
 		return
-	if state == State.DEAD or (state == State.APPEAR and appear_time > 0.7):
+	if state == State.DEAD or (state == State.APPEAR and appear_time > 0.7) or (quirk != null and quirk.down):
 		return
 	var result := Damage.resolve(hit, global_position, health / max_health, facing)
 	var amount: float = result.amount * (1.0 - data.armor) * _weakness(result.crit)
 	if affix == &"guarded" and state != State.STUN:
 		amount *= 0.45
+	if warded():
+		amount *= _ward
+	if quirk != null:
+		amount *= quirk.armor()
+		quirk.hurt(amount)
 	var away := hit.push_direction(global_position)
 	shove(away * hit.knockback)
 	_hitstop = 0.05 if absf(hit.knockback) < 180.0 else 0.08
@@ -690,7 +744,7 @@ func _take(amount: float, crit: bool, element: StringName, source: int, push: Ve
 		return
 	health = maxf(0.0, health - amount)
 	_show_damage.rpc(amount, crit, element, source)
-	if health <= 0.0:
+	if health <= 0.0 and (quirk == null or not quirk.spares()):
 		_die(push)
 
 
@@ -770,6 +824,35 @@ func _strike(which: int) -> void:
 	if _flair != null:
 		_flair.release(attack)
 	Sfx.play(&"swing_heavy", -6.0, global_position)
+
+
+## Lo que se ve de su maña, en todos los peers.
+@rpc("authority", "call_local", "reliable")
+func show_quirk(what: StringName, other: String, seconds: float) -> void:
+	match what:
+		&"tie":
+			var friend := get_parent().get_node_or_null(NodePath(other)) as Enemy
+			if friend != null:
+				_tie = ThreadTie.spawn(self, self, friend, seconds, Color("#ff5a48"), Vector2(data.bar_height, friend.data.bar_height) * 0.55)
+		&"cut":
+			if is_instance_valid(_tie):
+				_tie.cut()
+		&"down":
+			visual.play(&"death")
+			Fx.pulse(self, PulseFx.Kind.CONVERGE, global_position, 46.0, Color("#ff5a48"), seconds, null, true)
+		&"up":
+			visual.play(&"roar", seconds)
+			visual.reappear()
+			Fx.pulse(self, PulseFx.Kind.BUFF, global_position, 44.0, Color("#ff5a48"), 0.5, null, true)
+			Sfx.play(data.cry, -3.0, global_position, 0.8)
+		&"ward":
+			Fx.pulse(self, PulseFx.Kind.SHIELD, global_position, data.radius * 2.6, Color("#ffd45e"), seconds, self, true)
+		&"haste":
+			Fx.pulse(self, PulseFx.Kind.BUFF, global_position, data.radius * 2.6, Color("#ffb35c"), 0.6, self, true)
+		&"bell":
+			Fx.pulse(self, PulseFx.Kind.RING, global_position, 190.0, Color("#ffb35c"), 0.6, null, true)
+			CameraShake.shake(self, 0.2, global_position, 300.0)
+			Sfx.play(&"guard_break", -2.0, global_position, 0.5)
 
 
 @rpc("authority", "call_local", "unreliable")

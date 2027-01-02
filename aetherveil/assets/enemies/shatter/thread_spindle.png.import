@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://7f6m4hhcafel"
+path="res://.godot/imported/thread_spindle.png-c38b244b65c4b01ca86a477983efc4a0.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/thread_spindle.png"
+dest_files=["res://.godot/imported/thread_spindle.png-c38b244b65c4b01ca86a477983efc4a0.image"]
+
+[params]
+

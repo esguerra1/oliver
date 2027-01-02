@@ -23,6 +23,8 @@ var spread: float = 0.0
 var bounces: int = 0
 ## Segundos entre un tramo y el siguiente.
 var beat: float = 0.16
+## Segundos tras los que el golpe se repite en el mismo sitio (0 = no).
+var again: float = 0.0
 ## Clip que se ve durante el aviso.
 var clip: StringName = &"windup"
 ## Y al soltarlo: lo que se conjura no se da con el puño.

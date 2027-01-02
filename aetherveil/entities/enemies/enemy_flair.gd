@@ -4,7 +4,7 @@ extends Node2D
 ## suelta al golpear, cómo pisa y cómo se deshace. Solo se ve: no decide nada. Mira a EnemyVisual y le pone los efectos.
 
 ## core: de los pies a su punto de luz (hacia delante, hacia arriba). bits: lo que suelta (DebrisField). drip: cada cuántos
-## segundos se le cae uno (0 = nada). heavy: sus pisadas pesan. farewell: figura al morir.
+## segundos se le cae uno (0 = nada). strings: hilos que lo mueven desde arriba (la Corte). heavy: sus pisadas pesan. farewell: figura al morir.
 const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"sporeling": { "core": Vector2(5, 14), "color": "#d6f05a", "bits": &"spore", "drip": 0.7, "farewell": PulseFx.Kind.SPLASH },
 	&"sapro_beast": { "core": Vector2(16, 15), "color": "#ffd45e", "bits": &"leaf", "drip": 1.3, "farewell": PulseFx.Kind.SPLASH },
@@ -23,13 +23,29 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"prism_golem": { "core": Vector2(12, 34), "color": "#ffd45e", "bits": &"frost", "drip": 0.5, "farewell": PulseFx.Kind.GLYPH },
 	&"glass_wasp": { "core": Vector2(4, 10), "color": "#8ff5e4", "bits": &"frost", "drip": 0.6, "farewell": PulseFx.Kind.DOTTED_RING },
 	&"sun_beetle": { "core": Vector2(0, 14), "color": "#ffd45e", "bits": &"ember", "drip": 0.8, "farewell": PulseFx.Kind.GLYPH },
-	&"dusk_hound": { "core": Vector2(20, 30), "color": "#ffb84a", "bits": &"shadow", "drip": 0.2, "farewell": PulseFx.Kind.SWIRL },
-	&"gnomon_guard": { "core": Vector2(6, 46), "color": "#ffd45e", "bits": &"gold", "drip": 0.9, "heavy": true, "farewell": PulseFx.Kind.DOTTED_RING },
-	&"dawnless_lamplighter": { "core": Vector2(18, 34), "color": "#ffb84a", "bits": &"ember", "drip": 0.35, "farewell": PulseFx.Kind.SWIRL },
-	&"blind_astronomer": { "core": Vector2(0, 44), "color": "#c9b4ff", "bits": &"ether", "drip": 0.4, "farewell": PulseFx.Kind.GLYPH },
+	&"dusk_hound": { "core": Vector2(30, 60), "color": "#ffb84a", "bits": &"shadow", "drip": 0.2, "farewell": PulseFx.Kind.SWIRL },
+	&"gnomon_guard": { "core": Vector2(10, 62), "color": "#ffd45e", "bits": &"gold", "drip": 0.9, "heavy": true, "farewell": PulseFx.Kind.DOTTED_RING },
+	&"dawnless_lamplighter": { "core": Vector2(26, 72), "color": "#ffb84a", "bits": &"ember", "drip": 0.35, "farewell": PulseFx.Kind.SWIRL },
+	&"blind_astronomer": { "core": Vector2(0, 76), "color": "#c9b4ff", "bits": &"ether", "drip": 0.4, "farewell": PulseFx.Kind.GLYPH },
+	&"reed_heron": { "core": Vector2(20, 66), "color": "#ff6fae", "bits": &"reed", "drip": 0.8, "farewell": PulseFx.Kind.SPLASH },
+	&"wax_drowned": { "core": Vector2(4, 88), "color": "#ffb0c8", "bits": &"wax", "drip": 0.5, "farewell": PulseFx.Kind.SPLASH },
+	&"ferryman": { "core": Vector2(10, 70), "color": "#ff6fae", "bits": &"leaf", "drip": 0.7, "heavy": true, "farewell": PulseFx.Kind.SWIRL },
+	&"name_choir": { "core": Vector2(0, 70), "color": "#ff8cb8", "bits": &"ether", "drip": 0.35, "farewell": PulseFx.Kind.GLYPH },
+	&"bound_ones": { "core": Vector2(10, 52), "color": "#ff5a48", "bits": &"bone", "drip": 0.9, "farewell": PulseFx.Kind.SPLASH },
+	&"bell_warden": { "core": Vector2(8, 80), "color": "#ff6a4a", "bits": &"frost", "drip": 0.6, "heavy": true, "farewell": PulseFx.Kind.CRACKS },
+	&"seamstress": { "core": Vector2(14, 60), "color": "#ff5a48", "bits": &"thread", "drip": 0.5, "farewell": PulseFx.Kind.DOTTED_RING },
+	&"snow_lure": { "core": Vector2(10, 74), "color": "#bfe8ff", "bits": &"frost", "drip": 0.3, "farewell": PulseFx.Kind.CRACKS },
+	&"vow_twin": { "core": Vector2(16, 72), "color": "#ff5a48", "bits": &"thread", "drip": 0.5, "farewell": PulseFx.Kind.SWIRL, "strings": 3 },
+	&"fencer": { "core": Vector2(20, 66), "color": "#ff5a48", "bits": &"thread", "drip": 0.6, "farewell": PulseFx.Kind.IMPACT_STAR, "strings": 3 },
+	&"chandelier": { "core": Vector2(0, 120), "color": "#ffd05c", "bits": &"wax", "drip": 0.3, "farewell": PulseFx.Kind.SPLASH, "strings": 4 },
+	&"signing_hand": { "core": Vector2(10, 84), "color": "#ffd45e", "bits": &"thread", "drip": 0.5, "heavy": true, "farewell": PulseFx.Kind.GLYPH, "strings": 4 },
+	&"patchling": { "core": Vector2(12, 76), "color": "#ff5a48", "bits": &"thread", "drip": 0.4, "heavy": true, "farewell": PulseFx.Kind.CRACKS, "strings": 4 },
+	&"thread_spindle": { "core": Vector2(0, 58), "color": "#ff5a48", "bits": &"thread", "drip": 0.4, "farewell": PulseFx.Kind.SWIRL, "strings": 1 },
 }
 ## Chispas que corren hacia el punto de luz.
 const MOTES: int = 7
+## Hasta dónde suben los hilos de la Corte antes de perderse en lo oscuro.
+const STRING_REACH: float = 130.0
 
 var _visual: EnemyVisual
 var _look: Dictionary
@@ -88,7 +104,7 @@ func farewell(push: Vector2) -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	var showing := _seconds > 0.0 and _visual.readying()
-	if showing or _drawn:
+	if showing or _drawn or (_look.has("strings") and not Settings.light):
 		queue_redraw()
 	_drawn = showing
 	# De espaldas, el cuerpo tapa la luz.
@@ -121,6 +137,8 @@ func _on_step() -> void:
 
 ## Cuanto más cerca del golpe, más luz y más rápido entran las chispas; al final, un destello en cruz.
 func _draw() -> void:
+	if _look.has("strings") and not Settings.light:
+		_draw_strings(_look.strings)
 	if not _drawn:
 		return
 	var at := _core().round()
@@ -136,3 +154,18 @@ func _draw() -> void:
 		var reach := roundf(sin((full - 0.72) / 0.28 * PI) * (7.0 if _heavy else 5.0))
 		draw_rect(Rect2(at - Vector2(reach, 0), Vector2(reach * 2.0 + 1.0, 1)), Color(_tone.lightened(0.6), soft))
 		draw_rect(Rect2(at - Vector2(0, reach), Vector2(1, reach * 2.0 + 1.0)), Color(_tone.lightened(0.6), soft))
+
+
+## Los hilos salen de los hombros y las manos, se mecen y se pierden hacia arriba.
+func _draw_strings(count: int) -> void:
+	var top := _visual.sprite.position - Vector2(0.0, _look.core.y)
+	var now := Time.get_ticks_msec() * 0.001
+	for i in count:
+		var side := (float(i) - (count - 1) * 0.5) * 13.0
+		var from := top + Vector2(side, absf(side) * 0.5)
+		var last := from
+		for k in 6:
+			var t := (k + 1) / 6.0
+			var to := from + Vector2(side * 0.35 * t + sin(now * 1.3 + i * 1.9 + t * 2.0) * 5.0 * t, -STRING_REACH * t)
+			draw_line(last.round(), to.round(), Color(0.9, 0.2, 0.16, 0.55 * (1.0 - t)), 1.0)
+			last = to

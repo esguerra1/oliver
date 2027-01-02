@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://fk32qfbcar5"
+path="res://.godot/imported/chandelier.png-252e3977c3034f0998ee8c5c0e65ec08.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/chandelier.png"
+dest_files=["res://.godot/imported/chandelier.png-252e3977c3034f0998ee8c5c0e65ec08.image"]
+
+[params]
+

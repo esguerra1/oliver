@@ -39,7 +39,7 @@ static func spawn(boss: Boss, p_config: BossIntro) -> BossIntroFx:
 	fx.config = p_config
 	fx.position = boss.global_position
 	fx.core = boss.body_center() - boss.global_position
-	fx.reveal = Boss.REVEAL_AT
+	fx.reveal = boss.reveal_at()
 	fx.door = RunDirector.GATE_AT - boss.global_position
 	Fx.over(boss).add_child(fx)
 	return fx

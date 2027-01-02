@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://beshk4d3ccnj8"
+path="res://.godot/imported/vow_twin.png-b6abe78b27eb60cb95c1fcead01547f3.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/vow_twin.png"
+dest_files=["res://.godot/imported/vow_twin.png-b6abe78b27eb60cb95c1fcead01547f3.image"]
+
+[params]
+

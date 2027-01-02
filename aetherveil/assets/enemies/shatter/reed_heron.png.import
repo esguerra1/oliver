@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cy4i8ihhse8l3"
+path="res://.godot/imported/reed_heron.png-64bfd44b1bea5ad22852f1bbbf7b6345.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/reed_heron.png"
+dest_files=["res://.godot/imported/reed_heron.png-64bfd44b1bea5ad22852f1bbbf7b6345.image"]
+
+[params]
+

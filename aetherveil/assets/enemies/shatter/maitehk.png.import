@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bwwa2bjji07t4"
+path="res://.godot/imported/maitehk.png-c16c99dd9cad21fde1e33131747ba10d.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/maitehk.png"
+dest_files=["res://.godot/imported/maitehk.png-c16c99dd9cad21fde1e33131747ba10d.image"]
+
+[params]
+

@@ -77,19 +77,19 @@ func play_boss_intro(config: BossIntro, boss: Boss) -> void:
 	var id := _run_id
 	playing = true
 	mouse_filter = MOUSE_FILTER_STOP
-	player.shelter(Boss.INTRO_TIME)
+	player.shelter(boss.intro_time())
 	_camera = player.camera
 	_camera.held = true
 	_pan = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	_pan.tween_property(_camera, ^"global_position", boss.global_position - Vector2(0, 46), PAN_TIME)
 	# Se acerca despacio durante toda la entrada, no de golpe.
-	_pan.tween_property(_camera, ^"zoom", Vector2.ONE * config.zoom, Boss.REVEAL_AT)
+	_pan.tween_property(_camera, ^"zoom", Vector2.ONE * config.zoom, boss.reveal_at())
 	_fx = BossIntroFx.spawn(boss, config)
 	var again := _seen.has(config.title)
 	_seen[config.title] = true
 	Sfx.music(&"")
 	Sfx.play(&"rumble", -2.0, Vector2.INF, 0.7)
-	await get_tree().create_timer(Boss.REVEAL_AT - MUSIC_LEAD).timeout
+	await get_tree().create_timer(boss.reveal_at() - MUSIC_LEAD).timeout
 	if id != _run_id or not playing:
 		return
 	Sfx.music(config.music)
@@ -97,12 +97,49 @@ func play_boss_intro(config: BossIntro, boss: Boss) -> void:
 	if id != _run_id or not playing:
 		return
 	_card = 0.001
-	await get_tree().create_timer((AGAIN if again else Boss.INTRO_TIME - Boss.REVEAL_AT - BACK_TIME) - 0.15).timeout
+	await get_tree().create_timer((AGAIN if again else boss.intro_time() - boss.reveal_at() - BACK_TIME) - 0.15).timeout
 	if id != _run_id or not playing:
 		return
 	finish()
 	if again and is_instance_valid(boss):
 		boss.hurry()
+
+
+## Un plano corto en plena pelea: bandas, y la cámara se acerca a él y vuelve. Nadie puede pegarle mientras (Boss). Con
+## `hush`, además, se va la música hasta que acabe.
+func scene(boss: Boss, seconds: float, zoom: float, hush: bool) -> void:
+	var player := ui.player
+	if playing or not is_instance_valid(player) or player.camera == null or player.life_state != PlayerController.LifeState.ALIVE:
+		return
+	_config = BossIntro.of(boss.data.id)
+	watching = true
+	player.shelter(seconds)
+	var camera := player.camera
+	camera.held = true
+	if hush:
+		Sfx.music(&"")
+	var start := camera.global_position
+	var pan := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	pan.tween_property(camera, ^"global_position", boss.global_position - Vector2(0, 46), minf(0.9, seconds * 0.3))
+	pan.tween_property(camera, ^"zoom", Vector2.ONE * zoom, seconds * 0.7)
+	await get_tree().create_timer(seconds - BACK_TIME).timeout
+	pan.kill()
+	watching = false
+	if hush and is_instance_valid(boss) and boss.is_alive():
+		Sfx.music(_config.music)
+	if not is_instance_valid(camera) or not camera.is_inside_tree():
+		return
+	start = camera.global_position
+	var near := camera.zoom
+	var back := create_tween()
+	back.tween_method(func(t: float) -> void:
+		if is_instance_valid(camera) and camera.held:
+			camera.global_position = start.lerp(camera.goal(), t)
+			camera.zoom = near.lerp(Vector2.ONE, t), 0.0, 1.0, BACK_TIME).set_trans(Tween.TRANS_SINE)
+	back.tween_callback(func() -> void:
+		if is_instance_valid(camera):
+			camera.zoom = Vector2.ONE
+			camera.held = false)
 
 
 ## Devuelve la cámara y el control. `cut`: se ha saltado, y todo vuelve al instante.
@@ -148,7 +185,7 @@ func quote(line: StringName) -> void:
 func fallen() -> void:
 	ui.caption.clear()
 	_rest = Lore.rest(ui.arena.run.biome.boss)
-	await get_tree().create_timer(BossRules.LAST_FLASH).timeout
+	await get_tree().create_timer(ui.arena.run.boss.fall_time() if is_instance_valid(ui.arena.run.boss) else BossRules.LAST_FLASH).timeout
 	_fallen = 0.0
 	_quote_left = 0.0
 	Sfx.play(&"boss_fallen")

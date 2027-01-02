@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cfhhxmss0tbmf"
+path="res://.godot/imported/patchling.png-f9099481a3cf7ddcdbbe217b62f129a2.image"
+
+[deps]
+
+source_file="res://assets/enemies/shatter/patchling.png"
+dest_files=["res://.godot/imported/patchling.png-f9099481a3cf7ddcdbbe217b62f129a2.image"]
+
+[params]
+

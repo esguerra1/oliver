@@ -1,5 +1,8 @@
 shader_type canvas_item;
 // Destello de un color sobre el sprite y tramado: `dither` borra píxeles alternos (estelas, apariciones).
+// Hojas de un solo canal (jefes): el rojo es el número del tono y los tonos van en `ink`. El 0 es transparente.
+uniform bool inked = false;
+uniform sampler2D ink : filter_nearest, repeat_disable;
 uniform float amount : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 tint : source_color = vec4(1.0);
 // Tinte cosmético: el brillo de cada píxel elige el tono de una rampa de tres.
@@ -17,8 +20,22 @@ uniform vec4 rim : source_color = vec4(0.0);
 uniform vec4 edge : source_color = vec4(0.0);
 uniform float dither : hint_range(0.0, 1.0) = 0.0;
 
+varying vec4 tone;
+
+void vertex() {
+	tone = COLOR;
+}
+
+float solid(sampler2D sheet, vec2 at) {
+	vec4 here = texture(sheet, at);
+	return inked ? step(0.002, here.r) : here.a;
+}
+
 void fragment() {
 	vec4 pixel = COLOR; // ya trae la textura
+	if (inked) {
+		pixel = texelFetch(ink, ivec2(int(texture(TEXTURE, UV).r * 255.0 + 0.5), 0), 0) * tone;
+	}
 	if (dyed && pixel.a > 0.5) {
 		for (int i = 0; i < 10; i++) {
 			vec3 gap = abs(pixel.rgb - dye_from[i]);
@@ -36,16 +53,16 @@ void fragment() {
 	pixel.rgb = mix(pixel.rgb, tint.rgb, amount);
 	if (rim.a > 0.0 && pixel.a < 0.1) {
 		vec2 px = TEXTURE_PIXEL_SIZE;
-		float near = max(max(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
-				max(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+		float near = max(max(solid(TEXTURE, UV + vec2(px.x, 0.0)), solid(TEXTURE, UV - vec2(px.x, 0.0))),
+				max(solid(TEXTURE, UV + vec2(0.0, px.y)), solid(TEXTURE, UV - vec2(0.0, px.y))));
 		if (near > 0.5) {
 			pixel = rim;
 		}
 	}
 	if (edge.a > 0.0 && pixel.a > 0.5) {
 		vec2 px = TEXTURE_PIXEL_SIZE * 2.0;
-		float around = min(min(texture(TEXTURE, UV + vec2(px.x, 0.0)).a, texture(TEXTURE, UV - vec2(px.x, 0.0)).a),
-				min(texture(TEXTURE, UV + vec2(0.0, px.y)).a, texture(TEXTURE, UV - vec2(0.0, px.y)).a));
+		float around = min(min(solid(TEXTURE, UV + vec2(px.x, 0.0)), solid(TEXTURE, UV - vec2(px.x, 0.0))),
+				min(solid(TEXTURE, UV + vec2(0.0, px.y)), solid(TEXTURE, UV - vec2(0.0, px.y))));
 		if (around < 0.5) {
 			pixel.rgb = mix(pixel.rgb, edge.rgb, edge.a);
 		}

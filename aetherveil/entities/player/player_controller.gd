@@ -951,6 +951,8 @@ func _server_apply_damage(amount: float, type: HitInfo.DamageType, enemy: String
 	final -= absorbed
 	health = maxf(0.0, health - final)
 	_show_hurt.rpc(final, absorbed, origin)
+	if enemy != "" and final > 0.0:
+		get_tree().call_group(&"boss", &"has_hit", self, enemy)
 	var spared := RelicSystem.of(self).spare(self) if health <= 0.0 else 0.0
 	if spared > 0.0:
 		health = max_health() * spared
