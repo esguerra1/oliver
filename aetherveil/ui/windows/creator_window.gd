@@ -199,7 +199,7 @@ class Stage extends Control:
 			_visual = CharacterVisual.portrait(race.id, race.weapon, look)
 			_visual.scale = Vector2.ONE * 3.0
 			add_child(_visual)
-			_visual.dress(SaveManager.profile.look)
+			_visual.dress(SaveManager.profile.outfit())
 		elif race.id != _race:
 			_visual.set_weapon_sheet(ItemDB.WEAPONS[race.weapon].sheet)
 		_race = race.id

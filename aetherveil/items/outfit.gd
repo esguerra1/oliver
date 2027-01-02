@@ -6,9 +6,8 @@ extends RefCounted
 const WORTH: Dictionary[StringName, float] = {
 	&"power": 100.0, &"health": 85.0, &"crit": 90.0, &"crit_damage": 40.0, &"armor": 130.0, &"haste": 75.0, &"regen": 3.0, &"speed": 70.0,
 	&"healing": 30.0, &"lifesteal": 260.0, &"luck": 20.0, &"ult": 30.0, &"element": 45.0, &"thorns": 15.0, &"execute": 35.0, &"dash": 35.0,
-	&"rescue": 6.0, &"area": 50.0, &"tide": 15.0, &"magnet": 3.0, &"wisdom": 20.0, &"phoenix": 14.0, &"dawn": 9.0, &"echo_hit": 40.0, &"gravity": 4.0,
+	&"rescue": 6.0, &"area": 50.0, &"tide": 15.0, &"magnet": 3.0, &"wisdom": 20.0, &"phoenix": 14.0, &"dawn": 9.0, &"flare": 9.0, &"ward": 9.0, &"rally": 7.0, &"thirst": 8.0, &"echo_hit": 40.0, &"gravity": 4.0,
 }
-const SMALL_SLOTS: Array[StringName] = [&"chest", &"cape", &"nexus"]
 
 
 static func worth(stats: Dictionary) -> float:
@@ -30,77 +29,120 @@ static func difference(profile: PlayerProfile, item: ItemInstance, slot: StringN
 	Stats.add(out, item.stats())
 	if worn != null:
 		Stats.add(out, worn.stats(), -1.0)
-	var others: Array[ItemInstance] = []
-	for other in SMALL_SLOTS:
-		if other != slot and profile.gear[other] != null:
-			others.append(profile.gear[other])
-	Stats.add(out, _set_bonus(others + ([item] as Array[ItemInstance])))
-	if worn != null:
-		Stats.add(out, _set_bonus(others + ([worn] as Array[ItemInstance])), -1.0)
+	var counts: Dictionary = profile.set_counts()
+	Stats.add(out, ItemDB.set_bonus(counts), -1.0)
+	if worn != null and worn.data().set_id != &"":
+		counts[worn.data().set_id] -= 1
+	if item.data().set_id != &"":
+		counts[item.data().set_id] = counts.get(item.data().set_id, 0) + 1
+	Stats.add(out, ItemDB.set_bonus(counts))
 	for key: StringName in out.keys():
 		if absf(out[key]) < 0.0005:
 			out.erase(key)
 	return out
 
 
-## Hueco donde iría una pieza.
-static func slot_for(item: ItemInstance) -> StringName:
+## Desde qué Poder empieza cada Tier, del I al V.
+const TIERS: Array[int] = [0, 60, 120, 220, 320]
+const TIER_NAMES: Array[String] = ["I", "II", "III", "IV", "V"]
+
+
+static func tier_of(power: int) -> int:
+	return TIERS.rfind_custom(func(from: int) -> bool: return power >= from) + 1
+
+
+## Hueco donde iría una pieza. Entre los dos anillos, el vacío o el que menos da.
+static func slot_for(profile: PlayerProfile, item: ItemInstance) -> StringName:
+	var best: StringName = &""
 	for slot in PlayerProfile.GEAR:
-		if PlayerProfile.fits(item, slot):
-			return slot
-	return &""
+		if PlayerProfile.fits(item, slot) and (best == &"" or profile.gear[best] != null and (profile.gear[slot] == null or might(profile.gear[slot]) < might(profile.gear[best]))):
+			best = slot
+	return best
 
 
 ## Pone la mejor pieza en cada hueco, contando los bonos de conjunto; devuelve cuántas ha cambiado.
+## Son doce huecos: probarlo todo no cabe. Se parte de lo puesto, de lo mejor suelto y de vestir cada conjunto (y cada pareja de
+## ellos), y desde ahí se cambia pieza a pieza mientras mejore.
 static func equip_best(profile: PlayerProfile) -> int:
-	var picked := {}
-	for slot: StringName in [&"weapon_1", &"weapon_2"]:
-		picked[slot] = _options(profile, slot)[0]
-	var best := -INF
-	# Tres huecos y pocas piezas por hueco: probarlas todas es instantáneo y no se equivoca con los conjuntos.
-	for chest: ItemInstance in _options(profile, &"chest"):
-		for cape: ItemInstance in _options(profile, &"cape"):
-			for nexus: ItemInstance in _options(profile, &"nexus"):
-				var trio: Array[ItemInstance] = []
-				for item: ItemInstance in [chest, cape, nexus]:
-					if item != null:
-						trio.append(item)
-				var total := worth(_set_bonus(trio))
-				for item in trio:
-					total += might(item)
-				if total > best + 0.001:
-					best = total
-					picked[&"chest"] = chest
-					picked[&"cape"] = cape
-					picked[&"nexus"] = nexus
+	var options := {}
+	var worth_of := {}
+	var owned := {}
+	for slot in PlayerProfile.GEAR:
+		options[slot] = _options(profile, slot)
+		for item: ItemInstance in options[slot]:
+			worth_of[item] = might(item)
+			if not owned.has(item) and item.data().set_id != &"":
+				owned[item] = item.data().set_id
+	var sets: Array = ItemDB.SETS.keys().filter(func(id: StringName) -> bool: return owned.values().count(id) >= 2)
+	var starts: Array[Dictionary] = [profile.gear.duplicate()]
+	for a in sets.size() + 1:
+		for b in range(a, sets.size() + 1):
+			var wanted: Array = sets.slice(a, a + 1) + sets.slice(b, b + 1)
+			var start := {}
+			for slot in PlayerProfile.GEAR:
+				start[slot] = _pick(options[slot], start, func(item: ItemInstance) -> float: return worth_of[item] + (1000.0 if item.data().set_id in wanted else 0.0))
+			starts.append(start)
+	var best := {}
+	var top := -INF
+	for start in starts:
+		var total := _climb(start, options, worth_of)
+		# Un empate no cambia nada: lo puesto va primero.
+		if total > top + 0.001:
+			top = total
+			best = start
+	# Un anillo que ya se lleva no cambia de dedo.
+	if best[&"ring_1"] != null and best[&"ring_1"] == profile.gear[&"ring_2"] or best[&"ring_2"] != null and best[&"ring_2"] == profile.gear[&"ring_1"]:
+		var other: ItemInstance = best[&"ring_1"]
+		best[&"ring_1"] = best[&"ring_2"]
+		best[&"ring_2"] = other
 	var changes := 0
-	for slot: StringName in picked:
-		if picked[slot] != null and picked[slot] != profile.gear[slot] and profile.equip(picked[slot], slot):
+	for slot in PlayerProfile.GEAR:
+		if best[slot] != null and best[slot] != profile.gear[slot] and best[slot] in profile.bag and profile.equip(best[slot], slot):
 			changes += 1
 	return changes
 
 
-## Lo puesto primero (así un empate no cambia nada) y luego la bolsa, de mejor a peor.
-static func _options(profile: PlayerProfile, slot: StringName) -> Array:
-	var found: Array = profile.bag.filter(func(item: ItemInstance) -> bool: return PlayerProfile.fits(item, slot))
-	if profile.gear[slot] != null:
-		found.push_front(profile.gear[slot])
-	if found.is_empty():
-		return [null]
-	if slot in SMALL_SLOTS:
-		return found
-	var worn: ItemInstance = profile.gear[slot]
-	found.sort_custom(func(a: ItemInstance, b: ItemInstance) -> bool: return might(a) > might(b) or (might(a) == might(b) and a == worn))
-	return found
+## Cambia una pieza cada vez mientras mejore el total; deja el resultado en `worn`.
+static func _climb(worn: Dictionary, options: Dictionary, worth_of: Dictionary) -> float:
+	var total := _total(worn, worth_of)
+	for turn in 3:
+		var before := total
+		for slot: StringName in options:
+			for item: ItemInstance in options[slot]:
+				var old: ItemInstance = worn[slot]
+				if item == old or item in worn.values():
+					continue
+				worn[slot] = item
+				var now := _total(worn, worth_of)
+				if now > total + 0.001:
+					total = now
+				else:
+					worn[slot] = old
+		if total <= before:
+			break
+	return total
 
 
-static func _set_bonus(items: Array[ItemInstance]) -> Dictionary:
+static func _total(worn: Dictionary, worth_of: Dictionary) -> float:
+	var total := 0.0
 	var counts := {}
-	for item in items:
-		if item.data().set_id != &"":
-			counts[item.data().set_id] = counts.get(item.data().set_id, 0) + 1
-	var out := {}
-	for id: StringName in counts:
-		if counts[id] >= 2:
-			Stats.add(out, ItemDB.SETS[id].stats)
-	return out
+	for item: ItemInstance in worn.values():
+		if item != null:
+			total += worth_of[item]
+			var set_id := item.data().set_id
+			if set_id != &"":
+				counts[set_id] = counts.get(set_id, 0) + 1
+	return total + worth(ItemDB.set_bonus(counts))
+
+
+static func _pick(items: Array, taken: Dictionary, value: Callable) -> ItemInstance:
+	var best: ItemInstance = null
+	for item: ItemInstance in items:
+		if item not in taken.values() and (best == null or value.call(item) > value.call(best)):
+			best = item
+	return best
+
+
+## Lo puesto y lo de la bolsa que cabe en ese hueco (los anillos, en los dos).
+static func _options(profile: PlayerProfile, slot: StringName) -> Array:
+	return (profile.gear.values() + profile.bag).filter(func(item: ItemInstance) -> bool: return item != null and PlayerProfile.fits(item, slot))

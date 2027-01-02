@@ -3,21 +3,21 @@ extends RefCounted
 ## Catálogo de incursiones. Una nueva es otra entrada aquí más su mapa (tools/world/build_grove.py): RunDirector, el
 ## selector del Portal, el botín y el clima leen todo de este diccionario.
 
-## Dificultad: nombre, color, y por cuánto se multiplican vida, daño y botín. level: el que se aconseja.
+## Dificultad: nombre, color, y por cuánto se multiplican vida, daño y botín. level: el que se aconseja. power: el que se suma al de la zona.
 const DIFFICULTIES: Array[Dictionary] = [
-	{ "name": "Normal", "color": Color("#8df0a0"), "health": 1.0, "damage": 1.0, "loot": 1.0, "level": 1 },
-	{ "name": "Corrupto", "color": Color("#b968ec"), "health": 1.45, "damage": 1.25, "loot": 1.5, "level": 10 },
-	{ "name": "Cataclismo", "color": Color("#ff5a6e"), "health": 2.1, "damage": 1.55, "loot": 2.5, "level": 20 },
+	{ "name": "Normal", "color": Color("#8df0a0"), "health": 1.0, "damage": 1.0, "loot": 1.0, "level": 1, "power": 0 },
+	{ "name": "Corrupto", "color": Color("#b968ec"), "health": 1.45, "damage": 1.25, "loot": 1.5, "level": 10, "power": 60 },
+	{ "name": "Cataclismo", "color": Color("#ff5a6e"), "health": 2.1, "damage": 1.55, "loot": 2.5, "level": 20, "power": 130 },
 ]
 
-## route: los tramos hasta el jefe, cada uno con su nombre y su reto (RunRoute). lair_width: medio ancho del Santuario, el mismo que ARENA_X en tools/world/build_grove.py. intro: partículas de la entrada del jefe (BossIntro). event: fenómeno del mapa (MapEvents). gather: el material que más abunda. hour: hora fija, si allí no pasa el tiempo. needs: incursión que hay que haber ganado antes. weather: pesos de cada clima. set: el conjunto que cae más a menudo.
+## power: Poder de Equipo que se aconseja en Normal (PlayerProfile.gear_power). route: los tramos hasta el jefe, cada uno con su nombre y su reto (RunRoute). lair_width: medio ancho del Santuario, el mismo que ARENA_X en tools/world/build_grove.py. intro: partículas de la entrada del jefe (BossIntro). event: fenómeno del mapa (MapEvents). gather: el material que más abunda. hour: hora fija, si allí no pasa el tiempo. needs: incursión que hay que haber ganado antes. weather: pesos de cada clima. set: el conjunto que cae más a menudo.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"grove": {
 		"name": "Arboleda Susurrante", "kind": "Naturaleza y esporas", "color": Color("#8ff5e4"), "needs": &"", "set": &"bark",
 		"text": "Bosque de éter tomado por las esporas. El mejor sitio para empezar.",
 		"intro": { "omen": "Las raíces respiran", "kind": &"spores", "amount": 46, "colors": ["#7ff0ff", "#b07cf0", "#cbe04a", "#ffd0e6"], "burst": [&"leaf", &"spore", &"ether", &"stone", &"moss"], "rubble": &"bark", "glow": Color("#f6ff9c") },
 		"boss": &"moss_colossus", "boss_name": "Coloso de Musgo", "epithet": "Guardián dormido del Santuario", "lair_width": 285.0, "lair": "Santuario del Coloso", "material": &"moss",
-		"weather": { 0: 3.0, 8: 2.0, 1: 2.0, 2: 1.5, 3: 2.0, 4: 1.5 }, "event": &"bloom", "gather": &"wood",
+		"weather": { 0: 3.0, 8: 2.0, 1: 2.0, 2: 1.5, 3: 2.0, 4: 1.5 }, "power": 10, "event": &"bloom", "gather": &"wood",
 		"route": [
 			{ "name": "Puerta del Bosque", "at": Vector2(-500, 110), "kind": &"calm" },
 			{ "name": "Alfombra de Hojas", "at": Vector2(60, 120), "kind": &"ambush", "foes": [&"sporeling", &"sporeling", &"thorn_shaman"] },
@@ -45,7 +45,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "Pisar las grietas de lava quema. Los gólems estallan al morir y los guardias solo caen por la espalda o al atacar.",
 		"intro": { "omen": "El yunque despierta", "kind": &"embers", "amount": 52, "colors": ["#ffd45e", "#ff9a3d", "#ff5a3c"], "burst": [&"ember", &"lava", &"ash", &"stone"], "rubble": &"stone", "glow": Color("#ffb13d") },
 		"boss": &"vulcanor", "boss_name": "Vulcanor, Señor de la Fragua", "epithet": "Señor de la Fragua", "lair_width": 290.0, "lair": "Gran Fragua", "material": &"lava",
-		"weather": { 6: 1.0 }, "event": &"eruption", "gather": &"ore",
+		"weather": { 6: 1.0 }, "power": 20, "event": &"eruption", "gather": &"ore",
 		"route": [
 			{ "name": "Puerta de Escoria", "at": Vector2(430, 130), "kind": &"calm" },
 			{ "name": "Campo de Géiseres", "at": Vector2(-130, 125), "kind": &"rain", "reach": 190.0 },
@@ -74,7 +74,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "Las arenas movedizas te frenan y te tragan hacia el centro. Los gusanos no reciben daño bajo tierra: espera a que salgan.",
 		"intro": { "omen": "La arena se mueve", "kind": &"mist", "amount": 34, "colors": ["#e5b979", "#f5d79a", "#8ff0dc"], "burst": [&"sand", &"dust", &"stone", &"ether"], "rubble": &"sand", "glow": Color("#8ff0dc") },
 		"boss": &"dune_devourer", "boss_name": "Shar-Khet, Devorador de Dunas", "epithet": "Devorador de Dunas", "lair_width": 350.0, "lair": "Templo Hundido en la Arena", "material": &"sand",
-		"weather": { 0: 2.0, 5: 3.0 }, "event": &"devils", "gather": &"fiber",
+		"weather": { 0: 2.0, 5: 3.0 }, "power": 30, "event": &"devils", "gather": &"fiber",
 		"route": [
 			{ "name": "Bocana del Desierto", "at": Vector2(-540, 70), "kind": &"calm" },
 			{ "name": "Arenas Rojas", "at": Vector2(20, 125), "kind": &"ambush", "foes": [&"sand_worm", &"sand_djinn"] },
@@ -102,7 +102,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "El agua frena a todos menos a los Gálidos. Cuando el Leviatán la electrifica, solo la piedra seca te salva.",
 		"intro": { "omen": "El agua se aquieta", "kind": &"mist", "amount": 38, "colors": ["#bff6ff", "#8ff5e4", "#ffffff"], "burst": [&"water", &"salt", &"steam", &"coral"], "rubble": &"water", "glow": Color("#d0fbff") },
 		"boss": &"salt_leviathan", "boss_name": "Leviatán de Sal", "epithet": "La marea que recuerda", "lair_width": 310.0, "lair": "Fosa del Leviatán", "material": &"water",
-		"weather": { 0: 2.0, 8: 1.5, 1: 2.0, 4: 1.5 }, "event": &"tide", "gather": &"fiber",
+		"weather": { 0: 2.0, 8: 1.5, 1: 2.0, 4: 1.5 }, "power": 40, "event": &"tide", "gather": &"fiber",
 		"route": [
 			{ "name": "Embarcadero", "at": Vector2(545, 115), "kind": &"calm" },
 			{ "name": "Pasarela Rota", "at": Vector2(20, -75), "kind": &"rain", "reach": 150.0 },
@@ -131,7 +131,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "El cristal pulido resbala: úsalo para coger velocidad. Los rayos rebotan en los muros y los escorpiones se aturden si chocan.",
 		"intro": { "omen": "El cristal te mira", "kind": &"shards", "amount": 40, "colors": ["#b08cf4", "#9ff0f4", "#ffe07a", "#ffffff"], "burst": [&"quartz", &"spark", &"frost"], "rubble": &"quartz", "glow": Color("#ffe07a") },
 		"boss": &"crystal_oracle", "boss_name": "Oráculo de Cristal", "epithet": "El ojo que ya vio tu derrota", "lair_width": 330.0, "lair": "Estrado del Oráculo", "boss_at": Vector2(0, -918), "material": &"quartz",
-		"weather": { 0: 1.5, 5: 1.0, 7: 3.0 }, "event": &"prisms", "gather": &"solar",
+		"weather": { 0: 1.5, 5: 1.0, 7: 3.0 }, "power": 50, "event": &"prisms", "gather": &"solar",
 		"route": [
 			{ "name": "Boca del Cañón", "at": Vector2(-560, 130), "kind": &"calm" },
 			{ "name": "Mirador del Prisma", "at": Vector2(-385, -215), "kind": &"calm" },
@@ -160,7 +160,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "Una ciudad donde siempre es la misma hora. Gira la aguja de la plaza para abrir sus barrios. En el ruedo, las columnas dan sombra.",
 		"intro": { "omen": "El sol no se pone", "kind": &"embers", "amount": 60, "colors": ["#ffd76a", "#ff9a3d", "#c8503c", "#fff0b0"], "burst": [&"gold", &"ember", &"marble", &"stone"], "rubble": &"marble", "glow": Color("#ffd76a") },
 		"boss": &"ekkarion", "boss_name": "Ekkarion, el Sol Detenido", "epithet": "El que no dejó caer la tarde", "lair_width": 340.0, "lair": "Ruedo del Último Día", "material": &"gold",
-		"weather": { 0: 4.0, 6: 1.0 }, "event": &"noon", "gather": &"solar",
+		"weather": { 0: 4.0, 6: 1.0 }, "power": 65, "event": &"noon", "gather": &"solar",
 		"route": [
 			{ "name": "Camino de Girasoles", "at": Vector2(-20, 1170), "kind": &"calm" },
 			{ "name": "Calle de la Última Hora", "at": Vector2(20, 950), "kind": &"ambush", "foes": [&"dusk_hound", &"dusk_hound"] },
@@ -197,7 +197,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "La campana aparta el agua. Cada nombre tiene su árbol y cada doliente, su reflejo. El agua negra frena y cansa.",
 		"intro": { "omen": "El agua dice nombres", "kind": &"mist", "amount": 56, "colors": ["#8fb8b4", "#3c6078", "#ff9cc4"], "burst": [&"water", &"reed", &"wax", &"bark"], "rubble": &"water", "glow": Color("#ff9cc4") },
 		"boss": &"naerun", "boss_name": "Naerun, el que Carga con Todos", "epithet": "Nadie pesa tanto como un nombre", "lair_width": 330.0, "lair": "Altar de los Nombres", "material": &"reed",
-		"weather": { 0: 1.0, 8: 3.0, 1: 2.0 }, "event": &"names", "gather": &"fiber",
+		"weather": { 0: 1.0, 8: 3.0, 1: 2.0 }, "power": 75, "event": &"names", "gather": &"fiber",
 		"route": [
 			{ "name": "Embarcadero Mudo", "at": Vector2(0, 1230), "kind": &"calm" },
 			{ "name": "Juncal de la Espera", "at": Vector2(0, 1040), "kind": &"calm" },
@@ -233,7 +233,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "Cuando sopla la ventisca, agárrate a un poste de la cuerda roja. Alguien cuenta a los vecinos cada noche, y nunca falta ninguno.",
 		"intro": { "omen": "Alguien está contando", "kind": &"mist", "amount": 70, "colors": ["#ffffff", "#aadcee", "#d83a38"], "burst": [&"ice", &"stone", &"bone", &"thread"], "rubble": &"ice", "glow": Color("#ff6a52") },
 		"boss": &"morvath", "boss_name": "Morvath, el Carcelero", "epithet": "Nadie muere solo", "lair_width": 330.0, "lair": "La Última Celda", "material": &"ice",
-		"weather": { 2: 4.0, 0: 1.0 }, "event": &"avalanche", "gather": &"ore",
+		"weather": { 2: 4.0, 0: 1.0 }, "power": 85, "event": &"avalanche", "gather": &"ore",
 		"route": [
 			{ "name": "Última Cuerda", "at": Vector2(0, 1230), "kind": &"calm" },
 			{ "name": "Pueblo Atado", "at": Vector2(0, 1000), "kind": &"calm" },
@@ -268,7 +268,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		"text": "Trozos de otros mundos cosidos entre sí. Cada puente se teje cuando ya nadie pide. Ve con amigos: Maitehk nunca ha perdido un duelo.",
 		"intro": { "omen": "Alguien ha dicho que sí", "kind": &"shards", "amount": 90, "colors": ["#fffaf2", "#eab04a", "#f0604c", "#ffb090"], "burst": [&"porcelain", &"gold", &"thread", &"marble"], "rubble": &"porcelain", "glow": Color("#fff0ae") },
 		"boss": &"maitehk", "boss_name": "Maitehk, Diosa del Caos", "epithet": "La mano que cortó el Velo", "lair_width": 360.0, "lair": "El Telar que Dijo Sí", "material": &"porcelain",
-		"weather": { 0: 1.0 }, "event": &"stitch", "gather": &"solar",
+		"weather": { 0: 1.0 }, "power": 100, "event": &"stitch", "gather": &"solar",
 		"route": [
 			{ "name": "Antesala de los Ruegos", "at": Vector2(0, 1230), "kind": &"calm" },
 			{ "name": "Retal de la Arboleda", "at": Vector2(-340, 1080), "kind": &"calm" },
@@ -328,6 +328,11 @@ static func title(map_id: StringName) -> String:
 	if map_id == &"island":
 		return "Isla del Nexo"
 	return ALL[map_id].name if ALL.has(map_id) else "La Raíz Flotante"
+
+
+## Poder de Equipo que se aconseja para una zona; 0 si no hay zona o aún no la tiene puesta.
+static func power(id: StringName, difficulty: int) -> int:
+	return int(ALL[id].get("power", 0)) + int(DIFFICULTIES[difficulty].power) if ALL.has(id) else 0
 
 
 ## La abre quien lidera, y cuenta su progreso.

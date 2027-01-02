@@ -28,13 +28,17 @@ const INFO: Dictionary[StringName, Array] = {
 	&"wisdom": ["Experiencia de incursión", "%"],
 	&"phoenix": ["Renaces una vez por incursión con el 30% de la vida", "!"],
 	&"dawn": ["Tus críticos sueltan un rayo de luz", "!"],
+	&"flare": ["Tu Ultimate deja una llamarada que quema a los de alrededor", "!"],
+	&"ward": ["La esquiva perfecta te da un escudo del 12% de tu vida", "!"],
+	&"rally": ["Tu Ultimate acelera a todo el grupo cercano durante 6 s", "!"],
+	&"thirst": ["Tu Ultimate te cura un 15% de la vida", "!"],
 }
 ## Topes: protegen el equilibrio y, en el servidor, descartan valores imposibles de un cliente.
 const CAPS: Dictionary[StringName, float] = {
 	&"power": 3.0, &"health": 3.0, &"crit": 0.6, &"crit_damage": 1.5, &"armor": 0.6, &"haste": 0.45, &"regen": 12.0,
 	&"speed": 0.4, &"healing": 1.0, &"lifesteal": 0.1, &"luck": 1.5, &"ult": 0.4, &"element": 0.75, &"thorns": 0.6,
 	&"execute": 0.6, &"dash": 0.5, &"rescue": 1.5, &"area": 0.4, &"tide": 0.4,
-	&"magnet": 1.5, &"wisdom": 0.3, &"phoenix": 1.0, &"dawn": 1.0,
+	&"magnet": 1.5, &"wisdom": 0.3, &"phoenix": 1.0, &"dawn": 1.0, &"flare": 1.0, &"ward": 1.0, &"rally": 1.0, &"thirst": 1.0,
 }
 
 

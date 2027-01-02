@@ -36,14 +36,15 @@ static func read_card(raw: Dictionary) -> Dictionary:
 	var worn: Dictionary = raw.get("k") if raw.get("k") is Dictionary else {}
 	for kind in Cosmetics.KINDS:
 		look[String(kind)] = String(Cosmetics.valid(kind, worn.get(String(kind), "")))
+	look.merge(PlayerProfile.plain(Suit.read(worn)))
 	var pet := StringName(str(raw.get("p", "")))
 	return { "n": PlayerProfile.clean_name(str(raw.get("n", ""))), "r": String(RaceDB.get_race(StringName(str(raw.get("r", "")))).id), "l": clampi(int(raw.get("l", 1)), 1, PlayerProfile.MAX_LEVEL), "s": clampi(int(raw.get("s", 0)), 0, Seals.PRIZES.size()),
-			"p": String(pet) if PetDB.ALL.has(pet) else "", "pl": clampi(int(raw.get("pl", 1)), 1, PetDB.MAX_LEVEL), "w": weapons, "k": look, "a": Appearance.pack(Appearance.unpack(raw.get("a", ""), RaceDB.get_race(StringName(str(raw.get("r", "")))).id)), "g": clampf(float(raw.get("g", 0.0)) if raw.get("g") is float or raw.get("g") is int else 0.0, 0.0, 36000.0) }
+			"p": String(pet) if PetDB.ALL.has(pet) else "", "t": String(raw.get("t", "")) if Titles.label(raw.get("t", "")) != "" else "", "pl": clampi(int(raw.get("pl", 1)), 1, PetDB.MAX_LEVEL), "w": weapons, "k": look, "a": Appearance.pack(Appearance.unpack(raw.get("a", ""), RaceDB.get_race(StringName(str(raw.get("r", "")))).id)), "g": clampf(float(raw.get("g", 0.0)) if raw.get("g") is float or raw.get("g") is int else 0.0, 0.0, 36000.0) }
 
 
 static func card_of(player: PlayerController) -> Dictionary:
 	return read_card({ "n": player.display_name, "r": String(player.race.id), "l": player.level, "p": String(player.pet_id), "pl": player.pet_level,
-			"s": player.loadout.get("seals", 0), "w": player.loadout.get("weapons", []), "k": player.loadout.get("look", {}), "a": Appearance.pack(player.appearance) })
+			"s": player.loadout.get("seals", 0), "t": String(player.title), "w": player.loadout.get("weapons", []), "k": player.loadout.get("look", {}), "a": Appearance.pack(player.appearance) })
 
 
 static func blank() -> Dictionary:

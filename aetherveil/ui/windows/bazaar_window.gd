@@ -126,7 +126,7 @@ func _wire(card: GoodsCard, entry: Dictionary) -> void:
 func _show_picked() -> void:
 	UiKit.clear(_side)
 	var show_kind: String = _picked.get("type", "")
-	var tried := profile.look.duplicate()
+	var tried := profile.outfit()
 	if show_kind == "look":
 		tried[Cosmetics.ALL[_picked.id].kind] = _picked.id
 	var stage := { "type": show_kind if show_kind != "treat" else "", "look": tried, "id": _picked.get("id", &"") }

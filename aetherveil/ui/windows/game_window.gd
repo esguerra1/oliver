@@ -15,6 +15,8 @@ var content: VBoxContainer
 var title: String = ""
 ## Con qué servicio se abrió (GameUi.SERVICES).
 var service: StringName = &""
+## La fila del título, por si una ventana quiere decir algo más ahí.
+var heading: HBoxContainer
 var _details: VBoxContainer
 var _width: float = 100.0
 ## Envuelve el contenido: una ventana más alta que la pantalla se desliza en vez de dejar botones fuera.
@@ -30,7 +32,8 @@ func _ready() -> void:
 	var column := VBoxContainer.new()
 	add_child(column)
 	var close := UiKit.close_button(func() -> void: close_requested.emit())
-	column.add_child(UiKit.row([UiKit.label(title, UiKit.GOLD, true), UiKit.space(), close]))
+	heading = UiKit.row([UiKit.label(title, UiKit.GOLD, true), UiKit.space(), close])
+	column.add_child(heading)
 	content = VBoxContainer.new()
 	_scroll_all = TouchScroll.create(content)
 	column.add_child(_scroll_all)
@@ -127,13 +130,14 @@ func details_panel(width: float, height: float) -> Control:
 	return frame
 
 
-## Enseña qué se gana y qué se pierde al cambiar lo puesto por esta pieza.
-func compare_item(item: ItemInstance) -> void:
+## Enseña qué se gana y qué se pierde al cambiar lo puesto por esta pieza. `slot`: dónde iría, si no es el hueco de siempre.
+func compare_item(item: ItemInstance, slot: StringName = &"") -> void:
 	if item in profile.gear.values():
 		describe_item(item)
 		return
 	_describe_head(item)
-	var slot := Outfit.slot_for(item)
+	if slot == &"":
+		slot = Outfit.slot_for(profile, item)
 	var changes := Outfit.difference(profile, item, slot)
 	_details.add_child(UiKit.label("Si te lo pones:" if profile.gear[slot] != null else "Hueco libre:", UiKit.DIM))
 	if changes.is_empty():
@@ -148,7 +152,8 @@ func compare_item(item: ItemInstance) -> void:
 func _describe_head(item: ItemInstance) -> void:
 	UiKit.clear(_details)
 	_details.add_child(UiKit.paragraph(item.title(), _width, item.color()))
-	_details.add_child(UiKit.label("%s · nivel %d" % [ItemDB.RARITY_NAMES[item.rarity], item.item_level], UiKit.DIM))
+	_details.add_child(UiKit.label("%s · %s · nivel %d" % [ItemData.SLOT_NAMES[item.data().slot], ItemDB.RARITY_NAMES[item.rarity], item.item_level], UiKit.DIM))
+	_details.add_child(UiKit.label("Poder %d · Tier %s" % [item.power(), Outfit.TIER_NAMES[item.tier() - 1]], UiKit.GOLD))
 
 
 func describe_item(item: ItemInstance, against: ItemInstance = null) -> void:
@@ -165,7 +170,9 @@ func describe_item(item: ItemInstance, against: ItemInstance = null) -> void:
 		var color := Color("#ff8a8a") if float(stats[key]) < 0.0 else UiKit.TEXT
 		if against != null and against != item:
 			color = Color("#8df0a0") if better > 0.0005 else Color("#ff9a8a") if better < -0.0005 else UiKit.TEXT
-		_details.add_child(UiKit.paragraph(Stats.describe(key, stats[key]), _width, color))
+		# Lo que hace al llevarlo, en verde y aparte de las cifras.
+		var special: bool = Stats.INFO[key][1] == "!"
+		_details.add_child(UiKit.paragraph(("Equipar: %s" if special else "%s") % Stats.describe(key, stats[key]), _width, UiKit.BETTER if special else color))
 	_describe_rest(item)
 
 
@@ -179,8 +186,9 @@ func _describe_rest(item: ItemInstance) -> void:
 	var set_id := item.data().set_id
 	if set_id != &"":
 		var count: int = profile.set_counts().get(set_id, 0)
-		_details.add_child(UiKit.paragraph("%s (%d/2): %s" % [ItemDB.SETS[set_id].name, mini(2, count), Stats.describe_all(ItemDB.SETS[set_id].stats, ", ")],
-				width, Color("#8df0a0") if count >= 2 else UiKit.DIM))
+		for step: Array in [[2, &"stats"], [4, &"four"]]:
+			_details.add_child(UiKit.paragraph("%s (%d/%d): %s" % [ItemDB.SETS[set_id].name, mini(step[0], count), step[0], Stats.describe_all(ItemDB.SETS[set_id][step[1]], ", ")],
+					width, UiKit.GOLD if count >= step[0] else Color("#8f86a8")))
 	_tell_past(Lore.item(item.base_id))
 
 

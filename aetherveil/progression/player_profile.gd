@@ -7,6 +7,7 @@ signal xp_changed(current: int, needed: int)
 signal leveled_up(level: int)
 ## Ha pasado a otro momento del despertar.
 signal woke(stage: Awakening.Stage)
+signal title_won(id: StringName)
 signal contract_done(contract: Dictionary)
 signal album_step(enemy: StringName, prize: Dictionary)
 ## Encargo de la historia cumplido, a falta de cobrarlo.
@@ -14,16 +15,25 @@ signal story_ready(step: Dictionary)
 
 const MAX_LEVEL: int = 30
 ## Huecos de la mochila: los de siempre y los de cada ampliación (EconomyManager.BAG_MORE).
-const BAG_SIZES: Array[int] = [30, 45, 60]
+const BAG_SIZES: Array[int] = [40, 60, 80]
 const NAME_LENGTH: int = 14
 const QUICK: Array[StringName] = [&"potion", &"ether", &"bomb", &"tonic"]
 ## Dormir en casa: experiencia de más en la incursión siguiente.
 const RESTED_XP: float = 0.10
-## Huecos de equipo: dos armas, coraza, capa y nexo.
-const GEAR: Array[StringName] = [&"weapon_1", &"weapon_2", &"chest", &"cape", &"nexus"]
+## Huecos de equipo. Los cinco primeros son los de siempre; una partida de antes abre los demás vacíos.
+const GEAR: Array[StringName] = [&"weapon_1", &"weapon_2", &"chest", &"cape", &"nexus", &"helm", &"shoulders", &"gloves", &"boots", &"amulet", &"ring_1", &"ring_2"]
+const VETERAN_LEVEL: int = 3
+const VETERAN: Dictionary[StringName, StringName] = {
+	&"helm": &"helm_bark", &"shoulders": &"shoulders_bark", &"gloves": &"gloves_ash", &"boots": &"boots_ash", &"amulet": &"amulet_seed", &"ring_1": &"ring_grove", &"ring_2": &"ring_cinder",
+}
+const SLOT_NAMES: Dictionary[StringName, String] = {
+	&"weapon_1": "Arma principal", &"weapon_2": "Arma secundaria", &"chest": "Pecho", &"cape": "Capa", &"nexus": "Reliquia", &"helm": "Casco",
+	&"shoulders": "Hombreras", &"gloves": "Guantes", &"boots": "Botas", &"amulet": "Amuleto", &"ring_1": "Anillo 1", &"ring_2": "Anillo 2",
+}
 const SLOT_OF: Dictionary[StringName, ItemData.Slot] = {
 	&"weapon_1": ItemData.Slot.WEAPON, &"weapon_2": ItemData.Slot.WEAPON, &"chest": ItemData.Slot.CHEST,
-	&"cape": ItemData.Slot.CAPE, &"nexus": ItemData.Slot.NEXUS,
+	&"cape": ItemData.Slot.CAPE, &"nexus": ItemData.Slot.NEXUS, &"helm": ItemData.Slot.HELM, &"shoulders": ItemData.Slot.SHOULDERS,
+	&"gloves": ItemData.Slot.GLOVES, &"boots": ItemData.Slot.BOOTS, &"amulet": ItemData.Slot.AMULET, &"ring_1": ItemData.Slot.RING, &"ring_2": ItemData.Slot.RING,
 }
 
 var player_name: String = ""
@@ -75,6 +85,13 @@ var appearances: Dictionary[StringName, Dictionary] = {}
 ## Apariencia puesta: tipo -> id de Cosmetics.
 var look: Dictionary[StringName, StringName] = { &"cape": &"", &"aura": &"", &"skin": &"", &"trail": &"aether" }
 var cosmetics: Array[StringName] = [&"aether"]
+## Transfiguración: hueco -> pieza cuyo aspecto se ve en su lugar, o Suit.HIDDEN.
+var guise: Dictionary[StringName, StringName] = {}
+## Título puesto bajo el nombre (Titles).
+var title: StringName = &""
+## Hazañas contadas (Titles.COUNTED) y títulos ya ganados.
+var feats: Dictionary[StringName, int] = {}
+var titles: Dictionary[StringName, int] = {}
 var pet: StringName = &""
 ## Mascotas nacidas -> golosinas comidas.
 var pets: Dictionary[StringName, int] = {}
@@ -113,8 +130,10 @@ func _init() -> void:
 	home.changed.connect(func() -> void: changed.emit())
 	gear = {
 		&"weapon_1": ItemInstance.create(ItemDB.LINEAGE), &"weapon_2": ItemInstance.create(&"axe"),
-		&"chest": null, &"cape": null, &"nexus": null,
 	}
+	for slot in GEAR:
+		if not gear.has(slot):
+			gear[slot] = null
 	_note_worn()
 
 
@@ -238,15 +257,17 @@ static func fits(item: ItemInstance, slot: StringName) -> bool:
 func equip(item: ItemInstance, slot: StringName = &"") -> bool:
 	if item not in bag:
 		return false
-	for candidate in GEAR:
-		if slot == &"" and fits(item, candidate):
-			slot = candidate
+	if slot == &"":
+		slot = Outfit.slot_for(self, item)
 	if slot == &"" or not fits(item, slot):
 		return false
 	bag.erase(item)
 	if gear[slot] != null:
 		bag.append(gear[slot])
 	gear[slot] = item
+	if set_counts().values().any(func(count: int) -> bool: return count >= 4):
+		feats[&"suit"] = 1
+		_check_titles()
 	changed.emit()
 	return true
 
@@ -325,6 +346,18 @@ func adopt_race(id: StringName) -> void:
 	changed.emit()
 
 
+## Poder de Equipo: la media de lo puesto, contando los huecos vacíos. Las piezas grandes pesan el doble.
+func gear_power() -> int:
+	var total := 0.0
+	var weight := 0.0
+	for slot in GEAR:
+		var share := 1.0 if SLOT_OF[slot] < ItemData.Slot.HELM else ItemData.SMALL_SHARE
+		weight += share
+		if gear[slot] != null:
+			total += gear[slot].power() * share
+	return roundi(total / weight)
+
+
 # --- Suma final -------------------------------------------------------------------------------------
 
 func total_stats() -> Dictionary:
@@ -332,10 +365,7 @@ func total_stats() -> Dictionary:
 	for slot in GEAR:
 		if gear[slot] != null:
 			Stats.add(total, gear[slot].stats())
-	var counts := set_counts()
-	for id: StringName in counts:
-		if counts[id] >= 2:
-			Stats.add(total, ItemDB.SETS[id].stats)
+	Stats.add(total, ItemDB.set_bonus(set_counts()))
 	Stats.add(total, Talents.stats(talents))
 	if food != &"":
 		Stats.add(total, ItemDB.FOODS[food].stats)
@@ -358,9 +388,36 @@ func loadout() -> Dictionary:
 		"name": player_name, "tag": str(social.tag), "level": level, "stats": Stats.sanitized(stats), "runes": rune_effects,
 		"weapons": [String(gear[&"weapon_1"].data().weapon_id), String(gear[&"weapon_2"].data().weapon_id)],
 		"temper": [gear[&"weapon_1"].upgrade, gear[&"weapon_2"].upgrade],
-		"appearance": appearance(), "relics": counts(relics), "look": plain(look), "pet": String(pet), "pet_level": pet_level(pet), "pet_bond": hearts(pet), "seals": Seals.count(self),
+		"appearance": appearance(), "relics": counts(relics), "look": plain(outfit()), "title": String(title), "pet": String(pet), "pet_level": pet_level(pet), "pet_bond": hearts(pet), "seals": Seals.count(self),
 		"nexus": gear[&"nexus"].rarity if gear[&"nexus"] != null else -1,
 	}
+
+
+# --- Transfiguración --------------------------------------------------------------------------------
+
+## Qué se ve en un hueco: otra pieza que ya se haya tenido, Suit.HIDDEN, o vacío para ver la que se lleva. Solo cambia el aspecto.
+func disguise(slot: StringName, id: StringName) -> bool:
+	if id != &"" and id != Suit.HIDDEN and (not found.has(id) or not Suit.suits(slot, id)):
+		return false
+	if id == Suit.HIDDEN and not Suit.SEEN.has(slot):
+		return false
+	guise[slot] = id
+	if id == &"":
+		guise.erase(slot)
+	changed.emit()
+	return true
+
+
+## Cosméticos y piezas que se ven, listo para CharacterVisual.dress y para viajar por la red.
+func outfit() -> Dictionary[StringName, StringName]:
+	var out := look.duplicate()
+	for slot in Suit.SEEN:
+		var shown: StringName = guise.get(slot, &"")
+		if shown == &"" and gear[slot] != null:
+			shown = gear[slot].base_id
+		if shown != &"" and shown != Suit.HIDDEN:
+			out[Suit.SEEN[slot]] = shown
+	return out
 
 
 # --- Apariencia y mascotas ---------------------------------------------------------------------------
@@ -453,8 +510,11 @@ func feed_pet(id: StringName) -> bool:
 # --- Contratos --------------------------------------------------------------------------------------
 
 func track(goal: StringName, amount: int = 1) -> void:
+	if goal in Titles.COUNTED:
+		feats[goal] = feats.get(goal, 0) + amount
 	_advance_story(goal, amount)
 	Awakening.achieved(self, goal)
+	_check_titles()
 	for contract in Contracts.current():
 		if contract.goal != goal:
 			continue
@@ -464,6 +524,11 @@ func track(goal: StringName, amount: int = 1) -> void:
 		contracts[contract.key] = mini(contract.count, before + amount)
 		if contracts[contract.key] >= contract.count:
 			contract_done.emit(contract)
+
+
+func _check_titles() -> void:
+	for id in Titles.grant(self):
+		title_won.emit(id)
 
 
 ## Historia: un encargo tras otro. Los que miran un logro ya hecho se cumplen solos.
@@ -514,11 +579,19 @@ func to_dict() -> Dictionary:
 		"version": 2, "name": player_name, "race": String(race), "level": level, "xp": xp, "talents": talents,
 		"bag": bag.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "bag_more": bag_more, "droughts": droughts, "gear": stored_gear, "runes": runes,
 		"consumables": consumables, "currencies": currencies, "contracts": contracts, "food": String(food),
-		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "wake": wake, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
+		"look": plain(look), "guise": plain(guise), "title": String(title), "feats": feats, "titles": titles, "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "wake": wake, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
 		"quick": quick.map(func(id: StringName) -> String: return String(id)), "rested": rested, "daily": daily, "bonds": bonds, "caressed": caressed,
 		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "defeated": defeated, "found": found, "weekly": weekly, "chapter": chapter, "chapter_count": chapter_count,
 		"story_last": Story.last(chapter), "story_order": Story.ORDER, "remnant": remnant, "memories": memories, "scenes": scenes, "said": said,
 	}
+
+
+## Partidas de antes de los doce huecos: los enemigos ya cuentan con ellos, así que Kaelen deja preparadas las piezas que faltan, de su nivel.
+func _outfit_veteran() -> void:
+	for slot: StringName in VETERAN:
+		if gear[slot] == null and level >= VETERAN_LEVEL:
+			gear[slot] = ItemInstance.create(VETERAN[slot], ItemDB.Rarity.RARE, level)
+			Album.note_item(self, gear[slot])
 
 
 func load_dict(raw: Dictionary) -> void:
@@ -555,6 +628,8 @@ func load_dict(raw: Dictionary) -> void:
 			gear[slot] = item
 		elif SLOT_OF[slot] != ItemData.Slot.WEAPON:
 			gear[slot] = null
+	if not stored_gear.is_empty() and not stored_gear.has("helm"):
+		_outfit_veteran()
 	_load_counts(_dictionary(raw, "runes"), runes, ItemDB.RUNES.keys())
 	_load_counts(_dictionary(raw, "consumables"), consumables, ItemDB.CONSUMABLES.keys())
 	_load_counts(_dictionary(raw, "currencies"), currencies, currencies.keys())
@@ -640,6 +715,19 @@ func load_dict(raw: Dictionary) -> void:
 	chapter = Story.resume(raw)
 	chapter_count = maxi(0, int(raw.get("chapter_count", 0)))
 	_load_lore(raw)
+	guise.clear()
+	for slot in Suit.SEEN:
+		var id := StringName(str(_dictionary(raw, "guise").get(String(slot), "")))
+		if id == Suit.HIDDEN or (found.has(id) and Suit.suits(slot, id)):
+			guise[slot] = id
+	feats.clear()
+	titles.clear()
+	_load_counts(_dictionary(raw, "feats"), feats, Titles.COUNTED + ([&"suit"] as Array[StringName]))
+	_load_counts(_dictionary(raw, "titles"), titles, Titles.ALL.keys())
+	Titles.grant(self)
+	title = StringName(str(raw.get("title", "")))
+	if not Titles.earned(self, title):
+		title = &""
 	changed.emit()
 
 

@@ -38,7 +38,7 @@ func build() -> void:
 	_side.add_child(_more)
 	if profile.home.levels[&"cabin"] >= 2:
 		_side.add_child(UiKit.button("Vestir el maniquí", func() -> void:
-			profile.home.mannequin = HomeState.read_mannequin({ "race": profile.race, "weapon": profile.gear[&"weapon_1"].data().weapon_id, "look": PlayerProfile.plain(profile.look), "a": Appearance.pack(profile.appearance()) })
+			profile.home.mannequin = HomeState.read_mannequin({ "race": profile.race, "weapon": profile.gear[&"weapon_1"].data().weapon_id, "look": PlayerProfile.plain(profile.outfit()), "a": Appearance.pack(profile.appearance()) })
 			profile.home.changed.emit()
 			Sfx.play(&"chain", -4.0)
 			ui.notice("El maniquí luce lo que llevas puesto", Color("#8df0a0"))))

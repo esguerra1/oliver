@@ -60,6 +60,10 @@ Al rehacer a alguien conocido se conserva su silueta: es suya, no nuestra.
   puede tapar el combate: partículas pocas y detrás del cuerpo; en gráficos bajos, solo el filo.
 - Elegir cómo te ves hace que te importe más tu personaje: que se pueda tocar pronto, gratis y verse grande en el espejo.
 
+## Armadura que se ve (10.2)
+Tres cortes (`tools/characters/build_armor.py`: cuero, placas, gala) en gris, y cada conjunto pone su tinta (`ArmorFrames.LOOKS`): una hoja por corte vale para las cuatro
+razas y todos los conjuntos. Un conjunto nuevo es una línea de colores. El casco no tapa lo que dice la raza (cuernos, sombrero): se dibuja la cabeza sin pelo suelto.
+
 ## Antes de darlo por bueno
 En negro, en gris, a tamaño real sobre su suelo, junto a sus vecinos y en movimiento. Y la pregunta dura: ¿esto podría estar en otro juego?
 Si sí, falta nuestro motivo.

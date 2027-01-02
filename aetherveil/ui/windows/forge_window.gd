@@ -5,6 +5,12 @@ extends GameWindow
 enum Mode { UPGRADE, RUNES, RECYCLE, CRAFT, SPECIAL }
 
 const CRAFT_COST: Array[int] = [130, 340]
+## Lo que se encarga: nombre, hueco y dibujo.
+const CRAFTS: Array[Array] = [
+	["Arma", ItemData.Slot.WEAPON, &"scythe"], ["Pecho", ItemData.Slot.CHEST, &"chest_bark"], ["Capa", ItemData.Slot.CAPE, &"cape_ash"], ["Reliquia", ItemData.Slot.NEXUS, &"nexus_prism"],
+	["Casco", ItemData.Slot.HELM, &"helm_sand"], ["Hombros", ItemData.Slot.SHOULDERS, &"shoulders_ash"], ["Guantes", ItemData.Slot.GLOVES, &"gloves_salt"],
+	["Botas", ItemData.Slot.BOOTS, &"boots_bark"], ["Amuleto", ItemData.Slot.AMULET, &"amulet_seed"], ["Anillo", ItemData.Slot.RING, &"ring_grove"],
+]
 const SIDE: float = 158.0
 ## Alto de la lista de piezas: con más, se desliza.
 const TALL: float = 172.0
@@ -257,17 +263,20 @@ func _show_recycle() -> void:
 
 func _show_craft() -> void:
 	_area.add_child(UiKit.paragraph("Encarga una pieza de tu nivel. La fina sale siempre Rara o mejor.", 204))
-	for entry: Array in [["Arma", ItemData.Slot.WEAPON, &"scythe"], ["Coraza", ItemData.Slot.CHEST, &"chest_bark"], ["Capa", ItemData.Slot.CAPE, &"cape_ash"], ["Nexo", ItemData.Slot.NEXUS, &"nexus_prism"]]:
+	var list := VBoxContainer.new()
+	for entry: Array in CRAFTS:
 		var name_label := UiKit.label(entry[0])
-		name_label.custom_minimum_size.x = 34
-		var cheap := _priced({ EconomyManager.AMBER: _craft_price(0) })
-		var fine := _priced({ EconomyManager.AMBER: _craft_price(1), EconomyManager.TEARS: 4 })
-		_area.add_child(UiKit.row([UiKit.icon(entry[2]), name_label, UiKit.button("Normal", _craft.bind(entry[1], cheap, false)), UiKit.price(cheap),
+		name_label.custom_minimum_size.x = 44
+		var share := 1.0 if entry[1] < ItemData.Slot.HELM else ItemData.SMALL_SHARE
+		var cheap := _priced({ EconomyManager.AMBER: _craft_price(0, share) })
+		var fine := _priced({ EconomyManager.AMBER: _craft_price(1, share), EconomyManager.TEARS: ceili(4 * share) })
+		list.add_child(UiKit.row([UiKit.icon(entry[2]), name_label, UiKit.button("Normal", _craft.bind(entry[1], cheap, false)), UiKit.price(cheap),
 				UiKit.button("Fina", _craft.bind(entry[1], fine, true)), UiKit.price(fine)]))
+	_area.add_child(TouchScroll.create(list, TALL - 14.0))
 
 
-func _craft_price(tier: int) -> int:
-	return int(CRAFT_COST[tier] * EconomyManager.level_worth(profile.level))
+func _craft_price(tier: int, share: float) -> int:
+	return int(CRAFT_COST[tier] * share * EconomyManager.level_worth(profile.level))
 
 
 func _craft(slot: ItemData.Slot, cost: Dictionary, fine: bool) -> void:

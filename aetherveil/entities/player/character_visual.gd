@@ -96,6 +96,10 @@ var _frames: Array[PackedInt32Array] = [PackedInt32Array(), PackedInt32Array()]
 var _lit: float = 0.0
 ## Cuerpo, cabeza y arma, de abajo arriba.
 var _layers: Array[Sprite2D] = []
+## Armadura puesta (Suit): una hoja por estilo, entre el cuerpo y la cabeza, con su tabla de recortes.
+var _suits: Array[Sprite2D] = []
+var _suit_frames: Array[PackedInt32Array] = []
+var _worn: Dictionary[StringName, StringName] = {}
 
 signal stepped
 
@@ -174,7 +178,9 @@ func _process(delta: float) -> void:
 	if _head.visible and _race != &"":
 		_head.frame_coords = Vector2i(HeadAnchors.EYES[_race][at], row)
 		_head.offset = _spot(HeadAnchors.AT, at, flip) - Vector2(0, 6)
-	for sprite in _layers:
+	for i in _suits.size():
+		_show(_suits[i], _suit_frames[i], at, flip)
+	for sprite: Sprite2D in _layers + _suits:
 		sprite.flip_h = flip
 		sprite.position = jitter - Vector2(0.0, lift)
 		sprite.scale = _squash
@@ -207,7 +213,7 @@ func _grow() -> void:
 		move_child(_flow, 0)
 		add_child(_flow.front())
 		move_child(_flow.front(), _head.get_index() + 1)
-	_flow.locks = RaceFlow.locks(_race, _look, is_instance_valid(_cape) and not _cape.is_queued_for_deletion())
+	_flow.locks = RaceFlow.locks(_race, _look, is_instance_valid(_cape) and not _cape.is_queued_for_deletion(), _worn.has(&"helm"))
 
 
 ## El resplandor de tu propio golpe te ilumina los bordes un instante.
@@ -226,7 +232,7 @@ func set_race(race_id: StringName, appearance: Dictionary = {}) -> void:
 	_look = look
 	_layers[0].texture = RaceDB.get_race(_race).sheet
 	_frames[0] = _table(_layers[0].texture)
-	_head.texture = Appearance.head_sheet(look)
+	_head.texture = Appearance.head_sheet(look, _worn.has(&"helm"))
 	if not is_node_ready():
 		await ready
 	var dye := Appearance.dye(look)
@@ -289,7 +295,34 @@ static func _blank() -> CharacterVisual:
 	return copy
 
 
-## Pone capa, aura y tinte. `look`: tipo -> id de Cosmetics; vacío, sin nada.
+## Las piezas que se ven, cada estilo en su hoja. Con yelmo, la cabeza se queda en los ojos.
+func _wear(worn: Dictionary[StringName, StringName]) -> void:
+	var helmed := _worn.has(&"helm")
+	_worn = worn
+	for sprite in _suits:
+		sprite.queue_free()
+	_suits.clear()
+	_suit_frames.clear()
+	var inks := Suit.inks(worn)
+	for style in inks:
+		var sprite := Sprite2D.new()
+		sprite.texture = Suit.sheet(style)
+		sprite.region_enabled = true
+		sprite.centered = false
+		var shader := ShaderMaterial.new()
+		shader.shader = FLASH_SHADER
+		shader.set_shader_parameter(&"inked", true)
+		shader.set_shader_parameter(&"ink", inks[style])
+		sprite.material = shader
+		add_child(sprite)
+		move_child(sprite, body.get_index() + 1)
+		_suits.append(sprite)
+		_suit_frames.append(ArmorFrames.AT[style])
+	if helmed != worn.has(&"helm") and RaceDB.RACES.has(_race):
+		_head.texture = Appearance.head_sheet(_look, worn.has(&"helm"))
+
+
+## Pone la armadura, la capa, el aura y el tinte. `look`: tipo -> id de Cosmetics, y las piezas de Suit.SEEN; vacío, sin nada.
 func dress(look: Dictionary) -> void:
 	if not is_node_ready():
 		await ready
@@ -298,10 +331,13 @@ func dress(look: Dictionary) -> void:
 			node.queue_free()
 	_cape = null
 	_aura = null
+	_wear(Suit.read(look))
+	# La capa de tienda va por encima de la del equipo.
 	var cape := Cosmetics.valid(&"cape", look.get(&"cape", ""))
-	if cape != &"":
-		_cape = EchoWings.new() if Cosmetics.ALL[cape].has("wings") else Cape.new()
-		_cape.info = Cosmetics.ALL[cape]
+	var info: Dictionary = Cosmetics.ALL[cape] if cape != &"" else Suit.mantle(_worn)
+	if not info.is_empty():
+		_cape = EchoWings.new() if info.has("wings") else Cape.new()
+		_cape.info = info
 		_cape.visual = self
 		add_child(_cape)
 	if _race != &"":
@@ -312,7 +348,7 @@ func dress(look: Dictionary) -> void:
 		_aura.info = Cosmetics.ALL[aura]
 		add_child(_aura)
 	var skin := Cosmetics.valid(&"skin", look.get(&"skin", ""))
-	for sprite: Sprite2D in [body, _head]:
+	for sprite: Sprite2D in ([body, _head] as Array[Sprite2D]) + _suits:
 		var shader := sprite.material as ShaderMaterial
 		shader.set_shader_parameter(&"skin", Cosmetics.ALL[skin].mix if skin != &"" else 0.0)
 		if skin != &"":
@@ -373,7 +409,7 @@ func freeze(seconds: float) -> void:
 
 func flash(seconds: float = 0.09, color: Color = Color.WHITE) -> void:
 	_flash = seconds if CharacterVisual.flashes else 0.0
-	for sprite in _parts():
+	for sprite in _parts() + _suits:
 		(sprite.material as ShaderMaterial).set_shader_parameter(&"tint", color)
 
 
@@ -429,6 +465,14 @@ func spawn_ghost(layer: Node, color: Color, duration: float) -> void:
 	head.scale = Vector2.ONE
 	head.material = shader
 	ghost.add_child(head)
+	for suit in _suits:
+		var piece := suit.duplicate() as Sprite2D
+		piece.position = Vector2.ZERO
+		piece.scale = Vector2.ONE
+		piece.material = suit.material.duplicate()
+		for key: StringName in [&"amount", &"tint", &"dither"]:
+			piece.material.set_shader_parameter(key, shader.get_shader_parameter(key))
+		ghost.add_child(piece)
 	layer.add_child(ghost)
 	var tween := ghost.create_tween().set_parallel()
 	tween.tween_property(ghost, ^"modulate:a", 0.0, duration)

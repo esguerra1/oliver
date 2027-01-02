@@ -75,4 +75,4 @@ static func source(cosmetic: StringName) -> String:
 	if cosmetic == CROWN:
 		return "Se gana al encender los nueve sellos"
 	var biome: Variant = PRIZES.find_key(cosmetic)
-	return "Se gana al liberar a %s" % String(Biomes.ALL[biome].boss_name).get_slice(",", 0) if biome != null else ""
+	return "Se gana al liberar a %s" % String(Biomes.ALL[biome].boss_name).get_slice(",", 0) if biome != null else Titles.source(cosmetic)

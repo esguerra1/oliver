@@ -139,7 +139,7 @@ static func before(id: StringName) -> String:
 
 
 static func item(id: StringName) -> String:
-	return ITEMS.get(id, "")
+	return ITEMS.get(id, GearPieces.tale(id))
 
 
 static func rest(boss: StringName) -> String:

@@ -2,7 +2,7 @@ class_name Cosmetics
 extends RefCounted
 ## Catálogo de apariencia: capas, auras de Nexo, tintes y estelas. Nada de esto cambia el combate.
 ## Se pagan con fragmentos cromáticos y las de lujo ("amber") con mucho ámbar, para quien ya lo tiene todo; el Bazar del Velo enseña cuatro distintos
-## cada día. Las ganadas ("earned") no se venden: cuentan lo que ha hecho quien las lleva (Seals).
+## cada día. Las ganadas ("earned") no se venden: cuentan lo que ha hecho quien las lleva (Seals, Titles).
 
 const KINDS: Array[StringName] = [&"cape", &"aura", &"skin", &"trail"]
 const KIND_NAMES: Dictionary[StringName, String] = { &"cape": "Capa", &"aura": "Aura", &"skin": "Tinte", &"trail": "Estela" }
@@ -39,6 +39,9 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"rope": { "kind": &"trail", "name": "Estela de la cuerda roja", "rarity": 3, "earned": true, "price": 0, "color": Color("#ff4a4a") },
 	&"aura_threads": { "kind": &"aura", "name": "Hilos de Maitehk", "rarity": 4, "earned": true, "price": 0, "color": Color("#ff5a48"), "style": &"threads" },
 	&"wings_echo": { "kind": &"cape", "name": "Alas de los Nueve", "rarity": 4, "earned": true, "price": 0, "color": Color("#8ff5e4"), "trim": Color("#ffe27a"), "wings": true },
+	# Las de los títulos más difíciles (Titles).
+	&"aura_rank": { "kind": &"aura", "name": "Aureola del rango S", "rarity": 3, "earned": true, "price": 0, "color": Color("#ffe9a0"), "style": &"rank" },
+	&"comet": { "kind": &"trail", "name": "Cola de cometa", "rarity": 4, "earned": true, "price": 0, "color": Color("#fff3b0") },
 	&"dawn": { "kind": &"trail", "name": "Estela del alba", "rarity": 4, "price": 14000, "amber": true, "color": Color("#ff8fb8") },
 }
 

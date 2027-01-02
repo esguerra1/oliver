@@ -75,8 +75,11 @@ func refresh() -> void:
 	_info.add_child(UiKit.paragraph(info.text, 410))
 	var best: int = profile.cleared.get(choice.map, 0)
 	var hard := Biomes.DIFFICULTIES[choice.difficulty]
+	var mine := profile.gear_power()
+	var advised := Biomes.power(choice.map, choice.difficulty)
+	head.add_child(UiKit.label("Poder %d (tienes %d)" % [advised, mine], UiKit.WORSE if mine < advised else UiKit.BETTER))
 	_info.add_child(UiKit.row([UiKit.label("Conjunto: " + ItemDB.SETS[info.set].name, Color("#8ff5e4")), UiKit.space(),
-			UiKit.label("Muy duro para ti: mejor con nivel %d" % hard.level, UiKit.WORSE) if profile.level < int(hard.level) else UiKit.label("Mejor victoria: " + Biomes.DIFFICULTIES[best - 1].name if best > 0 else "Sin vencer", UiKit.DIM)]))
+			UiKit.label("Muy duro para ti: mejor con nivel %d" % hard.level, UiKit.WORSE) if profile.level < int(hard.level) else UiKit.label("Equipo bajo: se puede, pero costará", Color("#ffb35c")) if mine < advised else UiKit.label("Mejor victoria: " + Biomes.DIFFICULTIES[best - 1].name if best > 0 else "Sin vencer", UiKit.DIM)]))
 	_show_bottom(choice, leader, "Cruzar todos" if get_tree().get_nodes_in_group(&"players").size() > 1 else "¡Cruzar!")
 
 

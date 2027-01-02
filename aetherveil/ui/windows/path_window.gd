@@ -73,7 +73,7 @@ func _tell(id: StringName) -> void:
 	var prize: StringName = Seals.CROWN if last else Seals.PRIZES[id]
 	if _shown != prize:
 		_shown = prize
-		var look := profile.look.duplicate()
+		var look := profile.outfit()
 		look[Cosmetics.ALL[prize].kind] = prize
 		_stand.show_look(look)
 	if not last:

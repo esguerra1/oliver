@@ -134,12 +134,13 @@ static func dye(look: Dictionary) -> Dictionary:
 # --- Montar la cabeza -------------------------------------------------------------------------------
 
 ## Hoja pequeña de la cabeza: 4 columnas (qué ojos se ven: ninguno, izquierdo, derecho, los dos) por 5 direcciones.
-static func head_sheet(look: Dictionary) -> Texture2D:
-	var key := look.race + pack(look) as String
+## `bare`: sin rasgo ni accesorio, solo los ojos (lleva yelmo).
+static func head_sheet(look: Dictionary, bare: bool = false) -> Texture2D:
+	var key := look.race + pack(look) + ("y" if bare else "") as String
 	if not _sheets.has(key):
 		if _sheets.size() >= MAX_CACHED:
 			_sheets.erase(_sheets.keys()[0])
-		_sheets[key] = ImageTexture.create_from_image(_compose(look))
+		_sheets[key] = ImageTexture.create_from_image(_compose(look, bare))
 	return _sheets[key]
 
 
@@ -156,7 +157,7 @@ static func face(look: Dictionary) -> Texture2D:
 	return _faces[key]
 
 
-static func _compose(look: Dictionary) -> Image:
+static func _compose(look: Dictionary, bare: bool = false) -> Image:
 	var first := RACE_ORDER.find(StringName(look.race)) * SPAN
 	var hat := ATLAS.get_region(Rect2i((first + look.traitStyle) * CELL, 0, CELL, CELL * 5))
 	var keys: Array[Color] = []
@@ -175,6 +176,8 @@ static func _compose(look: Dictionary) -> Image:
 				for pixel: Array in EYE_SHAPES[look.eyeStyle]:
 					var x: int = EYE_AT[row][side] + (pixel[0] if side == 1 else -pixel[0])
 					out.set_pixelv(Vector2i(mask * CELL + int(ANCHOR.x) + x, row * CELL + int(ANCHOR.y) + 1 + pixel[1]), tones[pixel[2]])
+		if bare:
+			continue
 		if look.accessory > 0:
 			out.blend_rect(ATLAS, Rect2i((first + 3 + look.accessory) * CELL, 0, CELL, CELL * 5), Vector2i(mask * CELL, 0))
 		out.blend_rect(hat, column, Vector2i(mask * CELL, 0))

@@ -29,7 +29,7 @@ func _go() -> void:
 			var hard: Dictionary = biomes.DIFFICULTIES[HARD[i]]
 			var hit := offence(stats)
 			var stand := defence(stats)
-			var life: float = (1.0 + 0.11 * (LEVELS[i] - 1)) * hard.health * load("res://entities/enemies/boss_rules.gd").HEALTH[HARD[i]]
+			var life: float = (1.0 + load("res://entities/enemies/enemy_spawner.gd").HEALTH_PER_LEVEL * (LEVELS[i] - 1)) * hard.health * load("res://entities/enemies/boss_rules.gd").HEALTH[HARD[i]]
 			var hurt: float = (1.0 + 0.05 * (LEVELS[i] - 1)) * hard.damage
 			var full: Array = bonus.CAPS.keys().filter(func(key: StringName) -> bool: return stats.get(key, 0.0) >= bonus.CAPS[key] and key not in [&"phoenix", &"dawn", &"magnet"])
 			print("%d %s | %s | %.2f | %.2f | %.2f | %.2f | %s" % [LEVELS[i], hard.name, plan.name, hit, life / hit, stand, stand / hurt, ", ".join(full)])
@@ -55,10 +55,9 @@ func total(gear: Array, runes: Array, talents: Dictionary, level: int, plan: Dic
 		item.upgrade = plan.upgrade[i]
 		bonus.add(out, item.stats())
 		var set_id: StringName = items.ITEMS[id].set_id
-		sets[set_id] = sets.get(set_id, 0) + 1
-	for id: StringName in sets:
-		if id != &"" and sets[id] >= 2:
-			bonus.add(out, items.SETS[id].stats)
+		if set_id != &"":
+			sets[set_id] = sets.get(set_id, 0) + 1
+	bonus.add(out, items.set_bonus(sets))
 	for id: StringName in runes:
 		bonus.add(out, items.RUNES[id].stats)
 	bonus.add(out, load("res://progression/talents.gd").stats(talents))
@@ -71,12 +70,12 @@ func build(plan: Dictionary, i: int) -> Dictionary:
 	var level := LEVELS[i]
 	var dice := RandomNumberGenerator.new()
 	dice.seed = 7
-	var slots: Array = [0, 0, 1, 2, 3].map(func(slot: int) -> Array: return items.ITEMS.keys().filter(func(id: StringName) -> bool: return items.ITEMS[id].slot == slot and not (slot == 0 and plan.runes < 3 and items.ITEMS[id].set_id != &"")))
-	var gear: Array = [&"scythe", &"axe", &"chest_bark", &"cape_ash", &"nexus_salt"]
+	var slots: Array = [0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 9].map(func(slot: int) -> Array: return items.ITEMS.keys().filter(func(id: StringName) -> bool: return items.ITEMS[id].slot == slot and not (slot == 0 and plan.runes < 3 and items.ITEMS[id].set_id != &"")))
+	var gear: Array = [&"scythe", &"axe", &"chest_bark", &"cape_ash", &"nexus_salt", &"helm_bark", &"shoulders_sand", &"gloves_ash", &"boots_salt", &"amulet_fang", &"ring_grove", &"ring_cinder"]
 	var runes: Array = []
 	var pool: Array = items.RUNES.keys().filter(func(id: StringName) -> bool: return items.rune_rank(id) == clampi(plan.runes, 1, 3))
 	if plan.runes > 0:
-		for k in gear.size() * items.RARITY_SOCKETS[plan.rarity[i]]:
+		for k in 5 * items.RARITY_SOCKETS[plan.rarity[i]]:
 			runes.append(pool[k % pool.size()])
 	var nodes: Array = []
 	for branch: Dictionary in load("res://progression/talents.gd").BRANCHES.values():
@@ -94,7 +93,7 @@ func build(plan: Dictionary, i: int) -> Dictionary:
 		var t := talents.duplicate()
 		match dice.randi() % 3:
 			0:
-				var at := dice.randi() % 5
+				var at := dice.randi() % slots.size()
 				g[at] = slots[at][dice.randi() % slots[at].size()]
 			1:
 				if not r.is_empty():
@@ -110,4 +109,11 @@ func build(plan: Dictionary, i: int) -> Dictionary:
 			best = now; gear = g; runes = r; talents = t
 	if plan.runes == 3:
 		print("   nivel %d, el mejor: %s · %s" % [level, ", ".join(gear), ", ".join(runes)])
+	if true:
+		var sum := 0.0
+		for id: StringName in gear:
+			var item: RefCounted = load("res://items/item_instance.gd").create(id, plan.rarity[i], maxi(1, level - int(plan.behind)))
+			item.upgrade = plan.upgrade[i]
+			sum += item.power() * items.ITEMS[id].share()
+		print("   poder de equipo, nivel %d %s: %d" % [level, plan.name, roundi(sum / 8.5)])
 	return total(gear, runes, talents, level, plan, i)

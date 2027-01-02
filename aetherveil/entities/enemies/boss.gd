@@ -881,6 +881,7 @@ func _glow(seconds: float, title: String) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _shatter() -> void:
+	SaveManager.profile.track(&"broken")
 	charge_left = 0.0
 	visual.modulate = Color.WHITE
 	DriftOrb.clear(self)

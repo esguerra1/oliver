@@ -7,7 +7,7 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"contracts": [ContractsWindow, "Crónicas de Lyra"], &"travel": [TravelWindow, "La barca de Bram"], &"training": [TrainingWindow, "Jardín de Pruebas"],
 	&"build_cabin": [BuildWindow, "Cabaña"], &"build_farm": [BuildWindow, "Huerta"], &"build_craft": [BuildWindow, "Taller"], &"build_pen": [BuildWindow, "Corral de Mascotas"],
 	&"home_farm": [FarmWindow, "Huerta"], &"home_decor": [DecorWindow, "Adornos de la isla"], &"home_craft": [CraftWindow, "Taller personal"], &"home_kitchen": [CraftWindow, "Cocina y Alquimia"], &"home_worker": [WorkerWindow, "Tu ayudante"], &"home_chest": [ChestWindow, "Cofre personal"], &"home_pen": [PenWindow, "Corral de Mascotas"], &"portal": [PortalWindow, "Portal del Velo"],
-	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
+	&"character": [CharacterWindow, "Personaje"], &"inventory": [InventoryWindow, "Mochila"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
 	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"trouble": [RoomTrouble, "Sala"], &"daily": [DailyWindow, "Regalo diario"], &"results": [ResultsWindow, "Incursión"],
 	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
 	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"album": [AlbumWindow, "Álbum"], &"path": [PathWindow, "Tu camino"], &"account": [AccountWindow, "Tu cuenta"], &"creator": [CreatorWindow, "Tu personaje"],
@@ -155,6 +155,9 @@ func _ready() -> void:
 			return
 		notice("Contrato cumplido: %s" % (contract.text % contract.count), Color("#8df0a0"))
 		Sfx.play(&"contract"))
+	profile.title_won.connect(func(id: StringName) -> void:
+		notice("Título nuevo: «%s»" % Titles.ALL[id].name, Titles.ALL[id].color, &"t_crit")
+		Sfx.play(&"rare", -2.0))
 
 
 func _full() -> Control:
@@ -525,6 +528,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			toggle(&"pause")
 	elif event.is_action_pressed(&"inventory"):
 		toggle(&"inventory")
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_P:
+		toggle(&"character")
 	elif event.is_action_pressed(&"talents"):
 		toggle(&"talents")
 	elif event is InputEventKey and event.pressed and event.keycode in [KEY_ENTER, KEY_KP_ENTER]:

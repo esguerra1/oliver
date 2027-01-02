@@ -142,6 +142,8 @@ var revive_progress: float = 0.0:
 
 # --- Derivado del loadout, igual en todos los peers.
 var display_name: String = ""
+## Título bajo el nombre (Titles); vacío si no lleva.
+var title: StringName = &""
 var level: int = 1
 var stats: Dictionary = {}
 var trail_color: Color = Color("#73d9ff")
@@ -210,6 +212,8 @@ var _reviving: PlayerController
 
 # --- Solo en el servidor: quién está reanimando a este jugador.
 var _revivers: Dictionary[int, bool] = {}
+## Servidor: cuándo saltó el último escudo de conjunto (SetPowers).
+var _ward_at: int = -100000
 var _shield_left: float = 0.0
 ## Segundos en los que el escudo se ve de piedra (Tónico de Escudo).
 var _stone_left: float = 0.0
@@ -302,6 +306,8 @@ func _apply_loadout() -> void:
 	var sent: Dictionary = loadout.get("look") if loadout.get("look") is Dictionary else {}
 	for kind in Cosmetics.KINDS:
 		look[kind] = Cosmetics.valid(kind, sent.get(String(kind), ""))
+	look.merge(Suit.read(sent))
+	title = StringName(str(loadout.get("title", "")))
 	trail_color = Cosmetics.ALL[look[&"trail"]].color
 	relics = Relics.read(loadout.get("relics"))
 	appearance = Appearance.read(loadout.get("appearance"), race.id if race != null else RaceDB.DEFAULT)
@@ -833,6 +839,7 @@ func _server_request_ultimate(weapon: int, target: Vector2) -> void:
 	var reach := maxf(race.ultimate.cast_range, 1.0)
 	var at := global_position + (target - global_position).limit_length(reach)
 	_play_ultimate.rpc(weapon, global_position, at)
+	SetPowers.ultimate(self, at)
 	var relay := AttackRelay.of(self)
 	if relay != null:
 		relay.register_ultimate(peer_id, at)
@@ -1057,6 +1064,7 @@ func _show_perfect_dodge() -> void:
 	Sfx.play(&"perfect", 0.0, global_position)
 	if multiplayer.is_server():
 		rush_ultimate(DODGE_RUSH)
+		_ward_at = SetPowers.dodged(self, _ward_at)
 
 
 @rpc("authority", "call_local", "unreliable")

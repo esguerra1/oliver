@@ -168,12 +168,12 @@ func _bag() -> void:
 	await press("Comprar")
 	check(profile.consumables[&"potion"] == potions + 1 and profile.currencies[EconomyManager.AMBER] == 0, "con lo justo, compra la poción elegida")
 	rich()
-	check(await _widened() and await _widened() and profile.bag_size() == 60 and profile.bag_cost().is_empty(), "la mochila crece a 45 y a 60")
+	check(await _widened() and await _widened() and profile.bag_size() == PlayerProfile.BAG_SIZES[-1] and profile.bag_cost().is_empty(), "la mochila crece dos veces")
 	while not profile.bag_full():
 		profile.bag.append(ItemInstance.create(&"axe", ItemDB.Rarity.RARE, 2))
 	var copy := PlayerProfile.new()
 	copy.load_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
-	check(copy.bag.size() == 60 and copy.bag_size() == 60, "y se guarda con todo dentro")
+	check(copy.bag.size() == PlayerProfile.BAG_SIZES[-1] and copy.bag_size() == copy.bag.size(), "y se guarda con todo dentro")
 	var worked := ItemInstance.create(&"axe", ItemDB.Rarity.RARE, 2)
 	var before := worked.sell_price()
 	worked.upgrade = 3

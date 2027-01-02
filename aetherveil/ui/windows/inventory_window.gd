@@ -1,13 +1,10 @@
 class_name InventoryWindow
 extends GameWindow
-## Inventario por pestañas. A la izquierda, siempre, lo que llevas puesto; a la derecha, la comparación del objeto tocado.
+## La mochila, por pestañas. A la izquierda, siempre, lo que llevas puesto (la suma está en CharacterWindow); a la derecha, la comparación del objeto tocado.
 
 enum Page { WEAPONS, ARMOR, RUNES, USE, MATERIALS, PETS }
 
 const TABS: Array[Array] = [[&"tab_weapon", "Armas"], [&"tab_armor", "Armaduras"], [&"rune", "Runas"], [&"tab_use", "Consumibles"], [&"tab_material", "Materiales"], [&"paw", "Mascotas"]]
-const GHOSTS: Dictionary[StringName, StringName] = {
-	&"weapon_1": &"germinal_crook", &"weapon_2": &"axe", &"chest": &"chest_plain", &"cape": &"cape_plain", &"nexus": &"nexus_plain",
-}
 const COLUMNS: int = 6
 const GRID := Vector2(166, 138)
 ## Alto de los detalles, y lo que ceden si la pieza lleva una segunda runa que quitar.
@@ -19,8 +16,7 @@ static var _by_level: bool = false
 
 var _tabs: HBoxContainer
 var _outfit: HBoxContainer
-var _gear: VBoxContainer
-var _stats: VBoxContainer
+var _gear: GridContainer
 var _middle: VBoxContainer
 var _action: ItemActions
 var _panel: Control
@@ -36,15 +32,13 @@ func build() -> void:
 	_tabs = HBoxContainer.new()
 	content.add_child(_tabs)
 	_outfit = HBoxContainer.new()
-	_gear = VBoxContainer.new()
-	_outfit.add_child(_gear)
-	var frame := TouchScroll.new()
-	frame.custom_minimum_size = Vector2(98, GRID.y)
-	frame.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_stats = VBoxContainer.new()
-	_stats.add_theme_constant_override(&"separation", 0)
-	frame.add_child(_stats)
-	_outfit.add_child(frame)
+	_gear = GridContainer.new()
+	_gear.columns = 3
+	var worn := VBoxContainer.new()
+	worn.add_child(_gear)
+	if Awakening.is_open(profile, &"character"):
+		worn.add_child(UiKit.button("Ver ficha", func() -> void: service_wanted.emit(&"character")))
+	_outfit.add_child(worn)
 	_middle = VBoxContainer.new()
 	_middle.custom_minimum_size = GRID
 	_outfit.add_child(_middle)
@@ -92,10 +86,9 @@ func refresh() -> void:
 	UiKit.clear(_middle)
 	UiKit.clear(_action)
 	_show_worn()
-	_show_stats()
 	match page:
 		Page.WEAPONS: _show_bag(func(item: ItemInstance) -> bool: return item.data().slot == ItemData.Slot.WEAPON, "Las armas que encuentres aparecerán aquí.")
-		Page.ARMOR: _show_bag(func(item: ItemInstance) -> bool: return item.data().slot != ItemData.Slot.WEAPON, "Corazas, capas y Nexus aparecerán aquí.")
+		Page.ARMOR: _show_bag(func(item: ItemInstance) -> bool: return item.data().slot != ItemData.Slot.WEAPON, "La armadura, los anillos y las reliquias aparecerán aquí.")
 		Page.RUNES: _show_runes()
 		Page.USE: _show_consumables()
 		Page.MATERIALS: _show_materials()
@@ -121,33 +114,18 @@ func _first() -> ItemInstance:
 	return options[0] if not options.is_empty() else null
 
 
-# --- Lo puesto y la suma ----------------------------------------------------------------------------
+# --- Lo puesto ----------------------------------------------------------------------------
 
 func _show_worn() -> void:
 	UiKit.clear(_gear)
 	for gear_slot in PlayerProfile.GEAR:
 		var slot := ItemSlot.create()
 		var item: ItemInstance = profile.gear[gear_slot]
-		slot.ghost = ItemDB.icon(GHOSTS[gear_slot], true)
+		slot.ghost = ItemDB.icon(CharacterWindow.GHOSTS[gear_slot], true)
 		slot.show_item(item)
 		slot.selected = _rune != &"" and item != null and not item.runes.is_empty()
 		_wire(slot, item)
 		_gear.add_child(slot)
-
-
-func _show_stats() -> void:
-	UiKit.clear(_stats)
-	_stats.add_child(UiKit.label("Nivel %d" % profile.level, UiKit.GOLD))
-	var total := profile.total_stats()
-	for key: StringName in Stats.CAPS:
-		var value: float = minf(total.get(key, 0.0), Stats.CAPS[key])
-		if absf(value) > 0.0005 and Stats.INFO[key][1] != "!":
-			var full: bool = value >= Stats.CAPS[key] - 0.0005
-			_stats.add_child(UiKit.paragraph(Stats.describe(key, value) + (" (tope)" if full else ""), 92, UiKit.GOLD if full else UiKit.TEXT))
-	if profile.food != &"":
-		_stats.add_child(UiKit.paragraph("Comida: %s" % ItemDB.FOODS[profile.food].name, 92, UiKit.BETTER))
-	if profile.rested:
-		_stats.add_child(UiKit.paragraph("Bien Descansado", 92, UiKit.BETTER))
 
 
 # --- Armas y armaduras ------------------------------------------------------------------------------

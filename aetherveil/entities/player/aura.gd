@@ -37,6 +37,15 @@ func _draw() -> void:
 				var a := _time * 0.8 + i * TAU / 8.0
 				var at := Vector2(cos(a) * 16.5, sin(a) * 7.4).round()
 				draw_rect(Rect2(at - Vector2.ONE, Vector2(2, 3 if i % 2 == 0 else 2)), color.lightened(0.45))
+		&"rank":
+			# Discreta: un anillo fino a los pies y tres destellos que lo recorren.
+			_ellipse(17.0, Color(color, 0.35 + 0.1 * sin(_time * 2.0)), 1.0)
+			for i in 3:
+				var a := _time * 1.1 + i * TAU / 3.0
+				var at := Vector2(cos(a) * 17.0, sin(a) * 7.6).round()
+				var long := 2.0 + absf(sin(_time * 3.0 + i)) * 2.0
+				draw_rect(Rect2(at - Vector2(0, long), Vector2(1, long * 2.0 + 1.0)), color)
+				draw_rect(Rect2(at - Vector2(long * 0.5, 0), Vector2(long + 1.0, 1)), color.lightened(0.5))
 		&"void":
 			_ellipse(17.0 + sin(_time * 2.0), Color("#2a0f4a", 0.55), 8.0)
 			for i in 14:

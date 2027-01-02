@@ -74,6 +74,13 @@ Responden al instante y distinto a cada mimo. Solas, pasean, duermen o juegan. D
 ¿Qué hará quien quiera aprovecharse? ¿Y quien solo tiene cinco minutos en el celular? Los precios, con `revisar-balance`.
 Nada de compras con dinero, prisas falsas ni castigos por no entrar.
 
+## Equipo, conjuntos y títulos (10.2)
+- Doce huecos. Los siete pequeños valen la mitad (`ItemData.SMALL_SHARE`): en fuerza, templar, forjar y vender; y no llevan runas. Un hueco nuevo no sube el total: se reparte.
+- Conjunto: con 2 piezas, cifras pequeñas; con 4, algo que **cambia cómo juegas** (`SetPowers`). Muchos bonos baratos de 2 rompen el equilibrio.
+- «Ponerse lo mejor» cuenta conjuntos (`Outfit.equip_best`). El Poder es la calidad media, no la suma: así el consejo de cada zona (`Biomes.power`) vale con cualquier mezcla.
+- El aspecto va aparte de las cifras (`guise`). Solo se copia lo que ya se ha tenido, y lo que llega de otros pasa por `Suit.read`.
+- Los títulos cuentan lo que hiciste, nunca lo que compraste (`Titles`). Uno nuevo: su línea en `ALL` y, si cuenta algo, su marca en `COUNTED`.
+
 ## Economía: que ganar cueste y gastar apetezca
 - **Entradas y salidas.** Cada moneda que entra (enemigos, cofres, reciclar) necesita una salida que siga siendo apetecible a nivel alto: templar,
   forjar, adornos. Si solo entra, los precios dejan de significar nada. Lo que entra se aprieta con un solo número: `EconomyManager.PAY`.

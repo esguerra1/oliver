@@ -19,6 +19,10 @@ func _draw() -> void:
 		var width := CrispText.width(text)
 		var at := Vector2(-roundf(width * 0.5), 0.0)
 		CrispText.draw(self, at, text, Color("#fff2c8") if player.is_local() else Color("#bfe6ff"))
+	var title := Titles.label(player.title)
+	if title != "" and player.life_state == PlayerController.LifeState.ALIVE:
+		title = "«%s»" % title
+		CrispText.draw(self, Vector2(-roundf(CrispText.width(title) * 0.5), -10.0), title, Color(Titles.color(player.title), 0.85))
 	if player.life_state == PlayerController.LifeState.DOWNED:
 		var ratio := player.revive_progress if player.revive_progress > 0.0 else player.bleedout_left / player.bleedout_time
 		_bar(ratio, Color("#7bf08c") if player.revive_progress > 0.0 else Color("#ff5a6e"))

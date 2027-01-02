@@ -11,6 +11,8 @@ const BOSSES: Dictionary[String, String] = {
 	"ekkarion": "res://entities/enemies/boss_ekkarion.tscn", "naerun": "res://entities/enemies/boss_naerun.tscn", "morvath": "res://entities/enemies/boss_morvath.tscn", "maitehk": "res://entities/enemies/boss_maitehk.tscn",
 }
 const HEALTH_PER_PLAYER: float = 0.45
+## Sube al paso del equipo de doce huecos (tools/test/power.gd).
+const HEALTH_PER_LEVEL: float = 0.13
 ## Y cuánto más pega todo por cada jugador de más: en grupo hay quien levante a los caídos.
 const DAMAGE_PER_PLAYER: float = 0.1
 ## Son menos que antes, así que cada uno aguanta un poco más.
@@ -41,7 +43,7 @@ func spawn_enemy(kind: StringName, at: Vector2, elite: bool = false, appear: flo
 		level = 0.0
 		for player: PlayerController in players:
 			level += float(player.level) / players.size()
-	var scale := (1.0 + HEALTH_PER_PLAYER * maxi(0, players.size() - 1)) * (1.0 + 0.11 * (level - 1.0)) * (1.0 + 0.12 * echo_level)
+	var scale := (1.0 + HEALTH_PER_PLAYER * maxi(0, players.size() - 1)) * (1.0 + HEALTH_PER_LEVEL * (level - 1.0)) * (1.0 + 0.12 * echo_level)
 	var hard := Biomes.DIFFICULTIES[difficulty]
 	var run := RunDirector.of(self)
 	if run != null and run.has_mod(&"thick"):

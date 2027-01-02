@@ -23,7 +23,7 @@ godot --path . -- --hub --touch                         # hub, con controles tá
 | Ultimate (se carga con el tiempo, 30-40 s) | Espacio o F | Botón dorado |
 | Consumibles | 1 / 2 / Z / X | Frascos (la bomba se apunta arrastrando) |
 | Usar, purificar, reanimar | E (algunos, mantener) | Aparece «!» al acercarse |
-| Equipo / Talentos / Pausa | Tab o I / K / Esc | Botones de arriba |
+| Ficha / Mochila / Talentos / Pausa | P / Tab o I / K / Esc | Botones de arriba |
 | Gestos | Mantener Ctrl | Mantener la cara y arrastrar |
 
 ## Celular y navegador
@@ -54,6 +54,11 @@ tiempo: enemigos más duros, mejor botín y más lágrimas.
 
 **Para qué se juega** (`Seals`, `PathWindow`, `SealRing`): nueve guardianes, nueve sellos alrededor del cristal de la plaza. Cada uno da una apariencia que
 no se vende (`Cosmetics`, `"earned"`) y un título; con los nueve, unas alas. Lo que viene después se ve siempre en `Ahead`.
+
+**La ficha** (`CharacterWindow`, `CharacterStage`): doce huecos de equipo alrededor de tu personaje, que se gira con el dedo. Las piezas nuevas salen de
+`GearPieces`; con 2 y 4 del mismo conjunto hay premio (`ItemDB.SETS`, `SetPowers`). Lo puesto se ve en el mapa (`Suit`, `ArmorFrames`, hojas de
+`tools/characters/build_armor.py`) y cada hueco puede lucir otra pieza que ya hayas tenido, o esconderse (`guise`). El **Poder** mide la calidad del equipo; la puerta
+del jefe dice el aconsejado (`GatePlaque`) y nunca cierra el paso. Las hazañas dan **títulos** (`Titles`).
 
 **Al caer** (`Remnant`) se queda donde moriste una parte de tu ámbar, con tope; vuelves y lo recuperas. Si caes antes, se pierde.
 

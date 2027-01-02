@@ -317,6 +317,7 @@ static func read_mannequin(raw: Dictionary) -> Dictionary:
 	var worn: Dictionary = raw.get("look") if raw.get("look") is Dictionary else {}
 	for kind in Cosmetics.KINDS:
 		look[String(kind)] = String(Cosmetics.valid(kind, worn.get(String(kind), "")))
+	look.merge(PlayerProfile.plain(Suit.read(worn)))
 	var race := RaceDB.get_race(StringName(str(raw.get("race", "")))).id
 	return { "race": String(race), "a": Appearance.pack(Appearance.unpack(raw.get("a", ""), race)), "weapon": String(weapon) if ItemDB.WEAPONS.has(weapon) else "", "look": look }
 

@@ -44,7 +44,7 @@ func _profile() -> void:
 		profile.add_item(item)
 		check(profile.equip(item), "se equipa %s" % id) if item.data().slot != ItemData.Slot.WEAPON else null
 		profile.bag.clear()
-	for slot: StringName in [&"chest", &"cape", &"nexus"]:
+	for slot: StringName in PlayerProfile.GEAR.slice(2):
 		profile.unequip(slot)
 	var looks := {}
 	for id: StringName in RaceDB.RACES:

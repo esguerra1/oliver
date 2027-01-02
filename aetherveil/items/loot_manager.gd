@@ -8,8 +8,8 @@ const FLASKS: Dictionary[StringName, float] = { &"potion": 60.0, &"ether": 20.0,
 const COMPOST: Array[float] = [0.14, 0.4, 0.0, 1.0]
 const SEEDS: Array[float] = [0.05, 0.25, 0.5, 1.0]
 ## Por tipo de enemigo: probabilidad de soltar equipo y cuántas piezas como mucho.
-const GEAR_CHANCE: Array[float] = [0.15, 0.42, 1.0, 1.0]
-const GEAR_MOST: Array[int] = [1, 1, 2, 3]
+const GEAR_CHANCE: Array[float] = [0.20, 0.56, 1.0, 1.0]
+const GEAR_MOST: Array[int] = [1, 1, 3, 4]
 ## Cuánto de lo que sube el botín de la dificultad se nota en piezas de más (monolitos y jefes).
 const EXTRA_GEAR: float = 0.5
 ## Y en ámbar: lo difícil paga sobre todo en piezas mejores. Si además multiplicara el dinero, los precios dejarían de contar.

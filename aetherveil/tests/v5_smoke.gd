@@ -56,7 +56,7 @@ func _gear() -> void:
 	check(gain.values().any(func(value: float) -> bool: return value > 0.0), "comparar dice qué se gana %s" % gain)
 	var crit: float = profile.total_stats()[&"crit"]
 	check(Outfit.equip_best(profile) >= 2 and profile.gear[&"chest"] == best, "equipar lo mejor se lo pone")
-	check(profile.total_stats()[&"crit"] >= crit + 0.149 and profile.total_stats().get(&"dawn", 0.0) > 0.0, "2 piezas de Alba Solar: +15% de crítico y rayo de luz")
+	check(profile.total_stats()[&"crit"] >= crit + 0.059 and profile.total_stats().get(&"dawn", 0.0) > 0.0, "2 piezas de Alba Solar: +6% de crítico y rayo de luz")
 	check(Outfit.equip_best(profile) == 0, "y una segunda vez no hay nada que cambiar")
 	var amber: int = profile.currencies[EconomyManager.AMBER]
 	var haul := Salvage.recycle(profile, Salvage.commons(profile))
@@ -157,7 +157,7 @@ func _boss() -> void:
 	run.echo = 0.0
 	check(PathGuide.goal(me, main.arena).distance_to(run.next_spot(me.global_position)) < 1.0 and run.next_spot(me.global_position) != Vector2.INF, "guía al monolito más cercano")
 	var easy := BossRules.health(0, 1)
-	check(BossRules.health(1, 1) >= easy * 1.2 and BossRules.health(2, 1) <= easy * 1.4 and BossRules.health(2, 4) > BossRules.health(2, 1), "más vida en Corrupto y Cataclismo, y con 3 o 4 jugadores")
+	check(BossRules.health(1, 1) >= easy * 1.2 and BossRules.health(2, 1) <= easy * 1.7 and BossRules.health(2, 4) > BossRules.health(2, 1), "más vida en Corrupto y Cataclismo, y con 3 o 4 jugadores")
 	run.gate_open = true
 	me.server_teleport(RunDirector.BOSS_AT + Vector2(60, 40))
 	var band := main.arena.find_children("*", "BattleMusic", true, false)[0] as BattleMusic

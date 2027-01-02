@@ -151,6 +151,7 @@ static func _build() -> Dictionary[StringName, Dictionary]:
 	var out: Dictionary[StringName, Dictionary] = {}
 	_add(out, WEAPON, _WEAPONS)
 	_add(out, ARMOR, _ARMOR)
+	_add(out, ARMOR, GearPieces.all())
 	_add(out, RUNE, _ranked_runes())
 	_add(out, CONSUMABLE, _CONSUMABLES)
 	_add(out, FOOD, _FOODS)

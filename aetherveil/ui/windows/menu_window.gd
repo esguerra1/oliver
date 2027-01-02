@@ -4,12 +4,12 @@ extends GameWindow
 
 ## Servicio, texto, icono, si es solo de la plaza y la isla, y página con la que se abre.
 const MAIN: Array[Array] = [
-	[&"path", "Camino", &"quest", false],
+	[&"path", "Camino", &"quest", false], [&"character", "Ficha", &"helm_plain", false],
 	[&"travel", "Isla", &"island", true], [&"shop", "Tienda", &"coin", true], [&"bazaar", "Bazar", &"fragments", true],
 	[&"social", "Amigos", &"", false], [&"daily", "Regalo", &"gift", true], [&"pause", "Ajustes", &"home", false],
 ]
 const MORE: Array[Array] = [
-	[&"portal", "Portal", &"portal", true], [&"inventory", "Equipo", &"chest", false, InventoryWindow.Page.WEAPONS], [&"talents", "Talentos", &"book", false],
+	[&"portal", "Portal", &"portal", true], [&"inventory", "Mochila", &"chest", false, InventoryWindow.Page.WEAPONS], [&"talents", "Talentos", &"book", false],
 	[&"contracts", "Historia", &"scroll", true], [&"forge", "Forja", &"hammer", true], [&"tavern", "Taberna", &"dish", true],
 	[&"pets", "Mascotas", &"paw", false, InventoryWindow.Page.PETS], [&"creator", "Aspecto", &"look_skin", false], [&"emotes", "Gestos", &"", false],
 	[&"album", "Álbum", &"book", false], [&"guides", "Guía rápida", &"map", false], [&"account", "Cuenta", &"key", false],
@@ -17,16 +17,16 @@ const MORE: Array[Array] = [
 
 
 func build() -> void:
-	var first := _grid(7, 3)
+	var first := _grid(8, 3)
 	for entry in MAIN.filter(_open):
-		var button := _button(entry, Vector2(58, 46))
+		var button := _button(entry, Vector2(50, 46))
 		button.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		first.add_child(button)
 	content.add_child(first)
 	var rest := _grid(4, 4)
 	for entry in MORE.filter(_open):
-		var button := _button(entry, Vector2(94, 26))
+		var button := _button(entry, Vector2(104, 26))
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		rest.add_child(button)
 	content.add_child(rest)

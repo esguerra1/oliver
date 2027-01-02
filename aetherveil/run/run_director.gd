@@ -74,6 +74,7 @@ var _wipe_left: float = -1.0
 ## Este jugador ya ha dejado su rastro en esta caída.
 var _spilled: bool = false
 var _gate: StaticBody2D
+var _plaque: GatePlaque
 var _monolith_nodes: Array[Interactable] = []
 var _exit: Interactable
 var _nodes_built: bool = false
@@ -636,6 +637,11 @@ func _build_gate() -> void:
 	_gate.add_child(shape)
 	_gate.add_child(VeilGate.new())
 	add_child(_gate)
+	if not dreaming():
+		var plaque := GatePlaque.create(biome_id, difficulty)
+		plaque.position = GATE_AT - Vector2(0, 22)
+		add_child(plaque)
+		_plaque = plaque
 
 
 ## Puertas cerradas por ahora (véase NavGrid.build).
@@ -742,6 +748,10 @@ func _victory_fx() -> void:
 		RunTally.prizes = Seals.grant(SaveManager.profile)
 	SaveManager.profile.track(&"boss")
 	RunTally.finish(true)
+	if RunTally.rank() == "S":
+		SaveManager.profile.track(&"rank_s")
+	if RunTally.falls == 0:
+		SaveManager.profile.track(&"flawless")
 	RunTally.weekly = WeeklyBoss.win(SaveManager.profile, biome_id)
 	if is_rift():
 		RunTally.record = SaveManager.profile.record_rift(difficulty, RunTally.seconds)

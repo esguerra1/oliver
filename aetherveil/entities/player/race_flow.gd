@@ -68,12 +68,15 @@ const LOOKS: Dictionary[StringName, Array] = {
 
 
 ## Los mechones de una raza con ese aspecto. `caped`: lleva una capa de tienda, que ocupa el sitio de la suya.
-static func locks(race: StringName, look: Dictionary, caped: bool) -> Array[Flow.Lock]:
+static func locks(race: StringName, look: Dictionary, caped: bool, helmed: bool = false) -> Array[Flow.Lock]:
 	var out: Array[Flow.Lock] = []
 	var ramp := Appearance.trait_ramp(look)
 	var skin := Appearance.skin_ramp(look)
 	for info: Dictionary in LOOKS.get(race, []):
 		if caped and info.has("back"):
+			continue
+		# El yelmo tapa el pelo de arriba y el sombrero del micélido; lo que cae por la nuca sigue fuera.
+		if helmed and (info.has("hair") or race == &"mycelid" and info.on == HEAD):
 			continue
 		# Cuernos y corona ya llenan la cabeza del forjado: con ellos solo arde la nuca.
 		if info.has("hair") and look.traitStyle >= 2:
