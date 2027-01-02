@@ -578,7 +578,7 @@ def contour(solid):
 SETS = dict(mire='''
 name_post -92 1292, name_post 92 1292, wax_lamp -58 1214, wax_lamp 78 1214, name_boat -120 1330, ink_reeds 120 1326, ink_reeds_b -150 1246
 willow_a -150 1090, drowned_root 140 1100, ink_lily -60 1120, mirror_mourner 96 1000, wax_lamp -40 975, ink_reeds 176 1040, name_post -120 990
-mire_bell -430 850, stilt_hut_a -560 830, -stilt_hut_b -310 812, name_boat -500 975, wax_lamp -350 930, wax_lamp -520 912, mire_rock -572 920, ink_reeds_b -290 925, -name_post -470 810
+mire_bell -430 850, stilt_hut_a -540 800, -stilt_hut_b -310 812, name_boat -500 975, wax_lamp -350 930, wax_lamp -520 912, mire_rock -572 920, ink_reeds_b -290 925, -name_post -470 810
 willow_b 520 845, name_boat 395 950, drowned_root_b 350 850, mire_rock_b 540 940, ink_lily 470 975, wax_lamp 318 905, -ink_reeds 560 880
 name_tree 0 540, willow_a -190 540, willow_b 190 540, wax_lamp -110 690, wax_lamp 110 690, drowned_root -170 690, drowned_root_b 175 690, mire_rock_b -70 742, ink_reeds 60 744, ink_reeds_b 226 620, ink_reeds -232 620
 name_boat -560 130, name_boat -380 120, -name_boat -540 290, name_post -400 290, wax_lamp -595 210, wax_lamp -345 210, mire_rock -400 100, ink_reeds -520 92, -ink_reeds_b -430 318

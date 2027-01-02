@@ -187,7 +187,7 @@ func _process(delta: float) -> void:
 	super(delta)
 	# El de verdad sostiene la vela encendida y respira; los demás solo copian.
 	for i in _ghosts.size():
-		var real := i == num(&"true") and run.purified.size() >= run.biome.monoliths.size()
+		var real: bool = i == num(&"true") and run.purified.size() >= run.biome.monoliths.size()
 		_ghosts[i].modulate = Color(0.5, 0.6, 0.8, 0.35).lerp(Color(1.0, 0.72, 0.86, 0.75), (0.55 + 0.45 * sin(_time * 2.2)) if real else 0.0)
 		_ghosts[i].skew = 0.05 * sin(_time * 1.3 + i)
 

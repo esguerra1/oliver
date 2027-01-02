@@ -700,11 +700,11 @@ segments = contour(~reach)
 # ---------------------------------------------------------------- objetos
 CITY = '''
 s,-60,1300 S,64,1306 s,-76,1235 S,88,1232 s,-130,1160 S,10,1170 s,-10,1085 l,-58,1262 l,58,1262 w,-120,1290 W,126,1275 r,70,1190
-A,-118,1055 B,142,1040 C,-60,905 A,120,905 l,-22,1040 l,78,925 W,-150,985 r,20,1020 s,-120,930 f,150,970
+A,-118,1055 B,142,1040 C,-160,905 A,215,905 l,-22,1040 l,78,925 W,-150,985 r,20,1020 s,-120,930 f,150,970
 v,-112,540 v,112,540 c,-170,576 c,170,576 d,-168,722 d,168,722 l,-96,744 l,96,744 p,-150,640 p,150,640 g,0,640 r,-60,760 s,64,762
 B,-470,540 A,-610,640 C,-345,558 t,-520,670 t,-420,690 t,-470,620 l,-560,706 l,-380,720 d,-335,715 S,-560,745 W,-610,735 r,-400,610
 A,-630,470 B,-620,350 w,-585,300 e,-560,395 r,-490,470 R,-540,350 d,-400,350
-t,-530,160 t,-405,165 t,-530,230 t,-405,235 m,-465,146 c,-600,110 c,-330,110 l,-590,215 l,-345,235 W,-610,265 r,-380,110 e,-320,180
+t,-530,160 t,-405,165 t,-530,230 t,-405,235 m,-465,146 c,-600,110 c,-330,110 l,-565,200 l,-345,235 r,-380,110 e,-320,180
 S,380,700 s,560,705 l,420,735 l,530,735 e,345,600 d,600,600 r,600,690 w,610,740
 d,400,505 d,560,505 f,600,395 r,395,390 e,400,330 e,545,330
 T,370,140 T,565,145 m,470,146 p,345,220 p,600,220 l,385,265 l,555,265 d,325,130 d,615,135 R,420,95 W,600,290
@@ -859,6 +859,10 @@ def place_city():
         roomy = crown.mean() == 0 and abs(x) < 640 and not dark[max(0, iy - 60):iy + 6, max(0, ix - 60):ix + 60].any()
         if roomy and r.random() < .3 and all(math.hypot(x - q[1], y - q[2]) > 150 for q in out if 'house' in q[0]):
             out.append((r.choice(('ruin_house_a', 'ruin_house_b', 'ruin_house_c')), x, y, r.random() < .5))
+            continue
+        # Pegado al camino, solo lo que se atraviesa: un muro junto a la pared deja un hueco donde quedarse atrapado.
+        if reach[max(0, (iy - 30) // Q):(iy + 26) // Q, max(0, (ix - 58) // Q):(ix + 58) // Q].any():
+            out.append((r.choice(('sunflowers', 'sunflowers_b')), x, y, r.random() < .5))
             continue
         out.append((r.choice(('sunflowers', 'marble_rubble', 'ruin_wall_a', 'marble_rubble_b', 'sunflowers_b') if crown.mean() > .10 else ('tree_dusk_a', 'tree_dusk_b', 'tree_dusk_c', 'tree_dusk_a', 'tree_dusk_b', 'ruin_wall_b', 'marble_column_broken')), x, y, r.random() < .5))
     return out

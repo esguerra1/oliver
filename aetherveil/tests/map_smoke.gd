@@ -13,9 +13,61 @@ func _ready() -> void:
 	add_child(arena)
 	for i in 4:
 		await get_tree().physics_frame
+	var map := arena.map
+	var fails := 0
+	var way := arena.run.way
+	if way != null:
+		fails += _sealed(arena, way)
+		for id in way._doors:
+			way.open.append(id)
+		way._refresh(false)
 	arena.run.open_gate()
-	await get_tree().physics_frame
-	await get_tree().physics_frame
+	for i in 3:
+		await get_tree().physics_frame
+	var walk := _flood(arena)
+	var reached: Dictionary[Vector2i, bool] = walk[0]
+	var escaped: bool = walk[1]
+	for landmark: StringName in map.landmarks:
+		var near := false
+		for cell in reached:
+			near = near or Vector2(cell * STEP).distance_to(map.landmarks[landmark]) < 60.0
+		print("  %s  se llega a %s" % ["OK   " if near else "FALLA", landmark])
+		fails += 0 if near else 1
+	if "--spots" in OS.get_cmdline_user_args():
+		for cell in reached:
+			if cell.x % 5 == 0 and cell.y % 5 == 0:
+				print("spot ", cell * STEP)
+	for at in arena.run.biome.chests:
+		var free := reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 9.0)
+		print("  %s  el cofre de %s está a mano" % ["OK   " if free else "FALLA", at])
+		fails += 0 if free else 1
+	# Los tramos, los grupos, los monolitos y las charcas: todo lo que Biomes coloca a mano.
+	var spots: Array = arena.run.biome.route.map(func(part: Dictionary) -> Vector2: return part.at)
+	spots.append_array(arena.run.biome.camps.map(func(camp: Array) -> Vector2: return camp[0]))
+	spots.append_array(arena.run.biome.monoliths.values().map(func(stone: Dictionary) -> Vector2: return stone.at + Vector2(0, 50)))
+	spots.append_array(arena.run.biome.get("fishing", []))
+	if way != null:
+		spots.append_array(way._rests)
+		for id in way._switches:
+			var node := way._switches[id]
+			if not reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(node.position) < node.reach - 6.0):
+				print("  FALLA  no se llega a usar ", id)
+				fails += 1
+	for part: Dictionary in arena.run.biome.route:
+		spots.append_array(part.get("along", []))
+	for at: Vector2 in spots:
+		if not reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 16.0):
+			print("  FALLA  no se puede pisar ", at)
+			fails += 1
+	fails += _scatter(arena, reached)
+	print("  %s  nadie sale del mapa (%d casillas alcanzables)" % ["FALLA" if escaped else "OK   ", reached.size()])
+	fails += await _push(arena, reached)
+	get_tree().quit(1 if fails > 0 or escaped else 0)
+
+
+
+## Todo lo que se alcanza andando desde el Campamento, y si alguien puede salirse.
+func _flood(arena: Arena) -> Array:
 	var map := arena.map
 	var query := PhysicsShapeQueryParameters2D.new()
 	query.shape = CircleShape2D.new()
@@ -40,37 +92,20 @@ func _ready() -> void:
 			if space.intersect_shape(query, 1).is_empty():
 				reached[next] = true
 				pending.append(next)
-	var fails := 0
-	for landmark: StringName in map.landmarks:
-		var near := false
-		for cell in reached:
-			near = near or Vector2(cell * STEP).distance_to(map.landmarks[landmark]) < 60.0
-		print("  %s  se llega a %s" % ["OK   " if near else "FALLA", landmark])
-		fails += 0 if near else 1
-	if "--spots" in OS.get_cmdline_user_args():
-		for cell in reached:
-			if cell.x % 5 == 0 and cell.y % 5 == 0:
-				print("spot ", cell * STEP)
-	for at in arena.run.biome.chests:
-		var free := reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 9.0)
-		print("  %s  el cofre de %s está a mano" % ["OK   " if free else "FALLA", at])
-		fails += 0 if free else 1
-	# Los tramos, los grupos, los monolitos y las charcas: todo lo que Biomes coloca a mano.
-	var spots: Array = arena.run.biome.route.map(func(part: Dictionary) -> Vector2: return part.at)
-	spots.append_array(arena.run.biome.camps.map(func(camp: Array) -> Vector2: return camp[0]))
-	spots.append_array(arena.run.biome.monoliths.values().map(func(stone: Dictionary) -> Vector2: return stone.at + Vector2(0, 50)))
-	spots.append_array(arena.run.biome.get("fishing", []))
-	for part: Dictionary in arena.run.biome.route:
-		spots.append_array(part.get("along", []))
-	for at: Vector2 in spots:
-		if not reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 16.0):
-			print("  FALLA  no se puede pisar ", at)
-			fails += 1
-	fails += _scatter(arena, reached)
-	print("  %s  nadie sale del mapa (%d casillas alcanzables)" % ["FALLA" if escaped else "OK   ", reached.size()])
-	fails += await _push(arena, reached)
-	get_tree().quit(1 if fails > 0 or escaped else 0)
+	return [reached, escaped]
 
+
+## Con todo cerrado no hay atajos: ni a los monolitos ni al jefe.
+func _sealed(arena: Arena, way: RunWay) -> int:
+	var reached: Dictionary[Vector2i, bool] = _flood(arena)[0]
+	var open: Array = arena.run.biome.monoliths.keys().filter(func(id: StringName) -> bool:
+		var at: Vector2 = arena.run.biome.monoliths[id].at + Vector2(0, 50)
+		return reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 16.0))
+	# En las Cumbres el primero está al final del risco: no lo cierra ninguna reja.
+	var shut := open.is_empty() or (arena.map.map_id == &"peaks" and open.size() == 1)
+	var far := reached.keys().any(func(cell: Vector2i) -> bool: return cell.y * STEP < -470)
+	print("  %s  sin resolver nada no se pasa (%d pasos, a mano %s)" % ["OK   " if shut and not far else "FALLA", way._doors.size(), open])
+	return 0 if shut and not far else 1
 
 ## Lo que se reparte al azar (ecos, recursos, enemigos) cae donde se llega andando: había ecos entre las rocas de fuera.
 func _scatter(arena: Arena, reached: Dictionary[Vector2i, bool]) -> int:

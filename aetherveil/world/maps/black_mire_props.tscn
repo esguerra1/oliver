@@ -74,7 +74,7 @@ position = Vector2(-430, 850)
 kind = &"mire_bell"
 
 [node name="stilt_hut_a_17" parent="." instance=ExtResource("1")]
-position = Vector2(-560, 830)
+position = Vector2(-540, 800)
 kind = &"stilt_hut_a"
 
 [node name="stilt_hut_b_18" parent="." instance=ExtResource("1")]

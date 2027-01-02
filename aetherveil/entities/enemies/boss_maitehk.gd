@@ -47,7 +47,7 @@ func _moveset() -> Array[BossMove]:
 		BossMove.make(_lunge, { "near": 60.0, "cooldown": 3.2, "weight": 1.7 }),
 		BossMove.make(_slashes, { "far": 130.0, "cooldown": 2.8, "weight": 1.8 }),
 		BossMove.make(_scissors, { "cooldown": 6.5, "weight": 1.3 }),
-		BossMove.make(_tie, { "cooldown": 12.0, "weight": 1.5 }),
+		BossMove.make(_bind_two, { "cooldown": 12.0, "weight": 1.5 }),
 		BossMove.make(_thousand, { "cooldown": 17.0, "weight": 1.5 }),
 		BossMove.make(_flower, { "phase": 2, "near": 50.0, "cooldown": 9.0, "weight": 1.5 }),
 		BossMove.make(_echoes, { "phase": 2, "cooldown": 11.0, "weight": 1.6 }),
@@ -243,7 +243,7 @@ func _scissors() -> void:
 
 
 ## Dice que sí a dos a la vez.
-func _tie() -> void:
+func _bind_two() -> void:
 	_aim_at_target()
 	_begin(&"c", 1.0)
 	_recover = 1.5

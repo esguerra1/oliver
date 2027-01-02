@@ -190,7 +190,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 			[Vector2(400, 260), [&"dawnless_lamplighter", &"gnomon_guard"]],
 			[Vector2(0, -355), [&"gnomon_guard!", &"blind_astronomer"]],
 		],
-		"chests": [Vector2(-590, 640), Vector2(590, 230), Vector2(150, -70)],
+		"chests": [Vector2(-470, 585), Vector2(590, 230), Vector2(-120, 10)],
 	},
 	&"mire": {
 		"name": "Pantanos de Éter Negro", "kind": "Agua negra y nombres", "color": Color("#ff9cc4"), "needs": &"eclipse", "set": &"mire", "hour": 0.845,
@@ -226,7 +226,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 			[Vector2(400, 250), [&"wax_drowned", &"ferryman"]],
 			[Vector2(0, -355), [&"ferryman!", &"name_choir"]],
 		],
-		"chests": [Vector2(-540, 830), Vector2(540, 850), Vector2(-570, 230)],
+		"chests": [Vector2(-540, 870), Vector2(540, 850), Vector2(-570, 230)],
 	},
 	&"peaks": {
 		"name": "Cumbres Escarchadas", "kind": "Hielo, hierro y cuerda roja", "color": Color("#aadcee"), "needs": &"mire", "set": &"peaks", "hour": 0.875,
