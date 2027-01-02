@@ -128,8 +128,8 @@ func _decor() -> void:
 	var again := HomeState.new()
 	again.load_dict(JSON.parse_string(JSON.stringify(home.to_dict())))
 	check(again.decor[3] == "palm" and &"palm" in again.owned_decor, "y se guarda")
-	var seen := HomeState.read_view({ "decor": ["palm", "palm", 7, "../../x"] })
-	check(seen.decor.size() == Decor.SPOTS.size() and seen.decor[0] == "palm" and seen.decor.count("palm") == 1 and seen.decor[3] == "", "las visitas solo ven adornos de verdad")
+	var seen := HomeState.read_view({ "decor": ["arcon", "palm", 7, "../../x"] })
+	check(seen.decor.size() == Decor.MEADOW.size() and seen.decor[0] == "" and seen.decor[1] == "palm" and seen.decor[3] == "", "las visitas solo ven adornos de verdad")
 
 
 ## Cada persona de más suma algo más de lo que ella sola quita: en grupo el jefe dura, no cae en medio minuto.

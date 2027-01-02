@@ -2,16 +2,17 @@ class_name StyleWindow
 extends GameWindow
 ## La casa por fuera, el establo, las paredes de dentro y los colores: se prueba en el dibujo y se compra una vez. Y de aquí se pasa a decorar.
 
-enum Page { DECORATE, HOUSE, BARN, ROOM, COLOR }
+enum Page { DECORATE, OUTSIDE, INSIDE, COLOR }
 
-const PAGES: Array[String] = ["Decorar", "Casa", "Establo", "Por dentro", "Colores"]
-const CHOICE: Dictionary[Page, StringName] = { Page.HOUSE: &"house", Page.BARN: &"barn", Page.ROOM: &"room" }
-const LIST := Vector2(250, 172)
+const PAGES: Array[String] = ["Decorar", "Por fuera", "Por dentro", "Colores"]
+const SHELVES: Dictionary[Page, Array] = { Page.OUTSIDE: [[&"house", "Casa"], [&"barn", "Establo"], [&"rails", "Vallas"]], Page.INSIDE: [[&"room", "Pared"], [&"ground", "Suelo"], [&"bed", "Cama"], [&"hearth", "Chimenea"]] }
+const LIST := Vector2(250, 150)
 const SIDE: float = 168.0
 const SWATCH := Vector2(38, 38)
 
 static var page: Page = Page.DECORATE
 static var part: StringName = &"roof"
+static var shelf: int = 0
 
 ## Lo que se está mirando: una arquitectura, una pared o un tinte; vacío, lo puesto.
 var _picked: StringName = &""
@@ -33,15 +34,24 @@ func refresh() -> void:
 	UiKit.clear(_body)
 	_tabs.add_child(UiKit.tabs(PAGES, page, func(i: int) -> void:
 		page = i as Page
+		shelf = 0
 		_picked = &""
 		refresh()))
+	if SHELVES.has(page):
+		shelf = mini(shelf, SHELVES[page].size() - 1)
+		var names: Array[String] = []
+		names.assign(SHELVES[page].map(func(entry: Array) -> String: return entry[1]))
+		_tabs.add_child(UiKit.tabs(names, shelf, func(i: int) -> void:
+			shelf = i
+			_picked = &""
+			refresh()))
 	match page:
 		Page.DECORATE:
 			_show_decorate()
 		Page.COLOR:
 			_show_colors()
 		_:
-			_show_choices(CHOICE[page])
+			_show_choices(SHELVES[page][shelf][0])
 
 
 # --- Decorar ------------------------------------------------------------------------------------------
@@ -74,7 +84,7 @@ func _level(choice: StringName) -> int:
 
 
 func _in_use(choice: StringName) -> StringName:
-	return HomeStyle.wall(profile.home.style, _level(choice)) if choice == &"room" else StringName(str(profile.home.style.get(String(choice), "frame")))
+	return HomeStyle.wall(profile.home.style, _level(choice)) if choice == &"room" else HomeStyle.chosen(profile.home.style, choice)
 
 
 ## Cómo quedaría, con los colores de ahora y `trial` por encima.
@@ -86,11 +96,19 @@ func _preview(choice: StringName, trial: Dictionary) -> Texture2D:
 			return HomePaint.prop(HomeStyle.house_kind(style, level), HomeStyle.dyes(style, &"house"))
 		&"barn":
 			return HomePaint.prop(HomeStyle.barn_kind(style, level), HomeStyle.dyes(style, &"barn"))
-	var file := "house_%d_%s" % [level, HomeStyle.wall(style, level)]
+		&"rails":
+			var look := HomeStyle.chosen(style, &"rails")
+			return load(FenceRun.FOLDER % ["fence", "" if look == &"plain" else "_" + look])
+		&"bed":
+			return load(WorldProp.FOLDER % HomeStyle.furniture(style, &"home_bed"))
+		&"hearth":
+			return load(WorldProp.FOLDER % HomeStyle.furniture(style, &"fireplace"))
+	var ground := choice == &"ground"
+	var file := "house_floor_%d_%s" % [level, HomeStyle.chosen(style, &"ground")] if ground else "house_%d_%s" % [level, HomeStyle.wall(style, level)]
 	var whole := AtlasTexture.new()
 	whole.atlas = HomePaint.picture("res://assets/world/%s.png" % file, file, HomeStyle.dyes(style, &"room"))
 	var room := HomeLayout.ROOMS[level - 1]
-	whole.region = Rect2(HomeGround.PICTURE_CENTER + Vector2(-room.x * 0.5 - 8.0, -room.y * 0.5 - HomeLayout.WALL - 6.0), Vector2(minf(room.x + 16.0, 228.0), 130.0))
+	whole.region = Rect2(HomeGround.PICTURE_CENTER - Vector2(70, 50), Vector2(140, 100)) if ground else Rect2(HomeGround.PICTURE_CENTER + Vector2(-room.x * 0.5 - 8.0, -room.y * 0.5 - HomeLayout.WALL - 6.0), Vector2(132.0, 90.0))
 	return whole
 
 
@@ -105,7 +123,9 @@ func _show_choices(choice: StringName) -> void:
 		var mine := HomeStyle.owns(profile.home, choice, id)
 		var card := GoodsCard.create(_preview(choice, { String(choice): String(id) }), table[id].name, UiKit.GOLD if mine else Color("#8d7bd8"), Vector2(118, 104))
 		card.whole = true
-		card.state = "Puesta" if id == using else "Tuya" if mine else ""
+		var open := HomeStyle.lock(profile, choice, id) == ""
+		card.paint = Color.WHITE if open or mine else Color(0.07, 0.06, 0.13)
+		card.state = "En uso" if id == using else "Tuyo" if mine else "" if open else "?"
 		if card.state == "":
 			card.cost = { HomeStyle.AMBER: int(table[id].cost[HomeStyle.AMBER]) }
 		card.selected = id == _picked
@@ -148,6 +168,10 @@ func _offer(side: VBoxContainer, choice: StringName, id: StringName, on: bool, u
 	var cost := HomeStyle.cost(choice, id)
 	if HomeStyle.owns(profile.home, choice, id):
 		side.add_child(UiKit.primary_button("Ponerlo", func() -> void: _wear(use)))
+		return
+	var lock := HomeStyle.lock(profile, choice, id)
+	if lock != "":
+		side.add_child(UiKit.paragraph(lock, SIDE))
 		return
 	var price := HFlowContainer.new()
 	for coin: StringName in cost:
@@ -209,7 +233,9 @@ func _show_colors() -> void:
 	var seen := _picked if _picked != &"" else wearing
 	if seen == &"plain":
 		seen = &""
-	var side := _side(_preview(&"house" if of == &"fence" else of, { String(part): String(seen) }))
+	var side := _side(_preview({ &"fence": &"rails", &"room": &"ground" if part == &"floor" else &"room" }.get(of, of), { String(part): String(seen) }))
+	if of == &"fence" and seen != &"":
+		(side.get_child(0) as TextureRect).modulate = FenceRun.tint(seen)
 	side.add_child(UiKit.paragraph("%s: %s" % [HomeStyle.PARTS[part].name, HomeStyle.DYES[seen].name if seen != &"" else "sin teñir"], SIDE, UiKit.GOLD))
 	if seen == &"" and wearing != &"":
 		side.add_child(UiKit.primary_button("Quitar el tinte", func() -> void: _wear(profile.home.set_style.bind(part, &""))))

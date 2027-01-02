@@ -16,12 +16,24 @@ const HOUSES: Dictionary[StringName, Dictionary] = {
 			"smoke": [Vector2(37, -88), Vector2(16, -121), Vector2(50, -156)], "cost": { AMBER: 20000, TEARS: 40, &"glow": 40, &"fiber": 40, &"wood": 40 } },
 	&"arcane": { "name": "Torres de éter", "text": "Sillares claros, chapiteles y vidrieras, como en la ciudad.", "door": [-6, -14, -1],
 			"smoke": [], "cost": { AMBER: 32000, TEARS: 60, &"ore": 80, &"solar": 20, &"moonroot": 2 } },
+	&"dunes": { "name": "Palacete de las dunas", "text": "Barro fresco, cúpulas de loza y toldos a rayas. Dentro nunca hace calor.", "door": [9, -7, 0], "needs": &"dunes",
+			"smoke": [], "cost": { AMBER: 18000, TEARS: 35, &"ore": 50, &"fiber": 30, &"cactus": 15 } },
+	&"forge": { "name": "Casa de la Fragua", "text": "Basalto con rescoldo y unas chimeneas que se ven desde el Nexo.", "door": [-7, -28, 1], "needs": &"cinder",
+			"smoke": [Vector2(46, -143), Vector2(59, -177), Vector2(1, -223)], "cost": { AMBER: 17000, TEARS: 35, &"ore": 90, &"ember": 15 } },
+	&"reef": { "name": "La Caracola", "text": "Creció sola, dicen. Si pegas la oreja, todavía se oye el Arrecife.", "door": [-3, -18, 1], "needs": &"sunken",
+			"smoke": [], "cost": { AMBER: 24000, TEARS: 45, &"salt": 30, &"glow": 40, &"ore": 40 } },
+	&"jade": { "name": "Pagoda de porcelana", "text": "Tejas de jade, puerta de luna y oro en cada grieta.", "door": [0, -20, 0], "needs": &"court",
+			"smoke": [], "cost": { AMBER: 45000, TEARS: 80, &"wood": 80, &"ore": 60, &"sunheart": 2 } },
 }
 const BARNS: Dictionary[StringName, Dictionary] = {
 	&"frame": { "name": "Granero", "text": "Tablas rojas y tejado quebrado.", "cost": {} },
 	&"north": { "name": "Nave del norte", "text": "Bajo su tejado no entra el viento.", "cost": { AMBER: 7000, TEARS: 15, &"wood": 45 } },
 	&"round": { "name": "Picadero redondo", "text": "Todos los animales tienen sitio en el corro.", "cost": { AMBER: 10000, TEARS: 20, &"wood": 40, &"ore": 25 } },
 	&"shroom": { "name": "Gran seta", "text": "Huele a bosque mojado. A los bichos les encanta.", "cost": { AMBER: 13000, TEARS: 25, &"glow": 30, &"fiber": 30 } },
+	&"dunes": { "name": "Caravasar", "text": "Sombra, agua y paja limpia, como en las rutas del desierto.", "needs": &"dunes", "cost": { AMBER: 11000, TEARS: 20, &"ore": 35, &"fiber": 20 } },
+	&"forge": { "name": "Cuadra del horno", "text": "Duermen pegados a la pared caliente.", "needs": &"cinder", "cost": { AMBER: 10000, TEARS: 20, &"ore": 50, &"ember": 8 } },
+	&"reef": { "name": "Gruta de nácar", "text": "Una caracola con la boca llena de paja.", "needs": &"sunken", "cost": { AMBER: 15000, TEARS: 25, &"salt": 18, &"glow": 25 } },
+	&"jade": { "name": "Cuadra de porcelana", "text": "Nunca un animal durmió con tanta elegancia.", "needs": &"court", "cost": { AMBER: 24000, TEARS: 40, &"wood": 50, &"ore": 40 } },
 }
 ## Paredes de dentro. level: la casa que la trae de serie.
 const WALLS: Dictionary[StringName, Dictionary] = {
@@ -30,7 +42,45 @@ const WALLS: Dictionary[StringName, Dictionary] = {
 	&"paper": { "name": "Papel de oro", "level": 3, "cost": { AMBER: 7000, &"fiber": 20 } },
 	&"stone": { "name": "Sillares", "level": 0, "cost": { AMBER: 8000, &"ore": 40 } },
 	&"stars": { "name": "Noche estrellada", "level": 0, "cost": { AMBER: 15000, TEARS: 20, &"moonroot": 1 } },
+	&"forest": { "name": "Bosque pintado", "level": 0, "needs": &"grove", "cost": { AMBER: 7000, &"fiber": 30, &"glow": 15 } },
+	&"adobe": { "name": "Barro y azulejo", "level": 0, "needs": &"dunes", "cost": { AMBER: 9000, &"ore": 25, &"cactus": 8 } },
+	&"basalt": { "name": "Basalto vivo", "level": 0, "needs": &"cinder", "cost": { AMBER: 10000, &"ore": 40, &"ember": 10 } },
+	&"waves": { "name": "Mural de olas", "level": 0, "needs": &"sunken", "cost": { AMBER: 11000, &"salt": 15 } },
 	&"books": { "name": "Biblioteca", "level": 0, "cost": { AMBER: 18000, TEARS: 25, &"wood": 50 } },
+	&"china": { "name": "Porcelana y oro", "level": 0, "needs": &"court", "cost": { AMBER: 22000, TEARS: 35, &"ore": 40 } },
+}
+const FLOORS: Dictionary[StringName, Dictionary] = {
+	&"planks": { "name": "Tablas", "cost": {} },
+	&"parquet": { "name": "Espiga", "cost": { AMBER: 2500, &"wood": 30 } },
+	&"flags": { "name": "Losas", "cost": { AMBER: 3000, &"ore": 25 } },
+	&"carpet": { "name": "Moqueta", "cost": { AMBER: 4500, &"fiber": 30 } },
+	&"moss": { "name": "Musgo vivo", "needs": &"grove", "cost": { AMBER: 5000, &"fiber": 20, &"glow": 15 } },
+	&"mosaic": { "name": "Mosaico", "needs": &"dunes", "cost": { AMBER: 8000, &"ore": 30, &"cactus": 6 } },
+	&"checker": { "name": "Damero", "cost": { AMBER: 9000, &"ore": 45 } },
+	&"lava": { "name": "Rescoldo", "needs": &"cinder", "cost": { AMBER: 14000, TEARS: 15, &"ember": 20 } },
+	&"sky": { "name": "Cielo de cristal", "needs": &"quartz", "cost": { AMBER: 20000, TEARS: 30, &"stormbloom": 1 } },
+}
+const BEDS: Dictionary[StringName, Dictionary] = {
+	&"plain": { "name": "Cama de retales", "cost": {} },
+	&"leaf": { "name": "Cama del bosque", "needs": &"grove", "cost": { AMBER: 3500, &"wood": 25, &"fiber": 20 } },
+	&"forge": { "name": "Cama de hierro", "needs": &"cinder", "cost": { AMBER: 4500, &"ore": 30 } },
+	&"reef": { "name": "Cama de concha", "needs": &"sunken", "cost": { AMBER: 8000, &"salt": 12, &"fiber": 20 } },
+	&"moon": { "name": "Cama con dosel", "needs": &"eclipse", "cost": { AMBER: 13000, TEARS: 15, &"fiber": 40 } },
+	&"jade": { "name": "Cama de luna llena", "needs": &"court", "cost": { AMBER: 18000, TEARS: 25, &"wood": 40 } },
+}
+const HEARTHS: Dictionary[StringName, Dictionary] = {
+	&"plain": { "name": "Hogar de piedra", "cost": {} },
+	&"dunes": { "name": "Fogón de barro", "needs": &"dunes", "cost": { AMBER: 5000, &"ore": 25 } },
+	&"forge": { "name": "Fuelle de basalto", "needs": &"cinder", "cost": { AMBER: 6000, &"ore": 35, &"ember": 8 } },
+	&"arcane": { "name": "Hogar de éter", "cost": { AMBER: 15000, TEARS: 25, &"solar": 10 } },
+	&"jade": { "name": "Hogar de porcelana", "needs": &"court", "cost": { AMBER: 17000, TEARS: 25, &"ore": 30 } },
+}
+const FENCES: Dictionary[StringName, Dictionary] = {
+	&"plain": { "name": "Travesaños", "cost": {} },
+	&"picket": { "name": "Estacas blancas", "cost": { AMBER: 3000, &"wood": 40 } },
+	&"stone": { "name": "Muro bajo", "cost": { AMBER: 5000, &"ore": 50 } },
+	&"hedge": { "name": "Seto con rosas", "cost": { AMBER: 6500, &"fiber": 50 } },
+	&"iron": { "name": "Verja de lanzas", "cost": { AMBER: 9000, &"ore": 60 } },
 }
 ## Tintes: uno comprado vale para todas las partes. Los hace la huerta, así que cada color pide su planta.
 const DYES: Dictionary[StringName, Dictionary] = {
@@ -52,11 +102,15 @@ const PARTS: Dictionary[StringName, Dictionary] = {
 	&"roof": { "name": "Tejado", "of": &"house" }, &"walls": { "name": "Paredes", "of": &"house" }, &"wood": { "name": "Madera", "of": &"house" },
 	&"barn_roof": { "name": "Tejado", "of": &"barn" }, &"barn_walls": { "name": "Paredes", "of": &"barn" }, &"barn_wood": { "name": "Madera", "of": &"barn" },
 	&"floor": { "name": "Suelo", "of": &"room" }, &"paint": { "name": "Paredes", "of": &"room" }, &"cloth": { "name": "Cortinas", "of": &"room" },
-	&"fence": { "name": "Vallas", "of": &"fence" },
+	&"fence": { "name": "Madera", "of": &"fence" },
 }
 const OF_NAMES: Dictionary[StringName, String] = { &"house": "Casa", &"barn": "Establo", &"room": "Por dentro", &"fence": "Vallas" }
 ## Lo que se elige entero: qué tabla y cómo se guarda lo comprado.
-const CHOICES: Dictionary[StringName, Dictionary] = { &"house": HOUSES, &"barn": BARNS, &"room": WALLS }
+const CHOICES: Dictionary[StringName, Dictionary] = {
+	&"house": HOUSES, &"barn": BARNS, &"rails": FENCES, &"room": WALLS, &"ground": FLOORS, &"bed": BEDS, &"hearth": HEARTHS,
+}
+## Lo que viene de serie en cada una.
+const FIRST: Dictionary[StringName, StringName] = { &"house": &"frame", &"barn": &"frame", &"rails": &"plain", &"ground": &"planks", &"bed": &"plain", &"hearth": &"plain" }
 
 
 ## Con qué nombre se guarda en HomeState.owned_style.
@@ -72,6 +126,24 @@ static func owns(home: HomeState, choice: StringName, id: StringName) -> bool:
 
 static func cost(choice: StringName, id: StringName) -> Dictionary:
 	return DYES[id].cost if choice == &"dye" else CHOICES[choice][id].cost
+
+
+## Qué falta para poder comprarlo; vacío si nada. Lo de una tierra se aprende al liberar a su guardián.
+static func lock(profile: PlayerProfile, choice: StringName, id: StringName) -> String:
+	var needs: StringName = &"" if choice == &"dye" else CHOICES[choice][id].get("needs", &"")
+	return "" if needs == &"" or profile.cleared.has(needs) else "Libera antes a %s" % String(Biomes.ALL[needs].boss_name).get_slice(",", 0)
+
+
+static func chosen(style: Dictionary, choice: StringName) -> StringName:
+	return StringName(str(style.get(String(choice), FIRST[choice])))
+
+
+## Cama y chimenea son muebles con otro dibujo.
+static func furniture(style: Dictionary, kind: StringName) -> StringName:
+	var choice: StringName = { &"home_bed": &"bed", &"fireplace": &"hearth" }.get(kind, &"")
+	if choice == &"" or chosen(style, choice) == FIRST[choice]:
+		return kind
+	return StringName("%s_%s" % [kind, chosen(style, choice)])
 
 
 ## Todo lo que puede haber en owned_style.

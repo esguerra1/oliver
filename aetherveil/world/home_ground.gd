@@ -17,7 +17,7 @@ const BARN := Vector2(-500, -18)
 ## Cuánto baja el dibujo de una alfombra para quedar centrado en su sitio.
 const RUG_DROP: float = 38.0
 ## Dónde se sienta uno, desde la base del asiento.
-const SEATS: Dictionary[StringName, Vector2] = { &"armchair": Vector2(0, 2), &"bench": Vector2(0, 2), &"log": Vector2(0, 2) }
+const SEATS: Dictionary[StringName, Vector2] = { &"armchair": Vector2(0, 2), &"bench": Vector2(0, 2), &"log": Vector2(0, 2), &"sofa": Vector2(-18, 2), &"swing": Vector2(-12, 2), &"tavern_table": Vector2(0, 8) }
 const TROUGH := Vector2(-452, 6)
 const NEST := Vector2(-340, -14)
 const MILL := Vector2(606, -128)
@@ -83,7 +83,7 @@ func _refresh() -> void:
 		if before.is_empty() or level != int(before.levels[String(id)]) or (restyled and id in [&"cabin", &"pen"]) or (id == &"pen" and (before.pets != _shown.pets or before.trough != _shown.trough or before.nest != _shown.nest)):
 			_build(id, level)
 	if restyled:
-		get_tree().call_group(&"fences", &"paint", StringName(_shown.style.get("fence", "")))
+		get_tree().call_group(&"fences", &"dress", HomeStyle.chosen(_shown.style, &"rails"), StringName(_shown.style.get("fence", "")))
 	if before.is_empty() or before.layout.y != _shown.layout.y:
 		_arrange()
 	if before.is_empty() or before.decor != _shown.decor or before.layout.y != _shown.layout.y:
@@ -441,16 +441,16 @@ func _furnish(level: int) -> void:
 	_room.position = ROOM_AT
 	_room.y_sort_enabled = true
 	add_child(_room)
-	var file := "house_%d_%s" % [level, HomeStyle.wall(_shown.style, level)]
-	var picture := Sprite2D.new()
-	picture.texture = HomePaint.picture("res://assets/world/%s.png" % file, file, HomeStyle.dyes(_shown.style, &"room"))
-	picture.centered = false
-	picture.position = -PICTURE_CENTER
-	picture.z_index = -2
 	_room.add_child(HomeSky.create(level, false))
-	_room.add_child(picture)
+	for file: String in ["house_floor_%d_%s" % [level, HomeStyle.chosen(_shown.style, &"ground")], "house_%d_%s" % [level, HomeStyle.wall(_shown.style, level)]]:
+		var picture := Sprite2D.new()
+		picture.texture = HomePaint.picture("res://assets/world/%s.png" % file, file, HomeStyle.dyes(_shown.style, &"room"))
+		picture.centered = false
+		picture.position = -PICTURE_CENTER
+		picture.z_index = -2
+		_room.add_child(picture)
 	_room.add_child(HomeSky.create(level, true))
-	_pieces = HomeLayout.room(level, _shown.trophies, _shown.room, _shown.layout.r)
+	_pieces = HomeLayout.room(level, _shown.style, _shown.trophies, _shown.room, _shown.layout.r)
 	if not _pieces.any(func(piece: HomeLayout.Piece) -> bool: return piece.place == &"rug"):
 		var rug := Sprite2D.new()
 		rug.texture = load("res://assets/world/house_rug_%d.png" % level)
@@ -490,7 +490,7 @@ func _furnish_piece(piece: HomeLayout.Piece, level: int) -> void:
 			node.position.y += RUG_DROP
 		return
 	var mine := _link.is_mine()
-	match piece.kind:
+	match piece.role:
 		&"coffer" when mine:
 			_use(at + Vector2(0, 14), "Cofre personal", &"home_chest", _room, Callable(), 30.0)
 		&"arcon", &"arcon_gold" when mine:
@@ -510,8 +510,8 @@ func _furnish_piece(piece: HomeLayout.Piece, level: int) -> void:
 			_use(at + Vector2(-34, 14), "Avivar el fuego" if _cold else "Dejar las brasas", &"", _room, _stoke, 22.0)
 			_warm()
 		_:
-			if SEATS.has(piece.kind):
-				_seat(piece.kind, at, _room)
+			if SEATS.has(piece.role):
+				_seat(piece.role, at, _room)
 
 
 # --- Vivir en ella ------------------------------------------------------------------------------------

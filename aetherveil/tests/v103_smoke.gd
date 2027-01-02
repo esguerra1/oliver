@@ -10,6 +10,7 @@ func _ready() -> void:
 	_garden()
 	_diary()
 	_house()
+	_style()
 	_pets()
 	_nest()
 	_saves()
@@ -88,6 +89,54 @@ func _diary() -> void:
 	check(haul[&"ore"] > poor[&"ore"] and haul[&"ore"] <= ceili(poor[&"ore"] * (1.0 + Happiness.YIELD)) and home.worker.is_empty(), "una isla feliz trae más, con tope")
 
 
+## Estilos, tintes y sitio de las cosas: que todo exista, que quepa y que una partida trucada no cuele nada.
+func _style() -> void:
+	for level in [1, 2, 3]:
+		for house in HomeStyle.HOUSES:
+			var kind := HomeStyle.house_kind({ "house": String(house) }, level)
+			check(WorldProp.KINDS.has(kind) and ResourceLoader.exists(WorldProp.FOLDER % kind) and ResourceLoader.exists(HomePaint.MASK % kind), "casa %s" % kind)
+		for room in HomeStyle.WALLS:
+			check(ResourceLoader.exists("res://assets/world/house_%d_%s.png" % [level, room]), "pared %s %d" % [room, level])
+		for ground in HomeStyle.FLOORS:
+			check(ResourceLoader.exists("res://assets/world/house_floor_%d_%s.png" % [level, ground]), "suelo %s %d" % [ground, level])
+	for level in [1, 2]:
+		for barn in HomeStyle.BARNS:
+			check(WorldProp.KINDS.has(HomeStyle.barn_kind({ "barn": String(barn) }, level)) and ResourceLoader.exists(WorldProp.FOLDER % HomeStyle.barn_kind({ "barn": String(barn) }, level)), "establo %s" % barn)
+	for look in HomeStyle.FENCES:
+		check(look == &"plain" or ["fence", "post", "side"].all(func(part: String) -> bool: return ResourceLoader.exists(FenceRun.FOLDER % [part, "_" + look])), "valla %s" % look)
+	for choice: StringName in HomeStyle.CHOICES:
+		for id: StringName in HomeStyle.CHOICES[choice]:
+			check(HomeStyle.cost(choice, id).keys().all(func(coin: StringName) -> bool: return not EconomyManager.info(coin).is_empty()), "%s %s se paga con cosas que existen" % [choice, id])
+	var home := _home()
+	home.style = HomeStyle.read({ "house": "jade", "roof": "violet", "walls": "nada", "x": "y" })
+	check(home.style == { "house": "jade", "roof": "violet" }, "solo se guarda lo que existe")
+	var cheat := HomeState.new()
+	cheat.load_dict(JSON.parse_string(JSON.stringify(home.to_dict())))
+	check(cheat.style.is_empty(), "no se viste lo que no se ha comprado")
+	home.learn_style(&"house_jade")
+	home.learn_style(&"dye_violet")
+	home.move(&"y", "dais", Vector2(40, 60))
+	cheat.load_dict(JSON.parse_string(JSON.stringify(home.to_dict())))
+	check(cheat.style == home.style and cheat.layout[&"y"] == { "dais": [40, 60, 0] }, "el estilo y el sitio de las cosas se guardan")
+	check(HomeLayout.read({ "a": [INF, 0], "b": "x", "c": [1e9, -1e9, 99] }) == { "c": [900, -700, 3] }, "un sitio trucado no cuela")
+	check(HomePaint.prop(&"cabin_jade_1", HomeStyle.dyes(home.style, &"house")) != load(WorldProp.FOLDER % &"cabin_jade_1"), "el tinte pinta el tejado")
+	# Cada casa, con todos los trofeos y todos los muebles que caben: nada se pisa, se sale ni tapa el paso.
+	for id in Decor.ALL:
+		for i in Decor.most(id):
+			home.owned_decor.append(id)
+	var fill: Array[StringName] = [&"rug_leaf", &"wall_horns", &"arcon", &"wall_map", &"armchair", &"globe", &"game_table", &"wall_banner", &"vase", &"sofa", &"floor_lamp", &"wall_clock", &"bonsai", &"pet_bed", &"cauldron"]
+	for level in [1, 2, 3]:
+		home.levels[&"cabin"] = level
+		home.room.fill("")
+		for id in fill:
+			home.place_decor(home.decor_slot(id, true), String(id), true)
+		var pieces := HomeLayout.room(level, home.style, HomeLayout.TROPHY_ORDER, home.room, {})
+		for piece in pieces:
+			check(HomeLayout.problem(pieces, piece, piece.at, level) == "", "casa %d: %s en su sitio (%s)" % [level, piece.kind, HomeLayout.problem(pieces, piece, piece.at, level)])
+		check(pieces.size() >= HomeLayout.FURNITURE[level - 1].size() + 4, "casa %d: caben adornos" % level)
+		check(HomeLayout.problem(pieces, pieces[0], HomeLayout.ROOMS[level - 1], level) != "", "nada fuera de la casa")
+
+
 func _house() -> void:
 	var home := _home()
 	var size := home.chest_size()
@@ -99,7 +148,7 @@ func _house() -> void:
 	check(home.chest_size() == size + 10, "un arcón suma huecos al cofre")
 	home.place_decor(0, "rug_moon")
 	check(home.decor[0] == "", "la alfombra es de dentro")
-	check(Decor.ROOM_SPOTS.size() == 3 and range(3).all(func(i: int) -> bool: return Decor.ROOM_SPOTS[i].size() == Decor.OPEN[i + 1]), "cada casa tiene sitio para lo suyo")
+	check(range(3).all(func(i: int) -> bool: return Decor.ROOM_SPOTS[i].size() <= Decor.OPEN[i + 1]) and Decor.OPEN[3] <= Decor.ROOM.size(), "cada casa tiene sitio para lo suyo")
 	check(Decor.ALL.keys().all(func(id: StringName) -> bool: return ResourceLoader.exists(WorldProp.FOLDER % id)), "todos los adornos tienen dibujo")
 	check(home.bed_potion() and not home.bed_potion(), "la cama de una buena casa da una poción al día")
 
@@ -254,9 +303,39 @@ func _island() -> void:
 	home.diaries.append(2)
 	await _open(&"home_worker")
 	check(await _press("Dárselo") and home.worker.diary == 2, "el diario se entrega")
-	DecorWindow.spot = 2
+	home.style = HomeStyle.read({ "house": "jade", "barn": "reef", "rails": "iron", "roof": "violet", "fence": "crimson" })
+	home.changed.emit()
+	await wait(0.9)
+	var ground := main.get_tree().get_first_node_in_group(&"home_ground") as HomeGround
+	var shown := ground.find_children("*", "WorldProp", true, false).map(func(prop: WorldProp) -> StringName: return prop.kind)
+	check(&"barn_reef_%d" % home.levels[&"pen"] in shown and &"cabin_jade_%d" % home.levels[&"cabin"] in shown, "la casa y el establo cambian de arquitectura")
+	# Mover lo de la isla: a un claro sí, encima de la casa no; y se queda donde se deja.
+	var bench := home.decor_slot(&"bench", false)
+	home.owned_decor.append(&"bench")
+	home.place_decor(bench, "bench")
+	home.move(&"y", "d%d" % bench, Vector2(-100, 60))
+	ground.sync()
+	check(ground.spot_of("d%d" % bench) == Vector2(-100, 60), "lo que se pone queda donde se dice")
+	check(ground.problem("d%d" % bench, HomeState.PLOTS[&"cabin"].at - Vector2(0, 8)) != "" and ground.problem("d%d" % bench, Vector2(5000, 0)) != "", "nada sobre la casa ni fuera de la isla")
+	check(ground.yard_spot(&"bench", Vector2(-60, 60)) != Vector2.INF, "siempre hay un claro cerca")
+	var tree: String = ground.movable().keys().filter(func(key: String) -> bool: return key.begins_with("tree_"))[0]
+	home.move(&"y", tree, ground.spot_of(tree), HomeLayout.STORED)
+	ground.sync()
+	check(not ground.movable().has(tree), "un árbol se puede guardar")
+	home.put_back(&"y")
+	ground.sync()
+	check(ground.movable().has(tree), "y vuelve a su sitio")
+	DecorWindow.shelf = 0
 	await _open(&"home_room")
-	check(await _press("Comprar y poner") and home.room[2] != "" and Decor.kind(StringName(home.room[2])) == &"floor", "se compra y coloca un mueble")
+	check(await _press("Comprar y poner") and home.room.any(func(id: String) -> bool: return id != "" and Decor.kind(StringName(id)) == &"floor"), "se compra y coloca un mueble")
+	check(main.ui.editor.active(), "y se pasa a colocarlo")
+	main.ui.editor.stop()
+	await _open(&"home_style")
+	for page in StyleWindow.PAGES.size():
+		StyleWindow.page = page as StyleWindow.Page
+		(main.ui._window as StyleWindow).refresh()
+		await wait(0.05)
+		check(main.ui._window.content.get_child_count() > 0, "tu casa, página %d" % page)
 	for service: StringName in [&"home_farm", &"home_kitchen", &"home_craft", &"home_chest"]:
 		await _open(service)
 		check(main.ui._window != null and main.ui._window.content.get_child_count() > 0, "abre %s" % service)

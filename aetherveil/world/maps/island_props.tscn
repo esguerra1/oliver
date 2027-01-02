@@ -74,11 +74,11 @@ position = Vector2(-191, 300)
 kind = &"coffer"
 
 [node name="hay_16" parent="." instance=ExtResource("1")]
-position = Vector2(-576, 46)
+position = Vector2(-572, 40)
 kind = &"hay"
 
 [node name="hay_17" parent="." instance=ExtResource("1")]
-position = Vector2(-576, 88)
+position = Vector2(-556, 96)
 kind = &"hay"
 
 [node name="hay_18" parent="." instance=ExtResource("1")]
@@ -102,7 +102,7 @@ position = Vector2(558, -196)
 kind = &"seed_boxes"
 
 [node name="beehive_23" parent="." instance=ExtResource("1")]
-position = Vector2(-520, -150)
+position = Vector2(-500, -142)
 kind = &"beehive"
 
 [node name="beehive_24" parent="." instance=ExtResource("1")]
@@ -114,7 +114,7 @@ position = Vector2(-424, -142)
 kind = &"beehive"
 
 [node name="beehive_26" parent="." instance=ExtResource("1")]
-position = Vector2(-551, -124)
+position = Vector2(-530, -116)
 kind = &"beehive"
 
 [node name="bush_berry_27" parent="." instance=ExtResource("1")]
@@ -478,7 +478,7 @@ position = Vector2(112, -126)
 kind = &"flowers_gold"
 
 [node name="flowers_gold_116" parent="." instance=ExtResource("1")]
-position = Vector2(-576, -132)
+position = Vector2(-566, -128)
 kind = &"flowers_gold"
 
 [node name="flowers_gold_117" parent="." instance=ExtResource("1")]
@@ -486,7 +486,7 @@ position = Vector2(-612, -118)
 kind = &"flowers_gold"
 
 [node name="flowers_gold_118" parent="." instance=ExtResource("1")]
-position = Vector2(-540, 62)
+position = Vector2(-534, 62)
 kind = &"flowers_gold"
 
 [node name="flowers_gold_119" parent="." instance=ExtResource("1")]
@@ -538,7 +538,7 @@ position = Vector2(-116, 338)
 kind = &"flowers_gold"
 
 [node name="flowers_blue_131" parent="." instance=ExtResource("1")]
-position = Vector2(-573, -152)
+position = Vector2(-553, -140)
 kind = &"flowers_blue"
 
 [node name="flowers_blue_132" parent="." instance=ExtResource("1")]

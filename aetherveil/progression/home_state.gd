@@ -209,9 +209,9 @@ func place_decor(at: int, id: String, inside: bool = false) -> void:
 	var spots := Decor.ROOM if inside else Decor.MEADOW
 	if at < 0 or at >= list.size() or (id != "" and (StringName(id) not in owned_decor or Decor.kind(StringName(id)) != spots[at])):
 		return
-	var old := list.find(id)
-	if id != "" and old >= 0:
-		list[old] = ""
+	# Si ya están puestos todos los que tiene, se muda uno.
+	if id != "" and list.count(id) >= owned_decor.count(StringName(id)):
+		list[list.find(id)] = ""
 	list[at] = id
 	for room_key: StringName in [&"1", &"2", &"3"] if inside else [&"y"]:
 		layout[room_key].erase("d%d" % at)
@@ -610,21 +610,17 @@ func load_dict(raw: Dictionary) -> void:
 	owned_decor.clear()
 	if raw.get("owned_decor") is Array:
 		for entry: Variant in raw.owned_decor:
-			if Decor.ALL.has(StringName(str(entry))) and StringName(str(entry)) not in owned_decor:
+			if Decor.ALL.has(StringName(str(entry))) and owned_decor.count(StringName(str(entry))) < Decor.most(StringName(str(entry))):
 				owned_decor.append(StringName(str(entry)))
 	decor = Decor.read(raw.get("decor"))
-	for i in decor.size():
-		if StringName(decor[i]) not in owned_decor:
-			decor[i] = ""
+	Decor.keep_owned(decor, owned_decor)
 	_load_more(raw.get("more") if raw.get("more") is Dictionary else {})
 
 
 ## Lo que llegó con la 10.3.
 func _load_more(raw: Dictionary) -> void:
 	room = Decor.read(raw.get("room"), Decor.ROOM)
-	for i in room.size():
-		if StringName(room[i]) not in owned_decor:
-			room[i] = ""
+	Decor.keep_owned(room, owned_decor)
 	relic = StringName(str(raw.get("relic", "")))
 	if not Biomes.ALL.has(relic):
 		relic = &""

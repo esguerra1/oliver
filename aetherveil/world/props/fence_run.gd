@@ -5,12 +5,16 @@ extends StaticBody2D
 ## De lado a lado es una pieza; si se aleja de quien mira, cada tramo se ordena por su altura para poder pasar por delante y por detrás.
 
 const STEP: float = 24.0
-const RAIL: Texture2D = preload("res://assets/world/props/rail_fence.png")
-const POST: Texture2D = preload("res://assets/world/props/rail_post.png")
-const SIDE: Texture2D = preload("res://assets/world/props/rail_side.png")
+const FOLDER: String = "res://assets/world/props/rail_%s%s.png"
 
 @export var posts: int = 4
 @export var away: bool = false
+
+## Forma (HomeStyle.FENCES): &"plain", la de siempre.
+var look: StringName = &"plain"
+## Se guardan: un dibujo que nadie sujeta se suelta al terminar de pintar.
+var _rail: Texture2D
+var _post: Texture2D
 
 
 func _ready() -> void:
@@ -24,16 +28,38 @@ func _ready() -> void:
 	shape.shape = box
 	shape.position = Vector2(0, long * 0.5 - 2.0) if away else Vector2(long * 0.5, -3.0)
 	add_child(shape)
-	if away:
-		for i in posts + 1:
-			if i < posts:
-				_piece(SIDE, Vector2(0, i * STEP + STEP * 0.5))
-			_piece(POST, Vector2(0, i * STEP))
+	_build()
 
 
-## Tinte del dueño de la isla (HomeStyle.DYES); vacío, su madera.
-func paint(dye: StringName) -> void:
-	modulate = HomeStyle.DYES[dye].color.lerp(Color.WHITE, 0.35) if HomeStyle.DYES.has(dye) else Color.WHITE
+func _art(part: String) -> Texture2D:
+	return load(FOLDER % [part, "" if look == &"plain" else "_" + look])
+
+
+func _build() -> void:
+	_rail = _art("fence")
+	_post = _art("post")
+	queue_redraw()
+	if not away:
+		return
+	for node in get_children():
+		if node is Sprite2D:
+			node.queue_free()
+	for i in posts + 1:
+		if i < posts:
+			_piece(_art("side"), Vector2(0, i * STEP + STEP * 0.5))
+		_piece(_post, Vector2(0, i * STEP))
+
+
+## Forma y tinte que eligió el dueño de la isla (HomeStyle); sin tinte, su color.
+func dress(shape: StringName, dye: StringName) -> void:
+	if shape != look:
+		look = shape
+		_build()
+	modulate = tint(dye)
+
+
+static func tint(dye: StringName) -> Color:
+	return HomeStyle.DYES[dye].color.lerp(Color.WHITE, 0.35) if HomeStyle.DYES.has(dye) else Color.WHITE
 
 
 func _piece(picture: Texture2D, at: Vector2) -> void:
@@ -49,5 +75,5 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(-4, -1, posts * STEP + 8, 3), Color(0, 0, 0.05, 0.28))
 	for i in posts:
-		draw_texture(RAIL, Vector2(i * STEP - 4, WorldProp.BELOW - RAIL.get_height()))
-	draw_texture(POST, Vector2(posts * STEP - 4, WorldProp.BELOW - POST.get_height()))
+		draw_texture(_rail, Vector2(i * STEP - 4, WorldProp.BELOW - _rail.get_height()))
+	draw_texture(_post, Vector2(posts * STEP - 4, WorldProp.BELOW - _post.get_height()))

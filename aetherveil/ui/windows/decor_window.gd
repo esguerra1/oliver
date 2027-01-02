@@ -59,7 +59,8 @@ func refresh() -> void:
 		var card := GoodsCard.create(Decor.picture(id), "", UiKit.GOLD if mine else Color("#8d7bd8"), CARD)
 		card.whole = true
 		card.paint = Color.WHITE if open else Color(0.07, 0.06, 0.13)
-		card.state = "Puesto" if String(id) in _placed() else "Tuyo" if mine else "" if open else "?"
+		var many := profile.home.owned_decor.count(id)
+		card.state = "Tienes %d" % many if many > 1 else "Puesto" if String(id) in _placed() else "Tuyo" if mine else "" if open else "?"
 		if card.state == "":
 			card.cost = { EconomyManager.AMBER: int(Decor.ALL[id].price) }
 		card.selected = id == _picked
@@ -83,28 +84,37 @@ func _tell() -> void:
 	var lock := Decor.lock(profile, _picked)
 	if lock != "":
 		_side.add_child(UiKit.paragraph(lock, SIDE))
-	elif String(_picked) in _placed():
-		_side.add_child(UiKit.primary_button("Moverlo", func() -> void: _carry("d%d" % _placed().find(String(_picked)))))
-		_side.add_child(UiKit.big_button("Guardarlo", func() -> void:
-			home.place_decor(_placed().find(String(_picked)), "", _inside())
-			Sfx.play(&"pickup", -4.0)
-			refresh()))
-	elif home.decor_slot(_picked, _inside()) < 0:
-		_side.add_child(UiKit.paragraph("No queda sitio para otro: guarda uno%s." % (" o agranda la casa" if _inside() and home.levels[&"cabin"] < 3 else ""), SIDE, UiKit.WORSE))
-	elif _picked in home.owned_decor:
-		_side.add_child(UiKit.primary_button("Ponerlo", _put))
 	else:
-		var cost := { EconomyManager.AMBER: int(info.price) }
-		_side.add_child(UiKit.price(cost))
-		_side.add_child(UiKit.primary_button("Comprar y poner", func() -> void:
-			if _pay(cost):
-				home.owned_decor.append(_picked)
-				_put(), EconomyManager.can_afford(cost)))
-		if not EconomyManager.can_afford(cost):
-			_side.add_child(UiKit.paragraph(EconomyManager.missing(cost), SIDE, UiKit.WORSE))
+		_offer(home.owned_decor.count(_picked), _placed().count(String(_picked)))
 	if info.has("slots"):
 		_side.add_child(UiKit.paragraph("Suma %d huecos al cofre" % info.slots, SIDE, UiKit.BETTER))
-	_side.add_child(UiKit.label("Adornos: %d de %d" % [home.owned_decor.size(), Decor.ALL.size()], UiKit.DIM))
+	_side.add_child(UiKit.label("Adornos: %d de %d" % [Decor.ALL.keys().filter(func(id: StringName) -> bool: return id in home.owned_decor).size(), Decor.ALL.size()], UiKit.DIM))
+
+
+## Poner lo que está guardado, mover o guardar lo puesto, y comprar otro mientras quepa.
+func _offer(owned: int, placed: int) -> void:
+	var home := profile.home
+	var room := home.decor_slot(_picked, _inside()) >= 0
+	if placed > 0:
+		_side.add_child(UiKit.primary_button("Moverlo", func() -> void: _carry("d%d" % _placed().find(String(_picked)))))
+		_side.add_child(UiKit.big_button("Guardarlo", func() -> void:
+			home.place_decor(_placed().rfind(String(_picked)), "", _inside())
+			Sfx.play(&"pickup", -4.0)
+			refresh()))
+	if not room:
+		_side.add_child(UiKit.paragraph("No queda sitio para más: guarda algo%s." % (" o agranda la casa" if _inside() and home.levels[&"cabin"] < 3 else ""), SIDE, UiKit.WORSE))
+	elif owned > placed:
+		_side.add_child(UiKit.primary_button("Ponerlo", _put))
+	elif owned < Decor.most(_picked):
+		var cost := { EconomyManager.AMBER: int(Decor.ALL[_picked].price) }
+		_side.add_child(UiKit.price(cost))
+		var buy := func() -> void:
+			if _pay(cost):
+				home.owned_decor.append(_picked)
+				_put()
+		_side.add_child(UiKit.big_button("Comprar otro", buy, EconomyManager.can_afford(cost)) if owned > 0 else UiKit.primary_button("Comprar y poner", buy, EconomyManager.can_afford(cost)))
+		if not EconomyManager.can_afford(cost):
+			_side.add_child(UiKit.paragraph(EconomyManager.missing(cost), SIDE, UiKit.WORSE))
 
 
 ## Lo pone en un hueco y pasa a colocarlo.

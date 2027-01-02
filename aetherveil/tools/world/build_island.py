@@ -137,7 +137,7 @@ PROPS = [('boat', 88, 420), ('lantern', -20, 316), ('lantern', 44, 316, True), (
          ('tree_plum', -590, -176), ('tree_plum', -522, -232), ('tree_apple', -436, -214), ('tree_apple', -356, -232), ('beehive', -500, -142), ('beehive', -462, -150), ('beehive', -424, -142), ('beehive', -520, -112), ('lantern', -396, -112),
          ('flowers_gold', -566, -128), ('flowers_pink', -586, -142), ('flowers_blue', -548, -142), ('flowers_gold', -612, -118), ('mushroom_small', -400, -170), ('crystal_aether', -310, -196), ('flowers_white', -330, -160),
          # corral
-         ('hay', -588, 46), ('hay', -588, 88), ('hay_stack', -336, 88), ('hay_stack', -372, 94), ('flowers_gold', -540, 62), ('rock_b', -330, 20),
+         ('hay', -590, 40), ('hay', -556, 96), ('hay_stack', -336, 88), ('hay_stack', -372, 94), ('flowers_gold', -540, 62), ('rock_b', -330, 20),
          # frutal del sur
          ('tree_apple', -572, 200), ('tree_apple', -446, 196), ('tree_plum', -508, 250), ('tree_apple', -380, 262), ('crystal_aether', -336, 300), ('flowers_pink', -622, 160), ('flowers_blue', -400, 170), ('flowers_white', -540, 280), ('flowers_pink', -350, 190), ('rock_a', -346, 222), ('bush_berry', -450, 292), ('flowers_gold', -612, 232),
          ('bush_round', -640, 40), ('bush_berry', -644, -40), ('flowers_blue', -636, 104),

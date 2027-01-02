@@ -1,6 +1,6 @@
 """Pinta el cuarto de la cabaña, uno por nivel: pared del fondo, suelo de tablas, ventanas al vacío y la alfombra de la casa.
 
-  python3 tools/world/build_house.py      assets/world/house_{nivel}_{acabado}.png, su máscara para teñir y la alfombra, house_rug_{nivel}.png
+  python3 tools/world/build_house.py      assets/world/house_{nivel}_{pared}.png, house_floor_{nivel}_{suelo}.png, sus máscaras para teñir y la alfombra
 
 Los muebles son WorldProp (parlor.py) y los coloca HomeLayout.FURNITURE; HomeLayout.ROOMS tiene las mismas medidas que SIZES.
 El suelo va más oscuro y apagado que los muebles para que se despeguen; cada casa trae su pared (troncos, cal, papel) y HomeStyle vende las demás.
@@ -8,6 +8,7 @@ El suelo va más oscuro y apagado que los muebles para que se despeguen; cada ca
 import math
 import os
 import random
+from multiprocessing import Pool
 
 from PIL import Image
 
@@ -15,7 +16,8 @@ from garden import INK, ROOT, hx
 from houses import ASHLAR, DARK, GOLD, LIME, TAGS, WOOD as RAW, Build, beam, bloom, box, chip, dim, put
 from parlor import LINEN, OAK, WINE, rug
 from town import MARBLE, VIOLET
-from yard import PLUM, TEAL
+from worlds import ADOBE, BASALT, CHINA, LACQUER as RED
+from yard import FIRE, PLUM, TEAL
 
 W, H = 720, 420
 CX, CY = 360, 230                                                    # (0, 0): centro del suelo
@@ -27,17 +29,105 @@ VOID = hx('#0d0a16 #17101f')
 FLOOR = hx('#33222a #4c3336 #60423e #734f47 #875f52 #a07462')
 PAPER = hx('#241838 #33224c #412c5e #543a74 #6e4e90')
 SKY = hx('#14122e #241f4e #3a3176 #5a48b8 #a48cf0 #e6fff6')
-LOG = list(RAW)
+LOG, LACQUER = list(RAW), list(RED)                                   # copias: aquí se tiñen de otra manera que por fuera
 STAR = hx('#10163a #18204e #222c66 #324088 #4a5cae')
 SPINES = [hx(c) for c in ('#3a1420 #6e2432 #a8404a #d8776a', '#14304a #23587a #3c8aa8 #7cc4cc', '#1c3a2a #32603e #5a9055 #9cc47c', '#2e1c50 #54367e #8460b4 #baa0e0', '#4a3014 #8a5c22 #c8963a #f0cc70')]
-FINISHES = ('logs', 'plaster', 'paper', 'stone', 'stars', 'books')
+FINISHES = ('logs', 'plaster', 'paper', 'stone', 'stars', 'books', 'adobe', 'basalt', 'waves', 'china', 'forest')
+FLOORS = ('planks', 'parquet', 'flags', 'checker', 'mosaic', 'moss', 'carpet', 'lava', 'sky')
+SLAB = hx('#35323f #54515e #75727c #93909a #b0adb2 #cbc8c8')
+TURF = hx('#1c3a30 #2a5638 #3e7442 #5a9450 #84b866 #b4d88c')
+PILE = hx('#3a1a34 #572548 #76345a #93486c #b0637f #cc8698')
+TIDE = hx('#123048 #1a4a64 #24687e #3a8c98 #6ab8b4 #b4e4d4')
+NIGHTFALL = hx('#0c1030 #141a46 #1e2660 #2c367e #4450a4 #7c8cdc')
+CLAY = hx('#3c2a2a #5a3e38 #7c5848 #96705a #ae886c #c4a084')
+GROVE = hx('#12282c #1a3c36 #285640 #3c744a #5c965a #94c07a')
 DRAPE = (WINE, TEAL, PLUM)
 # Lo que se tiñe por dentro: 1 suelo, 2 paredes, 3 cortinas y felpudo.
-TAGS.update({id(r): part for part, ramps in ((1, (FLOOR,)), (2, (LOG, LIME, PAPER, ASHLAR, STAR)), (3, DRAPE)) for r in ramps})
+TAGS.update({id(r): part for part, ramps in ((1, (FLOOR, SLAB, TURF, PILE, NIGHTFALL)), (2, (LOG, LIME, PAPER, ASHLAR, STAR, ADOBE, BASALT, TIDE, CHINA, GROVE)), (3, DRAPE)) for r in ramps})
 RUGS = ((WINE, GOLD, 'step', 104, 48), (TEAL, GOLD, 'leaf', 140, 64), (PLUM, GOLD, 'step', 160, 76))
 
 
-def floor(p, x0, y0, x1, y1):
+def floor(p, kind, x0, y0, x1, y1):
+    if kind == 'planks':
+        planks(p, x0, y0, x1, y1)
+        return
+    wide = x1 - x0
+    for y in range(y0, y1):
+        for x in range(x0, x1):
+            u, v = x - x0, y - y0
+            ramp, t = FLOOR, 3
+            if kind == 'parquet':                                                        # espiga
+                a, b = (u + v) % 24, (u - v) % 24
+                col = u // 12
+                s = (v + (u % 12 if col % 2 else 11 - u % 12)) % 8
+                k = (v + (u % 12 if col % 2 else 11 - u % 12)) // 8
+                t = 1 if s == 0 or u % 12 == 0 else 3 + (chip(col, k) > .6) - (chip(col, k, 5) > .7) + (s == 1)
+            elif kind == 'flags':                                                        # losas desiguales
+                ramp = SLAB
+                row, k = divmod(v, 20)
+                i = u + row * 17
+                n, j = divmod(i, 34)
+                cut = 12 + int(chip(n, row) * 12)
+                j, n = (j, n * 2) if j < cut else (j - cut, n * 2 + 1)
+                t = 0 if k == 0 or j == 0 else 3 + (chip(n, row, 3) > .65) - (chip(n, row, 8) > .7) + (k == 1 or j == 1) - (k > 17) - (chip(x // 3, y // 2, 6) > .93)
+            elif kind == 'checker':                                                      # damero de mármol
+                i, j = (u - wide // 2 + 480) // 20, v // 16
+                a, b = (u - wide // 2 + 480) % 20, v % 16
+                dark = (i + j) % 2
+                vein = math.sin(u * .21 + v * .33 + chip(i, j) * 9) > .95
+                t = (1 if dark else 4) + (a == 1 or b == 1) - (a == 19 or b == 15) + (vein if dark else -vein) + ((a + b) in (9, 10)) * .6
+                ramp = SLAB
+            elif kind == 'mosaic':                                                       # estrellas de azulejo
+                a, b = abs((u - wide // 2 + 480) % 32 - 16), abs(v % 24 - 12) * 1.33
+                star = min(max(a, b), (a + b) * .72)
+                if star < 4:
+                    ramp, t = GOLD, int(star < 2.4)
+                elif star < 9.4:
+                    ramp, t = TIDE, 1 if star > 8.4 or 4 <= star < 5 else 2 + (v % 24 < 12)
+                else:
+                    ramp, t = CLAY, 1 if star < 10.4 else 2 if min(abs(a - 16), abs(b - 16)) < 1 else 3 + (chip(x // 5, y // 4) > .6)
+            elif kind == 'moss':                                                         # musgo vivo
+                ramp = TURF
+                t = 2.3 + .5 * math.sin(u * .09 + v * .05) * math.sin(v * .13 - u * .03) + .4 * math.sin(u * .21 - v * .17) + .8 * (chip(x // 3, y // 2) > .6) - .8 * (chip(x // 2, y // 3, 5) > .74) + (chip(x, y, 2) > .95)
+                if chip(x // 2, y // 2, 11) > .975:
+                    ramp, t = LINEN if chip(x // 2, y // 2, 4) > .5 else GOLD, 3
+            elif kind == 'carpet':                                                       # moqueta con cenefa
+                ramp = PILE
+                e = min(u, wide - 1 - u, v, y1 - 1 - y)
+                a, b = u % 24 - 12, (v + (u // 24) % 2 * 9) % 18 - 9
+                lozenge = abs(a) / 12 + abs(b) / 9
+                t = 3 + ((x + y) % 2) * .5 - (abs(lozenge - .8) < .08) * 1.6 + (lozenge < .22) * 1.5
+                if e in (6, 7, 12):
+                    ramp, t = GOLD, 1 + (e == 7)
+                elif e < 12:
+                    t = 1 + (e > 7) * ((u + v) % 6 < 3)
+            elif kind == 'lava':                                                         # basalto con rescoldo entre juntas
+                ramp = BASALT
+                row, k = divmod(v, 22)
+                n, j = divmod(u + row % 2 * 16, 32)
+                crack = min(k, 22 - k, j, 32 - j) - .9 * math.sin(u * .6 + row) - .8 * math.sin(v * .7 + n)
+                hot = .5 + .5 * math.sin(u * .045 + 1) * math.sin(v * .06 + 2)
+                if crack < 1.1:
+                    ramp, t = (FIRE, .4 + 2.2 * hot) if hot > .62 else (BASALT, 0)
+                else:
+                    t = 2 + (crack < 3) + (chip(n, row) > .6) - (chip(x // 4, y // 3, 2) > .85)
+            else:                                                                        # un cielo bajo el cristal
+                ramp = NIGHTFALL
+                t = 1.4 + 1.1 * math.sin(u * .03 + math.sin(v * .04) * 2) + .6 * math.sin(v * .05 + u * .015)
+                i, j = u % 40, v % 30
+                if i == 0 or j == 0:
+                    ramp, t = GOLD, 0 + (i == 0 and j == 0) * 2
+                elif i == 1 or j == 1:
+                    t += 1.2
+                elif (i - j) % 40 in (8, 9, 12):
+                    t += .7
+                elif chip(x, y, 9) > .985:
+                    ramp, t = LINEN, 3 + (chip(x, y, 3) > .5)
+            near = min(u, x1 - 1 - x, v * .7)
+            put(p, x, y, ramp, max(0, t - (near < 3) - (near < 9 and (x + y) % 2 == 0)))
+
+
+def planks(p, x0, y0, x1, y1):
     """Tablas a lo largo: cada una con su tono, veta, testa y clavos; oscurece contra las paredes."""
     for y in range(y0, y1):
         row, v = divmod(y - y0, 11)
@@ -80,6 +170,37 @@ def wall(p, kind, x0, x1, top, y0):
                 put(p, x, y, ASHLAR, 0 if k == 0 or i == 0 else max(1, t - (v < 12)))
             elif kind == 'stars':                                                        # noche estrellada, más clara abajo
                 put(p, x, y, STAR, v / 20 + .8 * math.sin(x * .035 + math.sin(y * .06) * 2))
+            elif kind == 'adobe':                                                        # barro con zócalo de azulejo
+                if v > y0 - top - 30:
+                    a, b = abs(u % 16 - 8), abs((v - (y0 - top - 30)) % 12 - 6) * 1.33
+                    d = a + b
+                    edge = v < y0 - top - 27
+                    put(p, x, y, GOLD if edge or d < 2.5 else TIDE, 2 if edge or d < 2.5 else 1 if abs(d - 8) < 1 else 3 if d < 8 else 4)
+                else:
+                    put(p, x, y, ADOBE, 3 + (chip(x // 10, y // 6) > .6) - (chip(x // 6, y // 4, 7) > .86) - (v < 13) - (v < 10))
+            elif kind == 'basalt':                                                       # bloques con rescoldo
+                row, k = divmod(v, 13)
+                i, n = (u + row % 2 * 14) % 28, (u + row % 2 * 14) // 28
+                hot = k == 0 or i == 0
+                glow = math.sin(u * .05 + row * 1.7) * math.sin(u * .013 + 2) > .25
+                put(p, x, y, FIRE if hot and glow else BASALT, (1 + (v > 38)) if hot and glow else 0 if hot else 2 + (chip(row, n) > .6) + (k == 1 or i == 1) - (k > 10) - (v < 12))
+            elif kind == 'waves':                                                        # mural de olas
+                row = v // 11
+                c = math.hypot((u + row % 2 * 13) % 26 - 13, (v % 11 - 11) * 1.25)
+                ring = int(c / 3.2)
+                put(p, x, y, TIDE, (4 if ring == 3 else 2 if ring % 2 else 1) + (row < 2) * -1 + (c < 2) * 2 + (ring == 3 and v > 40))
+            elif kind == 'china':                                                        # porcelana con biombos
+                put(p, x, y, CHINA, 3 - (v < 12) + .6 * math.sin(u * .1 + v * .05))
+            elif kind == 'forest':                                                       # bosque pintado, tres planos
+                t = .6 + v / 40
+                for plane, (step, wide, tone) in enumerate(((17, 2, 1.8), (29, 4, 1.), (47, 7, 0))):
+                    a = (u + plane * 11 + int(chip(u // step, plane) * 6)) % step
+                    if a < wide:
+                        t = tone + (a == 0) * .9
+                    crown = 16 + plane * 5 + 6 * math.sin(u * (.16 - plane * .03) + plane * 2) + 3 * math.sin(u * .37 + plane)
+                    if v < crown and plane != 1:
+                        t = min(t, 2.6 - plane) + (chip(x // 3, y // 2, plane) > .7)
+                put(p, x, y, GROVE, t + 1.5 * (v > y0 - top - 34) * (chip(x // 2, 5) * 12 > y0 - top - 24 - v))
             else:                                                                        # estantería de pared a pared
                 shelf = (v - 8) % 17
                 if shelf < 3 or u % 56 < 4 or v < 8:
@@ -104,6 +225,20 @@ def wall(p, kind, x0, x1, top, y0):
                     put(p, a + i, b + j, GOLD, t)
         for _ in range((x1 - x0) // 5):
             put(p, rnd.randrange(x0, x1), rnd.randrange(top + 10, y0 - 28), SKY, rnd.choice((4, 5)))
+    if kind == 'china':                                                                  # oro en las grietas, pies lacados y bambú pintado
+        for k in range((x1 - x0) // 46):
+            x, y = x0 + 20 + k * 46 + chip(k) * 14, top + 10.
+            while y < y0 - 8:
+                p.dot(x, y, GOLD[2]), p.dot(x + 1, y, GOLD[1])
+                x, y = x + chip(int(y), k) * 2.6 - 1.3, y + 1
+        for x in range(x0, x1, 46):
+            beam(p, x, top, x + 7, y0, LACQUER, 0)
+        beam(p, x0, top + 20, x1, top + 26, LACQUER, 0)
+    if kind == 'forest':                                                                 # luciérnagas
+        rnd = random.Random(7)
+        for _ in range((x1 - x0) // 9):
+            x, y = rnd.randrange(x0 + 4, x1 - 4), rnd.randrange(top + 22, y0 - 14)
+            put(p, x, y, GOLD, 3), put(p, x + 1, y, GOLD, 1), put(p, x, y + 1, GOLD, 1)
     if kind == 'plaster':                                                                # entramado que aguanta el techo
         for i in range(7):
             x = x0 + (x1 - x0 - 7) * i // 6
@@ -146,15 +281,28 @@ def window(p, cx, y0, w, h, cloth):
     bloom(p, x0 + 7, y0 + h + 2, w - 14, .6)
 
 
-def house(level, kind):
+def sides(level):
     w, h = SIZES[level]
+    return CX - w // 2, CX + w // 2, CY - h // 2, CY + h // 2
+
+
+def ground(level, kind):
+    """El suelo va en su propio dibujo: se elige aparte de las paredes."""
+    p = Build(W, H, level)
+    x0, x1, y0, y1 = sides(level)
+    floor(p, kind, x0, y0, x1, y1)
+    p.tag[p.tag > 0] = 1
+    dim(p, x0, y0, x1, y0 + 5, .6), dim(p, x0, y0 + 5, x1, y0 + 9, .8)                   # la pared le da sombra
+    return p
+
+
+def house(level, kind):
     p = Build(W, H, level)
     box(p, 0, 0, W, H, VOID[0])
-    x0, x1, y0, y1 = CX - w // 2, CX + w // 2, CY - h // 2, CY + h // 2
+    x0, x1, y0, y1 = sides(level)
     top = y0 - WALL
-    floor(p, x0, y0, x1, y1)
+    box(p, x0, y0, x1, y1, HOLE)
     wall(p, kind, x0, x1, top, y0)
-    dim(p, x0, y0, x1, y0 + 5, .6), dim(p, x0, y0 + 5, x1, y0 + 9, .8)                   # la pared da sombra al suelo
     for at in WINDOWS[level]:
         window(p, CX + at, top + 15, 32, 26, DRAPE[level])
     for s in (x0 - 10, x1):                                                              # muros laterales y frontal, vistos por arriba
@@ -172,14 +320,21 @@ def house(level, kind):
 
 
 OUT = os.path.join(ROOT, 'assets', 'world')
-for level in range(3):
+def keep(p, name):
+    mask = p.mask(1)
+    p.a[(p.a[..., :3] == HOLE).all(-1)] = 0
+    Image.fromarray(p.a).save(os.path.join(OUT, name), optimize=True)
+    mask.save(os.path.join(OUT, 'masks', name), optimize=True)
+
+
+def room(level):
     for kind in FINISHES:
-        p = house(level, kind)
-        mask = p.mask(1)
-        name = 'house_%d_%s.png' % (level + 1, kind)
-        p.a[(p.a[..., :3] == HOLE).all(-1)] = 0
-        Image.fromarray(p.a).save(os.path.join(OUT, name), optimize=True)
-        mask.save(os.path.join(OUT, 'masks', name), optimize=True)
+        keep(house(level, kind), 'house_%d_%s.png' % (level + 1, kind))
+    for kind in FLOORS:
+        keep(ground(level, kind), 'house_floor_%d_%s.png' % (level + 1, kind))
     ramp, trim, kind, rw, rh = RUGS[level]
     rug(ramp, trim, kind, rw, rh).save(os.path.join(OUT, 'house_rug_%d.png' % (level + 1)), optimize=True)
-print('casas', 3 * len(FINISHES))
+if __name__ == '__main__':
+    with Pool(3) as pool:
+        pool.map(room, range(3))
+    print('casas', 3 * len(FINISHES), 'suelos', 3 * len(FLOORS))

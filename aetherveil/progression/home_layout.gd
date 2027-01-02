@@ -44,6 +44,8 @@ const CELL: float = 8.0
 class Piece:
 	var key: String
 	var kind: StringName
+	## Para qué sirve, lleve el dibujo que lleve: &"home_bed", &"fireplace"...
+	var role: StringName
 	## &"floor", &"wall" o &"rug"; en la isla, &"yard".
 	var place: StringName = &"floor"
 	var at: Vector2
@@ -91,6 +93,7 @@ static func _piece(key: String, kind: StringName, at: Vector2, place: StringName
 	var out := Piece.new()
 	out.key = key
 	out.kind = kind
+	out.role = kind
 	out.at = at
 	out.place = place
 	out.fixed = fixed
@@ -98,12 +101,14 @@ static func _piece(key: String, kind: StringName, at: Vector2, place: StringName
 
 
 ## Todo lo que hay dentro de la casa. `decor`: lo puesto (HomeState.room). Una pieza nueva sin sitio busca el primer hueco.
-static func room(level: int, trophies: Array, decor: Array, moved: Dictionary) -> Array[Piece]:
+static func room(level: int, style: Dictionary, trophies: Array, decor: Array, moved: Dictionary) -> Array[Piece]:
 	var out: Array[Piece] = []
 	if level <= 0:
 		return out
 	for i in FURNITURE[level - 1].size():
-		out.append(_place(_piece("f%d" % i, FURNITURE[level - 1][i][0], FURNITURE[level - 1][i][1]), moved))
+		var piece := _place(_piece("f%d" % i, FURNITURE[level - 1][i][0], FURNITURE[level - 1][i][1]), moved)
+		piece.kind = HomeStyle.furniture(style, piece.role)
+		out.append(piece)
 	var won := TROPHY_ORDER.filter(func(id: String) -> bool: return id in trophies)
 	var spots: Array = TROPHIES[level - 1]
 	var row: Array = TROPHY_ORDER if level == 3 else won.slice(-spots.size()) if not spots.is_empty() else []
@@ -140,11 +145,18 @@ static func free_spot(pieces: Array[Piece], piece: Piece, level: int) -> Vector2
 	while y < to.y:
 		var x := from.x
 		while x < to.x:
-			if problem(pieces, piece, Vector2(x, y), level) == "":
+			if problem(pieces, piece, Vector2(x, y), level) == "" and (piece.place != &"floor" or _airy(pieces, piece.kind, Vector2(x, y))):
 				return Vector2(x, y)
 			x += 12.0
 		y += 12.0
 	return Vector2.INF
+
+
+## ¿Queda aire alrededor y no tapa lo que se usa?
+static func _airy(pieces: Array[Piece], kind: StringName, at: Vector2) -> bool:
+	var base := foot(kind, at)
+	return pieces.all(func(other: Piece) -> bool:
+		return other.place != &"floor" or not (other.foot().grow_individual(0, 0, 0, 44) if other.role in USEFUL else other.foot().grow(8.0)).intersects(base))
 
 
 static func snap(at: Vector2) -> Vector2:
@@ -184,9 +196,9 @@ static func problem(pieces: Array[Piece], piece: Piece, at: Vector2, level: int)
 			return "Choca con otra cosa"
 		solid.append(other.foot())
 	for other in pieces:
-		if other.key != piece.key and other.kind in USEFUL and not _reaches(solid, other.foot(), half):
+		if other.key != piece.key and other.role in USEFUL and not _reaches(solid, other.foot(), half):
 			return "No se podría llegar a todo"
-	return "" if piece.kind not in USEFUL or _reaches(solid, base, half) else "No se podría llegar a ello"
+	return "" if piece.role not in USEFUL or _reaches(solid, base, half) else "No se podría llegar a ello"
 
 
 ## ¿Se llega andando desde la puerta hasta tocar esa base?
