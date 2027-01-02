@@ -7,6 +7,7 @@ extends Interactable
 const SHARE: float = 0.2
 const MOST: float = 500.0
 const LEAST: int = 20
+const GROUP_NAME: StringName = &"remnant"
 const COLOR := Color("#ffc84a")
 
 var amount: int = 0
@@ -56,9 +57,20 @@ static func _create(at: Vector2, lost: int) -> Remnant:
 
 func _ready() -> void:
 	super()
+	add_to_group(GROUP_NAME)
 	prompt = "Recuperar %d de ámbar" % amount
 	reach = 36.0
 	used.connect(_take)
+	# Luz propia: de noche y con tormenta se tiene que ver desde lejos.
+	for glow: Array in [[Vector2(0, -6), Vector2(1.3, 0.8), 0.8], [Vector2(0, -44), Vector2(0.28, 2.6), 0.9]]:
+		var light := Sprite2D.new()
+		light.texture = Fx.GLOW
+		light.material = Fx.GLOW_MATERIAL
+		light.position = glow[0]
+		light.scale = glow[1]
+		light.modulate = Color(COLOR, glow[2])
+		light.show_behind_parent = true
+		add_child(light)
 
 
 func _take(player: PlayerController) -> void:
@@ -76,6 +88,9 @@ func _take(player: PlayerController) -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	# Deshace el tinte de la hora y del clima.
+	var tint := WeatherManager.tint * WeatherManager.ambient_tint
+	self_modulate = Color(1.0 / maxf(tint.r, 0.2), 1.0 / maxf(tint.g, 0.2), 1.0 / maxf(tint.b, 0.2))
 	queue_redraw()
 
 

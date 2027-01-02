@@ -47,7 +47,7 @@ NAMES = {
     "mushroom_big": "Seta grande", "mushroom_small": "Seta pequeña", "nexus_heart": "Corazón del Nexo", "node_fiber": "Recurso: fibra", "node_ore": "Recurso: mineral",
     "faceless": "Estatua sin cara", "fallen_tree": "Árbol caído", "geyser": "Géiser", "mirror": "Espejo",
     "ribcage": "Costillar", "shrine_spore": "Altar del bosque", "sunken_bell": "Campana hundida", "weapon_rack": "Armero",
-    "wreck": "Barco hundido", "album": "Álbum de enemigos", "node_fiber_cinder": "Recurso: fibra (Páramo)", "node_fiber_dunes": "Recurso: fibra (Dunas)",
+    "seal_stone": "Piedra de los sellos", "icon": "Icono del juego", "wreck": "Barco hundido", "album": "Álbum de enemigos", "node_fiber_cinder": "Recurso: fibra (Páramo)", "node_fiber_dunes": "Recurso: fibra (Dunas)",
     "node_fiber_quartz": "Recurso: fibra (Cristal)", "node_fiber_sunken": "Recurso: fibra (Mar)", "node_ore_dunes": "Recurso: mineral (Dunas)", "node_ore_grove": "Recurso: mineral (Arboleda)",
     "node_ore_quartz": "Recurso: mineral (Cristal)", "node_ore_sunken": "Recurso: mineral (Mar)", "node_wood_cinder": "Recurso: madera (Páramo)", "node_wood_dunes": "Recurso: madera (Dunas)",
     "node_wood_quartz": "Recurso: madera (Cristal)", "node_wood_sunken": "Recurso: madera (Mar)",

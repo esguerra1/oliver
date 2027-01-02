@@ -25,3 +25,9 @@ Lo que falta y las ideas para después. Al terminar algo se quita de aquí; al o
 - Después de «La plaza que despierta» (sin aprobar todavía): ocho míticas que cambian las reglas, guardianes que recuerdan cómo los venciste,
   encargos por el camino e incursiones más cortas con avance por monolito.
 - Pantalla de créditos dentro del juego.
+
+## Tras la 10.0.0 (del video de cuatro jugadores y la comparación con otros juegos)
+- Siluetas parecidas: Gólem de Magma y Escorpión de Cuarzo; Salamandra y Escarabajo del Sol. Redibujar una de cada pareja.
+- Suelos con demasiado contraste: Corte del Caos, Cumbres, Cristal, Eclipse e isla. Bajarlo para que la gente destaque.
+- Las frases nuevas de la historia van sin voz hasta que haya créditos de ElevenLabs (31 de enero de 2027).
+- Probar con personas de verdad cuánto dura cada jefe en grupo: los números salen de jugadores automáticos que esquivan casi todo.

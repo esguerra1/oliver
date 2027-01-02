@@ -32,3 +32,6 @@ y no conecta? → sus redes no se ven: a los 7 s entra por el relevo MQTT (`room
 - Cada RPC se piensa para quien llega tarde, quien se va a mitad y quien recarga.
 - En la versión web, llamar a algo que ya no existe puede cerrar la pestaña: `is_instance_valid` e `is_inside_tree` después de cada `await`.
 - Claves de amistad y cartas no se escriben en el registro.
+
+`friends.js local` necesita el servidor de mensajes de mentira: `python3 tests/mqtt_stub.py 9101 &` antes, y cerrarlo después. En modo `real`, si los
+servidores públicos no contestan ni a un `curl`, es la red de la máquina: dilo y usa `local`. Toca por posición: si cambia el menú, cambia la prueba.

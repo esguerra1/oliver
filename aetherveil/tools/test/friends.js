@@ -8,7 +8,7 @@ const T={'.html':'text/html','.js':'text/javascript','.wasm':'application/wasm',
 http.createServer((q,r)=>{const f=path.join(D,q.url.split('?')[0]==='/'?'index.html':q.url.split('?')[0]);if(!fs.existsSync(f)){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':T[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)}).listen(8126);
 if(!real)require(ROOT+'/tests/peer_strict.js')(9100,PEER);
 const link='0123456789abcdef0123456789abcdef',card=(n,r)=>({n,r,l:4,p:'',pl:1,w:[],k:{}});
-const save=(me,him,race)=>JSON.stringify({version:2,name:me.split('#')[0],race,level:4,saved_at:1,social:{tag:me,friends:{[him]:{link,card:card(him.split('#')[0],'galid')}}}});
+const save=(me,him,race)=>JSON.stringify({version:2,name:me.split('#')[0],race,level:4,saved_at:1,seenGuides:{path:true},social:{tag:me,friends:{[him]:{link,card:card(him.split('#')[0],'galid')}}}});
 (async()=>{const t0=Date.now(),say=(...x)=>console.log(((Date.now()-t0)/1000).toFixed(1),...x);
 const open=async(me,him,race)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage','--disable-features=WebRtcHideLocalIpsWithMdns']});const c=await b.newContext({...devices['Pixel 7 landscape'],deviceScaleFactor:1,ignoreHTTPSErrors:true});const p=await c.newPage();p.ws=[];
 p.on('websocket',w=>{const u=w.url().slice(0,60);p.ws.push(u);let n=0;w.on('framereceived',()=>{if(!n++)say(me,'recibe de',u)});w.on('socketerror',e=>say(me,'ERR',u,e))});p.on('console',m=>{if(m.type()==='error')say(me,m.text().slice(0,300))});p.on('pageerror',e=>say(me,'PAGE',e.message));p.on('crash',()=>say('CRASH'));
@@ -21,7 +21,7 @@ const st=p=>p.evaluate(()=>Velo.playing+' '+Velo.room());
 await a.tap(354,209,true);await a.waitForTimeout(5000);say('ana',await st(a));
 // «Saltar» la conversación de Lyra; después, el primer toque cierra el regalo diario, que se abre solo
 await a.tap(a.W/2+197,174);await a.waitForTimeout(2500);
-await a.tap(8,200);await a.waitForTimeout(700);await a.tap(a.W-17,15);await a.waitForTimeout(900);await a.screenshot({path:S+'w_menu.png'});await a.tap(a.W/2+31,92);await a.waitForTimeout(3000);await a.screenshot({path:S+'w_lista.png'});
+await a.tap(8,200);await a.waitForTimeout(700);await a.tap(a.W-17,15);await a.waitForTimeout(900);await a.screenshot({path:S+'w_menu.png'});await a.tap(a.W/2+57,96);await a.waitForTimeout(3000);await a.screenshot({path:S+'w_lista.png'});
 // el botón «Invitar» de la primera fila
 const cx=a.W/2;await a.tap(cx+133,94);await a.waitForTimeout(1800);await b.screenshot({path:S+'w_invita.png'});await a.screenshot({path:S+'w_lista2.png'});
 const bx=b.W/2;await b.tap(bx+63,14);await b.waitForTimeout(8000);say('beto',await st(b));await b.screenshot({path:S+'w_dentro.png'});await b.tap(bx+197,174);await b.waitForTimeout(2500);

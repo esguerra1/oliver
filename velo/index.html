@@ -94,7 +94,7 @@ body {
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
 <link rel="manifest" href="index.manifest.json">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-	<script>
+	<meta name="description" content="Nueve guardianes sujetan la herida del Velo. Libéralos con hasta tres amigos. Gratis, en el navegador."><meta property="og:type" content="website"><meta property="og:title" content="Velo de Éter"><meta property="og:description" content="Nueve guardianes sujetan la herida del Velo. Libéralos con hasta tres amigos. Gratis, en el navegador."><meta property="og:url" content="https://esguerra1.github.io/oliver/velo/"><meta property="og:image" content="https://esguerra1.github.io/oliver/velo/portada.jpg"><meta name="twitter:card" content="summary_large_image"><script>
 // Protege la partida en el navegador: gesto «atrás», pantalla que se apaga, cambio de app, fallo de vídeo y cierres.
 // Lo inserta tools/web/build_web.py en la página exportada; autoload/web_shell.gd habla con window.Velo.
 (() => {
@@ -109,7 +109,7 @@ body {
 		Object.defineProperty(window, 'devicePixelRatio', { configurable: true, enumerable: true, get: () => Math.min(real.get.call(window) || 1, 2) });
 	}
 	// Los pone build_web.py: { archivo: huella }.
-	const STAMPS = {"index.js": "42ecb4efcc", "index.pck": "ed80b78821", "index.wasm": "84b45cdf6d"};
+	const STAMPS = {"index.js": "42ecb4efcc", "index.pck": "688314d3ec", "index.wasm": "84b45cdf6d"};
 	const load = window.fetch.bind(window);
 	window.fetch = (what, options) => load(STAMPS[what] ? what + '?v=' + STAMPS[what] : what, options);
 	const Velo = window.Velo = { playing: false, back: null, hide: null, last: '', keepWindowed: false };
@@ -522,7 +522,7 @@ if (typeof module !== 'undefined') module.exports = { CloudSaveManager };
 
 		<script src="index.js?v=42ecb4efcc"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":35051264,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":35094592,"index.wasm":28945312},"focusCanvas":true,"gdextensionLibs":[],"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 

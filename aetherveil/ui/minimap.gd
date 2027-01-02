@@ -96,6 +96,8 @@ func _draw() -> void:
 			_dot(node.global_position, SPOTS[node.service], 2)
 	for node: Node2D in get_tree().get_nodes_in_group(&"memory_echo"):
 		_dot(node.global_position, MemoryEcho.LIGHT, 3)
+	for node: Node2D in get_tree().get_nodes_in_group(Remnant.GROUP_NAME):
+		_dot(node.global_position, Remnant.COLOR, 4)
 	if not Settings.light:
 		for node: Node2D in get_tree().get_nodes_in_group(&"enemies"):
 			if node is Boss:
