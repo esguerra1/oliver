@@ -46,7 +46,7 @@ func _moveset() -> Array[BossMove]:
 
 
 func gloom() -> float:
-	return [0.2, 0.42, 0.6][phase - 1]
+	return [0.1, 0.16, 0.3][phase - 1]
 
 
 func _minion() -> StringName:

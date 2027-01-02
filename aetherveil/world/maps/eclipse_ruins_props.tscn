@@ -81,2138 +81,2117 @@ kind = &"sun_lamp"
 position = Vector2(-150, 985)
 kind = &"ruin_wall_b"
 
-[node name="marble_rubble_19" parent="." instance=ExtResource("1")]
-position = Vector2(20, 1020)
-kind = &"marble_rubble"
-
-[node name="sunflowers_20" parent="." instance=ExtResource("1")]
+[node name="sunflowers_19" parent="." instance=ExtResource("1")]
 position = Vector2(-120, 930)
 kind = &"sunflowers"
 
-[node name="fallen_column_21" parent="." instance=ExtResource("1")]
+[node name="fallen_column_20" parent="." instance=ExtResource("1")]
 position = Vector2(150, 970)
 kind = &"fallen_column"
 
-[node name="veiled_statue_22" parent="." instance=ExtResource("1")]
+[node name="veiled_statue_21" parent="." instance=ExtResource("1")]
 position = Vector2(-112, 540)
 kind = &"veiled_statue"
 
-[node name="veiled_statue_23" parent="." instance=ExtResource("1")]
+[node name="veiled_statue_22" parent="." instance=ExtResource("1")]
 position = Vector2(112, 540)
 kind = &"veiled_statue"
 
-[node name="marble_column_24" parent="." instance=ExtResource("1")]
+[node name="marble_column_23" parent="." instance=ExtResource("1")]
 position = Vector2(-170, 576)
 kind = &"marble_column"
 
-[node name="marble_column_25" parent="." instance=ExtResource("1")]
+[node name="marble_column_24" parent="." instance=ExtResource("1")]
 position = Vector2(170, 576)
 kind = &"marble_column"
 
-[node name="marble_column_broken_26" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_25" parent="." instance=ExtResource("1")]
 position = Vector2(-168, 722)
 kind = &"marble_column_broken"
 
-[node name="marble_column_broken_27" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_26" parent="." instance=ExtResource("1")]
 position = Vector2(168, 722)
 kind = &"marble_column_broken"
 
-[node name="sun_lamp_28" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_27" parent="." instance=ExtResource("1")]
 position = Vector2(-96, 744)
 kind = &"sun_lamp"
 
-[node name="sun_lamp_29" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_28" parent="." instance=ExtResource("1")]
 position = Vector2(96, 744)
 kind = &"sun_lamp"
 
-[node name="easel_30" parent="." instance=ExtResource("1")]
+[node name="easel_29" parent="." instance=ExtResource("1")]
 position = Vector2(-150, 640)
 kind = &"easel"
 
-[node name="easel_31" parent="." instance=ExtResource("1")]
+[node name="easel_30" parent="." instance=ExtResource("1")]
 position = Vector2(150, 640)
 kind = &"easel"
 
-[node name="sundial_32" parent="." instance=ExtResource("1")]
+[node name="sundial_31" parent="." instance=ExtResource("1")]
 position = Vector2(0, 640)
 kind = &"sundial"
 
-[node name="marble_rubble_33" parent="." instance=ExtResource("1")]
+[node name="marble_rubble_32" parent="." instance=ExtResource("1")]
 position = Vector2(-60, 760)
 kind = &"marble_rubble"
 
-[node name="sunflowers_34" parent="." instance=ExtResource("1")]
+[node name="sunflowers_33" parent="." instance=ExtResource("1")]
 position = Vector2(64, 762)
 kind = &"sunflowers"
 
-[node name="ruin_house_b_35" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_34" parent="." instance=ExtResource("1")]
 position = Vector2(-470, 540)
 kind = &"ruin_house_b"
 
-[node name="ruin_house_a_36" parent="." instance=ExtResource("1")]
+[node name="ruin_house_a_35" parent="." instance=ExtResource("1")]
 position = Vector2(-610, 640)
 kind = &"ruin_house_a"
 
-[node name="ruin_house_c_37" parent="." instance=ExtResource("1")]
-position = Vector2(-345, 558)
+[node name="ruin_house_c_36" parent="." instance=ExtResource("1")]
+position = Vector2(-262, 500)
 kind = &"ruin_house_c"
 
-[node name="feast_table_38" parent="." instance=ExtResource("1")]
+[node name="feast_table_37" parent="." instance=ExtResource("1")]
 position = Vector2(-520, 670)
 kind = &"feast_table"
 
-[node name="feast_table_39" parent="." instance=ExtResource("1")]
+[node name="feast_table_38" parent="." instance=ExtResource("1")]
 position = Vector2(-420, 690)
 kind = &"feast_table"
 
-[node name="feast_table_40" parent="." instance=ExtResource("1")]
+[node name="feast_table_39" parent="." instance=ExtResource("1")]
 position = Vector2(-470, 620)
 kind = &"feast_table"
 
-[node name="sun_lamp_41" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_40" parent="." instance=ExtResource("1")]
 position = Vector2(-560, 706)
 kind = &"sun_lamp"
 
-[node name="sun_lamp_42" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_41" parent="." instance=ExtResource("1")]
 position = Vector2(-380, 720)
 kind = &"sun_lamp"
 
-[node name="marble_column_broken_43" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_42" parent="." instance=ExtResource("1")]
 position = Vector2(-335, 715)
 kind = &"marble_column_broken"
 
-[node name="sunflowers_b_44" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_43" parent="." instance=ExtResource("1")]
 position = Vector2(-560, 745)
 kind = &"sunflowers_b"
 
-[node name="ruin_wall_b_45" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_44" parent="." instance=ExtResource("1")]
 position = Vector2(-610, 735)
 kind = &"ruin_wall_b"
 
-[node name="marble_rubble_46" parent="." instance=ExtResource("1")]
-position = Vector2(-400, 610)
-kind = &"marble_rubble"
-
-[node name="ruin_house_a_47" parent="." instance=ExtResource("1")]
-position = Vector2(-630, 470)
+[node name="ruin_house_a_45" parent="." instance=ExtResource("1")]
+position = Vector2(-668, 468)
 kind = &"ruin_house_a"
 
-[node name="ruin_house_b_48" parent="." instance=ExtResource("1")]
-position = Vector2(-620, 350)
+[node name="ruin_house_b_46" parent="." instance=ExtResource("1")]
+position = Vector2(-650, 345)
 kind = &"ruin_house_b"
 
-[node name="ruin_wall_a_49" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_a_47" parent="." instance=ExtResource("1")]
 position = Vector2(-585, 300)
 kind = &"ruin_wall_a"
 
-[node name="marble_stump_50" parent="." instance=ExtResource("1")]
+[node name="marble_stump_48" parent="." instance=ExtResource("1")]
 position = Vector2(-560, 395)
 kind = &"marble_stump"
 
-[node name="marble_rubble_51" parent="." instance=ExtResource("1")]
-position = Vector2(-490, 470)
+[node name="marble_rubble_49" parent="." instance=ExtResource("1")]
+position = Vector2(-440, 452)
 kind = &"marble_rubble"
 
-[node name="marble_rubble_b_52" parent="." instance=ExtResource("1")]
-position = Vector2(-540, 350)
+[node name="marble_rubble_b_50" parent="." instance=ExtResource("1")]
+position = Vector2(-590, 372)
 kind = &"marble_rubble_b"
 
-[node name="marble_column_broken_53" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_51" parent="." instance=ExtResource("1")]
 position = Vector2(-400, 350)
 kind = &"marble_column_broken"
 
-[node name="feast_table_54" parent="." instance=ExtResource("1")]
+[node name="feast_table_52" parent="." instance=ExtResource("1")]
 position = Vector2(-530, 160)
 kind = &"feast_table"
 
-[node name="feast_table_55" parent="." instance=ExtResource("1")]
+[node name="feast_table_53" parent="." instance=ExtResource("1")]
 position = Vector2(-405, 165)
 kind = &"feast_table"
 
-[node name="feast_table_56" parent="." instance=ExtResource("1")]
+[node name="feast_table_54" parent="." instance=ExtResource("1")]
 position = Vector2(-530, 230)
 kind = &"feast_table"
 
-[node name="feast_table_57" parent="." instance=ExtResource("1")]
+[node name="feast_table_55" parent="." instance=ExtResource("1")]
 position = Vector2(-405, 235)
 kind = &"feast_table"
 
-[node name="monolith_hour_58" parent="." instance=ExtResource("1")]
+[node name="monolith_hour_56" parent="." instance=ExtResource("1")]
 position = Vector2(-465, 146)
 kind = &"monolith_hour"
 
-[node name="marble_column_59" parent="." instance=ExtResource("1")]
+[node name="marble_column_57" parent="." instance=ExtResource("1")]
 position = Vector2(-600, 110)
 kind = &"marble_column"
 
-[node name="marble_column_60" parent="." instance=ExtResource("1")]
+[node name="marble_column_58" parent="." instance=ExtResource("1")]
 position = Vector2(-330, 110)
 kind = &"marble_column"
 
-[node name="sun_lamp_61" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_59" parent="." instance=ExtResource("1")]
 position = Vector2(-565, 200)
 kind = &"sun_lamp"
 
-[node name="sun_lamp_62" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_60" parent="." instance=ExtResource("1")]
 position = Vector2(-345, 235)
 kind = &"sun_lamp"
 
-[node name="marble_rubble_63" parent="." instance=ExtResource("1")]
+[node name="marble_rubble_61" parent="." instance=ExtResource("1")]
 position = Vector2(-380, 110)
 kind = &"marble_rubble"
 
-[node name="marble_stump_64" parent="." instance=ExtResource("1")]
+[node name="marble_stump_62" parent="." instance=ExtResource("1")]
 position = Vector2(-320, 180)
 kind = &"marble_stump"
 
-[node name="sunflowers_b_65" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_63" parent="." instance=ExtResource("1")]
 position = Vector2(380, 700)
 kind = &"sunflowers_b"
 
-[node name="sunflowers_66" parent="." instance=ExtResource("1")]
+[node name="sunflowers_64" parent="." instance=ExtResource("1")]
 position = Vector2(560, 705)
 kind = &"sunflowers"
 
-[node name="sun_lamp_67" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_65" parent="." instance=ExtResource("1")]
 position = Vector2(420, 735)
 kind = &"sun_lamp"
 
-[node name="sun_lamp_68" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_66" parent="." instance=ExtResource("1")]
 position = Vector2(530, 735)
 kind = &"sun_lamp"
 
-[node name="marble_stump_69" parent="." instance=ExtResource("1")]
+[node name="marble_stump_67" parent="." instance=ExtResource("1")]
 position = Vector2(345, 600)
 kind = &"marble_stump"
 
-[node name="marble_column_broken_70" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_68" parent="." instance=ExtResource("1")]
 position = Vector2(600, 600)
 kind = &"marble_column_broken"
 
-[node name="marble_rubble_71" parent="." instance=ExtResource("1")]
+[node name="marble_rubble_69" parent="." instance=ExtResource("1")]
 position = Vector2(600, 690)
 kind = &"marble_rubble"
 
-[node name="ruin_wall_a_72" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_a_70" parent="." instance=ExtResource("1")]
 position = Vector2(610, 740)
 kind = &"ruin_wall_a"
 
-[node name="marble_column_broken_73" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_71" parent="." instance=ExtResource("1")]
 position = Vector2(400, 505)
 kind = &"marble_column_broken"
 
-[node name="marble_column_broken_74" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_72" parent="." instance=ExtResource("1")]
 position = Vector2(560, 505)
 kind = &"marble_column_broken"
 
-[node name="fallen_column_75" parent="." instance=ExtResource("1")]
+[node name="fallen_column_73" parent="." instance=ExtResource("1")]
 position = Vector2(600, 395)
 kind = &"fallen_column"
 
-[node name="marble_rubble_76" parent="." instance=ExtResource("1")]
+[node name="marble_rubble_74" parent="." instance=ExtResource("1")]
 position = Vector2(395, 390)
 kind = &"marble_rubble"
 
-[node name="marble_stump_77" parent="." instance=ExtResource("1")]
+[node name="marble_stump_75" parent="." instance=ExtResource("1")]
 position = Vector2(400, 330)
 kind = &"marble_stump"
 
-[node name="marble_stump_78" parent="." instance=ExtResource("1")]
+[node name="marble_stump_76" parent="." instance=ExtResource("1")]
 position = Vector2(545, 330)
 kind = &"marble_stump"
 
-[node name="telescope_79" parent="." instance=ExtResource("1")]
+[node name="telescope_77" parent="." instance=ExtResource("1")]
 position = Vector2(370, 140)
 kind = &"telescope"
 
-[node name="telescope_80" parent="." instance=ExtResource("1")]
+[node name="telescope_78" parent="." instance=ExtResource("1")]
 position = Vector2(565, 145)
 kind = &"telescope"
 
-[node name="monolith_hour_81" parent="." instance=ExtResource("1")]
+[node name="monolith_hour_79" parent="." instance=ExtResource("1")]
 position = Vector2(470, 146)
 kind = &"monolith_hour"
 
-[node name="easel_82" parent="." instance=ExtResource("1")]
+[node name="easel_80" parent="." instance=ExtResource("1")]
 position = Vector2(345, 220)
 kind = &"easel"
 
-[node name="easel_83" parent="." instance=ExtResource("1")]
+[node name="easel_81" parent="." instance=ExtResource("1")]
 position = Vector2(600, 220)
 kind = &"easel"
 
-[node name="sun_lamp_84" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_82" parent="." instance=ExtResource("1")]
 position = Vector2(385, 265)
 kind = &"sun_lamp"
 
-[node name="sun_lamp_85" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_83" parent="." instance=ExtResource("1")]
 position = Vector2(555, 265)
 kind = &"sun_lamp"
 
-[node name="marble_column_broken_86" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_84" parent="." instance=ExtResource("1")]
 position = Vector2(325, 130)
 kind = &"marble_column_broken"
 
-[node name="marble_column_broken_87" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_85" parent="." instance=ExtResource("1")]
 position = Vector2(615, 135)
 kind = &"marble_column_broken"
 
-[node name="marble_rubble_b_88" parent="." instance=ExtResource("1")]
+[node name="marble_rubble_b_86" parent="." instance=ExtResource("1")]
 position = Vector2(420, 95)
 kind = &"marble_rubble_b"
 
-[node name="ruin_wall_b_89" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_87" parent="." instance=ExtResource("1")]
 position = Vector2(600, 290)
 kind = &"ruin_wall_b"
 
-[node name="marble_column_90" parent="." instance=ExtResource("1")]
+[node name="marble_column_88" parent="." instance=ExtResource("1")]
 position = Vector2(-90, 262)
 kind = &"marble_column"
 
-[node name="marble_column_91" parent="." instance=ExtResource("1")]
+[node name="marble_column_89" parent="." instance=ExtResource("1")]
 position = Vector2(90, 262)
 kind = &"marble_column"
 
-[node name="marble_column_92" parent="." instance=ExtResource("1")]
+[node name="marble_column_90" parent="." instance=ExtResource("1")]
 position = Vector2(-90, 200)
 kind = &"marble_column"
 
-[node name="marble_column_93" parent="." instance=ExtResource("1")]
+[node name="marble_column_91" parent="." instance=ExtResource("1")]
 position = Vector2(90, 200)
 kind = &"marble_column"
 
-[node name="marble_column_94" parent="." instance=ExtResource("1")]
+[node name="marble_column_92" parent="." instance=ExtResource("1")]
 position = Vector2(-90, 138)
 kind = &"marble_column"
 
-[node name="marble_column_95" parent="." instance=ExtResource("1")]
+[node name="marble_column_93" parent="." instance=ExtResource("1")]
 position = Vector2(90, 138)
 kind = &"marble_column"
 
-[node name="marble_column_96" parent="." instance=ExtResource("1")]
+[node name="marble_column_94" parent="." instance=ExtResource("1")]
 position = Vector2(-90, 76)
 kind = &"marble_column"
 
-[node name="marble_column_97" parent="." instance=ExtResource("1")]
+[node name="marble_column_95" parent="." instance=ExtResource("1")]
 position = Vector2(90, 76)
 kind = &"marble_column"
 
-[node name="sun_lamp_98" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_96" parent="." instance=ExtResource("1")]
 position = Vector2(-112, 330)
 kind = &"sun_lamp"
 
-[node name="sun_lamp_99" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_97" parent="." instance=ExtResource("1")]
 position = Vector2(112, 330)
 kind = &"sun_lamp"
 
-[node name="sun_brazier_100" parent="." instance=ExtResource("1")]
+[node name="sun_brazier_98" parent="." instance=ExtResource("1")]
 position = Vector2(-70, -150)
 kind = &"sun_brazier"
 
-[node name="sun_brazier_101" parent="." instance=ExtResource("1")]
+[node name="sun_brazier_99" parent="." instance=ExtResource("1")]
 position = Vector2(70, -150)
 kind = &"sun_brazier"
 
-[node name="veiled_statue_102" parent="." instance=ExtResource("1")]
+[node name="veiled_statue_100" parent="." instance=ExtResource("1")]
 position = Vector2(-150, -140)
 kind = &"veiled_statue"
 
-[node name="veiled_statue_103" parent="." instance=ExtResource("1")]
+[node name="veiled_statue_101" parent="." instance=ExtResource("1")]
 position = Vector2(150, -140)
 kind = &"veiled_statue"
 
-[node name="sun_lamp_104" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_102" parent="." instance=ExtResource("1")]
 position = Vector2(-182, 40)
 kind = &"sun_lamp"
 
-[node name="sun_lamp_105" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_103" parent="." instance=ExtResource("1")]
 position = Vector2(182, 40)
 kind = &"sun_lamp"
 
-[node name="marble_column_broken_106" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_104" parent="." instance=ExtResource("1")]
 position = Vector2(-170, -120)
 kind = &"marble_column_broken"
 
-[node name="marble_column_broken_107" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_105" parent="." instance=ExtResource("1")]
 position = Vector2(170, -120)
 kind = &"marble_column_broken"
 
-[node name="marble_column_108" parent="." instance=ExtResource("1")]
+[node name="marble_column_106" parent="." instance=ExtResource("1")]
 position = Vector2(-150, -760)
 kind = &"marble_column"
 
-[node name="marble_column_109" parent="." instance=ExtResource("1")]
+[node name="marble_column_107" parent="." instance=ExtResource("1")]
 position = Vector2(150, -760)
 kind = &"marble_column"
 
-[node name="marble_column_110" parent="." instance=ExtResource("1")]
+[node name="marble_column_108" parent="." instance=ExtResource("1")]
 position = Vector2(-150, -620)
 kind = &"marble_column"
 
-[node name="marble_column_111" parent="." instance=ExtResource("1")]
+[node name="marble_column_109" parent="." instance=ExtResource("1")]
 position = Vector2(150, -620)
 kind = &"marble_column"
 
-[node name="marble_column_112" parent="." instance=ExtResource("1")]
+[node name="marble_column_110" parent="." instance=ExtResource("1")]
 position = Vector2(-130, -285)
 kind = &"marble_column"
 
-[node name="marble_column_113" parent="." instance=ExtResource("1")]
+[node name="marble_column_111" parent="." instance=ExtResource("1")]
 position = Vector2(130, -285)
 kind = &"marble_column"
 
-[node name="marble_column_114" parent="." instance=ExtResource("1")]
+[node name="marble_column_112" parent="." instance=ExtResource("1")]
 position = Vector2(-130, -385)
 kind = &"marble_column"
 
-[node name="marble_column_115" parent="." instance=ExtResource("1")]
+[node name="marble_column_113" parent="." instance=ExtResource("1")]
 position = Vector2(130, -385)
 kind = &"marble_column"
 
-[node name="sun_lamp_116" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_114" parent="." instance=ExtResource("1")]
 position = Vector2(-84, -300)
 kind = &"sun_lamp"
 
-[node name="sun_lamp_117" parent="." instance=ExtResource("1")]
+[node name="sun_lamp_115" parent="." instance=ExtResource("1")]
 position = Vector2(84, -300)
 kind = &"sun_lamp"
 
-[node name="ruin_house_c_118" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_116" parent="." instance=ExtResource("1")]
 position = Vector2(-215, -345)
 kind = &"ruin_house_c"
 
-[node name="ruin_house_b_119" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_117" parent="." instance=ExtResource("1")]
 position = Vector2(215, -345)
 kind = &"ruin_house_b"
 
-[node name="sunflowers_120" parent="." instance=ExtResource("1")]
+[node name="sunflowers_118" parent="." instance=ExtResource("1")]
 position = Vector2(-160, -330)
 kind = &"sunflowers"
 
-[node name="sunflowers_b_121" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_119" parent="." instance=ExtResource("1")]
 position = Vector2(160, -330)
 kind = &"sunflowers_b"
 
-[node name="marble_stump_122" parent="." instance=ExtResource("1")]
+[node name="marble_stump_120" parent="." instance=ExtResource("1")]
 position = Vector2(-60, -400)
 kind = &"marble_stump"
 
-[node name="marble_stump_123" parent="." instance=ExtResource("1")]
+[node name="marble_stump_121" parent="." instance=ExtResource("1")]
 position = Vector2(60, -400)
 kind = &"marble_stump"
 
-[node name="marble_column_124" parent="." instance=ExtResource("1")]
+[node name="marble_column_122" parent="." instance=ExtResource("1")]
 position = Vector2(275, -657)
 kind = &"marble_column"
 
-[node name="marble_column_broken_125" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_123" parent="." instance=ExtResource("1")]
 position = Vector2(201, -567)
 kind = &"marble_column_broken"
 
-[node name="marble_column_126" parent="." instance=ExtResource("1")]
+[node name="marble_column_124" parent="." instance=ExtResource("1")]
 position = Vector2(-201, -567)
 kind = &"marble_column"
 
-[node name="marble_column_broken_127" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_125" parent="." instance=ExtResource("1")]
 position = Vector2(-275, -657)
 kind = &"marble_column_broken"
 
-[node name="marble_column_128" parent="." instance=ExtResource("1")]
+[node name="marble_column_126" parent="." instance=ExtResource("1")]
 position = Vector2(-275, -762)
 kind = &"marble_column"
 
-[node name="marble_stump_129" parent="." instance=ExtResource("1")]
+[node name="marble_stump_127" parent="." instance=ExtResource("1")]
 position = Vector2(-201, -852)
 kind = &"marble_stump"
 
-[node name="marble_column_130" parent="." instance=ExtResource("1")]
+[node name="marble_column_128" parent="." instance=ExtResource("1")]
 position = Vector2(-73, -904)
 kind = &"marble_column"
 
-[node name="marble_column_broken_131" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_129" parent="." instance=ExtResource("1")]
 position = Vector2(73, -904)
 kind = &"marble_column_broken"
 
-[node name="marble_column_132" parent="." instance=ExtResource("1")]
+[node name="marble_column_130" parent="." instance=ExtResource("1")]
 position = Vector2(201, -852)
 kind = &"marble_column"
 
-[node name="marble_stump_133" parent="." instance=ExtResource("1")]
+[node name="marble_stump_131" parent="." instance=ExtResource("1")]
 position = Vector2(275, -762)
 kind = &"marble_stump"
 
-[node name="marble_column_broken_134" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_132" parent="." instance=ExtResource("1")]
 position = Vector2(-574, 1013)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_b_135" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_133" parent="." instance=ExtResource("1")]
 position = Vector2(-357, 853)
 kind = &"tree_dusk_b"
 
-[node name="ruin_wall_b_136" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_134" parent="." instance=ExtResource("1")]
 position = Vector2(392, 1321)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_b_137" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_135" parent="." instance=ExtResource("1")]
 position = Vector2(443, 1038)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="ruin_wall_b_138" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_136" parent="." instance=ExtResource("1")]
 position = Vector2(672, 925)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="marble_column_broken_139" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_137" parent="." instance=ExtResource("1")]
 position = Vector2(-533, -103)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="marble_column_broken_140" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_138" parent="." instance=ExtResource("1")]
 position = Vector2(-604, -180)
 kind = &"marble_column_broken"
 
-[node name="tree_dusk_b_141" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_139" parent="." instance=ExtResource("1")]
 position = Vector2(-233, -1020)
 kind = &"tree_dusk_b"
 
-[node name="ruin_house_a_142" parent="." instance=ExtResource("1")]
+[node name="ruin_house_a_140" parent="." instance=ExtResource("1")]
 position = Vector2(76, -1059)
 kind = &"ruin_house_a"
 flip = true
 
-[node name="sunflowers_143" parent="." instance=ExtResource("1")]
+[node name="sunflowers_141" parent="." instance=ExtResource("1")]
 position = Vector2(118, 922)
 kind = &"sunflowers"
 flip = true
 
-[node name="sunflowers_144" parent="." instance=ExtResource("1")]
+[node name="sunflowers_142" parent="." instance=ExtResource("1")]
 position = Vector2(374, 763)
 kind = &"sunflowers"
 
-[node name="ruin_wall_b_145" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_143" parent="." instance=ExtResource("1")]
 position = Vector2(674, -778)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_a_146" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_144" parent="." instance=ExtResource("1")]
 position = Vector2(-657, -1027)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="tree_dusk_a_147" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_145" parent="." instance=ExtResource("1")]
 position = Vector2(560, -937)
 kind = &"tree_dusk_a"
 
-[node name="ruin_wall_b_148" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_146" parent="." instance=ExtResource("1")]
 position = Vector2(595, -491)
 kind = &"ruin_wall_b"
 
-[node name="tree_dusk_c_149" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_147" parent="." instance=ExtResource("1")]
 position = Vector2(-281, 1221)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="sunflowers_150" parent="." instance=ExtResource("1")]
+[node name="sunflowers_148" parent="." instance=ExtResource("1")]
 position = Vector2(-279, 178)
 kind = &"sunflowers"
 
-[node name="tree_dusk_a_151" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_149" parent="." instance=ExtResource("1")]
 position = Vector2(-362, -436)
 kind = &"tree_dusk_a"
 
-[node name="sunflowers_b_152" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_150" parent="." instance=ExtResource("1")]
 position = Vector2(-135, 76)
 kind = &"sunflowers_b"
 
-[node name="sunflowers_153" parent="." instance=ExtResource("1")]
+[node name="sunflowers_151" parent="." instance=ExtResource("1")]
 position = Vector2(-146, 1353)
 kind = &"sunflowers"
 
-[node name="ruin_house_c_154" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_152" parent="." instance=ExtResource("1")]
 position = Vector2(568, 1158)
 kind = &"ruin_house_c"
 flip = true
 
-[node name="sunflowers_155" parent="." instance=ExtResource("1")]
+[node name="sunflowers_153" parent="." instance=ExtResource("1")]
 position = Vector2(56, -207)
 kind = &"sunflowers"
 
-[node name="tree_dusk_c_156" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_154" parent="." instance=ExtResource("1")]
 position = Vector2(-279, 1312)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="tree_dusk_c_157" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_155" parent="." instance=ExtResource("1")]
 position = Vector2(-463, -173)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="sunflowers_b_158" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_156" parent="." instance=ExtResource("1")]
 position = Vector2(577, 786)
 kind = &"sunflowers_b"
 
-[node name="tree_dusk_b_159" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_157" parent="." instance=ExtResource("1")]
 position = Vector2(-474, -40)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_c_160" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_158" parent="." instance=ExtResource("1")]
 position = Vector2(352, -1049)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="sunflowers_b_161" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_159" parent="." instance=ExtResource("1")]
 position = Vector2(691, 656)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="marble_column_broken_162" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_160" parent="." instance=ExtResource("1")]
 position = Vector2(-290, 801)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="ruin_house_b_163" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_161" parent="." instance=ExtResource("1")]
 position = Vector2(493, 3)
 kind = &"ruin_house_b"
 flip = true
 
-[node name="ruin_wall_b_164" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_162" parent="." instance=ExtResource("1")]
 position = Vector2(670, 800)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="ruin_wall_b_165" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_163" parent="." instance=ExtResource("1")]
 position = Vector2(-622, 1103)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="ruin_house_c_166" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_164" parent="." instance=ExtResource("1")]
 position = Vector2(-387, 1116)
 kind = &"ruin_house_c"
 
-[node name="tree_dusk_a_167" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_165" parent="." instance=ExtResource("1")]
 position = Vector2(405, -866)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_b_168" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_166" parent="." instance=ExtResource("1")]
 position = Vector2(-589, -904)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="ruin_wall_b_169" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_167" parent="." instance=ExtResource("1")]
 position = Vector2(674, -559)
 kind = &"ruin_wall_b"
 
-[node name="marble_column_broken_170" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_168" parent="." instance=ExtResource("1")]
 position = Vector2(-304, -899)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="ruin_house_b_171" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_169" parent="." instance=ExtResource("1")]
 position = Vector2(-598, -323)
 kind = &"ruin_house_b"
 
-[node name="ruin_wall_b_172" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_170" parent="." instance=ExtResource("1")]
 position = Vector2(686, 1176)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="ruin_house_c_173" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_171" parent="." instance=ExtResource("1")]
 position = Vector2(231, 1282)
 kind = &"ruin_house_c"
 flip = true
 
-[node name="tree_dusk_c_174" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_172" parent="." instance=ExtResource("1")]
 position = Vector2(693, -192)
 kind = &"tree_dusk_c"
 
-[node name="tree_dusk_a_175" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_173" parent="." instance=ExtResource("1")]
 position = Vector2(444, 1207)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="marble_column_broken_176" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_174" parent="." instance=ExtResource("1")]
 position = Vector2(511, -346)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_a_177" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_175" parent="." instance=ExtResource("1")]
 position = Vector2(-430, -896)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="ruin_wall_b_178" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_176" parent="." instance=ExtResource("1")]
 position = Vector2(329, 900)
 kind = &"ruin_wall_b"
 
-[node name="tree_dusk_c_179" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_177" parent="." instance=ExtResource("1")]
 position = Vector2(-497, 1199)
 kind = &"tree_dusk_c"
 
-[node name="sunflowers_b_180" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_178" parent="." instance=ExtResource("1")]
 position = Vector2(678, 230)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="tree_dusk_b_181" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_179" parent="." instance=ExtResource("1")]
 position = Vector2(-489, 1045)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_b_182" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_180" parent="." instance=ExtResource("1")]
 position = Vector2(-417, -103)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="ruin_wall_b_183" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_181" parent="." instance=ExtResource("1")]
 position = Vector2(689, 1310)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="sunflowers_184" parent="." instance=ExtResource("1")]
+[node name="sunflowers_182" parent="." instance=ExtResource("1")]
 position = Vector2(-322, -833)
 kind = &"sunflowers"
 flip = true
 
-[node name="sunflowers_b_185" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_183" parent="." instance=ExtResource("1")]
 position = Vector2(-289, -543)
 kind = &"sunflowers_b"
 
-[node name="tree_dusk_b_186" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_184" parent="." instance=ExtResource("1")]
 position = Vector2(-430, -1021)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="ruin_wall_b_187" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_185" parent="." instance=ExtResource("1")]
 position = Vector2(461, 839)
 kind = &"ruin_wall_b"
 
-[node name="tree_dusk_a_188" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_186" parent="." instance=ExtResource("1")]
 position = Vector2(566, -1102)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_b_189" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_187" parent="." instance=ExtResource("1")]
 position = Vector2(-211, -1109)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_b_190" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_188" parent="." instance=ExtResource("1")]
 position = Vector2(-592, -92)
 kind = &"tree_dusk_b"
 
-[node name="marble_column_broken_191" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_189" parent="." instance=ExtResource("1")]
 position = Vector2(-374, 1329)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_a_192" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_190" parent="." instance=ExtResource("1")]
 position = Vector2(626, -35)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_b_193" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_191" parent="." instance=ExtResource("1")]
 position = Vector2(412, 928)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="sunflowers_194" parent="." instance=ExtResource("1")]
+[node name="sunflowers_192" parent="." instance=ExtResource("1")]
 position = Vector2(259, 548)
 kind = &"sunflowers"
 flip = true
 
-[node name="sunflowers_b_195" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_193" parent="." instance=ExtResource("1")]
 position = Vector2(-71, 899)
 kind = &"sunflowers_b"
 
-[node name="ruin_house_c_196" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_194" parent="." instance=ExtResource("1")]
 position = Vector2(251, 113)
 kind = &"ruin_house_c"
 flip = true
 
-[node name="tree_dusk_a_197" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_195" parent="." instance=ExtResource("1")]
 position = Vector2(661, -903)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="tree_dusk_a_198" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_196" parent="." instance=ExtResource("1")]
 position = Vector2(-526, -358)
 kind = &"tree_dusk_a"
 
-[node name="marble_column_broken_199" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_197" parent="." instance=ExtResource("1")]
 position = Vector2(467, -752)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_a_200" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_198" parent="." instance=ExtResource("1")]
 position = Vector2(-277, -192)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="tree_dusk_b_201" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_199" parent="." instance=ExtResource("1")]
 position = Vector2(700, -671)
 kind = &"tree_dusk_b"
 
-[node name="ruin_house_a_202" parent="." instance=ExtResource("1")]
+[node name="ruin_house_a_200" parent="." instance=ExtResource("1")]
 position = Vector2(-413, -670)
 kind = &"ruin_house_a"
 flip = true
 
-[node name="sunflowers_b_203" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_201" parent="." instance=ExtResource("1")]
 position = Vector2(103, 394)
 kind = &"sunflowers_b"
 
-[node name="marble_column_broken_204" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_202" parent="." instance=ExtResource("1")]
 position = Vector2(-702, 1143)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="sunflowers_205" parent="." instance=ExtResource("1")]
+[node name="sunflowers_203" parent="." instance=ExtResource("1")]
 position = Vector2(-168, 367)
 kind = &"sunflowers"
 flip = true
 
-[node name="marble_column_broken_206" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_204" parent="." instance=ExtResource("1")]
 position = Vector2(701, -119)
 kind = &"marble_column_broken"
 
-[node name="tree_dusk_b_207" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_205" parent="." instance=ExtResource("1")]
 position = Vector2(-690, -898)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_a_208" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_206" parent="." instance=ExtResource("1")]
 position = Vector2(328, 486)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_a_209" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_207" parent="." instance=ExtResource("1")]
 position = Vector2(471, -822)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_a_210" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_208" parent="." instance=ExtResource("1")]
 position = Vector2(-495, -1059)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="sunflowers_b_211" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_209" parent="." instance=ExtResource("1")]
 position = Vector2(-201, -512)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="tree_dusk_b_212" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_210" parent="." instance=ExtResource("1")]
 position = Vector2(523, 1239)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_a_213" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_211" parent="." instance=ExtResource("1")]
 position = Vector2(-600, 1338)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="ruin_house_b_214" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_212" parent="." instance=ExtResource("1")]
 position = Vector2(561, -140)
 kind = &"ruin_house_b"
 flip = true
 
-[node name="ruin_wall_b_215" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_213" parent="." instance=ExtResource("1")]
 position = Vector2(-659, 1277)
 kind = &"ruin_wall_b"
 
-[node name="ruin_wall_b_216" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_214" parent="." instance=ExtResource("1")]
 position = Vector2(-632, -403)
 kind = &"ruin_wall_b"
 
-[node name="tree_dusk_a_217" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_215" parent="." instance=ExtResource("1")]
 position = Vector2(-128, -1049)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="tree_dusk_b_218" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_216" parent="." instance=ExtResource("1")]
 position = Vector2(439, -152)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_a_219" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_217" parent="." instance=ExtResource("1")]
 position = Vector2(-535, -170)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_c_220" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_218" parent="." instance=ExtResource("1")]
 position = Vector2(532, 1366)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="tree_dusk_c_221" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_219" parent="." instance=ExtResource("1")]
 position = Vector2(631, 1226)
 kind = &"tree_dusk_c"
 
-[node name="tree_dusk_b_222" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_220" parent="." instance=ExtResource("1")]
 position = Vector2(627, 1304)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="marble_column_broken_223" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_221" parent="." instance=ExtResource("1")]
 position = Vector2(642, 1117)
 kind = &"marble_column_broken"
 
-[node name="marble_column_broken_224" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_222" parent="." instance=ExtResource("1")]
 position = Vector2(-670, -105)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_b_225" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_223" parent="." instance=ExtResource("1")]
 position = Vector2(320, 974)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_b_226" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_224" parent="." instance=ExtResource("1")]
 position = Vector2(286, -1002)
 kind = &"tree_dusk_b"
 
-[node name="sunflowers_227" parent="." instance=ExtResource("1")]
+[node name="sunflowers_225" parent="." instance=ExtResource("1")]
 position = Vector2(-337, 321)
 kind = &"sunflowers"
 
-[node name="tree_dusk_b_228" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_226" parent="." instance=ExtResource("1")]
 position = Vector2(3, -1100)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_c_229" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_227" parent="." instance=ExtResource("1")]
 position = Vector2(-674, -38)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="tree_dusk_c_230" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_228" parent="." instance=ExtResource("1")]
 position = Vector2(569, -581)
 kind = &"tree_dusk_c"
 
-[node name="tree_dusk_b_231" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_229" parent="." instance=ExtResource("1")]
 position = Vector2(-435, 1326)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_b_232" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_230" parent="." instance=ExtResource("1")]
 position = Vector2(156, -1050)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_c_233" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_231" parent="." instance=ExtResource("1")]
 position = Vector2(-173, -969)
 kind = &"tree_dusk_c"
 
-[node name="tree_dusk_b_234" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_232" parent="." instance=ExtResource("1")]
 position = Vector2(-272, -7)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_b_235" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_233" parent="." instance=ExtResource("1")]
 position = Vector2(270, -451)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_c_236" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_234" parent="." instance=ExtResource("1")]
 position = Vector2(-484, -983)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="ruin_house_b_237" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_235" parent="." instance=ExtResource("1")]
 position = Vector2(-369, -967)
 kind = &"ruin_house_b"
 flip = true
 
-[node name="ruin_house_c_238" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_236" parent="." instance=ExtResource("1")]
 position = Vector2(-619, -1102)
 kind = &"ruin_house_c"
 flip = true
 
-[node name="tree_dusk_b_239" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_237" parent="." instance=ExtResource("1")]
 position = Vector2(-349, -293)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="sunflowers_b_240" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_238" parent="." instance=ExtResource("1")]
 position = Vector2(-109, 415)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="marble_column_broken_241" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_239" parent="." instance=ExtResource("1")]
 position = Vector2(-408, -522)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="sunflowers_242" parent="." instance=ExtResource("1")]
+[node name="sunflowers_240" parent="." instance=ExtResource("1")]
 position = Vector2(-347, -650)
 kind = &"sunflowers"
 
-[node name="tree_dusk_c_243" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_241" parent="." instance=ExtResource("1")]
 position = Vector2(-435, 1242)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="sunflowers_244" parent="." instance=ExtResource("1")]
+[node name="sunflowers_242" parent="." instance=ExtResource("1")]
 position = Vector2(358, -773)
 kind = &"sunflowers"
 flip = true
 
-[node name="marble_column_broken_245" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_243" parent="." instance=ExtResource("1")]
 position = Vector2(603, -832)
 kind = &"marble_column_broken"
 
-[node name="marble_column_broken_246" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_244" parent="." instance=ExtResource("1")]
 position = Vector2(499, 1142)
 kind = &"marble_column_broken"
 
-[node name="sunflowers_b_247" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_245" parent="." instance=ExtResource("1")]
 position = Vector2(144, 1345)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="marble_column_broken_248" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_246" parent="." instance=ExtResource("1")]
 position = Vector2(-286, 903)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="ruin_wall_b_249" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_247" parent="." instance=ExtResource("1")]
 position = Vector2(697, -952)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="ruin_house_a_250" parent="." instance=ExtResource("1")]
+[node name="ruin_house_a_248" parent="." instance=ExtResource("1")]
 position = Vector2(-181, 144)
 kind = &"ruin_house_a"
 flip = true
 
-[node name="ruin_wall_b_251" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_249" parent="." instance=ExtResource("1")]
 position = Vector2(477, 951)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_a_252" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_250" parent="." instance=ExtResource("1")]
 position = Vector2(623, -1030)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_b_253" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_251" parent="." instance=ExtResource("1")]
 position = Vector2(-684, 676)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_a_254" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_252" parent="." instance=ExtResource("1")]
 position = Vector2(-297, 1035)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="ruin_wall_b_255" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_253" parent="." instance=ExtResource("1")]
 position = Vector2(-582, -1033)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_b_256" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_254" parent="." instance=ExtResource("1")]
 position = Vector2(539, -818)
 kind = &"tree_dusk_b"
 
-[node name="sunflowers_257" parent="." instance=ExtResource("1")]
+[node name="sunflowers_255" parent="." instance=ExtResource("1")]
 position = Vector2(180, -414)
 kind = &"sunflowers"
 
-[node name="ruin_wall_b_258" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_256" parent="." instance=ExtResource("1")]
 position = Vector2(-548, -645)
 kind = &"ruin_wall_b"
 
-[node name="ruin_wall_b_259" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_257" parent="." instance=ExtResource("1")]
 position = Vector2(263, 1148)
 kind = &"ruin_wall_b"
 
-[node name="sunflowers_260" parent="." instance=ExtResource("1")]
+[node name="sunflowers_258" parent="." instance=ExtResource("1")]
 position = Vector2(-486, 763)
 kind = &"sunflowers"
 flip = true
 
-[node name="ruin_house_c_261" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_259" parent="." instance=ExtResource("1")]
 position = Vector2(639, -648)
 kind = &"ruin_house_c"
 
-[node name="tree_dusk_b_262" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_260" parent="." instance=ExtResource("1")]
 position = Vector2(-645, -676)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_a_263" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_261" parent="." instance=ExtResource("1")]
 position = Vector2(-699, -316)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_a_264" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_262" parent="." instance=ExtResource("1")]
 position = Vector2(-157, 492)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="marble_column_broken_265" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_263" parent="." instance=ExtResource("1")]
 position = Vector2(632, -413)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_a_266" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_264" parent="." instance=ExtResource("1")]
 position = Vector2(-315, 1127)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="marble_column_broken_267" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_265" parent="." instance=ExtResource("1")]
 position = Vector2(-703, 829)
 kind = &"marble_column_broken"
 
-[node name="tree_dusk_c_268" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_266" parent="." instance=ExtResource("1")]
 position = Vector2(-319, 57)
 kind = &"tree_dusk_c"
 
-[node name="marble_column_broken_269" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_267" parent="." instance=ExtResource("1")]
 position = Vector2(-438, -341)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_a_270" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_268" parent="." instance=ExtResource("1")]
 position = Vector2(-698, 748)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="ruin_wall_b_271" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_269" parent="." instance=ExtResource("1")]
 position = Vector2(579, 963)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_b_272" parent="." instance=ExtResource("1")]
-position = Vector2(-281, 505)
-kind = &"tree_dusk_b"
-flip = true
-
-[node name="tree_dusk_b_273" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_270" parent="." instance=ExtResource("1")]
 position = Vector2(-324, -1032)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_a_274" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_271" parent="." instance=ExtResource("1")]
 position = Vector2(559, -682)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_b"
+flip = true
 
-[node name="sunflowers_b_275" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_272" parent="." instance=ExtResource("1")]
 position = Vector2(-648, 253)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="tree_dusk_c_276" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_273" parent="." instance=ExtResource("1")]
 position = Vector2(354, -349)
 kind = &"tree_dusk_c"
+flip = true
 
-[node name="tree_dusk_b_277" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_274" parent="." instance=ExtResource("1")]
 position = Vector2(-466, -828)
+kind = &"ruin_house_b"
+
+[node name="ruin_wall_a_275" parent="." instance=ExtResource("1")]
+position = Vector2(-215, 737)
+kind = &"ruin_wall_a"
+
+[node name="tree_dusk_b_276" parent="." instance=ExtResource("1")]
+position = Vector2(444, -374)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="marble_rubble_b_278" parent="." instance=ExtResource("1")]
-position = Vector2(-215, 737)
-kind = &"marble_rubble_b"
-
-[node name="tree_dusk_a_279" parent="." instance=ExtResource("1")]
-position = Vector2(444, -374)
-kind = &"tree_dusk_a"
-
-[node name="ruin_house_c_280" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_277" parent="." instance=ExtResource("1")]
 position = Vector2(385, 1246)
-kind = &"ruin_house_c"
-flip = true
+kind = &"marble_column_broken"
 
-[node name="tree_dusk_a_281" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_278" parent="." instance=ExtResource("1")]
 position = Vector2(311, -130)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_c"
 
-[node name="ruin_house_c_282" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_279" parent="." instance=ExtResource("1")]
 position = Vector2(-632, -616)
-kind = &"ruin_house_c"
+kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_a_283" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_280" parent="." instance=ExtResource("1")]
 position = Vector2(-542, 803)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_c"
 
-[node name="tree_dusk_a_284" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_281" parent="." instance=ExtResource("1")]
 position = Vector2(-214, 1154)
-kind = &"tree_dusk_a"
-flip = true
+kind = &"tree_dusk_b"
 
-[node name="sunflowers_b_285" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_282" parent="." instance=ExtResource("1")]
 position = Vector2(235, -61)
-kind = &"sunflowers_b"
+kind = &"ruin_house_b"
 flip = true
 
-[node name="sunflowers_b_286" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_283" parent="." instance=ExtResource("1")]
 position = Vector2(-197, -52)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="ruin_house_c_287" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_284" parent="." instance=ExtResource("1")]
 position = Vector2(83, 451)
-kind = &"ruin_house_c"
+kind = &"sunflowers_b"
+flip = true
 
-[node name="tree_dusk_b_288" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_285" parent="." instance=ExtResource("1")]
 position = Vector2(66, -1140)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_a_289" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_286" parent="." instance=ExtResource("1")]
 position = Vector2(-402, 980)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_b"
 
-[node name="tree_dusk_a_290" parent="." instance=ExtResource("1")]
-position = Vector2(-246, 451)
-kind = &"tree_dusk_a"
-
-[node name="ruin_wall_b_291" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_287" parent="." instance=ExtResource("1")]
 position = Vector2(-539, -1)
-kind = &"ruin_wall_b"
-
-[node name="marble_rubble_292" parent="." instance=ExtResource("1")]
-position = Vector2(232, 377)
-kind = &"marble_rubble"
-
-[node name="tree_dusk_a_293" parent="." instance=ExtResource("1")]
-position = Vector2(483, -1025)
 kind = &"tree_dusk_a"
+
+[node name="sunflowers_288" parent="." instance=ExtResource("1")]
+position = Vector2(232, 377)
+kind = &"sunflowers"
 flip = true
 
-[node name="sunflowers_b_294" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_289" parent="." instance=ExtResource("1")]
+position = Vector2(483, -1025)
+kind = &"tree_dusk_a"
+
+[node name="sunflowers_b_290" parent="." instance=ExtResource("1")]
 position = Vector2(-285, -610)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="marble_column_broken_295" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_291" parent="." instance=ExtResource("1")]
 position = Vector2(-557, 918)
-kind = &"marble_column_broken"
+kind = &"ruin_house_b"
 flip = true
 
-[node name="tree_dusk_c_296" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_292" parent="." instance=ExtResource("1")]
 position = Vector2(-391, 434)
 kind = &"tree_dusk_c"
+flip = true
 
-[node name="sunflowers_b_297" parent="." instance=ExtResource("1")]
+[node name="sunflowers_293" parent="." instance=ExtResource("1")]
 position = Vector2(287, 703)
-kind = &"sunflowers_b"
-flip = true
+kind = &"sunflowers"
 
-[node name="tree_dusk_a_298" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_294" parent="." instance=ExtResource("1")]
 position = Vector2(-516, -895)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="ruin_wall_b_299" parent="." instance=ExtResource("1")]
-position = Vector2(-530, 1116)
-kind = &"ruin_wall_b"
-flip = true
-
-[node name="tree_dusk_b_300" parent="." instance=ExtResource("1")]
-position = Vector2(-234, 97)
 kind = &"tree_dusk_b"
-
-[node name="marble_column_broken_301" parent="." instance=ExtResource("1")]
-position = Vector2(-201, 1010)
-kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_a_302" parent="." instance=ExtResource("1")]
-position = Vector2(674, -364)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="tree_dusk_c_303" parent="." instance=ExtResource("1")]
-position = Vector2(-535, 1361)
+[node name="tree_dusk_c_295" parent="." instance=ExtResource("1")]
+position = Vector2(-530, 1116)
 kind = &"tree_dusk_c"
 
-[node name="tree_dusk_a_304" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_296" parent="." instance=ExtResource("1")]
+position = Vector2(-234, 97)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="tree_dusk_a_297" parent="." instance=ExtResource("1")]
+position = Vector2(-201, 1010)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="tree_dusk_c_298" parent="." instance=ExtResource("1")]
+position = Vector2(674, -364)
+kind = &"tree_dusk_c"
+
+[node name="tree_dusk_a_299" parent="." instance=ExtResource("1")]
+position = Vector2(-535, 1361)
+kind = &"tree_dusk_a"
+
+[node name="tree_dusk_a_300" parent="." instance=ExtResource("1")]
 position = Vector2(-699, 967)
 kind = &"tree_dusk_a"
 
-[node name="ruin_wall_b_305" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_301" parent="." instance=ExtResource("1")]
 position = Vector2(-271, -1108)
-kind = &"ruin_wall_b"
+kind = &"ruin_house_c"
 flip = true
 
-[node name="ruin_wall_b_306" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_302" parent="." instance=ExtResource("1")]
 position = Vector2(487, -633)
+kind = &"tree_dusk_a"
+
+[node name="ruin_wall_b_303" parent="." instance=ExtResource("1")]
+position = Vector2(360, -515)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="ruin_house_a_307" parent="." instance=ExtResource("1")]
-position = Vector2(360, -515)
-kind = &"ruin_house_a"
-
-[node name="ruin_wall_b_308" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_304" parent="." instance=ExtResource("1")]
 position = Vector2(-297, -453)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_a_309" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_305" parent="." instance=ExtResource("1")]
 position = Vector2(217, 164)
+kind = &"tree_dusk_b"
+
+[node name="tree_dusk_b_306" parent="." instance=ExtResource("1")]
+position = Vector2(695, -432)
+kind = &"tree_dusk_b"
+
+[node name="ruin_wall_a_307" parent="." instance=ExtResource("1")]
+position = Vector2(347, 317)
+kind = &"ruin_wall_a"
+
+[node name="tree_dusk_a_308" parent="." instance=ExtResource("1")]
+position = Vector2(108, -976)
+kind = &"tree_dusk_a"
+
+[node name="tree_dusk_a_309" parent="." instance=ExtResource("1")]
+position = Vector2(-661, 34)
 kind = &"tree_dusk_a"
 
 [node name="tree_dusk_a_310" parent="." instance=ExtResource("1")]
-position = Vector2(695, -432)
+position = Vector2(667, 550)
 kind = &"tree_dusk_a"
 
-[node name="marble_rubble_b_311" parent="." instance=ExtResource("1")]
-position = Vector2(347, 317)
-kind = &"marble_rubble_b"
+[node name="marble_column_broken_311" parent="." instance=ExtResource("1")]
+position = Vector2(-504, -422)
+kind = &"marble_column_broken"
 
-[node name="tree_dusk_a_312" parent="." instance=ExtResource("1")]
-position = Vector2(108, -976)
-kind = &"tree_dusk_a"
+[node name="sunflowers_b_312" parent="." instance=ExtResource("1")]
+position = Vector2(151, 349)
+kind = &"sunflowers_b"
 flip = true
 
-[node name="marble_column_broken_313" parent="." instance=ExtResource("1")]
-position = Vector2(-661, 34)
-kind = &"marble_column_broken"
+[node name="tree_dusk_b_313" parent="." instance=ExtResource("1")]
+position = Vector2(240, -165)
+kind = &"tree_dusk_b"
 
 [node name="tree_dusk_b_314" parent="." instance=ExtResource("1")]
-position = Vector2(667, 550)
+position = Vector2(-669, -171)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_a_315" parent="." instance=ExtResource("1")]
-position = Vector2(-504, -422)
-kind = &"tree_dusk_a"
-
-[node name="marble_rubble_316" parent="." instance=ExtResource("1")]
-position = Vector2(151, 349)
-kind = &"marble_rubble"
-
-[node name="marble_column_broken_317" parent="." instance=ExtResource("1")]
-position = Vector2(240, -165)
+[node name="marble_column_broken_315" parent="." instance=ExtResource("1")]
+position = Vector2(515, 1066)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_c_318" parent="." instance=ExtResource("1")]
-position = Vector2(-669, -171)
-kind = &"tree_dusk_c"
-flip = true
-
-[node name="tree_dusk_b_319" parent="." instance=ExtResource("1")]
-position = Vector2(515, 1066)
-kind = &"tree_dusk_b"
-
-[node name="sunflowers_b_320" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_316" parent="." instance=ExtResource("1")]
 position = Vector2(162, 1208)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="sunflowers_b_321" parent="." instance=ExtResource("1")]
+[node name="sunflowers_317" parent="." instance=ExtResource("1")]
 position = Vector2(604, 66)
-kind = &"sunflowers_b"
+kind = &"sunflowers"
 
-[node name="tree_dusk_a_322" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_318" parent="." instance=ExtResource("1")]
 position = Vector2(-578, -972)
-kind = &"tree_dusk_a"
-flip = true
+kind = &"marble_column_broken"
 
-[node name="ruin_house_b_323" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_319" parent="." instance=ExtResource("1")]
 position = Vector2(-439, -1135)
 kind = &"ruin_house_b"
+flip = true
 
-[node name="tree_dusk_a_324" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_320" parent="." instance=ExtResource("1")]
 position = Vector2(619, -109)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="ruin_house_c_325" parent="." instance=ExtResource("1")]
+[node name="ruin_house_a_321" parent="." instance=ExtResource("1")]
 position = Vector2(-108, -1125)
-kind = &"ruin_house_c"
+kind = &"ruin_house_a"
+flip = true
 
-[node name="tree_dusk_a_326" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_322" parent="." instance=ExtResource("1")]
 position = Vector2(480, -928)
-kind = &"tree_dusk_a"
+kind = &"marble_column_broken"
 
-[node name="sunflowers_b_327" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_323" parent="." instance=ExtResource("1")]
 position = Vector2(-379, -794)
 kind = &"sunflowers_b"
 
-[node name="marble_column_broken_328" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_324" parent="." instance=ExtResource("1")]
 position = Vector2(396, -1100)
-kind = &"marble_column_broken"
+kind = &"tree_dusk_b"
 
-[node name="tree_dusk_b_329" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_325" parent="." instance=ExtResource("1")]
 position = Vector2(693, 305)
-kind = &"tree_dusk_b"
+kind = &"tree_dusk_a"
+flip = true
 
-[node name="tree_dusk_b_330" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_326" parent="." instance=ExtResource("1")]
 position = Vector2(-460, 864)
-kind = &"tree_dusk_b"
+kind = &"marble_column_broken"
+flip = true
 
-[node name="marble_column_broken_331" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_327" parent="." instance=ExtResource("1")]
 position = Vector2(335, -925)
 kind = &"marble_column_broken"
-flip = true
 
-[node name="marble_rubble_b_332" parent="." instance=ExtResource("1")]
+[node name="marble_rubble_328" parent="." instance=ExtResource("1")]
 position = Vector2(-238, 353)
-kind = &"marble_rubble_b"
+kind = &"marble_rubble"
 
-[node name="tree_dusk_a_333" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_329" parent="." instance=ExtResource("1")]
 position = Vector2(-320, 427)
-kind = &"tree_dusk_a"
-
-[node name="tree_dusk_b_334" parent="." instance=ExtResource("1")]
-position = Vector2(602, 879)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_a_335" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_330" parent="." instance=ExtResource("1")]
+position = Vector2(602, 879)
+kind = &"marble_column_broken"
+flip = true
+
+[node name="tree_dusk_a_331" parent="." instance=ExtResource("1")]
 position = Vector2(-587, 1217)
 kind = &"tree_dusk_a"
+flip = true
 
-[node name="tree_dusk_a_336" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_332" parent="." instance=ExtResource("1")]
 position = Vector2(567, -49)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_b"
+flip = true
 
-[node name="tree_dusk_c_337" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_333" parent="." instance=ExtResource("1")]
 position = Vector2(-210, 1244)
-kind = &"tree_dusk_c"
-flip = true
-
-[node name="tree_dusk_a_338" parent="." instance=ExtResource("1")]
-position = Vector2(476, -512)
-kind = &"tree_dusk_a"
-
-[node name="tree_dusk_c_339" parent="." instance=ExtResource("1")]
-position = Vector2(-609, -753)
-kind = &"tree_dusk_c"
-flip = true
-
-[node name="sunflowers_340" parent="." instance=ExtResource("1")]
-position = Vector2(-63, 343)
-kind = &"sunflowers"
-
-[node name="tree_dusk_c_341" parent="." instance=ExtResource("1")]
-position = Vector2(448, -1137)
-kind = &"tree_dusk_c"
-
-[node name="tree_dusk_a_342" parent="." instance=ExtResource("1")]
-position = Vector2(-129, 819)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="ruin_house_b_343" parent="." instance=ExtResource("1")]
-position = Vector2(-356, -101)
 kind = &"ruin_house_b"
+
+[node name="ruin_house_a_334" parent="." instance=ExtResource("1")]
+position = Vector2(476, -512)
+kind = &"ruin_house_a"
 flip = true
 
-[node name="tree_dusk_b_344" parent="." instance=ExtResource("1")]
-position = Vector2(-458, -593)
-kind = &"tree_dusk_b"
-
-[node name="tree_dusk_a_345" parent="." instance=ExtResource("1")]
-position = Vector2(420, -584)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="tree_dusk_a_346" parent="." instance=ExtResource("1")]
-position = Vector2(256, 1)
-kind = &"tree_dusk_a"
-
-[node name="tree_dusk_b_347" parent="." instance=ExtResource("1")]
-position = Vector2(540, 1011)
-kind = &"tree_dusk_b"
-
-[node name="tree_dusk_a_348" parent="." instance=ExtResource("1")]
-position = Vector2(-589, -548)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="tree_dusk_a_349" parent="." instance=ExtResource("1")]
-position = Vector2(476, 1307)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="marble_column_broken_350" parent="." instance=ExtResource("1")]
-position = Vector2(192, 792)
-kind = &"marble_column_broken"
-flip = true
-
-[node name="sunflowers_351" parent="." instance=ExtResource("1")]
-position = Vector2(-368, -711)
-kind = &"sunflowers"
-flip = true
-
-[node name="tree_dusk_b_352" parent="." instance=ExtResource("1")]
-position = Vector2(689, 1013)
-kind = &"tree_dusk_b"
-
-[node name="tree_dusk_b_353" parent="." instance=ExtResource("1")]
-position = Vector2(652, 1367)
-kind = &"tree_dusk_b"
-flip = true
-
-[node name="marble_column_broken_354" parent="." instance=ExtResource("1")]
-position = Vector2(612, 513)
-kind = &"marble_column_broken"
-flip = true
-
-[node name="ruin_wall_b_355" parent="." instance=ExtResource("1")]
-position = Vector2(266, 1349)
+[node name="ruin_wall_b_335" parent="." instance=ExtResource("1")]
+position = Vector2(-609, -753)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_b_356" parent="." instance=ExtResource("1")]
-position = Vector2(269, 1026)
+[node name="sunflowers_b_336" parent="." instance=ExtResource("1")]
+position = Vector2(-63, 343)
+kind = &"sunflowers_b"
+flip = true
+
+[node name="ruin_house_a_337" parent="." instance=ExtResource("1")]
+position = Vector2(448, -1137)
+kind = &"ruin_house_a"
+
+[node name="tree_dusk_c_338" parent="." instance=ExtResource("1")]
+position = Vector2(-129, 819)
+kind = &"tree_dusk_c"
+flip = true
+
+[node name="ruin_house_b_339" parent="." instance=ExtResource("1")]
+position = Vector2(-356, -101)
+kind = &"ruin_house_b"
+
+[node name="ruin_wall_b_340" parent="." instance=ExtResource("1")]
+position = Vector2(-458, -593)
+kind = &"ruin_wall_b"
+
+[node name="tree_dusk_b_341" parent="." instance=ExtResource("1")]
+position = Vector2(420, -584)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="tree_dusk_c_342" parent="." instance=ExtResource("1")]
+position = Vector2(256, 1)
+kind = &"tree_dusk_c"
+flip = true
+
+[node name="tree_dusk_b_343" parent="." instance=ExtResource("1")]
+position = Vector2(540, 1011)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="tree_dusk_b_344" parent="." instance=ExtResource("1")]
+position = Vector2(-589, -548)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="tree_dusk_c_345" parent="." instance=ExtResource("1")]
+position = Vector2(476, 1307)
+kind = &"tree_dusk_c"
+
+[node name="tree_dusk_b_346" parent="." instance=ExtResource("1")]
+position = Vector2(192, 792)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="sunflowers_b_347" parent="." instance=ExtResource("1")]
+position = Vector2(-368, -711)
+kind = &"sunflowers_b"
+flip = true
+
+[node name="tree_dusk_a_348" parent="." instance=ExtResource("1")]
+position = Vector2(689, 1013)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="marble_column_broken_349" parent="." instance=ExtResource("1")]
+position = Vector2(652, 1367)
+kind = &"marble_column_broken"
+flip = true
+
+[node name="tree_dusk_b_350" parent="." instance=ExtResource("1")]
+position = Vector2(612, 513)
 kind = &"tree_dusk_b"
 
-[node name="marble_column_broken_357" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_351" parent="." instance=ExtResource("1")]
+position = Vector2(266, 1349)
+kind = &"tree_dusk_b"
+
+[node name="tree_dusk_a_352" parent="." instance=ExtResource("1")]
+position = Vector2(269, 1026)
+kind = &"tree_dusk_a"
+
+[node name="marble_column_broken_353" parent="." instance=ExtResource("1")]
 position = Vector2(-368, 1174)
 kind = &"marble_column_broken"
 
-[node name="tree_dusk_a_358" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_354" parent="." instance=ExtResource("1")]
 position = Vector2(-663, 1024)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="sunflowers_359" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_355" parent="." instance=ExtResource("1")]
 position = Vector2(689, 139)
-kind = &"sunflowers"
-flip = true
+kind = &"sunflowers_b"
 
-[node name="tree_dusk_a_360" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_356" parent="." instance=ExtResource("1")]
 position = Vector2(-487, -744)
-kind = &"tree_dusk_a"
+kind = &"marble_column_broken"
 
-[node name="ruin_house_b_361" parent="." instance=ExtResource("1")]
+[node name="ruin_house_a_357" parent="." instance=ExtResource("1")]
 position = Vector2(613, -1139)
-kind = &"ruin_house_b"
-flip = true
+kind = &"ruin_house_a"
 
-[node name="tree_dusk_c_362" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_358" parent="." instance=ExtResource("1")]
 position = Vector2(-649, -846)
 kind = &"tree_dusk_c"
 
-[node name="ruin_house_c_363" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_359" parent="." instance=ExtResource("1")]
 position = Vector2(323, -42)
-kind = &"ruin_house_c"
+kind = &"ruin_wall_b"
+flip = true
 
-[node name="tree_dusk_c_364" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_360" parent="." instance=ExtResource("1")]
 position = Vector2(656, -711)
-kind = &"tree_dusk_c"
+kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_b_365" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_361" parent="." instance=ExtResource("1")]
 position = Vector2(309, -285)
-kind = &"tree_dusk_b"
+kind = &"marble_column_broken"
 flip = true
 
-[node name="ruin_wall_b_366" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_362" parent="." instance=ExtResource("1")]
 position = Vector2(-474, -654)
 kind = &"ruin_wall_b"
 
-[node name="sunflowers_b_367" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_363" parent="." instance=ExtResource("1")]
 position = Vector2(-669, 134)
 kind = &"sunflowers_b"
 flip = true
 
-[node name="tree_dusk_b_368" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_364" parent="." instance=ExtResource("1")]
 position = Vector2(-207, -186)
 kind = &"tree_dusk_b"
-
-[node name="tree_dusk_c_369" parent="." instance=ExtResource("1")]
-position = Vector2(-204, 1330)
-kind = &"tree_dusk_c"
 flip = true
 
-[node name="tree_dusk_a_370" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_365" parent="." instance=ExtResource("1")]
+position = Vector2(-204, 1330)
+kind = &"ruin_wall_b"
+
+[node name="tree_dusk_a_366" parent="." instance=ExtResource("1")]
 position = Vector2(-591, 850)
 kind = &"tree_dusk_a"
+flip = true
 
-[node name="marble_column_broken_371" parent="." instance=ExtResource("1")]
-position = Vector2(-706, 435)
-kind = &"marble_column_broken"
-
-[node name="tree_dusk_c_372" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_367" parent="." instance=ExtResource("1")]
 position = Vector2(-614, -15)
-kind = &"tree_dusk_c"
-flip = true
-
-[node name="tree_dusk_c_373" parent="." instance=ExtResource("1")]
-position = Vector2(383, 1015)
-kind = &"tree_dusk_c"
-
-[node name="ruin_house_c_374" parent="." instance=ExtResource("1")]
-position = Vector2(522, 831)
-kind = &"ruin_house_c"
-flip = true
-
-[node name="tree_dusk_a_375" parent="." instance=ExtResource("1")]
-position = Vector2(375, 1122)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_c_376" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_368" parent="." instance=ExtResource("1")]
+position = Vector2(383, 1015)
+kind = &"tree_dusk_a"
+
+[node name="ruin_wall_b_369" parent="." instance=ExtResource("1")]
+position = Vector2(522, 831)
+kind = &"ruin_wall_b"
+
+[node name="tree_dusk_c_370" parent="." instance=ExtResource("1")]
+position = Vector2(375, 1122)
+kind = &"tree_dusk_c"
+flip = true
+
+[node name="tree_dusk_c_371" parent="." instance=ExtResource("1")]
 position = Vector2(-183, -444)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="sunflowers_b_377" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_372" parent="." instance=ExtResource("1")]
 position = Vector2(-54, -214)
 kind = &"sunflowers_b"
+
+[node name="tree_dusk_b_373" parent="." instance=ExtResource("1")]
+position = Vector2(-218, 1069)
+kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_a_378" parent="." instance=ExtResource("1")]
-position = Vector2(-218, 1069)
+[node name="tree_dusk_a_374" parent="." instance=ExtResource("1")]
+position = Vector2(300, 71)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_b_379" parent="." instance=ExtResource("1")]
-position = Vector2(300, 71)
-kind = &"tree_dusk_b"
-
-[node name="tree_dusk_a_380" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_375" parent="." instance=ExtResource("1")]
 position = Vector2(415, -455)
 kind = &"tree_dusk_a"
-flip = true
 
-[node name="tree_dusk_b_381" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_376" parent="." instance=ExtResource("1")]
 position = Vector2(-275, 974)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_b_382" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_377" parent="." instance=ExtResource("1")]
 position = Vector2(208, -1091)
-kind = &"tree_dusk_b"
+kind = &"tree_dusk_a"
 
-[node name="tree_dusk_b_383" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_378" parent="." instance=ExtResource("1")]
 position = Vector2(188, 1143)
-kind = &"tree_dusk_b"
-flip = true
+kind = &"marble_column_broken"
 
-[node name="tree_dusk_b_384" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_379" parent="." instance=ExtResource("1")]
 position = Vector2(482, -205)
-kind = &"tree_dusk_b"
-flip = true
+kind = &"tree_dusk_a"
 
-[node name="sunflowers_b_385" parent="." instance=ExtResource("1")]
-position = Vector2(-213, 541)
-kind = &"sunflowers_b"
-flip = true
-
-[node name="marble_column_broken_386" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_380" parent="." instance=ExtResource("1")]
 position = Vector2(-548, -751)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="tree_dusk_a_387" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_381" parent="." instance=ExtResource("1")]
 position = Vector2(126, 814)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_b"
 
-[node name="tree_dusk_c_388" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_382" parent="." instance=ExtResource("1")]
 position = Vector2(233, -1032)
-kind = &"tree_dusk_c"
+kind = &"tree_dusk_b"
+flip = true
 
-[node name="ruin_wall_b_389" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_383" parent="." instance=ExtResource("1")]
 position = Vector2(52, -1000)
-kind = &"ruin_wall_b"
+kind = &"tree_dusk_b"
 flip = true
 
-[node name="sunflowers_390" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_384" parent="." instance=ExtResource("1")]
 position = Vector2(346, -674)
-kind = &"sunflowers"
+kind = &"sunflowers_b"
 flip = true
 
-[node name="sunflowers_391" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_385" parent="." instance=ExtResource("1")]
 position = Vector2(149, 503)
-kind = &"sunflowers"
+kind = &"sunflowers_b"
 flip = true
 
-[node name="ruin_wall_b_392" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_386" parent="." instance=ExtResource("1")]
 position = Vector2(-670, 1350)
 kind = &"ruin_wall_b"
-flip = true
 
-[node name="tree_dusk_c_393" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_387" parent="." instance=ExtResource("1")]
 position = Vector2(285, 777)
 kind = &"tree_dusk_c"
-flip = true
 
-[node name="ruin_wall_b_394" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_388" parent="." instance=ExtResource("1")]
 position = Vector2(315, 841)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_c_395" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_389" parent="." instance=ExtResource("1")]
 position = Vector2(-704, -440)
-kind = &"tree_dusk_c"
-
-[node name="sunflowers_396" parent="." instance=ExtResource("1")]
-position = Vector2(361, 40)
-kind = &"sunflowers"
-flip = true
-
-[node name="tree_dusk_a_397" parent="." instance=ExtResource("1")]
-position = Vector2(-657, 898)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="marble_column_broken_398" parent="." instance=ExtResource("1")]
-position = Vector2(400, -45)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="ruin_wall_b_399" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_390" parent="." instance=ExtResource("1")]
+position = Vector2(361, 40)
+kind = &"sunflowers_b"
+flip = true
+
+[node name="ruin_wall_b_391" parent="." instance=ExtResource("1")]
+position = Vector2(-657, 898)
+kind = &"ruin_wall_b"
+
+[node name="tree_dusk_a_392" parent="." instance=ExtResource("1")]
+position = Vector2(400, -45)
+kind = &"tree_dusk_a"
+
+[node name="ruin_wall_b_393" parent="." instance=ExtResource("1")]
 position = Vector2(181, 433)
 kind = &"ruin_wall_b"
 
-[node name="marble_column_broken_400" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_394" parent="." instance=ExtResource("1")]
 position = Vector2(-446, 1125)
-kind = &"marble_column_broken"
+kind = &"tree_dusk_b"
+flip = true
 
-[node name="tree_dusk_b_401" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_395" parent="." instance=ExtResource("1")]
 position = Vector2(-375, 1255)
 kind = &"tree_dusk_b"
-
-[node name="tree_dusk_b_402" parent="." instance=ExtResource("1")]
-position = Vector2(329, 1338)
-kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_b_403" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_396" parent="." instance=ExtResource("1")]
+position = Vector2(329, 1338)
+kind = &"tree_dusk_a"
+
+[node name="marble_column_broken_397" parent="." instance=ExtResource("1")]
 position = Vector2(-413, 804)
-kind = &"tree_dusk_b"
-
-[node name="ruin_wall_b_404" parent="." instance=ExtResource("1")]
-position = Vector2(-359, -360)
-kind = &"ruin_wall_b"
-
-[node name="ruin_house_c_405" parent="." instance=ExtResource("1")]
-position = Vector2(404, -700)
-kind = &"ruin_house_c"
-
-[node name="sunflowers_406" parent="." instance=ExtResource("1")]
-position = Vector2(-68, 966)
-kind = &"sunflowers"
-
-[node name="marble_column_broken_407" parent="." instance=ExtResource("1")]
-position = Vector2(547, -1035)
 kind = &"marble_column_broken"
 flip = true
 
-[node name="sunflowers_408" parent="." instance=ExtResource("1")]
-position = Vector2(166, 1270)
-kind = &"sunflowers"
-
-[node name="tree_dusk_b_409" parent="." instance=ExtResource("1")]
-position = Vector2(-656, 1202)
-kind = &"tree_dusk_b"
+[node name="ruin_wall_b_398" parent="." instance=ExtResource("1")]
+position = Vector2(-359, -360)
+kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_b_410" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_399" parent="." instance=ExtResource("1")]
+position = Vector2(404, -700)
+kind = &"marble_column_broken"
+flip = true
+
+[node name="sunflowers_b_400" parent="." instance=ExtResource("1")]
+position = Vector2(-68, 966)
+kind = &"sunflowers_b"
+flip = true
+
+[node name="tree_dusk_b_401" parent="." instance=ExtResource("1")]
+position = Vector2(547, -1035)
+kind = &"tree_dusk_b"
+
+[node name="sunflowers_402" parent="." instance=ExtResource("1")]
+position = Vector2(166, 1270)
+kind = &"sunflowers"
+flip = true
+
+[node name="ruin_wall_b_403" parent="." instance=ExtResource("1")]
+position = Vector2(-656, 1202)
+kind = &"ruin_wall_b"
+
+[node name="tree_dusk_b_404" parent="." instance=ExtResource("1")]
 position = Vector2(444, -86)
 kind = &"tree_dusk_b"
 
-[node name="ruin_wall_b_411" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_405" parent="." instance=ExtResource("1")]
 position = Vector2(508, -81)
-kind = &"ruin_wall_b"
-flip = true
+kind = &"tree_dusk_b"
 
-[node name="sunflowers_b_412" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_406" parent="." instance=ExtResource("1")]
 position = Vector2(151, 122)
 kind = &"sunflowers_b"
+
+[node name="tree_dusk_b_407" parent="." instance=ExtResource("1")]
+position = Vector2(578, -339)
+kind = &"tree_dusk_b"
 flip = true
 
-[node name="ruin_wall_b_413" parent="." instance=ExtResource("1")]
-position = Vector2(578, -339)
+[node name="ruin_house_c_408" parent="." instance=ExtResource("1")]
+position = Vector2(301, -1096)
+kind = &"ruin_house_c"
+
+[node name="ruin_wall_b_409" parent="." instance=ExtResource("1")]
+position = Vector2(-279, -980)
+kind = &"ruin_wall_b"
+flip = true
+
+[node name="tree_dusk_a_410" parent="." instance=ExtResource("1")]
+position = Vector2(312, 1191)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="ruin_wall_b_411" parent="." instance=ExtResource("1")]
+position = Vector2(346, 1064)
 kind = &"ruin_wall_b"
 
-[node name="tree_dusk_b_414" parent="." instance=ExtResource("1")]
-position = Vector2(301, -1096)
-kind = &"tree_dusk_b"
-flip = true
-
-[node name="tree_dusk_b_415" parent="." instance=ExtResource("1")]
-position = Vector2(-279, -980)
-kind = &"tree_dusk_b"
-
-[node name="tree_dusk_b_416" parent="." instance=ExtResource("1")]
-position = Vector2(312, 1191)
-kind = &"tree_dusk_b"
-flip = true
-
-[node name="ruin_house_a_417" parent="." instance=ExtResource("1")]
-position = Vector2(346, 1064)
-kind = &"ruin_house_a"
-
-[node name="tree_dusk_a_418" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_412" parent="." instance=ExtResource("1")]
 position = Vector2(-415, 1039)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="tree_dusk_b_413" parent="." instance=ExtResource("1")]
+position = Vector2(377, 839)
+kind = &"tree_dusk_b"
+
+[node name="tree_dusk_b_414" parent="." instance=ExtResource("1")]
+position = Vector2(399, -1009)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="tree_dusk_a_415" parent="." instance=ExtResource("1")]
+position = Vector2(561, -753)
 kind = &"tree_dusk_a"
 
-[node name="tree_dusk_c_419" parent="." instance=ExtResource("1")]
-position = Vector2(377, 839)
-kind = &"tree_dusk_c"
-flip = true
-
-[node name="ruin_house_a_420" parent="." instance=ExtResource("1")]
-position = Vector2(399, -1009)
-kind = &"ruin_house_a"
-flip = true
-
-[node name="tree_dusk_c_421" parent="." instance=ExtResource("1")]
-position = Vector2(561, -753)
-kind = &"tree_dusk_c"
-
-[node name="tree_dusk_a_422" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_416" parent="." instance=ExtResource("1")]
 position = Vector2(-44, -1008)
 kind = &"tree_dusk_a"
-flip = true
 
-[node name="sunflowers_b_423" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_417" parent="." instance=ExtResource("1")]
 position = Vector2(345, -835)
 kind = &"sunflowers_b"
-
-[node name="tree_dusk_b_424" parent="." instance=ExtResource("1")]
-position = Vector2(504, -571)
-kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_a_425" parent="." instance=ExtResource("1")]
-position = Vector2(188, -986)
+[node name="tree_dusk_a_418" parent="." instance=ExtResource("1")]
+position = Vector2(504, -571)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="tree_dusk_b_426" parent="." instance=ExtResource("1")]
-position = Vector2(-342, -36)
-kind = &"tree_dusk_b"
-flip = true
-
-[node name="marble_rubble_427" parent="." instance=ExtResource("1")]
-position = Vector2(231, 746)
-kind = &"marble_rubble"
-
-[node name="marble_column_broken_428" parent="." instance=ExtResource("1")]
-position = Vector2(-698, 601)
-kind = &"marble_column_broken"
-flip = true
-
-[node name="tree_dusk_c_429" parent="." instance=ExtResource("1")]
-position = Vector2(-368, -872)
+[node name="tree_dusk_c_419" parent="." instance=ExtResource("1")]
+position = Vector2(188, -986)
 kind = &"tree_dusk_c"
 
-[node name="tree_dusk_b_430" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_420" parent="." instance=ExtResource("1")]
+position = Vector2(-342, -36)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="marble_rubble_b_421" parent="." instance=ExtResource("1")]
+position = Vector2(231, 746)
+kind = &"marble_rubble_b"
+
+[node name="tree_dusk_a_422" parent="." instance=ExtResource("1")]
+position = Vector2(-698, 601)
+kind = &"tree_dusk_a"
+
+[node name="tree_dusk_b_423" parent="." instance=ExtResource("1")]
+position = Vector2(-368, -872)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="tree_dusk_a_424" parent="." instance=ExtResource("1")]
 position = Vector2(-624, 964)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="tree_dusk_b_425" parent="." instance=ExtResource("1")]
+position = Vector2(-688, -1105)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="sunflowers_b_426" parent="." instance=ExtResource("1")]
+position = Vector2(640, 704)
+kind = &"sunflowers_b"
+flip = true
+
+[node name="tree_dusk_b_427" parent="." instance=ExtResource("1")]
+position = Vector2(677, 862)
 kind = &"tree_dusk_b"
 
-[node name="marble_column_broken_431" parent="." instance=ExtResource("1")]
-position = Vector2(-688, -1105)
+[node name="ruin_house_a_428" parent="." instance=ExtResource("1")]
+position = Vector2(-337, 955)
+kind = &"ruin_house_a"
+flip = true
+
+[node name="marble_column_broken_429" parent="." instance=ExtResource("1")]
+position = Vector2(-470, 962)
+kind = &"marble_column_broken"
+flip = true
+
+[node name="ruin_wall_b_430" parent="." instance=ExtResource("1")]
+position = Vector2(696, 497)
+kind = &"ruin_wall_b"
+
+[node name="tree_dusk_b_431" parent="." instance=ExtResource("1")]
+position = Vector2(574, 1273)
+kind = &"tree_dusk_b"
+flip = true
+
+[node name="ruin_wall_b_432" parent="." instance=ExtResource("1")]
+position = Vector2(292, -508)
+kind = &"ruin_wall_b"
+
+[node name="marble_column_broken_433" parent="." instance=ExtResource("1")]
+position = Vector2(-535, -574)
 kind = &"marble_column_broken"
 
-[node name="sunflowers_432" parent="." instance=ExtResource("1")]
-position = Vector2(640, 704)
+[node name="sunflowers_434" parent="." instance=ExtResource("1")]
+position = Vector2(302, -576)
 kind = &"sunflowers"
 flip = true
 
-[node name="ruin_wall_b_433" parent="." instance=ExtResource("1")]
-position = Vector2(677, 862)
-kind = &"ruin_wall_b"
-
-[node name="marble_column_broken_434" parent="." instance=ExtResource("1")]
-position = Vector2(-337, 955)
-kind = &"marble_column_broken"
-
-[node name="ruin_house_b_435" parent="." instance=ExtResource("1")]
-position = Vector2(-470, 962)
-kind = &"ruin_house_b"
-
-[node name="tree_dusk_c_436" parent="." instance=ExtResource("1")]
-position = Vector2(696, 497)
-kind = &"tree_dusk_c"
-
-[node name="tree_dusk_b_437" parent="." instance=ExtResource("1")]
-position = Vector2(574, 1273)
-kind = &"tree_dusk_b"
-
-[node name="tree_dusk_c_438" parent="." instance=ExtResource("1")]
-position = Vector2(292, -508)
-kind = &"tree_dusk_c"
-
-[node name="tree_dusk_a_439" parent="." instance=ExtResource("1")]
-position = Vector2(-535, -574)
-kind = &"tree_dusk_a"
-
-[node name="sunflowers_b_440" parent="." instance=ExtResource("1")]
-position = Vector2(302, -576)
-kind = &"sunflowers_b"
-
-[node name="tree_dusk_c_441" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_435" parent="." instance=ExtResource("1")]
 position = Vector2(625, -959)
 kind = &"tree_dusk_c"
 
-[node name="tree_dusk_b_442" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_436" parent="." instance=ExtResource("1")]
 position = Vector2(-702, 79)
-kind = &"tree_dusk_b"
-
-[node name="tree_dusk_c_443" parent="." instance=ExtResource("1")]
-position = Vector2(-264, -68)
-kind = &"tree_dusk_c"
+kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_a_444" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_437" parent="." instance=ExtResource("1")]
+position = Vector2(-264, -68)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="tree_dusk_a_438" parent="." instance=ExtResource("1")]
 position = Vector2(-693, -634)
 kind = &"tree_dusk_a"
 
-[node name="sunflowers_b_445" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_439" parent="." instance=ExtResource("1")]
 position = Vector2(52, 828)
 kind = &"sunflowers_b"
-flip = true
 
-[node name="tree_dusk_b_446" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_440" parent="." instance=ExtResource("1")]
 position = Vector2(609, -180)
-kind = &"tree_dusk_b"
-flip = true
+kind = &"tree_dusk_c"
 
-[node name="tree_dusk_b_447" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_441" parent="." instance=ExtResource("1")]
 position = Vector2(-648, -558)
 kind = &"tree_dusk_b"
-flip = true
 
-[node name="ruin_house_a_448" parent="." instance=ExtResource("1")]
+[node name="ruin_house_b_442" parent="." instance=ExtResource("1")]
 position = Vector2(270, -929)
-kind = &"ruin_house_a"
+kind = &"ruin_house_b"
 flip = true
 
-[node name="tree_dusk_c_449" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_443" parent="." instance=ExtResource("1")]
 position = Vector2(103, 1108)
 kind = &"tree_dusk_c"
+flip = true
 
-[node name="tree_dusk_c_450" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_444" parent="." instance=ExtResource("1")]
 position = Vector2(-381, -576)
+kind = &"ruin_wall_b"
+
+[node name="marble_column_broken_445" parent="." instance=ExtResource("1")]
+position = Vector2(-580, -830)
+kind = &"marble_column_broken"
+flip = true
+
+[node name="marble_column_broken_446" parent="." instance=ExtResource("1")]
+position = Vector2(426, 24)
+kind = &"marble_column_broken"
+flip = true
+
+[node name="tree_dusk_c_447" parent="." instance=ExtResource("1")]
+position = Vector2(-329, 1370)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="tree_dusk_a_451" parent="." instance=ExtResource("1")]
-position = Vector2(-580, -830)
+[node name="tree_dusk_a_448" parent="." instance=ExtResource("1")]
+position = Vector2(564, 18)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="tree_dusk_b_452" parent="." instance=ExtResource("1")]
-position = Vector2(426, 24)
+[node name="tree_dusk_b_449" parent="." instance=ExtResource("1")]
+position = Vector2(-337, -1098)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="ruin_house_c_453" parent="." instance=ExtResource("1")]
-position = Vector2(-329, 1370)
-kind = &"ruin_house_c"
-flip = true
-
-[node name="tree_dusk_c_454" parent="." instance=ExtResource("1")]
-position = Vector2(564, 18)
-kind = &"tree_dusk_c"
-
-[node name="tree_dusk_a_455" parent="." instance=ExtResource("1")]
-position = Vector2(-337, -1098)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="ruin_house_c_456" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_450" parent="." instance=ExtResource("1")]
 position = Vector2(-552, 1301)
 kind = &"ruin_house_c"
 flip = true
 
-[node name="marble_column_broken_457" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_451" parent="." instance=ExtResource("1")]
 position = Vector2(-565, -423)
-kind = &"marble_column_broken"
+kind = &"tree_dusk_c"
 
-[node name="ruin_wall_b_458" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_452" parent="." instance=ExtResource("1")]
 position = Vector2(603, 1032)
-kind = &"ruin_wall_b"
+kind = &"tree_dusk_a"
+flip = true
 
-[node name="tree_dusk_b_459" parent="." instance=ExtResource("1")]
+[node name="ruin_house_c_453" parent="." instance=ExtResource("1")]
 position = Vector2(375, -132)
+kind = &"ruin_house_c"
+flip = true
+
+[node name="tree_dusk_a_454" parent="." instance=ExtResource("1")]
+position = Vector2(669, 74)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="tree_dusk_c_455" parent="." instance=ExtResource("1")]
+position = Vector2(499, 891)
+kind = &"tree_dusk_c"
+
+[node name="tree_dusk_a_456" parent="." instance=ExtResource("1")]
+position = Vector2(359, -597)
+kind = &"tree_dusk_a"
+flip = true
+
+[node name="tree_dusk_b_457" parent="." instance=ExtResource("1")]
+position = Vector2(-517, -271)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_c_460" parent="." instance=ExtResource("1")]
-position = Vector2(669, 74)
-kind = &"tree_dusk_c"
+[node name="tree_dusk_b_458" parent="." instance=ExtResource("1")]
+position = Vector2(293, 1252)
+kind = &"tree_dusk_b"
 flip = true
 
-[node name="marble_column_broken_461" parent="." instance=ExtResource("1")]
-position = Vector2(499, 891)
-kind = &"marble_column_broken"
+[node name="tree_dusk_a_459" parent="." instance=ExtResource("1")]
+position = Vector2(-646, -959)
+kind = &"tree_dusk_a"
 
-[node name="ruin_wall_b_462" parent="." instance=ExtResource("1")]
-position = Vector2(359, -597)
+[node name="ruin_wall_b_460" parent="." instance=ExtResource("1")]
+position = Vector2(-347, -167)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="marble_column_broken_463" parent="." instance=ExtResource("1")]
-position = Vector2(-517, -271)
-kind = &"marble_column_broken"
+[node name="tree_dusk_c_461" parent="." instance=ExtResource("1")]
+position = Vector2(-497, 1261)
+kind = &"tree_dusk_c"
+flip = true
+
+[node name="tree_dusk_c_462" parent="." instance=ExtResource("1")]
+position = Vector2(-296, -124)
+kind = &"tree_dusk_c"
+flip = true
+
+[node name="tree_dusk_b_463" parent="." instance=ExtResource("1")]
+position = Vector2(226, 1211)
+kind = &"tree_dusk_b"
 
 [node name="tree_dusk_a_464" parent="." instance=ExtResource("1")]
-position = Vector2(293, 1252)
+position = Vector2(436, 1099)
 kind = &"tree_dusk_a"
-
-[node name="tree_dusk_c_465" parent="." instance=ExtResource("1")]
-position = Vector2(-646, -959)
-kind = &"tree_dusk_c"
 flip = true
+
+[node name="tree_dusk_a_465" parent="." instance=ExtResource("1")]
+position = Vector2(554, -407)
+kind = &"tree_dusk_a"
 
 [node name="tree_dusk_c_466" parent="." instance=ExtResource("1")]
-position = Vector2(-347, -167)
+position = Vector2(205, 1361)
 kind = &"tree_dusk_c"
-flip = true
 
 [node name="tree_dusk_a_467" parent="." instance=ExtResource("1")]
-position = Vector2(-497, 1261)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="ruin_wall_b_468" parent="." instance=ExtResource("1")]
-position = Vector2(-296, -124)
-kind = &"ruin_wall_b"
-flip = true
-
-[node name="tree_dusk_a_469" parent="." instance=ExtResource("1")]
-position = Vector2(226, 1211)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="ruin_wall_b_470" parent="." instance=ExtResource("1")]
-position = Vector2(436, 1099)
-kind = &"ruin_wall_b"
-flip = true
-
-[node name="tree_dusk_c_471" parent="." instance=ExtResource("1")]
-position = Vector2(554, -407)
-kind = &"tree_dusk_c"
-flip = true
-
-[node name="tree_dusk_a_472" parent="." instance=ExtResource("1")]
-position = Vector2(205, 1361)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="tree_dusk_b_473" parent="." instance=ExtResource("1")]
 position = Vector2(370, -283)
+kind = &"tree_dusk_a"
+
+[node name="tree_dusk_b_468" parent="." instance=ExtResource("1")]
+position = Vector2(695, -53)
 kind = &"tree_dusk_b"
 
-[node name="tree_dusk_a_474" parent="." instance=ExtResource("1")]
-position = Vector2(695, -53)
-kind = &"tree_dusk_a"
-
-[node name="tree_dusk_c_475" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_469" parent="." instance=ExtResource("1")]
 position = Vector2(425, -954)
 kind = &"tree_dusk_c"
 flip = true
 
-[node name="tree_dusk_b_476" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_470" parent="." instance=ExtResource("1")]
 position = Vector2(-63, -1075)
-kind = &"tree_dusk_b"
+kind = &"tree_dusk_a"
+flip = true
 
-[node name="tree_dusk_a_477" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_471" parent="." instance=ExtResource("1")]
 position = Vector2(498, -141)
 kind = &"tree_dusk_a"
-flip = true
 
-[node name="tree_dusk_a_478" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_c_472" parent="." instance=ExtResource("1")]
 position = Vector2(300, -380)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_c"
 flip = true
 
-[node name="tree_dusk_a_479" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_473" parent="." instance=ExtResource("1")]
 position = Vector2(148, -1114)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_b"
 
-[node name="tree_dusk_b_480" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_474" parent="." instance=ExtResource("1")]
 position = Vector2(403, -204)
+kind = &"marble_column_broken"
+flip = true
+
+[node name="tree_dusk_b_475" parent="." instance=ExtResource("1")]
+position = Vector2(-392, 914)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="ruin_wall_b_481" parent="." instance=ExtResource("1")]
-position = Vector2(-392, 914)
+[node name="tree_dusk_c_476" parent="." instance=ExtResource("1")]
+position = Vector2(671, -840)
+kind = &"tree_dusk_c"
+flip = true
+
+[node name="ruin_wall_b_477" parent="." instance=ExtResource("1")]
+position = Vector2(-408, -1079)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="marble_column_broken_482" parent="." instance=ExtResource("1")]
-position = Vector2(671, -840)
-kind = &"marble_column_broken"
-
-[node name="tree_dusk_a_483" parent="." instance=ExtResource("1")]
-position = Vector2(-408, -1079)
-kind = &"tree_dusk_a"
-
-[node name="tree_dusk_b_484" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_478" parent="." instance=ExtResource("1")]
 position = Vector2(-249, 855)
+kind = &"tree_dusk_b"
+
+[node name="tree_dusk_b_479" parent="." instance=ExtResource("1")]
+position = Vector2(-414, -41)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="marble_column_broken_485" parent="." instance=ExtResource("1")]
-position = Vector2(-414, -41)
-kind = &"marble_column_broken"
-flip = true
-
-[node name="tree_dusk_a_486" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_480" parent="." instance=ExtResource("1")]
 position = Vector2(-264, 1372)
 kind = &"tree_dusk_a"
 
-[node name="ruin_wall_a_487" parent="." instance=ExtResource("1")]
+[node name="marble_rubble_b_481" parent="." instance=ExtResource("1")]
 position = Vector2(213, -498)
-kind = &"ruin_wall_a"
+kind = &"marble_rubble_b"
 
-[node name="tree_dusk_b_488" parent="." instance=ExtResource("1")]
+[node name="ruin_house_a_482" parent="." instance=ExtResource("1")]
 position = Vector2(514, -874)
-kind = &"tree_dusk_b"
-flip = true
+kind = &"ruin_house_a"
 
-[node name="marble_column_broken_489" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_483" parent="." instance=ExtResource("1")]
 position = Vector2(-347, -514)
-kind = &"marble_column_broken"
+kind = &"tree_dusk_a"
 
-[node name="sunflowers_490" parent="." instance=ExtResource("1")]
+[node name="sunflowers_b_484" parent="." instance=ExtResource("1")]
 position = Vector2(47, 1078)
-kind = &"sunflowers"
+kind = &"sunflowers_b"
 
-[node name="tree_dusk_b_491" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_485" parent="." instance=ExtResource("1")]
 position = Vector2(210, 501)
+kind = &"marble_column_broken"
+flip = true
+
+[node name="tree_dusk_b_486" parent="." instance=ExtResource("1")]
+position = Vector2(-232, -941)
 kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_a_492" parent="." instance=ExtResource("1")]
-position = Vector2(-232, -941)
-kind = &"tree_dusk_a"
-flip = true
-
-[node name="tree_dusk_a_493" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_487" parent="." instance=ExtResource("1")]
 position = Vector2(464, -692)
-kind = &"tree_dusk_a"
+kind = &"tree_dusk_b"
 
-[node name="ruin_wall_b_494" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_488" parent="." instance=ExtResource("1")]
 position = Vector2(-170, 429)
 kind = &"ruin_wall_b"
 flip = true
 
-[node name="tree_dusk_b_495" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_489" parent="." instance=ExtResource("1")]
 position = Vector2(436, 1373)
 kind = &"tree_dusk_b"
+flip = true
 
-[node name="tree_dusk_a_496" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_490" parent="." instance=ExtResource("1")]
 position = Vector2(486, -1090)
 kind = &"tree_dusk_a"
+flip = true
 
-[node name="tree_dusk_b_497" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_a_491" parent="." instance=ExtResource("1")]
 position = Vector2(413, -806)
-kind = &"tree_dusk_b"
+kind = &"tree_dusk_a"
 
-[node name="tree_dusk_a_498" parent="." instance=ExtResource("1")]
+[node name="ruin_wall_b_492" parent="." instance=ExtResource("1")]
 position = Vector2(577, 1098)
+kind = &"ruin_wall_b"
+
+[node name="tree_dusk_c_493" parent="." instance=ExtResource("1")]
+position = Vector2(-427, -735)
+kind = &"tree_dusk_c"
+flip = true
+
+[node name="tree_dusk_a_494" parent="." instance=ExtResource("1")]
+position = Vector2(-644, 810)
 kind = &"tree_dusk_a"
 flip = true
 
-[node name="tree_dusk_b_499" parent="." instance=ExtResource("1")]
-position = Vector2(-427, -735)
-kind = &"tree_dusk_b"
-
-[node name="tree_dusk_b_500" parent="." instance=ExtResource("1")]
-position = Vector2(-644, 810)
-kind = &"tree_dusk_b"
-flip = true
-
-[node name="tree_dusk_c_501" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_495" parent="." instance=ExtResource("1")]
 position = Vector2(-107, -989)
-kind = &"tree_dusk_c"
+kind = &"tree_dusk_b"
 flip = true
 
-[node name="tree_dusk_c_502" parent="." instance=ExtResource("1")]
+[node name="marble_column_broken_496" parent="." instance=ExtResource("1")]
 position = Vector2(235, 1077)
-kind = &"tree_dusk_c"
+kind = &"marble_column_broken"
 flip = true
 
-[node name="ruin_wall_b_503" parent="." instance=ExtResource("1")]
+[node name="tree_dusk_b_497" parent="." instance=ExtResource("1")]
 position = Vector2(656, -1081)
-kind = &"ruin_wall_b"
-flip = true
+kind = &"tree_dusk_b"

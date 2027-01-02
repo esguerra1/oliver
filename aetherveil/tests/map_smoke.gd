@@ -59,6 +59,11 @@ func _ready() -> void:
 		if not reached.keys().any(func(cell: Vector2i) -> bool: return Vector2(cell * STEP).distance_to(at) < 16.0):
 			print("  FALLA  no se puede pisar ", at)
 			fails += 1
+	# Y con sitio para un cuerpo entero: si no, ni el minimapa ni los enemigos ven lo que hay detrás.
+	for at: Vector2 in spots:
+		if not NavGrid.of(self).is_inside(at):
+			print("  FALLA  paso demasiado estrecho hasta ", at)
+			fails += 1
 	fails += _scatter(arena, reached)
 	print("  %s  nadie sale del mapa (%d casillas alcanzables)" % ["FALLA" if escaped else "OK   ", reached.size()])
 	fails += await _push(arena, reached)

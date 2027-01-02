@@ -13,10 +13,10 @@ const LOOKS: Dictionary[StringName, Dictionary] = {
 	&"dunes": { "corner": 2.1, "ramp": ["#222b51", "#303e6d", "#44588f", "#637db5", "#acc8f5"], "edge": "#8ff0dc", "low": 0.25, "high": 0.82 },
 	&"sunken": { "corner": 2.3, "ramp": ["#101a30", "#162847", "#1e3a61", "#2d567f", "#68a8bd"], "edge": "#8fe8ff", "low": 0.18, "high": 0.66 },
 	&"quartz": { "corner": 1.55, "ramp": ["#261a3f", "#3a265e", "#543484", "#7548ab", "#ba7ff0"], "edge": "#ff9fd0", "low": 0.3, "high": 0.9 },
-	&"eclipse": { "corner": 2.0, "ramp": ["#0b0612", "#1c0f26", "#3a1630", "#7a2a38", "#ffb84a"], "edge": "#ffd76a", "low": 0.10, "high": 0.92, "ember": 0.5 },
-	&"mire": { "corner": 2.0, "ramp": ["#0a0f18", "#141f2e", "#24394a", "#5c3352", "#ff9cc4"], "edge": "#ff9cc4", "low": 0.08, "high": 0.80 },
-	&"peaks": { "corner": 2.0, "ramp": ["#1a060c", "#3c0d16", "#701a22", "#a8323a", "#f0b0a0"], "edge": "#ff6a52", "low": 0.16, "high": 0.96 },
-	&"court": { "corner": 2.0, "ramp": ["#1c0410", "#4a0a1a", "#8a1626", "#d83a38", "#ffe0b0"], "edge": "#ffd76a", "low": 0.18, "high": 0.97, "ember": 0.35 },
+	&"eclipse": { "corner": 2.0, "ramp": ["#0b0612", "#1c0f26", "#3a1630", "#7a2a38", "#ffb84a"], "edge": "#ffd76a", "low": 0.10, "high": 0.92, "ember": 0.85, "veins": 1.0 },
+	&"mire": { "corner": 2.0, "ramp": ["#121a2a", "#24344a", "#3d5a6c", "#8a4c78", "#ffb0d0"], "edge": "#ff9cc4", "low": 0.08, "high": 0.80 },
+	&"peaks": { "corner": 2.0, "ramp": ["#2a0c14", "#5c1620", "#8e2a30", "#c44a48", "#ffc8b4"], "edge": "#ff6a52", "low": 0.16, "high": 0.96 },
+	&"court": { "corner": 2.0, "ramp": ["#1c0410", "#4a0a1a", "#8a1626", "#d83a38", "#ffe0b0"], "edge": "#ffd76a", "low": 0.18, "high": 0.97, "ember": 0.8, "veins": 1.0 },
 }
 
 var _ground: Sprite2D
@@ -47,7 +47,7 @@ func _dress(look: Dictionary, at: Vector2, wide: float) -> void:
 	var corner := _ground.position
 	_most = wide * 2.0 + HALF_TALL
 	for entry: Array in [[&"center", at - corner], [&"middle", RunDirector.LAIR - corner], [&"half_size", Vector2(wide, HALF_TALL)], [&"ramp", ramp],
-			[&"edge", Color(look.edge)], [&"corner", look.corner], [&"low", look.low], [&"high", look.high], [&"ember", look.get("ember", 0.0)]]:
+			[&"edge", Color(look.edge)], [&"corner", look.corner], [&"low", look.low], [&"high", look.high], [&"ember", look.get("ember", 0.0)], [&"veins", look.get("veins", 0.0)]]:
 		_paint.set_shader_parameter(entry[0], entry[1])
 	_ground.material = _paint
 

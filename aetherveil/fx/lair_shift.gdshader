@@ -11,6 +11,7 @@ uniform vec3 edge : source_color;
 uniform float low = 0.1;
 uniform float high = 0.8;
 uniform float ember = 0.0;        // las líneas más oscuras se encienden
+uniform float veins = 0.0;        // donde lo oscuro es un campo entero, solo se encienden unas grietas finas
 
 float hash(vec2 p) {
 	p = fract(p * vec2(0.1031, 0.1030));
@@ -37,7 +38,12 @@ void fragment() {
 			int tone = int(clamp((light - low) / (high - low), 0.0, 0.999) * 5.0);
 			vec3 color = ramp[tone];
 			if (ember > 0.0 && tone == 0) {
-				color = mix(color, edge, ember * (0.55 + 0.45 * sin(TIME * 1.6 + noise(at / 30.0) * 12.0)));
+				float beat = 0.55 + 0.45 * sin(TIME * 1.6 + noise(at / 30.0) * 12.0);
+				if (veins > 0.0) {
+					float crack = abs(noise(at / 34.0) + 0.35 * noise(at / 11.0) - 0.68);
+					beat = crack < 0.012 + 0.014 * floor(beat * 3.0) / 3.0 ? 1.0 : (crack < 0.055 ? 0.28 : 0.0);
+				}
+				color = mix(color, edge, ember * beat);
 			}
 			COLOR.rgb = gap < 2.5 ? edge : color;
 		} else if (gap > -2.0) {

@@ -15,7 +15,7 @@ const INTRO_TIME: float = 3.8
 const REVEAL_AT: float = 1.9
 ## Cuánto se adelanta la cámara hacia él, y lo más que se aparta del jugador.
 const LOOK: float = 0.55
-const LOOK_MOST := Vector2(54, 88)
+const LOOK_MOST := Vector2(54, 98)
 ## Desde el centro de la pantalla hasta debajo de la barra del jefe: su cabeza no debe pasar de ahí.
 const HEADROOM: float = 92.0
 

@@ -70,6 +70,7 @@ func setup(data: EnemyData, big: float) -> void:
 	if BossFrames.AT.has(second()):
 		ResourceLoader.load_threaded_request(SHEET % second())
 	# Su estela va en un nodo aparte: necesita los tonos de su hoja, que solo sabe leer el sombreador.
+	_dye(sprite.material, BossFrames.INK[_sheet])
 	_lay_trail()
 	_dye(_trail.material, BossFrames.INK[_sheet])
 	_dangles = BossDangles.hang(self, _id)

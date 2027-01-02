@@ -29,7 +29,7 @@ func _moveset() -> Array[BossMove]:
 
 
 func gloom() -> float:
-	return 0.62 if phase >= 3 else 0.0
+	return 0.4 if phase >= 3 else 0.0
 
 
 func _minion() -> StringName:

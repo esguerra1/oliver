@@ -31,7 +31,7 @@ func _on_phase() -> void:
 
 
 func gloom() -> float:
-	return [0.0, 0.25, 0.5][phase - 1]
+	return [0.0, 0.1, 0.24][phase - 1]
 
 
 func _minion() -> StringName:
