@@ -19,10 +19,13 @@ func _ready() -> void:
 	await wait(0.4)
 	me = PlayerController.local(self)
 	main.arena.run.spawning = false
-	await _combat()
-	await _enemies()
-	await _run()
-	await _windows()
+	# En dos mitades, para que corran a la vez: todos los enemigos, y lo demás.
+	if "--foes" in OS.get_cmdline_user_args():
+		await _enemies()
+	else:
+		await _combat()
+		await _run()
+		await _windows()
 	get_tree().quit(1 if fails > 0 else 0)
 
 
@@ -201,7 +204,7 @@ func _combat() -> void:
 
 func _enemies() -> void:
 	for kind: StringName in EnemyData.DB:
-		if EnemyData.DB[kind].tier >= 3:
+		if EnemyData.DB[kind].tier >= 3 or EnemyData.DB[kind].attacks.is_empty():
 			continue
 		me.server_teleport(Vector2(-20, -88))                   # en el camino: fuera hay arbustos y muros
 		me.health = me.max_health()

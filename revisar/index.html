@@ -147,7 +147,8 @@ function cut(item, art, clip, row) {
 	// Criaturas con hoja recortada: seis números por dibujo. Los enemigos llevan delante su celda y sus pies.
 	const person = item.kind === 'body', tables = person ? data.bodies : data.cells;
 	const table = item.kind === 'boss' ? data.cells.at[key] : person ? data.bodies.at[item.race || key] : foe ? foe.slice(2) : null;
-	const each = foe ? data.foes.count : tables.count, side = foe ? foe[0] : tables.cell, feet = foe ? foe[1] : tables.foot;
+	const size = item.kind === 'boss' && data.cells.sizes[key];
+	const each = foe ? data.foes.count : tables.count, side = foe ? foe[0] : size ? size[0] : tables.cell, feet = foe ? foe[1] : size ? size[1] : tables.foot;
 	const w = table ? side : item.kind === 'pet' ? sheet.width / 12 : item.kind === 'fx' ? sheet.width / item.grid[0] : sheet.width;
 	const h = table ? side : item.kind === 'pet' ? sheet.height / 5 : item.kind === 'fx' ? sheet.height / item.grid[1] : sheet.height;
 	const wrap = Math.min(count, Math.max(1, Math.floor(4000 / w)));
@@ -169,6 +170,17 @@ function cut(item, art, clip, row) {
 			continue;
 		}
 		pen.drawImage(sheet, (first + i) * w, row * h, w, h, x, y, w, h);
+	}
+	const ink = data.inks[key];
+	if (ink && (foe || item.kind === 'boss')) {
+		// La hoja guarda el número de cada tono en el rojo; el 0 es transparente.
+		const shot = pen.getImageData(0, 0, strip.width, strip.height), px = shot.data;
+		const tones = ink.match(/.{6}/g).map((hex) => parseInt(hex, 16));
+		for (let i = 0; i < px.length; i += 4) {
+			const at = px[i + 3] ? px[i] : 0, tone = tones[at - 1] || 0;
+			px[i] = tone >> 16; px[i + 1] = tone >> 8 & 255; px[i + 2] = tone & 255; px[i + 3] = at ? 255 : 0;
+		}
+		pen.putImageData(shot, 0, 0);
 	}
 	const box = { x: 0, y: 0, w, h };
 	if (item.kind) {

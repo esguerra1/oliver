@@ -22,7 +22,8 @@ BOSS = {"idle": "Quieto", "walk": "Andar", "wake": "Despertar", "roar": "Rugir",
 FX = {"hit": "Impacto", "magic": "Magia", "fire": "Fuego", "frost": "Escarcha", "spore": "Esporas", "casting": "Conjuro", "nebula": "Nebulosa",
     "phantom": "Fantasma", "circle": "Círculo", "flame": "Llama", "vortex": "Vórtice", "midnight": "Medianoche"}
 LANDS = {"whispering_grove": "Arboleda", "cinder_moor": "Páramo de ceniza", "lost_dunes": "Dunas", "sunken_sanctuary": "Santuario hundido",
-    "crystal_desert": "Desierto de cristal", "hub": "Plaza", "island": "Isla"}
+    "crystal_desert": "Desierto de cristal", "eclipse_ruins": "Ruinas", "black_mire": "Pantanos", "frost_peaks": "Cumbres", "chaos_court": "Corte",
+    "hub": "Plaza", "island": "Isla"}
 TAILS = {"_ash": " de ceniza", "_quartz": " de cuarzo", "_sand": " de arena", "_sea": " del mar", "_ash_big": " grande de ceniza",
     "_quartz_big": " grande de cuarzo", "_sand_big": " grande de arena", "_sea_big": " grande del mar", "_ash_b": " pequeña de ceniza",
     "_quartz_b": " pequeña de cuarzo", "_sand_b": " pequeña de arena", "_sea_b": " pequeña del mar", "_ash_broken": " roto de ceniza",
@@ -30,8 +31,9 @@ TAILS = {"_ash": " de ceniza", "_quartz": " de cuarzo", "_sand": " de arena", "_
     "_ember": " de brasa", "_frost": " helado", "_moon": " lunar", "_obsidian": " de obsidiana", "_pearl": " de perla", "_prism": " de prisma",
     "_spore": " de esporas", "_sun": " solar", "_tide": " de marea", "_zenith": " del cénit", "_aether": " de éter", "_cyan": " celeste",
     "_solar": " solar", "_violet": " violeta", "_gold": " dorado", "_red": " rojo", "_0": ", recién plantado", "_1": ", creciendo", "_2": ", maduro",
-    "_cinder": " de la fragua", "_dunes": " de las dunas", "_grove": " de la arboleda", "_sunken": " del santuario"}
-STEMS = {"rock": "Roca", "pillar": "Pilar", "wall": "Muro", "monolith": "Monolito", "crystal": "Cristal", "spire": "Aguja", "coral": "Coral", "tent": "Tienda",
+    "_cinder": " de la fragua", "_dunes": " de las dunas", "_grove": " de la arboleda", "_sunken": " del santuario",
+    "_eclipse": " del eclipse", "_mire": " del pantano", "_peaks": " de las cumbres", "_court": " de la corte"}
+STEMS = {"node_fiber": "Recurso: fibra", "node_ore": "Recurso: mineral", "node_wood": "Recurso: madera", "rock": "Roca", "pillar": "Pilar", "wall": "Muro", "monolith": "Monolito", "crystal": "Cristal", "spire": "Aguja", "coral": "Coral", "tent": "Tienda",
     "trophy": "Trofeo", "crop_cactus": "Cactus solar", "crop_ember": "Pimiento de brasa", "crop_glow": "Hongo luminoso", "crop_salt": "Coral de sal",
     "crop_wheat": "Trigo de éter", "run": "Viñeta: mazmorra", "tree": "Árbol"}
 NAMES = {
@@ -77,6 +79,28 @@ NAMES = {
     "emote_help": "Gesto: ayuda", "emote_laugh": "Gesto: risa", "emote_skull": "Gesto: calavera", "emote_star": "Gesto: estrella", "emote_wait": "Gesto: espera",
     "emote_wave": "Gesto: saludo", "panel": "Panel", "portrait": "Marco del retrato", "ring": "Anillo", "slot": "Hueco de la bolsa", "drop": "Gota",
     "glint": "Destello", "shard": "Esquirla", "splash": "Salpicadura", "spore": "Espora",
+    # Los cuatro mapas del segundo arco
+    "cell_door": "Puerta de celda", "cell_lamp": "Lámpara de celda", "count_fire": "Hoguera del recuento", "cut_threads": "Hilos cortados 1",
+    "cut_threads_b": "Hilos cortados 2", "drowned_root": "Raíz ahogada 1", "drowned_root_b": "Raíz ahogada 2", "easel": "Caballete",
+    "fallen_column": "Columna caída", "feast_table": "Mesa de la última cena", "frost_cabin_a": "Cabaña helada 1", "frost_cabin_b": "Cabaña helada 2",
+    "frost_cage": "Jaula helada", "frozen_hand": "Mano helada", "great_loom": "Gran telar", "great_spindle": "Gran huso",
+    "hook_rack": "Perchero de ganchos", "ice_cluster": "Hielo 1", "ice_cluster_b": "Hielo 2", "ink_lily": "Nenúfar negro",
+    "ink_reeds": "Juncos negros 1", "ink_reeds_b": "Juncos negros 2", "kintsugi_column": "Columna remendada en oro",
+    "kintsugi_column_broken": "Columna remendada rota", "marble_column": "Columna de mármol", "marble_column_broken": "Columna de mármol rota",
+    "marble_rubble": "Escombros de mármol 1", "marble_rubble_b": "Escombros de mármol 2", "marble_stump": "Base de mármol",
+    "mask_heap": "Montón de máscaras", "mire_bell": "Campana del pantano", "mire_rock": "Roca del pantano 1", "mire_rock_b": "Roca del pantano 2",
+    "mirror_mourner": "Plañidera del espejo", "name_boat": "Barca de los nombres", "name_post": "Poste de los nombres",
+    "name_tree": "Árbol de los nombres", "needle_pillar": "Aguja clavada 1", "needle_pillar_b": "Aguja clavada 2",
+    "porcelain_headless": "Porcelana sin cabeza", "porcelain_mourner": "Porcelana de luto 1", "porcelain_mourner_b": "Porcelana de luto 2",
+    "rope_post": "Poste con cuerda", "ruin_house_a": "Casa en ruinas 1", "ruin_house_b": "Casa en ruinas 2", "ruin_house_c": "Casa en ruinas 3",
+    "ruin_wall_a": "Muro en ruinas 1", "ruin_wall_b": "Muro en ruinas 2", "snow_pine_a": "Pino nevado 1", "snow_pine_b": "Pino nevado 2",
+    "snow_rock": "Roca nevada 1", "snow_rock_b": "Roca nevada 2", "stilt_hut_a": "Palafito 1", "stilt_hut_b": "Palafito 2",
+    "sun_brazier": "Brasero solar", "sun_lamp": "Farol solar", "sundial": "Reloj de sol", "sunflowers": "Girasoles ciegos 1",
+    "sunflowers_b": "Girasoles ciegos 2", "telescope": "Telescopio", "torn_curtain": "Telón roto 1", "torn_curtain_b": "Telón roto 2",
+    "tree_dusk_a": "Árbol del ocaso 1", "tree_dusk_b": "Árbol del ocaso 2", "tree_dusk_c": "Árbol del ocaso 3", "veiled_statue": "Estatua con velo",
+    "vow_candles": "Velas de promesa", "wax_lamp": "Lámpara de cera", "willow_a": "Sauce 1", "willow_b": "Sauce 2", "willow_c": "Sauce 3",
+    "winch": "Torno", "monolith_count": "Monolito del recuento", "monolith_hour": "Monolito de la hora", "monolith_names": "Monolito de los nombres",
+    "monolith_vow": "Monolito de la promesa", "thread_spindle": "Huso del Sí",
     "house_1": "Interior de la casa 1", "house_2": "Interior de la casa 2", "house_3": "Interior de la casa 3",
 }
 
@@ -160,7 +184,7 @@ def main() -> None:
     strip.save(OUT / "suelos.png", optimize=True)
 
     data = {"version": game["version"], "groups": [[name, groups[name]] for name in ("Enemigos", "Jefes", "Personajes", "Vecinos", "Armas", "Mascotas", "Efectos", "Escenario",
-        "Mapas", "Iconos", "Interfaz")], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "bodies": game["body_frames"], "foes": game["enemy_frames"], "cells": {key: cells[key] for key in ("count", "cell", "foot", "at")}, "eyes": game["eyes"], "grounds": list(LANDS.values())}
+        "Mapas", "Iconos", "Interfaz")], "foe": foe, "body": clips(BODY, game["body_clips"]), "at": game["at"], "bodies": game["body_frames"], "foes": game["enemy_frames"], "cells": {key: cells[key] for key in ("count", "cell", "foot", "at", "sizes")}, "inks": game["inks"], "eyes": game["eyes"], "grounds": list(LANDS.values())}
     (OUT / "dibujos.json").write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     print("revisar:", sum(map(len, groups.values())), "dibujos")
 

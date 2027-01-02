@@ -69,6 +69,12 @@ var _prey_left: float = 0.0
 ## Salto o embestida en curso.
 var _rush_left: float = 0.0
 var _rush: Vector2
+## Hasta la próxima provocación, y el silencio que guarda tras hablar.
+var _taunt_wait: float = 9.0
+var _mute_left: float = 0.0
+## Golpes acertados, para reírse cada pocos.
+var _landed: int = 0
+var _said: int = randi() % 6
 
 # --- Aspecto.
 var _hurried: bool = false
@@ -274,6 +280,11 @@ func _warned(windup: float) -> float:
 func _age(delta: float) -> void:
 	var before := _fight
 	_fight += delta
+	_mute_left -= delta
+	_taunt_wait -= delta
+	if _taunt_wait <= 0.0:
+		_taunt_wait = randf_range(BossRules.TAUNT_EVERY.x, BossRules.TAUNT_EVERY.y)
+		_provoke("low" if target != null and target.health < target.max_health() * 0.3 else "flee" if _mind.runs_away() else "fury" if phase > marks().size() else "taunt")
 	if before < BossRules.FRENZY_AT - BossRules.FRENZY_WARN and _fight >= BossRules.FRENZY_AT - BossRules.FRENZY_WARN:
 		_frenzy.rpc(BossRules.FRENZY_WARN)
 	if before < BossRules.FRENZY_AT and _fight >= BossRules.FRENZY_AT:
@@ -355,8 +366,11 @@ func _riposte(who: PlayerController) -> void:
 
 
 ## Servidor: `enemy` ha herido a alguien. Lo avisa el propio jugador.
-func has_hit(_player: PlayerController, _enemy: String) -> void:
-	pass
+func has_hit(_player: PlayerController, enemy: String) -> void:
+	if enemy == String(name):
+		_landed += 1
+		if _landed % BossRules.MOCK_HITS == 0:
+			_provoke("hit")
 
 
 ## Qué hay que hacer ahora, si no basta con pegarle. Vacío, lo de siempre.
@@ -385,6 +399,7 @@ func was_dodged(_player: PlayerController, first: bool = true) -> void:
 func saw_drink(player: PlayerController) -> void:
 	if state in [State.DEAD, State.APPEAR, State.STUN] or _wits.is_empty():
 		return
+	_provoke("drink")
 	if player.global_position.distance_to(global_position) < BossRules.PUNISH_RANGE and randf() < _sharp(_wits.punish):
 		_mind.tempt(player)
 
@@ -731,6 +746,8 @@ func _lose_posture(part: float) -> void:
 		_cancel_attack()
 		_stagger(stagger_time(), "¡Postura rota!")
 		_shatter.rpc()
+		_mute_left = 0.0
+		_provoke("broken")
 
 
 func stagger_time() -> float:
@@ -799,12 +816,34 @@ func _sound(part: String) -> StringName:
 
 @rpc("authority", "call_local", "reliable")
 func _speak(part: String) -> void:
+	_mute_left = maxf(_mute_left, BossRules.TAUNT_GAP)
+	var run := RunDirector.of(self)
+	if part == "intro" and run != null and run.tries > 0:
+		_jeer("retry", 0)
+		return
 	for id: StringName in Biomes.ALL:
 		if Biomes.ALL[id].boss == data.id:
 			# Si ya se conocen, no saluda igual.
 			var line := StringName("boss_%s_%s" % [id, "again" if part == "intro" and SaveManager.profile.cleared.has(id) else part])
 			Sfx.voice(line)
 			get_tree().call_group(&"boss_cinema", &"quote", line)
+
+
+## Provoca: entre golpes, a quien se cura y a quien ya casi cae. Nunca pisa lo que esté diciendo.
+func _provoke(part: String) -> void:
+	if _mute_left > 0.0 or state in [State.DEAD, State.APPEAR]:
+		return
+	_mute_left = BossRules.TAUNT_GAP
+	_said += 1                                            # en orden: nunca dos veces seguidas la misma
+	_jeer.rpc(part, _said)
+
+
+@rpc("authority", "call_local", "reliable")
+func _jeer(part: String, which: int) -> void:
+	for id: StringName in Biomes.ALL:
+		if Biomes.ALL[id].boss == data.id:
+			get_tree().call_group(&"boss_cinema", &"say", BossTaunts.text(id, part, which), true)
+			Sfx.play(_sound("cry"), -4.0, global_position, 0.8)
 
 
 # --- Lo que se ve -----------------------------------------------------------------------------------

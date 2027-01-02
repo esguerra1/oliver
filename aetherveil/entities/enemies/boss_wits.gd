@@ -29,16 +29,16 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	# Los tres del segundo arco tienen tres fases: `marks` dice en qué parte de su vida cambian. `intro` y `reveal`: lo que dura
 	# su entrada y cuándo ruge en ella. `change` y `fall`: lo que dura su cambio de fase y su caída, si no es lo de siempre.
 	# Juez: no corre nunca. Su respuesta es una media luna que viene del lado del que pegas.
-	&"ekkarion": { "hits": 1.42, "tempo": 0.9, "press": 3.3, "guards": 0.85, "rest": 7.0, "parries": true, "chain": [1, 2, 3], "linked": 0.6, "holds": 0.45, "punish": 0.9, "reads": 1.0, "circles": true, "marks": [0.66, 0.33],
+	&"ekkarion": { "hits": 1.42, "tempo": 0.87, "press": 3.3, "guards": 0.87, "rest": 7.0, "parries": true, "chain": [1, 2, 3], "linked": 0.62, "holds": 0.45, "punish": 0.92, "reads": 1.05, "circles": true, "marks": [0.66, 0.33],
 		"riposte": { "clip": &"a", "shape": CONE, "damage": 26.0, "options": { "radius": 136.0, "angle_degrees": 130.0, "knockback": 360.0, "fx": &"claw", "color": Color("#ff4a2e") } } },
 	# Doliente: aguanta y aguanta, y de pronto cae encima.
-	&"naerun": { "hits": 1.5, "tempo": 0.88, "press": 3.1, "guards": 0.85, "rest": 6.5, "parries": true, "chain": [1, 2, 3], "linked": 0.62, "holds": 0.5, "punish": 0.95, "reads": 1.0, "circles": true, "marks": [0.66, 0.33],
+	&"naerun": { "hits": 1.5, "tempo": 0.86, "press": 3.1, "guards": 0.89, "rest": 6.5, "parries": true, "chain": [1, 2, 3], "linked": 0.64, "holds": 0.5, "punish": 0.94, "reads": 1.1, "circles": true, "marks": [0.66, 0.33],
 		"riposte": { "clip": &"b", "shape": CIRCLE, "damage": 26.0, "options": { "radius": 122.0, "knockback": 380.0, "fx": &"splash", "element": &"water", "color": Color("#ff3f7e") } } },
 	# Carcelero: lento con una llave; con seis manos, ya no.
-	&"morvath": { "hits": 1.58, "tempo": 0.92, "press": 3.0, "guards": 0.9, "rest": 6.5, "parries": true, "chain": [1, 2, 3], "linked": 0.6, "holds": 0.55, "punish": 0.95, "reads": 1.0, "circles": false, "marks": [0.66, 0.33], "intro": 4.6, "reveal": 2.5,
+	&"morvath": { "hits": 1.58, "tempo": 0.85, "press": 3.0, "guards": 0.92, "rest": 6.0, "parries": true, "chain": [1, 2, 3], "linked": 0.66, "holds": 0.55, "punish": 0.97, "reads": 1.15, "circles": false, "marks": [0.66, 0.33], "intro": 4.6, "reveal": 2.5,
 		"riposte": { "clip": &"a", "shape": CONE, "damage": 28.0, "options": { "radius": 146.0, "angle_degrees": 150.0, "knockback": 380.0, "fx": &"claw", "color": Color("#ff2438") } } },
 	# La última. Todo lo de los demás a la vez, y se cura con lo que te quita.
-	&"maitehk": { "hits": 1.62, "tempo": 0.84, "press": 2.6, "guards": 0.95, "rest": 5.0, "parries": true, "chain": [1, 3, 4], "linked": 0.68, "holds": 0.6, "punish": 1.0, "reads": 1.0, "circles": true, "marks": [0.66, 0.33], "intro": 7.4, "reveal": 5.4, "change": 4.6, "fall": 6.2,
+	&"maitehk": { "hits": 1.62, "tempo": 0.82, "press": 2.6, "guards": 0.95, "rest": 5.0, "parries": true, "chain": [1, 3, 4], "linked": 0.7, "holds": 0.6, "punish": 1.0, "reads": 1.2, "circles": true, "marks": [0.66, 0.33], "intro": 7.4, "reveal": 5.4, "change": 4.6, "fall": 6.2,
 		"riposte": { "clip": &"b", "shape": CONE, "damage": 28.0, "options": { "radius": 150.0, "angle_degrees": 140.0, "knockback": 300.0, "fx": &"claw", "color": Color("#ff3a48") } } },
 }
 

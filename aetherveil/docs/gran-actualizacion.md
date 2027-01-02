@@ -1,6 +1,6 @@
 # La gran actualización: Ruinas del Eclipse, Pantanos de Éter Negro y Cumbres Escarchadas
 
-Estado: mapa 1 **aprobado, en construcción**. Mapas 2 y 3, propuesta dibujada. Dibujos en `tools/bocetos/` (`ekkarion`, `eclipse_y_pantano`, `cumbres`).
+Estado: **hecho en la 9.0.0**, con un cuarto mapa, la Corte del Caos, y su jefa Maitehk. Esto es la propuesta de partida; lo que vale es el juego. Dibujos en `tools/bocetos/` (`ekkarion`, `eclipse_y_pantano`, `cumbres`).
 
 Regla de las dos zonas: nada se recicla. Suelo, objetos, botín, enemigos, acertijos, sonido y jefe son propios, y todos cuentan la misma idea.
 El acertijo enseña la regla; el jefe la examina.

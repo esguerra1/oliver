@@ -302,6 +302,20 @@ const ALL: Dictionary[StringName, Dictionary] = {
 }
 
 
+## Las incursiones van por arcos de la historia: cada uno es una página del portal.
+const ARCS: Array[Dictionary] = [
+	{ "name": "El Velo Roto", "maps": [&"grove", &"cinder", &"dunes", &"sunken", &"quartz"] },
+	{ "name": "Páginas Arrancadas", "maps": [&"eclipse", &"mire", &"peaks", &"court"] },
+]
+
+
+static func arc(id: StringName) -> int:
+	for i in ARCS.size():
+		if id in ARCS[i].maps:
+			return i
+	return 0
+
+
 ## El bioma que tiene ese conjunto de favorito; vacío si ninguno.
 static func with_set(set_id: StringName) -> StringName:
 	for id in ALL:

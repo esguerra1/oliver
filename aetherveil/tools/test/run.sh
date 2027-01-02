@@ -11,21 +11,21 @@ one() { local log=$1 limit=$2 scene=$3; shift 3; nice -n $([ -n "$FAST" ] && ech
 export -f one
 # solo <orden>: con red propia, para que no choquen los puertos
 solo() { unshare -n bash -c "python3 -c \"\$LO\"; $1"; }
-game() { solo 'FAST="--fixed-fps 60" one game 200 game_smoke --no-save'; }
+game() { solo 'FAST="--fixed-fps 60" one game 150 game_smoke --no-save' & solo 'FAST="--fixed-fps 60" one foes 200 game_smoke --no-save --foes' & wait; }
 maps() { for k in grove cinder dunes sunken quartz eclipse mire peaks court; do solo "one map_$k 40 map_smoke --map=$k" & done; wait; }
 ways() { for k in eclipse mire peaks court; do solo "FAST='--fixed-fps 60' one way_$k 120 way_smoke --no-save --biome=$k" & done; wait; }
 net() { solo 'one net_host 45 net_smoke --host --race=cinderforged & sleep 1; one net_guest 45 net_smoke --join=127.0.0.1 --race=noctalid; wait'; }
 home() { solo 'one home_host 60 home_smoke --host --no-save --race=cinderforged & sleep 1; one home_guest 60 home_smoke --join=127.0.0.1 --no-save & sleep 15; one home_late 45 home_smoke --join=127.0.0.1 --no-save --late; wait'; }
 cloud() { solo 'one cloud 45 cloud_smoke --profile=user://prueba_nube.json' & node tests/cloud_node.js > "$L/t_cloudjs.txt" 2>&1; echo "salida=$?" >> "$L/t_cloudjs.txt"; wait; }
 weather() { solo 'one weather_host 55 weather_smoke --host --race=cinderforged & sleep 1; one weather_guest 55 weather_smoke --join=127.0.0.1 --race=galid & sleep 6; one weather_late 30 weather_smoke --join=127.0.0.1 --late; wait'; }
-biomes() { for k in cinder dunes sunken quartz; do solo "FAST='--fixed-fps 60' one biome_$k 150 biome_smoke --no-save --biome=$k" & done; wait; }
+biomes() { for k in ${BIOMES:-cinder dunes sunken quartz eclipse mire peaks court}; do solo "FAST='--fixed-fps 60' one biome_$k 150 biome_smoke --no-save --biome=$k" & done; wait; }
 progress() { solo 'FAST="--fixed-fps 60" one progress 90 progress_smoke --no-save'; }
 v4() { solo 'FAST="--fixed-fps 60" one v4 90 v4_smoke --no-save'; }
 v5() { solo 'FAST="--fixed-fps 60" one v5 110 v5_smoke --no-save --touch'; }
-v6() { solo 'FAST="--fixed-fps 60" one v6 60 v6_smoke --no-save --touch'; }
+v6() { solo 'FAST="--fixed-fps 60" one v6 100 v6_smoke --no-save --touch'; }
 touch() { solo 'FAST="--fixed-fps 60" one touch 100 touch_smoke --no-save --touch'; }
 awakening() { solo 'FAST="--fixed-fps 60" one awakening 120 awakening_smoke --no-save --touch'; }
-gate() { solo 'FAST="--fixed-fps 60" one gate 100 gate_smoke --no-save'; }
+gate() { for k in 0 1; do solo "FAST='--fixed-fps 60' one gate_$k 120 gate_smoke --no-save --part=$k" & done; wait; }
 trial() { solo 'FAST="--fixed-fps 60" one trial 100 trial_smoke --no-save'; }
 relay() { solo 'one relay 60 relay_smoke --no-save' & solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--no-save --relay=ws://127.0.0.1:9101/mqtt"
 	one far_host 45 net_smoke --far-host --race=cinderforged $A & P=$!; one far_guest 45 net_smoke --far-join --race=noctalid $A; wait $P; kill $B' & wait; }

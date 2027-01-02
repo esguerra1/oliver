@@ -39,7 +39,7 @@ Solo hay tres palabras que aprender: **Velo**, **eco** y **Caminante**.
 | La noche siguiente | Lyra arranca de la Crónica al quinto pueblo: no soportaba haber escrito que la avisaron | Se insinúa al cerrar el primer arco |
 | Treinta inviernos después | El Caminante abre los ojos en La Raíz Flotante | Prólogo |
 
-## 4. Los guardianes: cinco maneras de no soltar
+## 4. Los guardianes: nueve maneras de no soltar
 
 Ninguno es un villano. Cada uno tapó una herida con su cuerpo, y una herida no cierra con la mano dentro. Por eso hay que vencerlos. Como el Telar gira, vuelven, pero cada vez recuerdan un poco más: la segunda vez ya te hablan distinto.
 
@@ -50,6 +50,25 @@ Ninguno es un villano. Cada uno tapó una herida con su cuerpo, y una herida no 
 | Dunas del Olvido | Shar-Khet | **Nadie lo recuerda** | Borrarse | Nada: dijo que no |
 | Santuario Hundido | Leviatán de Sal | **Borealis**, el que juró, de los Gálidos | Guardarlo todo | El juramento |
 | Desierto de Cristal | Oráculo de Cristal | **Nyxen**, la que miraba, de los Noctálidos | Querer saber el final | Dónde cortar |
+| Ruinas del Eclipse | Ekkarion | El panadero que decía «hasta mañana»; su mujer se moría al caer la tarde | Que el día no acabe | Nada: le pidió a Maitehk que parara el sol |
+| Pantanos de Éter Negro | Naerun | Enterraba a los que nadie reclamaba; recogió a Bram | Cargar con todos | Nada: pidió una espalda más ancha |
+| Cumbres Escarchadas | Morvath | El carcelero del pueblo de Lyra y Bram | La promesa: nadie duerme solo | Nada: pidió aguja e hilo |
+| La Corte del Caos | **Maitehk**, diosa del caos | La costurera de los cinco pueblos | No saber decir que no | **El corte**: se lo pidió Lyra |
+
+### Cómo hablan los jefes
+
+Primero dan miedo. Cada uno amenaza, claro y a la primera, con **lo que hace con los muertos**; nada de acertijos en mitad de una pelea. Lo que le duele asoma solo al caer.
+
+| Jefe | Cómo es | Qué hace contigo |
+|---|---|---|
+| Ekkarion | Se cree el sol; fue panadero y se le nota | Te hornea |
+| Naerun | Susurra, colecciona | Un collar de huesos con nombre |
+| Morvath | Carnicero, mira piezas | Te cose a los demás |
+| Maitehk | Diosa, se divierte | Manos para su trono |
+
+Las frases de entrada, furia y caída están en `core/voice_lines.gd`; las provocaciones de la pelea (al acertarte, si huyes, si bebes, si te queda poca vida, si vuelves tras perder), en `core/boss_taunts.gd`.
+
+Los enemigos no hablan: gruñen. La palabra es de los jefes.
 
 ## 5. La gente de La Raíz Flotante
 
@@ -99,6 +118,10 @@ Cada zona es un solo paisaje seguido, con su propia forma, y cada tramo dice alg
 | Dunas del Olvido | Un mar de arena sin paredes | Bocana del Desierto · Arenas Rojas · Obelisco de la Luna · Ciudad sin Nombre · Mar de Dunas · Obelisco del Sol |
 | Santuario Hundido | Islas de piedra unidas por pasarelas | Embarcadero · Pasarela Rota · Jardín de Coral · Bóveda de la Marea · Campanario Hundido · Patio de la Perla |
 | Desierto de Cristal | Un cañón en zigzag, como un rayo | Boca del Cañón · Mirador del Prisma · Garganta Violeta · Puente de Rayos · Garganta Turquesa · Atrio del Cénit · Corredor de Espejos |
+| Ruinas del Eclipse | Una ciudad parada al atardecer, con tres barrios | Camino de Girasoles · Calle de la Última Hora · Plaza del Gnomon · Mercado sin Voces · Callejón Apagado · La Última Cena · Jardín de Sombras · El Vacío · Observatorio · Escalinata del Ocaso · Estanque del Eclipse · Puente Partido · Antesala del Sol |
+| Pantanos de Éter Negro | Un laberinto de orillas sobre agua que recuerda | Embarcadero Mudo · Juncal de la Espera · Campana Hundida · Aldea de los Zancos · Plaza de las Tablillas · Pasarela Podrida · Árbol de los Ahogados · Ribera de Ceras · Última Barca · Calzada de los Ausentes · El Espejo · Umbral del Altar |
+| Cumbres Escarchadas | Una subida a la cárcel, del pueblo a la mina | Última Cuerda · Pueblo Atado · Casa de la Costurera · El Risco · Mirador de las Jaulas · Cornisa del Aliento · Mina del Recuento · Patio de los Presos · Pabellón sin Puerta · Los Tornos · Antecelda |
+| La Corte del Caos | Islas de tela y oro que se tejen al pasar | Antesala de los Ruegos · Retal de la Arboleda · Retal de la Fragua · Retal de las Dunas · Sala de los Husos · Retal de Cristal · Puente de los Cautivos · Retal del Eclipse · Puente de las Novias · Retal del Pantano · El Pespunte · Mesa de las Ofrendas · Escalera del Telar |
 
 Lo que se ve tiene dueño: las herramientas del Taller siguen donde las soltó el que corrió; las estatuas de la Ciudad sin Nombre no tienen cara ni nombre en la placa; la campana y la barca del Santuario son de los que no volvieron; en el Corredor de Espejos, quien mira no siempre es quien sale.
 
@@ -134,7 +157,7 @@ Cada misterio tiene su respuesta escrita, aunque tarde años en salir.
 
 ## 9. Lo que viene: la historia crece con cada actualización
 
-Los cinco lugares de hoy son solo el borde. Cada arco tiene su propia pregunta y se puede jugar sin esperar al siguiente.
+El segundo arco ya ha empezado: Ruinas del Eclipse, Pantanos de Éter Negro, Cumbres Escarchadas y la Corte del Caos se juegan. Quedan la Ciudad Hundida, las Islas del Cielo y los Heraldos. Cada arco tiene su propia pregunta y se puede jugar sin esperar al siguiente.
 
 **Arco II · Las páginas arrancadas.** *¿Quién decide qué merece recordarse?* La niebla se abre al otro lado del río. Lugares: **Cumbres Escarchadas** (donde nacieron Lyra y Bram), **Ruinas del Eclipse** (la ciudad de Nyxen y Vespera), **Pantanos de Éter Negro**, **Ciudad Hundida** e **Islas del Cielo**. Aparecen los **Heraldos**, ecos que saben que han muerto y no quieren irse. Premio final: el quinto pueblo vuelve como **raza jugable**.
 

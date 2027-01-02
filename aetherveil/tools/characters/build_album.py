@@ -9,7 +9,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 CELL, COLUMNS = 48, 8
-INKS = dict(re.findall(r'&"(\w+)": "([0-9a-f]+)"', (ROOT / "entities/enemies/boss_frames.gd").read_text()))
+INKS = {name: tones for file in ("boss_frames", "enemy_frames")
+        for name, tones in re.findall(r'&"(\w+)": "([0-9a-f]+)"', (ROOT / f"entities/enemies/{file}.gd").read_text())}
 
 
 def small_boxes() -> dict:
@@ -17,7 +18,7 @@ def small_boxes() -> dict:
     text = (ROOT / "entities/enemies/enemy_frames.gd").read_text()
     first = int(re.search(r'&"idle": \[(\d+)', text)[1])
     return {name: struct.unpack_from("<4h", base64.b64decode(data), first * 12)
-            for name, data in re.findall(r'&"(\w+)": "([A-Za-z0-9+/=]+)"', text[text.index("PACKED"):])}
+            for name, data in re.findall(r'&"(\w+)": "([A-Za-z0-9+/=]+)"', text[text.index("PACKED"):]) if name not in INKS or data != INKS[name]}
 
 
 def boss_boxes() -> dict:
@@ -33,6 +34,8 @@ def bust(name: str, box: tuple, shrink: int) -> Image.Image:
         sheet = Image.fromarray(ink.join(np.array(sheet), INKS[name]))
     art = sheet.convert("RGBA").crop((x, y, x + w, y + h))
     art = art.crop(art.getbbox())
+    if name == "morvath":                            # la jaula le tapa la cara
+        art = art.crop((0, 52, art.width, art.height))
     if shrink > 1:
         art = art.resize((art.width // shrink, art.height // shrink), Image.BOX)
         art.putalpha(art.getchannel("A").point(lambda a: 255 if a > 110 else 0))
@@ -48,7 +51,7 @@ def main() -> None:
     small, big = small_boxes(), boss_boxes()
     sheet = Image.new("RGBA", (CELL * COLUMNS, CELL * -(-len(order) // COLUMNS)))
     for i, name in enumerate(order):
-        cell = bust(name, big[name], 2) if name in big else bust(name, small[name], 1)
+        cell = bust(name, big[name], 3 if big[name][3] > 150 else 2) if name in big else bust(name, small[name], 2 if small[name][3] > 84 else 1)
         sheet.paste(cell, (i % COLUMNS * CELL, i // COLUMNS * CELL))
     sheet.save(ROOT / "assets/ui/album.png", optimize=True)
     print(len(order), "retratos", sheet.size)

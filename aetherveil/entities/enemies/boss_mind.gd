@@ -28,6 +28,11 @@ func _init(boss: Boss) -> void:
 	_boss = boss
 
 
+## ¿Alguien lleva un rato lejos?
+func runs_away() -> bool:
+	return _far.values().any(func(seconds: float) -> bool: return seconds > 2.5)
+
+
 ## Siempre: va anotando lo que hacen.
 func watch(delta: float) -> void:
 	_wait -= delta

@@ -9,6 +9,9 @@ var _tabs: HBoxContainer
 var _cards: HBoxContainer
 var _info: VBoxContainer
 var _bottom: HBoxContainer
+## Arco que se está mirando; se puede hojear sin cambiar la elección.
+var _arc: int = -1
+var _seen: StringName = &""
 
 
 func build() -> void:
@@ -33,11 +36,22 @@ func refresh() -> void:
 	var leader := multiplayer.is_server()
 	var rift: bool = not choice.mods.is_empty()
 	UiKit.clear(_tabs)
-	var tabs := UiKit.tabs(["Incursiones", "Grietas Fracturadas"], 1 if rift else 0, func(i: int) -> void:
-		if not leader:
+	if _seen != choice.map:
+		_seen = choice.map
+		_arc = Biomes.arc(choice.map)
+	var names: Array[String] = []
+	for page in Biomes.ARCS:
+		names.append(page.name)
+	names.append("Grietas")
+	var tabs := UiKit.tabs(names, Biomes.ARCS.size() if rift else _arc, func(i: int) -> void:
+		if i < Biomes.ARCS.size():
+			_arc = i
+			if rift and leader:
+				ui.arena.choose(choice.map, choice.difficulty)
+			else:
+				refresh()
+		elif not leader:
 			ui.notice("El líder elige")
-		elif i == 0:
-			ui.arena.choose(choice.map, choice.difficulty)
 		elif not Rifts.unlocked(profile):
 			ui.notice("Vence al menos dos incursiones para abrir las Grietas")
 		else:
@@ -47,7 +61,7 @@ func refresh() -> void:
 	if rift:
 		_show_rift(choice, leader)
 		return
-	for id: StringName in Biomes.ALL:
+	for id: StringName in Biomes.ARCS[_arc].maps:
 		_cards.add_child(_card(id, id == choice.map, leader))
 	var info: Dictionary = Biomes.ALL[choice.map]
 	UiKit.clear(_info)

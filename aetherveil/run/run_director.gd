@@ -45,6 +45,8 @@ var trial: MonolithTrial
 ## El camino propio de los mapas largos (RunWay); null en los demás.
 var way: RunWay
 var gate_open: bool = false
+## Veces que el jefe ha tumbado a todo el grupo en esta incursión.
+var tries: int = 0
 var boss: Boss
 var won: bool = false
 ## Reglas rotas de la Grieta en curso (Rifts.MODS); vacío en una incursión normal.
@@ -111,6 +113,7 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 	camps = _shuffle_camps()
 	wave = 0
 	gate_open = false
+	tries = 0
 	won = false
 	boss = null
 	_woken.clear()
@@ -746,6 +749,7 @@ func _victory_fx() -> void:
 @rpc("authority", "call_local", "reliable")
 func _retry_fx() -> void:
 	boss = null
+	tries += 1
 	for node in get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP).get_children():
 		if node is TelegraphedAttack:
 			(node as TelegraphedAttack).cancel()

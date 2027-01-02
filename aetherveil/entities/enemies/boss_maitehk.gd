@@ -90,6 +90,7 @@ func _on_phase() -> void:
 
 ## Cada herida que hace la cose a ella.
 func has_hit(player: PlayerController, enemy: String) -> void:
+	super(player, enemy)
 	if enemy != String(name) or _leech_wait > 0.0 or weaving or state in [State.DEAD, State.STUN]:
 		return
 	_leech_wait = LEECH_EVERY
@@ -218,7 +219,9 @@ func _lunge() -> void:
 ## Tres tajos andando hacia ti; el tercero espera más de lo que parece.
 func _slashes() -> void:
 	_aim_at_target()
-	var beats: Array[float] = [0.0, 0.4, 1.05] if phase < 3 else [0.0, 0.36, 0.72, 1.35]
+	var beats: Array[float] = [0.0, 0.4, 1.05]
+	if phase >= 3:
+		beats = [0.0, 0.36, 0.72, 1.35]
 	_begin(&"b", 0.66 + beats[-1])
 	_recover = 0.8
 	for i in beats.size():
@@ -530,7 +533,7 @@ func _turn_scene(seconds: float) -> void:
 func _fall_scene(seconds: float) -> void:
 	get_tree().call_group(&"boss_cinema", &"scene", self, seconds, 1.42, true)
 	for node in get_tree().get_nodes_in_group(&"enemies"):
-		if multiplayer.is_server() and node != self and (node as Enemy).is_alive():
+		if multiplayer.is_server() and node is Enemy and node != self and (node as Enemy).is_alive():
 			(node as Enemy).dissolve()
 	visual.freeze(seconds * 0.55)
 	var ties: Array[ThreadTie] = []

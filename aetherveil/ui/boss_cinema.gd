@@ -11,6 +11,8 @@ const PAN_TIME: float = 0.8
 const BACK_TIME: float = 0.4
 ## Lo menos que se ve una frase; una larga, lo que se tarda en decirla.
 const QUOTE_TIME: float = 3.0
+## Segundos por letra cuando provoca en plena pelea: se lee de un golpe de vista.
+const TAUNT_PACE: float = 0.008
 ## Desde cuándo se puede saltar: que no la salte el toque con el que se venía jugando.
 const SKIP_FROM: float = 0.35
 const LETTER: float = 0.035
@@ -36,6 +38,7 @@ var _fx: BossIntroFx
 ## Lo que está diciendo el jefe, por si se juega sin sonido.
 var _quote: String = ""
 var _quote_left: float = 0.0
+var _pace: float = TALK_PACE
 var _quote_time: float = QUOTE_TIME
 var _fallen: float = -1.0
 ## Quién era de verdad (Lore.GUARDIANS).
@@ -175,7 +178,11 @@ func finish(cut: bool = false) -> void:
 
 ## Lo que dice un jefe (VoiceLines), también en plena batalla.
 func quote(line: StringName) -> void:
-	var text := VoiceLines.text(line)
+	say(VoiceLines.text(line))
+
+
+func say(text: String, quick: bool = false) -> void:
+	_pace = TAUNT_PACE if quick else TALK_PACE
 	_quote = "«%s»" % text
 	_quote_time = maxf(QUOTE_TIME, 1.6 + text.length() * 0.06)
 	_quote_left = _quote_time
@@ -237,7 +244,7 @@ func _draw() -> void:
 	if _quote_left > 0.0:
 		var shown := clampf(minf(_quote_left, _quote_time - _quote_left) * 4.0, 0.0, 1.0)
 		var y := BAR + 22.0 if playing else 84.0
-		_shade(y - 13.0, 19.0, 0.7 * shown)
+		_shade(y - 13.0, 19.0, (0.7 if playing else 0.9) * shown)
 		_draw_quote(y, _quote_time - _quote_left, shown)
 	if playing and _time > SKIP_FROM:
 		CrispText.draw(self, Vector2(size.x - SafeArea.right - 10.0, size.y - SafeArea.bottom - 9.0), "Toca para saltar" if TouchControls.active else "Pulsa una tecla para saltar",
@@ -254,7 +261,7 @@ func _draw() -> void:
 func _draw_quote(y: float, said: float, shown: float) -> void:
 	var at := Vector2(roundf((size.x - CrispText.width(_quote)) * 0.5), y)
 	for i in _quote.length():
-		var t := clampf((said - i * TALK_PACE) * 7.0, 0.0, 1.0)
+		var t := clampf((said - i * _pace) * 7.0, 0.0, 1.0)
 		if t <= 0.0:
 			return
 		CrispText.draw(self, at + Vector2(CrispText.width(_quote.left(i)), 0), _quote[i], Color(Color("#fff4dc"), shown * t))

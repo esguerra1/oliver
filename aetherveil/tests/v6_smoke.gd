@@ -57,7 +57,7 @@ func _catalog() -> void:
 ## Quien entra por primera vez: ninguna ventana del menú se sale de la pantalla y «Listo» se puede tocar.
 ## Cada jefe, más fuerte y más listo que el anterior, en el orden en que se abren sus zonas.
 func _ladder() -> void:
-	var order: Array[StringName] = [&"moss_colossus", &"vulcanor", &"dune_devourer", &"salt_leviathan", &"crystal_oracle"]
+	var order: Array[StringName] = [&"moss_colossus", &"vulcanor", &"dune_devourer", &"salt_leviathan", &"crystal_oracle", &"ekkarion", &"naerun", &"morvath", &"maitehk"]
 	var weak := []
 	for i in range(1, order.size()):
 		var before := BossWits.of(order[i - 1])
@@ -70,6 +70,18 @@ func _ladder() -> void:
 				weak.append([order[i], key])
 		if EnemyData.DB[order[i]].health <= EnemyData.DB[order[i - 1]].health:
 			weak.append([order[i], "vida"])
+	# Lo que dicen los jefes cabe en una línea, y ninguno se queda sin provocar.
+	var loose := []
+	for id: StringName in Biomes.ALL:
+		for part: String in ["taunt", "drink", "low", "hit", "flee", "retry", "fury", "broken"]:
+			for i in 3:
+				var said := BossTaunts.text(id, part, i)
+				if said == "" or CrispText.width("«%s»" % said) > 470:
+					loose.append([id, part, i])
+		for part: String in ["intro", "again", "rage", "kill", "fall"]:
+			if CrispText.width("«%s»" % VoiceLines.text(StringName("boss_%s_%s" % [id, part]))) > 470:
+				loose.append([id, part])
+	check(loose.is_empty(), "los jefes amenazan en una línea %s" % [loose])
 	check(weak.is_empty(), "cada jefe supera al anterior en todo %s" % [weak])
 	check(Speakers.ALL.values().all(func(who: Dictionary) -> bool: return PeopleFrames.AT.has(who.body) and PeopleFrames.AT[who.body].size() == CharacterVisual.COLUMNS * 5 * 6), "cada vecino tiene su propio dibujo")
 
@@ -226,11 +238,19 @@ func _toasts() -> void:
 
 
 ## Todo lo que el juego pide que suene existe: nombres sueltos en el código, habilidades, criaturas, jefes, zonas y frases.
+## Páginas Arrancadas todavía no tiene voces grabadas: sus frases se leen. Al grabarlas, borra esto.
+const UNVOICED: Array[String] = ["eclipse", "mire", "peaks", "court"]
+
+
 func _sounds() -> void:
 	var lost: Dictionary[String, bool] = {}
+	var unvoiced: Array[String] = []
 	var need := func(kind: String, id: String) -> void:
 		if not ResourceLoader.exists("res://assets/%s/%s.ogg" % [kind, id]) and not (kind == "sfx" and ResourceLoader.exists("res://assets/sfx/%s_1.ogg" % id)):
-			lost["%s/%s" % [kind, id]] = true
+			if kind == "voice" and UNVOICED.any(func(place: String) -> bool: return place in id):
+				unvoiced.append(id)
+			else:
+				lost["%s/%s" % [kind, id]] = true
 	var call := RegEx.create_from_string("Sfx\\.play\\((.*)")
 	var word := RegEx.create_from_string("&\"(\\w+)\"")
 	for path in _scripts("res://"):
@@ -259,7 +279,7 @@ func _sounds() -> void:
 			need.call("sfx", "%s_%s" % [Biomes.ALL[id].boss, part])
 		for track: String in ["explore", "fight", "boss"]:
 			need.call("music", "%s_%s" % [track, id])
-	for place: String in ["grove", "cinder", "dunes", "sunken", "quartz", "hub", "island", "home", "rain", "wind"]:
+	for place: String in ["grove", "cinder", "dunes", "sunken", "quartz", "eclipse", "mire", "peaks", "court", "hub", "island", "home", "rain", "wind"]:
 		need.call("ambience", place)
 	for track: String in ["menu", "hub", "island", "victory"]:
 		need.call("music", track)
@@ -278,6 +298,7 @@ func _sounds() -> void:
 	for race: StringName in Appearance.RACE_ORDER:
 		for i in Lore.VOICE.size():
 			need.call("voice", "voice_%s_%d" % [race, i + 1])
+	print("  (sin voz todavía: %d frases)" % unvoiced.size())
 	check(lost.is_empty(), "todo lo que suena existe %s" % ", ".join(lost.keys()))
 
 

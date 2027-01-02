@@ -39,13 +39,18 @@ func _run() -> void:
 	out.boss_clips = {}
 	for id: StringName in frames.CLIPS:
 		out.boss_clips[id] = [frames.CLIPS[id][0], frames.CLIPS[id][1], pace[id][0], pace[id][1]]
-	out.boss_frames = { "count": frames.COUNT, "cell": frames.CELL, "foot": frames.FOOT, "first": frames.FIRST, "act": frames.READY + frames.HIT + frames.REST, "acts": frames.ACTS, "at": {} }
+	out.boss_frames = { "count": frames.COUNT, "cell": frames.CELL, "foot": frames.FOOT, "first": frames.FIRST, "act": frames.READY + frames.HIT + frames.REST, "acts": frames.ACTS, "sizes": frames.SIZES, "at": {} }
+	# Las criaturas guardan el número de cada tono; la página les pone el color.
+	out.inks = frames.INK.merged(foes.INK)
 	for id: StringName in frames.AT:
 		out.boss_frames.at[id] = Array(frames.AT[id])
 	for id: StringName in db.DB:
 		out.enemies[id] = db.DB[id].title
 	for biome: Dictionary in load("res://run/biomes.gd").ALL.values():
 		out.bosses[biome.boss] = biome.boss_name
+		var grown := StringName("%s_2" % biome.boss)
+		if frames.AT.has(grown):
+			out.bosses[grown] = "%s, transformado" % biome.boss_name
 	var pets: Dictionary = load("res://entities/pet/pet_db.gd").ALL
 	for id: StringName in pets:
 		out.pets[id] = pets[id].name

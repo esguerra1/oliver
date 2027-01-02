@@ -105,3 +105,8 @@ const FRENZY_ECHO: float = 25.0
 
 static func health(difficulty: int, players: int) -> float:
 	return HEALTH[clampi(difficulty, 0, 2)] * CROWD_HEALTH[clampi(players, 1, 4) - 1]
+
+## Cada cuánto provoca en plena pelea, y lo que espera entre frase y frase para que dé tiempo a leerlas.
+const TAUNT_EVERY := Vector2(11.0, 17.0)
+const TAUNT_GAP: float = 6.5
+const MOCK_HITS: int = 3

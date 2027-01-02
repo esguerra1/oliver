@@ -57,6 +57,10 @@ vencer el Santuario. En el desierto el cristal pulido resbala, llueven prismas (
 Prisma rebotan en los muros (`EnemyAttack.bounces`) y el Escorpión de Cuarzo se aturde si choca (`EnemyData.rams`). Su jefe, el
 Oráculo de Cristal, no se mueve del estrado norte. Su mineral, el Cristal Solar, paga las últimas mejoras de la isla.
 
+**Páginas Arrancadas** (segundo arco, tras el Cristal): Ruinas del Eclipse, Pantanos de Éter Negro, Cumbres Escarchadas y la Corte del Caos. Son mapas largos, de 11 a 13
+tramos: cada uno tiene su guion de acertijos (`run/ways/`, sobre `run/way.gd`) y **descansos**; quien cae con todo el grupo vuelve al último y el jefe se reintenta desde la puerta.
+Sus jefes (Ekkarion, Naerun, Morvath y Maitehk) tienen tres fases y mañas propias, y se abren en orden.
+
 En cada incursión aparece una **Cámara de Ritual** (`RitualArena`): 30 segundos sin salir del círculo a cambio de un Cofre Dorado. Los
 enemigos dan orbes y, al subir de nivel, se elige una **reliquia** (`Relics`, `RelicSystem`) que dura toda la incursión. En el muelle de
 la isla y en los charcos del Santuario se **pesca** (`FishDB`, `FishingGame`; tirar contra el pez, `FishFight`). El **aspecto** de cada raza se elige en el creador (`Appearance`).
@@ -67,13 +71,16 @@ que distingue a cada especie al avisar, golpear, pisar y morir está en `EnemyFl
 **Jefes** (`Boss`, `BossMove`, `BossRules`, `BossMind`, `BossWits`): cinco ataques propios con enfriamiento (`_moveset()`), dos fases (al 50% de vida se enciende, va
 más rápido y sus ataques crecen) y refuerzos si el duelo se alarga. Su dibujo es `BossVisual` + `BossFrames` (hojas de `tools/characters/build_bosses.py`) y su
 entrada, `BossCinema.play_boss_intro(BossIntro)`, con los datos de `"intro"` en `Biomes`. Para probar uno a solas y sin guardar: `velo/?jefe=coloso`
-(`vulcanor`, `devorador`, `leviatan`, `oraculo`; `BossTrial`). Cada pocos ataques sueltan un **Ataque Cargado** (brillan en dorado); golpearlos o aturdirlos en ese
+(`vulcanor`, `devorador`, `leviatan`, `oraculo`, `ekkarion`, `naerun`, `morvath`, `maitehk`; `BossTrial`). Cada pocos ataques sueltan un **Ataque Cargado** (brillan en dorado); golpearlos o aturdirlos en ese
 momento les rompe la **postura** y caen 3 segundos. Castigan a quien se queda lejos, a los que se amontonan y a quien reanima sin protegerse. A los
 4 minutos entran en **Frenesí de Éter**.
 
 **Ingenio de los jefes** (`BossWits`): las mañas son comunes y cada jefe las usa más que el anterior. Si le pegas sin parar se **cubre** (media luna de luz: de
 frente desvía, por la espalda no), y desde Vulcanor **devuelve el golpe**; esquivar esa respuesta a tiempo lo deja vendido, y un golpe que aturde le rompe la
 guardia. Además encadenan ataques, retrasan los que ya conoces, van a por quien bebe y eligen según pelees de cerca o de lejos.
+
+**Lo que dicen** (`VoiceLines`, con voz; `BossTaunts`, provocaciones escritas en plena pelea): amenazan según quién son y lo que pasa (aciertan, huyes, bebes, te queda poca
+vida, les rompes la postura, vuelves tras perder). Solo hablan los jefes; los enemigos gruñen.
 
 **Monedas** (`EconomyManager` tiene todos los precios): el Ámbar paga lo de cada día (mejoras, pociones, semillas, reliquias); las Lágrimas, lo que
 exige riesgo (forja especial, fusión de runas, isla); los Fragmentos, el Bazar y los huevos raros. `Salvage` recicla y `DailyRewards` es el regalo diario.

@@ -3,12 +3,19 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path . res://tests/biome_smoke.tscn -- --no-save --biome=dunes
 
 const W := WeatherManager.WeatherType
-const NAMES_OK: Array[StringName] = [&"bloom", &"eruption", &"devils", &"tide", &"prisms"]
+const NAMES_OK: Array[StringName] = [&"bloom", &"eruption", &"devils", &"tide", &"prisms", &"noon", &"names", &"avalanche", &"stitch"]
 var main: Main
 var me: PlayerController
 var run: RunDirector
 var biome: StringName = &"cinder"
 var fails: int = 0
+## Contra el jefe se miran sus ataques, no si quien prueba sabe esquivar.
+var _steady: bool = false
+
+
+func _physics_process(_delta: float) -> void:
+	if _steady and me != null:
+		me._iframes_left = maxf(me._iframes_left, 0.2)
 
 
 func _ready() -> void:
@@ -41,6 +48,9 @@ func _travel() -> void:
 		SaveManager.profile.cleared[&"dunes"] = 1
 	elif biome == &"quartz":
 		SaveManager.profile.cleared[&"sunken"] = 1
+	elif Biomes.arc(biome) == 1:
+		check(not Biomes.unlocked(biome, SaveManager.profile), "y con la Arboleda sola, también")
+		SaveManager.profile.cleared[Biomes.ALL[biome].needs] = 1
 	check(Biomes.unlocked(biome, SaveManager.profile), "se abre al vencer la anterior")
 	main.ui.open_service(&"portal", null)
 	await wait(0.2)
@@ -122,7 +132,7 @@ func _ground() -> void:
 			await wait(0.3)
 			slid.append(me.global_position.distance_to(at))
 		check(slid[1] > slid[0] + 8.0, "sobre el cristal se resbala (%.0f px frente a %.0f)" % [slid[1], slid[0]])
-	else:
+	elif biome == &"dunes":
 		var pit: Vector3 = map.pits[4]
 		var middle := Vector2(pit.x, pit.y)
 		var from := middle + Vector2(pit.z * 0.7, 0)
@@ -211,6 +221,17 @@ func _foes() -> void:
 				break
 			await wait(0.05)
 		check(rammed[0], "el Escorpión de Cuarzo se aturde si embiste un muro")
+	elif Biomes.arc(biome) == 1:
+		for kind: StringName in Biomes.ALL[biome].camps.reduce(func(all: Array, camp: Array) -> Array: return all + camp[1], []).map(func(id: StringName) -> StringName: return StringName(String(id).trim_suffix("!"))):
+			if EnemyData.DB[kind].quirk == &"":
+				continue
+			me.health = me.max_health()
+			var odd := spawn(kind, Vector2(60, 0))
+			await wait(1.4)
+			if is_instance_valid(odd):
+				odd._die(Vector2.ZERO)
+				await wait(0.2)
+				check(not is_instance_valid(odd) or not odd.is_alive() or odd.quirk != null, "%s: su maña no lo rompe" % kind)
 	else:
 		var worm := spawn(&"sand_worm", Vector2(110, 0))
 		await until(func() -> bool: return worm.state == Enemy.State.CHASE, "el gusano llega enterrado", 2.0)
@@ -222,9 +243,14 @@ func _foes() -> void:
 	# El fenómeno del mapa: avisa, y también hiere a los enemigos.
 	me.health = me.max_health()
 	var layer := main.arena.get_node(^"FxLayer")
+	_steady = true
+	var drawn := [0]
+	var tally := func(node: Node) -> void: drawn[0] += 1 if node is TelegraphedAttack else 0
+	layer.child_entered_tree.connect(tally)
 	main.arena.events.play(run.biome.event, me.global_position)
-	await wait(0.1)
-	var zones := layer.get_children().filter(func(node: Node) -> bool: return node is TelegraphedAttack).size() + main.arena.events.get_child_count()
+	await wait(1.8 if run.biome.event == &"names" else 0.1)
+	layer.child_entered_tree.disconnect(tally)
+	var zones: int = drawn[0] + main.arena.events.get_child_count()
 	check(zones >= 3 and NAMES_OK.has(run.biome.event), "el mapa se anima: %s (%d zonas)" % [run.biome.event, zones])
 	await wait(4.5)
 	main.arena.events.reset()
@@ -261,17 +287,20 @@ func _boss() -> void:
 	check(moves.size() >= 5, "%d movimientos" % moves.size())
 	var acts := {}
 	boss._body.acted.connect(func(clip: StringName) -> void: acts[clip] = true)
-	for stage in 2:
-		if stage == 1:
-			boss.health = boss.max_health * 0.45
+	for stage in boss.marks().size() + 1:
+		if stage > 0:
+			boss.health = boss.max_health * (float(boss.marks()[stage - 1]) - 0.01)
 			boss._pause = 99.0
-			await until(func() -> bool: return boss.phase == 2, "al 45% cambia de fase", 6.0)
+			me.health = me.max_health()
+			await until(func() -> bool: return boss.phase == stage + 1, "al %d%% cambia de fase" % roundi(boss.marks()[stage - 1] * 100.0), 6.0)
 			await until(func() -> bool: return main.ui.cinema._quote_left > 0.0, "y en plena batalla sigue hablando", 4.0)
-			await until(func() -> bool: return boss.state == Enemy.State.CHASE, "y se recupera", 6.0)
+			if boss is BossMaitehk:
+				await _unstitch(boss)
+			await until(func() -> bool: return boss.state == Enemy.State.CHASE, "y se recupera", 9.0)
 			check(boss._body.burning, "con los ojos encendidos")
 			check(main.arena.map.has_node(^"LairShift"), "y su sala se transforma")
-			var ropes: Array = boss._body._dangles._ropes
-			check(not ropes.is_empty() and ropes.all(func(rope: BossDangles.Rope) -> bool: return rope.points[0].distance_to(rope.points[-1]) < rope.info.long * 1.5), "lo que le cuelga no se estira")
+			var ropes: Array = boss._body._dangles._ropes if boss._body._dangles != null else []
+			check(ropes.all(func(rope: BossDangles.Rope) -> bool: return rope.points[0].distance_to(rope.points[-1]) < rope.info.long * 1.5), "lo que le cuelga no se estira")
 		for move in moves:
 			if move.phase > boss.phase:
 				continue
@@ -293,8 +322,20 @@ func _boss() -> void:
 				await wait(0.1)
 				spent += 0.1
 			check(spent < 9.0, "y termina (%.1f s)" % spent)
+	boss._pause = 99.0
+	boss._charged_attack()
+	check(boss.state == Enemy.State.WINDUP, "el ataque cargado empieza")
+	await until(func() -> bool: return boss.state == Enemy.State.CHASE, "y acaba", 12.0)
 	check(acts.size() == 5, "usa sus cinco animaciones de ataque %s" % [acts.keys()])
-	var wanted: Array = ["anillo", "magma", "lava_wave", "orbes"] if biome == &"cinder" else ["water_line", "column", "agua", "orbes"] if biome == &"sunken" else ["anillo", "prism_line", "shard", "zenith", "orbes"] if biome == &"quartz" else ["sand_burst", "sand", "orbes", "zambullida"]
+	# Lo que pinta cada ataque, tal como lo escribe su guion.
+	var wanted: Array = {
+		&"cinder": ["anillo", "magma", "lava_wave", "orbes"], &"sunken": ["water_line", "column", "agua", "orbes"], &"dunes": ["sand_burst", "sand", "orbes", "zambullida"],
+		&"quartz": ["anillo", "prism_line", "shard", "zenith", "orbes"],
+		&"eclipse": ["claw", "fire_ring", "lava_line", "prism_line", "quake", "spike", "zenith"],
+		&"mire": ["claw", "splash", "water_line"],
+		&"peaks": ["claw", "fissure", "glacier", "jab", "quake", "roots", "spike"],
+		&"court": ["claw", "jab", "prism", "prism_line", "zenith"],
+	}[biome]
 	check(wanted.all(func(kind: String) -> bool: return kinds.has(kind)), "usa todos sus ataques %s" % [kinds.keys()])
 	check(boss.global_position.distance_to(run.in_lair(boss.global_position)) < 30.0, "no sale de su arena")
 	# Un anillo no hiere en el hueco.
@@ -319,6 +360,19 @@ func _boss() -> void:
 	await until(func() -> bool: return main.arena.in_hub(), "vuelta al hub")
 	await wait(0.4)
 	check(WeatherManager.current not in [W.SANDSTORM, W.ASHFALL, W.PRISM_RAIN], "el hub no hereda su clima")
+
+
+## Maitehk se cose: intocable hasta que caen todos los husos, y entonces queda vendida.
+func _unstitch(boss: BossMaitehk) -> void:
+	await until(func() -> bool: return boss.weaving and boss._husks.size() >= 2, "se cose a sus husos", 9.0)
+	check(_strike(boss, Vector2.UP) == 0.0, "cosida no recibe daño")
+	boss._husks[0]._die(Vector2.ZERO)
+	await wait(0.3)
+	check(boss._window > 0.0 and boss.weaving, "el primer huso pone el reloj (%.1f s)" % boss._window)
+	for husk: Variant in boss._husks.slice(1):
+		if is_instance_valid(husk):
+			(husk as Enemy)._die(Vector2.ZERO)
+	await until(func() -> bool: return boss.state == Enemy.State.STUN, "con todos cortados queda vendida", 2.0)
 
 
 ## De frente desvía; por la espalda, no. Y cada uno se defiende a su manera.

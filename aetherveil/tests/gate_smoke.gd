@@ -14,7 +14,9 @@ func _ready() -> void:
 	await wait(0.2)
 	main._host(&"hub")
 	await wait(0.6)
-	for id: StringName in Biomes.ALL:
+	# Repartidas en dos tandas: --part=0 y --part=1.
+	var part := int("--part=1" in OS.get_cmdline_user_args())
+	for id: StringName in Biomes.ARCS[part].maps:
 		main.arena.travel(id)
 		await wait(3.4)
 		var me := PlayerController.local(self)

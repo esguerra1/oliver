@@ -26,8 +26,8 @@ void vertex() {
 	tone = COLOR;
 }
 
-float solid(sampler2D sheet, vec2 at) {
-	vec4 here = texture(sheet, at);
+// La textura se lee fuera: pasarla a una función hace que el motor se queje.
+float solid(vec4 here) {
 	return inked ? step(0.002, here.r) : here.a;
 }
 
@@ -53,16 +53,16 @@ void fragment() {
 	pixel.rgb = mix(pixel.rgb, tint.rgb, amount);
 	if (rim.a > 0.0 && pixel.a < 0.1) {
 		vec2 px = TEXTURE_PIXEL_SIZE;
-		float near = max(max(solid(TEXTURE, UV + vec2(px.x, 0.0)), solid(TEXTURE, UV - vec2(px.x, 0.0))),
-				max(solid(TEXTURE, UV + vec2(0.0, px.y)), solid(TEXTURE, UV - vec2(0.0, px.y))));
+		float near = max(max(solid(texture(TEXTURE, UV + vec2(px.x, 0.0))), solid(texture(TEXTURE, UV - vec2(px.x, 0.0)))),
+				max(solid(texture(TEXTURE, UV + vec2(0.0, px.y))), solid(texture(TEXTURE, UV - vec2(0.0, px.y)))));
 		if (near > 0.5) {
 			pixel = rim;
 		}
 	}
 	if (edge.a > 0.0 && pixel.a > 0.5) {
 		vec2 px = TEXTURE_PIXEL_SIZE * 2.0;
-		float around = min(min(solid(TEXTURE, UV + vec2(px.x, 0.0)), solid(TEXTURE, UV - vec2(px.x, 0.0))),
-				min(solid(TEXTURE, UV + vec2(0.0, px.y)), solid(TEXTURE, UV - vec2(0.0, px.y))));
+		float around = min(min(solid(texture(TEXTURE, UV + vec2(px.x, 0.0))), solid(texture(TEXTURE, UV - vec2(px.x, 0.0)))),
+				min(solid(texture(TEXTURE, UV + vec2(0.0, px.y))), solid(texture(TEXTURE, UV - vec2(0.0, px.y)))));
 		if (around < 0.5) {
 			pixel.rgb = mix(pixel.rgb, edge.rgb, edge.a);
 		}
