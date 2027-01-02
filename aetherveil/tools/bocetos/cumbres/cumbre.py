@@ -1,11 +1,15 @@
-"""Cumbres Escarchadas: escena de Morvath, criaturas y objetos.   cumbre.py hoja.png t… | cumbre.py v <0..3>"""
+"""Cumbres Escarchadas: criaturas, objetos y botín.   cumbre.py lamina lamina.png | cumbre.py bichos hoja.png
+El jefe está en morvath.py y su ruedo en celda.py."""
 from morvath import *
 import mapa as MP, subprocess, build_props as WP
 from objetos import con_pie, bloque, tube, drive, spike, ring
 S = WP.Scene; TAU = math.tau
 W, H = 540, 675; CX, PIE = 270, 470; DUR = 17.; FPS = 30
 hx, rampa, texto = MP.hx, MP.rampa, MP.texto; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); N1, N2 = MP.N1[:H], MP.N2[:H]; FB, FT = MP.FB, MP.FT
-F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(nieve='#6a7c98 #9cb0c8 #d2dfec #ffffff #42526e', tabla='#1e1a22 #352c34 #54434a #7c6664 #110e14', pino='#0e1a24 #182a36 #27424e #4a6c76 #080f16', lona='#3a3238 #5c5052 #86746c #b8a494 #221c22').items()}); F.NAMES[:] = list(F.MAT)
+F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
+    hierro='#14161f #232733 #3c4252 #7c869a #090a10', hierro2='#1c1a22 #322e3a #4e4858 #8e8698 #0c0a10', filo='#4a4e5c #78808e #b0b8c2 #f0f4f6 #23262f', oxido='#3a1a1a #5c2a24 #84443a #b87458 #200e10',
+    piel='#5a5c66 #8a8c90 #bab8b2 #e6e0d2 #32333c', carne='#4a0c1a #7c1626 #b02c38 #e06a60 #26060e', fauce='#14040a #2c0812 #560e1c #98202e #080204', brasa2='#c01c2c #ff3a3c #ff8a68 #ffecd0 #600a1a',
+    piel_lobo='#1e2028 #34363f #54565f #8c8c92 #101116', hueso2='#7c6c5c #b4a48c #ded0b4 #fff8e4 #40362e', hilo='#6c1020 #a41e30 #d8404a #ff9a88 #36060f', hielo='#3a6a8c #6aa6c4 #aadcec #f4ffff #1e3c58', nieve='#6a7c98 #9cb0c8 #d2dfec #ffffff #42526e', tabla='#1e1a22 #352c34 #54434a #7c6664 #110e14', pino='#0e1a24 #182a36 #27424e #4a6c76 #080f16', lona='#3a3238 #5c5052 #86746c #b8a494 #221c22').items()}); F.NAMES[:] = list(F.MAT)
 add = B.add
 
 
@@ -109,66 +113,25 @@ def cebo(R, y, clip, u):
     p = [(0, b, -8), (-2, b + 24, -11), (4 + 3 * sin(a), b + 42, -4), (10 + 5 * sin(a), b + 40, 7)]; tube(R, y, p, (4.4, 3.2, 2.4, 1.6), 20, 'carne', .6); f = add(p[-1], (0, -9, 1))
     R.ell(f, (4.6, 5.6, 4.4), y, 22, 'sol', 1.6); R.ell(add(f, (0, 6, 0)), (5.6, 1.8, 5.2), y, 23, 'hierro', 2.); R.ell(add(f, (0, -6, 0)), (5, 1.6, 4.6), y, 23, 'hierro', 2.)
 FOES = dict(atado=(atado, 112, 88, 1.), carcelero=(carcelero, 136, 110, 1.), costurera=(costurera, 144, 120, 1.), cebo=(cebo, 120, 92, 1.))
+def cara(R, y, p, r, part, viva, a, t, grieta=0.):
+    """Careta de hueso lisa. Con vida, los ojos se encienden y la mandíbula se descuelga."""
+    if r < 1: return
+    add = B.add; ab = max(0., min(1., viva - .8)) * r * (1 + .18 * sin(a * 2))
+    R.ell(add(p, (0, r * .25, 0)), (r * .86, r * .95, r * .5), y, part, 'piel', 2.4); R.cap(add(p, (0, -r * .1, r * .05)), add(p, (0, -r * .95 - ab * .75, 0)), r * .66, r * .4, y, part, 'piel', 2.35)
+    R.cap(add(p, (0, -r * .62, r * .5)), add(p, (0, -r * .72 - ab * .72, r * .45)), r * (.13 + .17 * min(1, viva)), r * (.1 + .2 * min(1, viva)), y, part + 1, 'fauce', 3.6)
+    for s in (-1, 1):                                                          # cuencas caídas hacia fuera, vacías
+        R.cap(add(p, (s * r * .26, r * .34, r * .42)), add(p, (s * r * .5, -r * .04, r * .36)), r * .2, r * .25, y, part + 1, 'fauce', 3.2)
+        R.cap(add(p, (s * r * .5, -r * .3, r * .36)), add(p, (s * r * .5, -r * .8, r * .2)), r * .07, r * .05, y, part + 1, 'carne', 3.)   # surco de lágrima
+        if viva > .2: R.ell(add(p, (s * r * .4, r * .1, r * .62)), (r * .07 + .55 * viva,) * 3, y, part + 1, 'brasa2', 5.)
+    if grieta > .1: E.tube(R, y, [add(p, (r * .1, r * 1.0, r * .2)), add(p, (-r * .12, r * .6, r * .56)), add(p, (r * .12, r * .25, r * .62)), add(p, (-r * .05, -r * .1, r * .62))], (r * .1, r * .08, r * .07, .3), part + 1, 'brasa2', 4.)
+
+
 def bicho(n, clip='idle', u=0., yaw=0.): f, cell, foot, k = FOES[n]; F.FOOT = float(foot); R = E.Raster(cell, k); f(R, math.radians(yaw), clip, u); return R.draw()[0], foot
 O = {k: con_pie(f, *a) for k, f, a in (('cab1', cabana, (1,)), ('cab2', cabana, (4,)), ('poste', poste, ()), ('p1', pino, (1,)), ('p2', pino, (5,)), ('jaula', jaula, ()), ('gancho', gancho, ()), ('mano', monton, ()), ('fuego', hoguera, ()), ('celda', puertacelda, ()))}
-PUESTO = [('cab1', 84, 262), ('cab2', 452, 258), ('celda', 270, 214), ('p1', 18, 330), ('p2', 530, 332), ('p2', 176, 212), ('p1', 368, 210), ('poste', 70, 352), ('poste', 470, 350), ('gancho', 58, 452), ('jaula', 484, 458), ('mano', 128, 540), ('mano', 430, 548), ('p1', 8, 560), ('p2', 536, 572), ('fuego', 98, 628), ('poste', 430, 650)]
-
-
-def base():
-    im = np.zeros((H, W, 3), np.float32); im[:] = hx('#8397b4'); g = N1 + .05 * np.sin(yy * .09 + N2 * 9); im[g < .44] = hx('#748aa8'); im[g > .56] = hx('#94a8c2'); im[g > .66] = hx('#aabdd2')
-    im[((np.sin(yy * .24 + np.sin(xx * .021) * 2.4 + N2 * 7)) > .93) & (N1 > .4)] = hx('#b6c8da'); k = yy < 196; im[k] = hx('#26324a')
-    for y0, c in ((150, '#1e283c'), (182, '#2e3c56')):                          # dientes de la sierra
-        t = y0 - 70 * np.abs(((xx * .011 + y0) % 1) - .5) - 26 * np.abs(((xx * .031 + y0) % 1) - .5); im[(yy > t) & k] = hx(c)
-    r = np.hypot((xx - CX) / 1.5, (yy - PIE) / .8) + (N2 - .5) * 60; im[r < 118] = im[r < 118] * .8 + hx('#3c2c44') * .2                     # ruedo pisado
-    for j in range(22):                                                         # regueros helados
-        g_ = j * 2.4; x, y = CX + (40 + j * 7) * cos(g_) * 1.3, PIE + 6 + (40 + j * 7) * sin(g_) * .55; m = (np.hypot((xx - x) / (7 + j % 5 * 4), (yy - y) / (3 + j % 3 * 2)) + (N1 - .5) * 1.6) < 1; im[m & (yy > 200)] = hx('#6a2436' if j % 3 else '#84283a')
-    return im
-BASE = base(); ROMPE = 9.4; GOL = 7.5
-LINEA = [(0, DORMIDO), (2.7, DORMIDO), (4.0, EN_PIE), (6.3, EN_PIE), (6.95, TIRA), (7.35, TIRA), (7.5, GOLPE_), (8.1, GOLPE_), (8.7, ENCOGE), (9.3, ENCOGE), (10.3, ROTO), (12.9, ROTO), (13.5, CIERRA), (14.1, CIERRA), (14.7, ROTO), (20, ROTO)]
-HER = (('galid', 196, 624), ('cinderforged', 246, 638), ('mycelid', 300, 636), ('noctalid', 350, 622)); _J = {}
-
-
-def jef(tp):
-    for (a, p), (b, q) in zip(LINEA, LINEA[1:]):
-        if a <= tp < b: P = mix(p, q, rampa(tp, a, b)); break
-    if ROMPE - .7 < tp < ROMPE + .9: P = {**P, 'tw': .05 * sin(tp * 60)}
-    if tp not in _J: _J.clear(); _J[tp] = morvath(P, tp * TAU / 2.2, tp)
-    return _J[tp]
-
-
-def cuadro(t):
-    tp = int(t * 15) / 15; on = rampa(t, 1.6, 4); gol = max(0, 1 - (t - GOL) / 1.) if t >= GOL else 0; rot = max(0, 1 - (t - ROMPE) / 1.2) if t >= ROMPE else 0; dos = rampa(t, ROMPE, ROMPE + 1); rojo = hx('#ff3a3c'); o, A = jef(tp); im = BASE.copy()
-    d = np.hypot((xx - CX) / 1.5, (yy - PIE - 4) / .8); im *= (1 - .45 * np.clip(1 - d / 90, 0, 1) ** .6)[..., None]; osc = .80 - .22 * dos; im *= np.array((osc, osc, osc + .06))
-    hl = np.floor(np.clip(1 - np.hypot(xx - CX, yy - PIE + 90) / 260, 0, 1) * 6) / 6; im += (hl ** 1.5 * (.10 * on + .34 * dos + .3 * rot))[..., None] * rojo
-    if gol: u = t - GOL; r = u * 330; im[(np.abs(d - r) < 9 * gol) & (yy > 200)] = hx('#ffffff'); im[(np.abs(d - r + 16) < 4 * gol) & (yy > 200)] = hx('#d8404a')
-    L = [(y, O[k], x, y, np.array((.86, .9, 1.)) * (1 - .14 * dos)) for k, x, y in PUESTO] + [(y, (MP.her(r, 4, 32 + int(t * 4 + x) % 4), 80), x, y + 10 * rampa(t, GOL + .1, GOL + .4), .96) for r, x, y in HER] + [(PIE, (o, PA), CX, PIE, .74 + .26 * on + .3 * rot)]
-    for y, (s, p), x, y2, l in sorted(L, key=lambda q: q[0]):
-        if y != PIE: m = ((xx - x) / (s.shape[1] * .2)) ** 2 + ((yy - y2) / 5) ** 2 < 1; im[m] *= .8
-        MP.pega(im, s, x, y2, p, l)
-    if t < 4:                                                                  # la nieve que lo tapaba
-        k = 1 - rampa(t, 2.6, 3.9); e = np.sqrt(np.clip(1 - ((xx - CX) / 162) ** 2, 0, 1)); hh = PIE + 22 - 92 * k * e + (N1 - .5) * 18; pie_ = PIE + 22 + 26 * e * k ** .4 + (N2 - .5) * 9
-        m = (yy > hh) & (yy < pie_) & (e > 0) & (k > .02); q = np.clip((yy - hh) / 70, 0, 1)[..., None]; im[m] = ((hx('#a9bcd4') * (1 - q) + hx('#6f84a4') * q) * .84)[m]; im[m & (yy < hh + 4)] = hx('#dce8f4') * .9; im[m & (N2 > .58)] *= .92
-    if t >= ROMPE and t < ROMPE + 1.6:                                          # revienta: esquirlas de hierro y gotas
-        u = t - ROMPE; px_, py_ = A['pecho']
-        for j in range(90): g = j * 2.399; v = 90 + (j * 37 % 170); x = int(CX - NA / 2 + px_ + cos(g) * v * u); y = int(PIE - PA + py_ + sin(g) * v * u * .8 + 190 * u * u); z = 2 + j % 3; 3 < x < W - 5 and 3 < y < H - 5 and im.__setitem__((slice(y, y + z), slice(x, x + z)), hx('#7c1626' if j % 3 else '#b0b8c2'))
-    for j in range(190):                                                       # ventisca en dos capas
-        v = 150 + j % 7 * 46; x = int((j * 97 + t * v) % (W + 40) - 20); y = int((j * 53 + t * v * .42 + 8 * sin(t * 2 + j)) % H); z = 1 + (j % 5 == 0); 0 <= x < W - 6 and y < H - 3 and im.__setitem__((slice(y, y + z), slice(x, x + 2 + z * 2)), im[y:y + z, x:x + 2 + z * 2] * .3 + hx('#eef6ff') * .7)
-    nb = np.floor(np.clip(np.sin(xx * .009 - t * 1.1 + np.sin(yy * .02) * 1.6) + np.sin(xx * .017 - t * 1.9 + yy * .013) - .5, 0, 1.2) * 3) / 3; im = im * (1 - .16 * nb[..., None]) + hx('#dce8f4') * .16 * nb[..., None]
-    im += (hx('#ffe4e0') - im) * max(0, 1 - (t - ROMPE) / .3) * .9 * (t >= ROMPE); im *= (1 - .6 * np.clip(((xx / W - .5) ** 2 + (yy / H - .5) ** 2) * 2 - .2, 0, 1))[..., None]
-    def faja(y, h, al): sh = np.exp(-((yy - y) / h) ** 2)[..., None] * .8 * al; return im * (1 - sh) + np.array((8, 7, 12)) * sh
-    if 4.1 < t < 6.5: al = min(1, (t - 4.1) * 4, (6.5 - t) * 4); im = faja(74, 44, al); texto(im, 'MORVATH', FT, 30, (232, 230, 226), al, 3); texto(im, 'Nadie muere solo', FB, 84, (255, 120, 112), al * min(1, max(0, (t - 4.5) * 3)), 2)
-    if 10.6 < t < 13.4: al = min(1, (t - 10.6) * 4, (13.4 - t) * 4); im = faja(654, 18, al); texto(im, 'Segunda fase: siguen despiertos', FB, 642, (255, 190, 184), al, 2)
-    im = np.clip(im, 0, 255); q = 4 * gol ** 2 + 5 * rot ** 2 + 1.4 * (ROMPE - .8 < t < ROMPE)
-    if q > .4: im = np.roll(im, (int(q * sin(t * 70)), int(q * cos(t * 57))), (0, 1))
-    return (im * min(1, t * 2 + .05) * min(1, (DUR - t) * 3)).astype(np.uint8)
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == 'v':
-        k = int(sys.argv[2]); T = int(DUR * FPS); ff = subprocess.Popen(f'ffmpeg -v error -y -f rawvideo -pix_fmt rgb24 -s {W}x{H} -r {FPS} -i - -vf scale=iw*2:ih*2:flags=neighbor -c:v libx264 -preset fast -crf 17 -pix_fmt yuv420p -threads 1 c{k}.mp4', shell=True, stdin=subprocess.PIPE)
-        for n in range(T * k // 4, T * (k + 1) // 4): ff.stdin.write(cuadro(n / FPS).tobytes())
-        ff.stdin.close(); ff.wait()
-    elif sys.argv[1] == 'lamina':
+    if sys.argv[1] == 'lamina':
         W_, H_ = 540, 790; im = np.zeros((H_, W_, 3), np.float32); im[:] = hx('#161a28'); im[48:272] = hx('#8397b4'); im[272:566] = hx('#6f84a2')
         for y in (48, 272, 566): im[y - 1:y + 1] = hx('#a41e30')
         def pon(o, x, y, p): m = ((MP.np.mgrid[0:H_, 0:W_][1] - x) / (p * .3)) ** 2 + ((np.mgrid[0:H_, 0:W_][0] - y) / 4) ** 2 < 1; im[m] *= .76; MP.pega(im, o, x, y, p)
@@ -198,4 +161,3 @@ if __name__ == '__main__':
         for r, n in enumerate(FOES):
             for c, (cl, u, yw) in enumerate((('idle', 0, 0), ('walk', .3, 45), ('windup', .8, 30), ('strike', .3, 30), ('idle', 0, 180))): a, p = bicho(n, cl, u, yw); i = Image.fromarray(a); o.paste(i, (90 + c * 150 - i.width // 2, 160 + r * 180 - p), i)
         o.save(sys.argv[2])
-    else: L = [float(x) for x in sys.argv[2:]]; o = Image.new('RGB', (W * len(L), H)); [o.paste(Image.fromarray(cuadro(t)), (i * W, 0)) for i, t in enumerate(L)]; o.save(sys.argv[1])

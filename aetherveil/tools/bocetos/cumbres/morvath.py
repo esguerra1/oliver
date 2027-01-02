@@ -1,142 +1,203 @@
-"""Boceto del jefe del tercer mapa, Cumbres Escarchadas: Morvath, el carcelero que juró que nadie moriría solo.
-Cosió a su pueblo a su propio cuerpo. Siguen despiertos."""
+"""Boceto del jefe del tercer mapa: Morvath, el carcelero que juró que nadie moriría solo.
+Una idea manda sobre todo lo demás: lleva la celda a la espalda y la llave en la mano. De lejos es una montaña negra con nieve encima;
+el único punto caliente es la cerradura de su pecho. Cuando gira la llave, los presos sacan los brazos."""
 import os, sys
 sys.path[:0] = [os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', d) for d in ('eclipse_y_pantano', 'ekkarion')]
 import escena_base  # noqa: F401  (rutas)
 from jefe import *
 F.MAT.update({k: [F.hx(c) for c in v.split()] for k, v in dict(
-    hierro='#14161f #232733 #3c4252 #7c869a #090a10', hierro2='#1c1a22 #322e3a #4e4858 #8e8698 #0c0a10', filo='#4a4e5c #78808e #b0b8c2 #f0f4f6 #23262f', oxido='#3a1a1a #5c2a24 #84443a #b87458 #200e10',
-    piel='#5a5c66 #8a8c90 #bab8b2 #e6e0d2 #32333c', carne='#4a0c1a #7c1626 #b02c38 #e06a60 #26060e', fauce='#14040a #2c0812 #560e1c #98202e #080204', brasa2='#c01c2c #ff3a3c #ff8a68 #ffecd0 #600a1a',
-    piel_lobo='#1e2028 #34363f #54565f #8c8c92 #101116', hueso2='#7c6c5c #b4a48c #ded0b4 #fff8e4 #40362e', hilo='#6c1020 #a41e30 #d8404a #ff9a88 #36060f', hielo='#3a6a8c #6aa6c4 #aadcec #f4ffff #1e3c58').items()}); F.NAMES[:] = list(F.MAT)
-NA, PA, KA = 620, 520, 1.5
-DORMIDO = dict(dy=-28., ln=18., hd=-8., lh=(46., 11., 30.), rh=(46., 11., 30.), m=0., eye=0., tw=0., boca=0.)
-EN_PIE = dict(dy=0., ln=5., hd=0., lh=(62., 26., 22.), rh=(62., 26., 22.), m=0., eye=1., tw=0., boca=0.)
-TIRA = {**EN_PIE, 'rh': (54., 132., -6.), 'lh': (54., 32., 34.), 'ln': -4.}
-GOLPE_ = {**EN_PIE, 'rh': (14., 12., 60.), 'lh': (60., 30., 10.), 'ln': 20., 'dy': -8.}
-ENCOGE = {**EN_PIE, 'lh': (18., 66., 46.), 'rh': (18., 66., 46.), 'ln': 18., 'dy': -14., 'hd': -8., 'eye': 1.6}
-ROTO = {**EN_PIE, 'lh': (84., 48., 26.), 'rh': (84., 48., 26.), 'm': 1., 'ln': -3., 'hd': 7., 'eye': 2., 'boca': 1., 'dy': 7.}
-CIERRA = {**ROTO, 'lh': (34., 40., 58.), 'rh': (34., 40., 58.), 'm': .9, 'boca': .4, 'ln': 16.}
+    hierro='#090b14 #121624 #20273a #435270 #05060c', canto='#2a3348 #4c5a74 #7f93aa #cfe2ec #111624', manto='#0a0b15 #131524 #20233a #363b58 #05060c', forro='#1a0812 #320e1c #551828 #8a2c34 #0c0408',
+    escarcha='#6d88a8 #a4c0d6 #d8eaf2 #ffffff #34465e', pelo='#4e5c78 #8496ae #c0cedb #f2f8fa #262e42', piel='#363c54 #626a80 #959ba6 #cfcfca #171b2a', dedos='#14141f #252737 #454b60 #7a8296 #0a0a12',
+    hueso='#4c4a50 #827c78 #b8b0a0 #ece4cc #201e26', hueso2='#6e665e #aaa08e #d9d0b8 #fbf5e0 #2e2a2c', carne='#2c0812 #561020 #8c1f2c #c8483e #16040a', fauce='#06040a #0b0610 #160812 #3a0e1a #040206',
+    brasa2='#b8201c #ff4a2c #ff9a50 #fff0c0 #5c0c12', cuero='#1c1418 #33262a #57423e #86695a #0e0a0c',
+    hierro2='#1c1a22 #322e3a #4e4858 #8e8698 #0c0a10', filo='#4a4e5c #78808e #b0b8c2 #f0f4f6 #23262f', oxido='#3a1a1a #5c2a24 #84443a #b87458 #200e10', piel_lobo='#1e2028 #34363f #54565f #8c8c92 #101116',
+    hilo='#6c1020 #a41e30 #d8404a #ff9a88 #36060f', hielo='#3a6a8c #6aa6c4 #aadcec #f4ffff #1e3c58').items()}); F.NAMES[:] = list(F.MAT)
+NA, PA, KA = 640, 540, 1.5
+TAU = math.tau
+# lh/rh: manos. ll: inclinación de la llave (x, z por unidad de alto). m: transformación. ab: pecho abierto. kx: la llave está clavada en el pecho.
+DORMIDO = dict(dy=-34., ln=20., hd=-6., lh=(56., 18., 22.), rh=(66., 52., 22.), ll=(0., 0.), m=0., ab=0., eye=0., tw=.10, kx=0., far=1.)
+EN_PIE = dict(dy=0., ln=5., hd=0., lh=(66., 56., 22.), rh=(74., 74., 24.), ll=(.08, 0.), m=0., ab=0., eye=1., tw=.10, kx=0., far=1.)
+TIRA = {**EN_PIE, 'rh': (58., 140., -8.), 'll': (.75, -.3), 'ln': -5., 'tw': -.12, 'eye': 1.6}
+GOLPE_ = {**EN_PIE, 'rh': (22., 34., 52.), 'll': (-.35, 1.5), 'ln': 18., 'dy': -10., 'tw': .24, 'eye': 1.6}
+CLAVA = {**EN_PIE, 'rh': (15., 94., 50.), 'lh': (-11., 92., 50.), 'll': (0., 0.), 'kx': 1., 'ln': 8., 'dy': -6., 'hd': 3., 'eye': 2., 'tw': 0.}
+ROTO = {**EN_PIE, 'lh': (88., 52., 34.), 'rh': (88., 80., 34.), 'll': (.22, .1), 'm': 1., 'ab': 1., 'ln': -2., 'hd': 2., 'eye': 2., 'dy': 4., 'tw': 0.}
+CIERRA = {**ROTO, 'rh': (30., 44., 62.), 'll': (-.5, 1.1), 'lh': (48., 40., 58.), 'ln': 16., 'dy': -4., 'm': .96}
 
 
-def cadena(R, y, a, b, part, n=7, cae=6., r=1.9):
+def cadena(R, y, a, b, part, n=7, cae=6., r=1.9, mat='canto'):
     for i in range(n):
-        u = i / (n - 1); p = add3(B.mix(a, b, u), (0, -cae * sin(pi * u), 0)); R.ell(p, (r * (1.25 if i % 2 else .75), r, r * (.75 if i % 2 else 1.25)), y, part + i % 2, 'filo', 2.)
+        u = i / (n - 1); p = B.add(B.mix(a, b, u), (0, -cae * sin(pi * u), 0)); R.ell(p, (r * (1.25 if i % 2 else .7), r, r * (.7 if i % 2 else 1.25)), y, part + i % 2, mat, .8)
 
 
-add3 = lambda p, q: tuple(p[i] + q[i] for i in range(3))
+def mascara(R, y, p, r, part, v, a):
+    """Molde de la cara de un muerto: serena, con los ojos cerrados. v la despierta."""
+    add = B.add; j = v * r * (.34 + .05 * sin(a * 2))
+    R.ell(add(p, (0, r * .22, 0)), (r * .74, r * .84, r * .5), y, part, 'hueso', .5); R.cap(p, add(p, (0, -r * .62 - j, 0)), r * .6, r * .34, y, part, 'hueso', .5)
+    R.cap(add(p, (0, r * .2, r * .5)), add(p, (0, -r * .16, r * .62)), r * .12, r * .15, y, part, 'hueso', 2.)
+    for s in (-1, 1):
+        if v < .5: R.cap(add(p, (s * r * .16, r * .14, r * .5)), add(p, (s * r * .5, r * .1, r * .4)), r * .05, r * .04, y, part + 1, 'fauce', 4.)
+        else: R.ell(add(p, (s * r * .32, r * .16, r * .46)), (r * .17, r * .15, r * .14), y, part + 1, 'fauce', 4.); R.ell(add(p, (s * r * .32, r * .15, r * .62)), (r * .075,) * 3, y, part + 2, 'brasa2', 5.)
+    R.cap(add(p, (-r * .16, -r * .5 - j * .4, r * .42)), add(p, (r * .16, -r * .5 - j * .4, r * .42)), r * .04 + j * .55, r * .04 + j * .55, y, part + 1, 'fauce', 4.)
+
+
+def brazo_preso(R, y, sh, hand, L, g, part, a, cerca, m):
+    """Brazo de un preso: demasiado largo, seco, con los dedos negros de frío y el grillete todavía puesto."""
+    add = B.add; e, hand = F.bend(sh, hand, L, L, (0., 1., -.3)); d = np.subtract(hand, e); d = d / (np.linalg.norm(d) + 1e-6)
+    R.cap(sh, F.part_of(sh, e, .45), 5.2 * m, 5. * m, y, part, 'piel', -1.1); R.cap(F.part_of(sh, e, .45), F.part_of(sh, e, .9), 4.6 * m, 2.5 * m, y, part, 'piel', -.5); R.ell(e, (4.1 * m,) * 3, y, part, 'piel', .4); R.cap(e, F.part_of(e, sh, -.10), 3.2 * m, 2. * m, y, part, 'piel', .6)
+    R.cap(e, F.part_of(e, hand, .32), 2.7 * m, 4.3 * m, y, part, 'piel', .1); R.cap(F.part_of(e, hand, .32), hand, 4.3 * m, 2. * m, y, part, 'piel', .1)
+    q = F.part_of(e, hand, .8); R.cap(q, F.part_of(e, hand, .89), 4.7 * m, 4.7 * m, y, part + 1, 'hierro', 1.5)
+    if m > .7: cadena(R, y, q, add(q, (3 * sin(a + part), -15, 1)), part + 1, 5, 0, 1.2, 'canto')
+    n = np.array((-d[1], d[0], 0)); p = np.add(hand, d * 4 * m); R.ell(p, (4.7 * m, 4.7 * m, 3.4 * m), y, part, 'piel', .4)
+    for f in range(4):
+        w = (f - 1.5); k = p + d * 3.6 * m + n * w * 2.7 * m; k2 = k + (d * (11.5 - abs(w)) + n * w * 2.9) * m; k3 = k2 + (d * (11. - abs(w)) + n * w * (.4 - cerca * 1.6) + np.array((0, -2.5, 4.)) * (cerca + .3)) * m
+        R.cap(k, k2, 1.75 * m, 1.45 * m, y, part + 2, 'piel', .5); R.cap(k2, k3, 1.5 * m, .35, y, part + 3, 'dedos', 1.1)
+    k = p + n * 4.4 * m * g; k2 = k + (n * 6 * g + d * 3.6) * m; R.cap(k, k2, 1.9 * m, 1.5 * m, y, part + 2, 'piel', .5); R.cap(k2, k2 + (n * 1.5 * g + d * 5.6) * m, 1.5 * m, .35, y, part + 3, 'dedos', 1.1)
+
+
+def llave(R, y, hand, dr, part, k=1.22):
+    """La Llave de la Última Celda. dr: hacia dónde apunta la cabeza. Los dientes son el filo."""
+    add = B.add; dr = np.array(dr, float); dr /= np.linalg.norm(dr); at = lambda u, v=0., w=0.: tuple(np.array(hand) + dr * u * k + sd * v * k + np.array((0, 0, w)))
+    sd = np.array((dr[1], -dr[0], 0.)); sd = sd / (np.linalg.norm(sd) + 1e-6) if np.linalg.norm(sd) > .2 else np.array((1., 0, 0))
+    R.cap(at(-50), at(74), 3.1, 3.1, y, part, 'hierro', 1.6)
+    for u in (-34, -8, 10, 36, 40): R.cap(at(u), at(u + 2.6), 4.9, 4.9, y, part + 1, 'canto', .4)
+    for i in range(-7, 8): R.cap(at(-7 + i * 1.1, -2.6, 2.4), at(-6.2 + i * 1.1, 2.6, 2.4), .9, .9, y, part + 2, 'cuero', 2.) if abs(i) < 7 else None
+    for c_, r in ((-61, 11.), ):                                                # anilla con el aro roto
+        for i in range(22):
+            t = .5 + i / 21 * (TAU - .8); R.ell(at(c_ + cos(t) * r, sin(t) * r), (3.4, 3.4, 3.), y, part + 3, 'hierro', 1.9)
+            if i % 2: R.ell(at(c_ + cos(t) * (r + 1.2), sin(t) * (r + 1.2), 2.6), (1.3, 1.3, 1.1), y, part + 4, 'canto', 2.)
+    for u0, u1, L in ((46, 53, 30), (54.5, 60, 21), (61.5, 70, 34)):              # paletón: tres hojas
+        slant = 5 if u0 > 60 else 0
+        E.skin(R, y, lambda q, v: at(u0 + (u1 - u0) * q + slant * q * v, 2 + (L + 1) * v), 5, 24, 1.9, part + 5, lambda q, v: 'canto' if (q > .9 and v > .2) else 'hierro', 2.2)
+        R.cap(at((u0 + u1) / 2, 7, 2.2), at((u0 + u1) / 2, 3 + L * .62, 2.), .9, .9, y, part + 9, 'fauce', 3.) if L > 24 else None
+        R.cap(at(u0 + .5, 3 + L), at(u1 - .5 + (5 if u0 > 60 else 0), 3 + L), 1.7, 1.7, y, part + 6, 'canto', 2.6)
+    E.spike(R, y, at(72), at(92), 4.6, part + 7, 'canto', .6); R.ell(at(74), (5.6, 5.6, 5.), y, part + 8, 'hierro', 2.)
+    return at
 
 
 def morvath(P, a, t=0.):
-    F.FOOT = float(PA); R = E.Raster(NA, KA); y = P['tw']; add = B.add; m = P['m']; br = sin(a); bo = P['boca']
-    c = (0, 66 + 20 * m + P['dy'] + 1.2 * br, P['ln'] * .8); hip = (0, c[1] - 30, 0)
-    for i, s in enumerate((1, -1)):                                             # grebas de hierro
-        foot = (s * 25, 6, 5 + 4 * s); knee = (s * 25, max(13, hip[1] * .58), 9); R.cap((s * 18, max(12, hip[1]), 0), knee, 14, 11, y, 7 + i, 'carne', .1)
-        R.cap(knee, add(foot, (0, 4, -2)), 11, 11.5, y, 9 + i, 'hierro', .5); R.ell(add(knee, (0, 2, 5)), (10.5, 10, 7), y, 11 + i, 'hierro2', 1.2); E.spike(R, y, add(knee, (0, 3, 9)), add(knee, (0, 8, 20)), 3.6, 13 + i, 'filo', 1.4)
-        R.ell(add(foot, (0, -1, 8)), (13, 6.4, 14), y, 15 + i, 'hierro', .8); R.cap(add(foot, (-11, 5, 4)), add(foot, (11, 5, 4)), 2, 2, y, 17 + i, 'filo', 1.2)
-    if m > .03:                                                                # lo que le nace por la espalda
-        for j in range(11):
-            if j == 5: continue
-            g = (j - 5) * .33; L = (30 + 24 * (j % 2)) * m; p = add(c, (sin(g) * 32, 24 * cos(g), -20)); E.spike(R, y, p, add(p, (sin(g) * L * 1.15, cos(g) * L + 8 * m, -6)), 6 * m + .5, 20 + j, 'hueso2', -1.)
-        for j, (ax, ay, hx_, hy, sz) in enumerate(((26, 30, 96, 96, 1.25), (36, 14, 130, 36, 1.3), (16, 38, 46, 130, 1.15), (40, -6, 108, -24, 1.05))):
+    F.FOOT = float(PA); R = E.Raster(NA, KA); y = P['tw']; add = B.add; m = P['m']; ab = P['ab']; br = sin(a); ln = P['ln']
+    c = (0, 94 + 20 * m + P['dy'] + 1.3 * br, ln * .8); hip = (0, 56 + 8 * m + P['dy'] * .8, ln * .1)
+    top = add(c, (0, 20, -18))
+    # --- la celda a la espalda: reja de arco, vacía y negra por dentro
+    gw, gh = 46 + 8 * m, 88 + 12 * m; lean = -.10 - ln * .004
+    G = lambda x, h, z=0.: add(top, (x, h - 10, z + h * lean))
+    def arco(x): return gh * (.66 + .34 * math.sqrt(max(0, 1 - (x / gw) ** 2)))
+    for i in range(9):                                                         # fondo
+        x = (i - 4) / 4 * (gw - 5); R.cap(G(x, 0, -7), G(x, arco(x) - 5, -7), 6.4, 6.4, y, 2, 'fauce', -6.)
+    bars = [-1, -.68, -.34, 0, .34, .68, 1]
+    for i, q in enumerate(bars):
+        x = q * gw; bend = 0 if abs(q) in (0, 1) else m * (9 if q > 0 else -9) * (1.3 - abs(q)); h1 = arco(x)
+        if i == 3 and m > .4: R.cap(G(0, 0), G(2, h1 * .22), 2.5, 2.4, y, 10 + i, 'hierro', 1.2); R.cap(G(0, h1), G(-2, h1 * .78), 2.5, 2.3, y, 10 + i, 'hierro', 1.2); continue
+        R.cap(G(x, 0), G(x + bend, h1 * .5, 3 * (bend != 0)), 2.9, 2.6, y, 10 + i, 'hierro', 1.3); R.cap(G(x + bend, h1 * .5, 3 * (bend != 0)), G(x, h1), 2.6, 2.6, y, 10 + i, 'hierro', 1.3)
+        E.spike(R, y, G(x, h1 + 1), G(x * 1.07, h1 + (21 if i == 3 else 15 if i % 2 else 11)), 3.9, 20 + i, 'hierro', 1.3); R.cap(G(x - .8, h1 + 4, 3), G(x * 1.07 - .6, h1 + (17 if i == 3 else 9), 2), 1., .4, y, 20 + i, 'canto', 2.)
+    for k, rr in ((1., 3.6), ):
+        pts = [G(-gw + 2 * gw * i / 16, arco(-gw + 2 * gw * i / 16) * k) for i in range(17)]; E.tube(R, y, pts, [rr] * 17, 28, 'hierro', 1.)
+        for i in range(3, 14, 2): R.ell(add(pts[i], (0, 3, 1.4)), (4., 1.7, 2.8), y, 29, 'escarcha', 1.)        # nieve posada en el arco
+    R.cap(G(-gw, gh * .36, 1), G(gw, gh * .36, 1), 2.4, 2.4, y, 30, 'hierro', 1.2)
+    if m < .5:                                                                  # alguien mira desde dentro
+        for x, h, k in ((-24, 56, 1.2), (-17, 56, 1.2), (8, 66, 1.), (14, 66, 1.), (26, 48, .9), (32, 48, .9), (-8, 74, .8), (-3, 74, .8)):
+            if sin(a * .5 + x) > -.8 and P['eye'] > .2: R.ell(G(x, h, 1.), (1.5 * k, 1.1 * k, 1), y, 31, 'brasa2', 4.)
+        for q, h, s, d in ((-.68, 40, 1, 0), (-.34, 60, -1, 1), (.34, 38, 1, 1), (.68, 58, -1, 0), (0, 72, 1, 2), (-.68, 22, -1, 2)):
+            o = G(q * gw, h + .8 * sin(a + d), 3.4); R.cap(add(o, (-s * 7, -5, -8)), o, 2., 2.2, y, 32, 'piel', -2.6)
+            for f in range(4): R.cap(add(o, (-s * 3, f * 2.4 - 3.4, .6)), add(o, (s * 3.4, f * 2.2 - 4, .6)), 1.15, .7, y, 33 + f % 2, 'piel' if f < 3 else 'dedos', .2)
+    else:                                                                      # los presos: seis brazos en abanico, cada uno con su peso
+        for j, (g, L, bx, bh, cerca, gr) in enumerate(((.36, 50, .30, .86, 0., 1.), (.98, 62, .62, .66, .4, 1.16), (1.60, 64, .80, .34, 1., 1.42))):
             for s in (-1, 1):
-                sw = a * (1. if j % 2 else -1) + j * 1.3 + (s > 0) * .8; sh = add(c, (s * ax, ay, -10))
-                hand = add(c, (s * (ax + (hx_ - ax) * m + 5 * sin(sw) * m), ay + (hy - ay) * m + 6 * cos(sw) * m, -6 + 20 * m)); L = np.linalg.norm(np.subtract(hand, sh)) * .57 + 1
-                e, hand = F.bend(sh, hand, L, L, (s * .4, 1. if j != 3 else -.4, -.6)); pt = 30 + j * 8 + (s > 0) * 4
-                R.cap(sh, e, 8 * sz * m + 1, 4.6 * sz * m + .6, y, pt, 'carne', .2); R.cap(F.part_of(sh, e, .25), F.part_of(sh, e, .9), 2.2 * sz * m, 1.4 * sz * m, y, pt, 'brasa2', -2.)
-                R.cap(F.part_of(sh, e, .82), F.part_of(e, hand, .12), 4.9 * sz * m + .5, 4.9 * sz * m + .5, y, pt + 1, 'piel', .4); R.cap(e, hand, 4.8 * sz * m + .6, 3.2 * sz * m + .5, y, pt + 1, 'piel', .4)
-                q = F.part_of(e, hand, .74); q2 = F.part_of(e, hand, .88); R.cap(q, q2, 5.4 * sz * m, 5.4 * sz * m, y, pt + 2, 'hierro2', .8)   # grillete con su cadena rota
-                if m > .6: cadena(R, y, q, add(q, (4 * sin(a + j), -19 * m, 3)), pt + 2, 6, 0, 1.5)
-                d = np.subtract(hand, e); d = d / (np.linalg.norm(d) + 1e-6); n = np.array((-d[1], d[0], 0)); R.ell(hand, (5.6 * sz * m,) * 3, y, pt + 1, 'piel', .8)
-                for f in range(4): k = add(hand, d * 4 * m + n * (f - 1.5) * 4.2 * m); k2 = add(k, d * 11 * sz * m + n * (f - 1.5) * 3 * m); R.cap(k, k2, 2.1 * m + .2, 1.5 * m + .2, y, pt + 1, 'piel', 1.); R.cap(k2, add(k2, d * 8 * m + np.array((0, -3, 5)) * m), 1.6 * m + .2, .3, y, pt + 2, 'carne', 1.2)
-    # --- cuerpo: carne dentro, hierro fuera
-    R.ell(c, (42, 41, 31), y, 3, 'carne', 0); R.ell(add(c, (0, 24, -2)), (41, 21, 26), y, 3, 'carne', 0)
-    for s in (-1, 1):                                                           # costados: lamas superpuestas; entre ellas asoma lo de dentro
-        for j in range(4): R.ell(add(c, (s * 27, 15 - j * 14, 3)), (20 - j * 1.1, 6.4, 26), y, 60 + j + 6 * (s > 0), 'hierro' if j % 2 else 'hierro2', .9); R.cap(add(c, (s * 14, 10.4 - j * 14, 27)), add(c, (s * 42, 10.8 - j * 14, 13)), 1.2, 1., y, 72, 'filo', 2.6)
-    R.ell(add(hip, (0, 2, 0)), (34, 7, 27), y, 74, 'hierro2', 1.2); R.cap(add(hip, (-27, 2, 17)), add(hip, (27, 2, 17)), 3, 3, y, 75, 'filo', 1.)
-    for j in range(5): x = (j - 2) * 12; E.spike(R, y, add(hip, (x, 0, 24 - abs(x) * .3)), add(hip, (x * 1.15, -21 - 5 * (j % 2), 28 - abs(x) * .3)), 7.4, 76 + j, 'hierro' if j % 2 else 'piel_lobo', 1.2)
-    # --- el peto son las dos puertas de su cárcel: cerradas con cuerda; al romperse, una doncella de hierro
-    z0 = c[2] + 30; w0 = 19; ab = bo * (1 + .06 * sin(a * 2)); ho = 37; yc = c[1] + 1
-    if bo > .04:
-        for i in range(27):
-            u = i / 26; w = (w0 + 6) * sin(math.pi * (u * .9 + .05)) ** .5; yy_ = yc - ho + 2 * ho * u; zz = z0 - 6 * (2 * u - 1) ** 2
-            R.ell((0, yy_, zz), (w, 2.7, 3), y, 81, 'fauce', 2.2)
-            if i % 2: R.ell((3 * sin(i * 1.9 + a), yy_, zz + 2.4), (w * .42, 2.1, 2.4), y, 82 + i % 4, 'carne', 2.6)
-        R.ell((0, yc + 8, zz + 5), (7.6 * (1 + .14 * sin(a * 3)), 9 * (1 + .14 * sin(a * 3)), 5), y, 87, 'brasa2', 4.)                  # lo único que sigue caliente
-        for i in range(6):
-            u = (i + .9) / 7; w = (w0 + 6) * sin(math.pi * u) ** .5; yy_ = yc - ho + 2 * ho * u; zz = z0 - 6 * (2 * u - 1) ** 2
-            for s in (-1, 1): R.cap((s * w, yy_ + 2, zz + 1), (s * w * .72, yy_, zz + 9), 2.7, 2., y, 88 + i % 2, 'hueso2', 3.2); R.cap((s * w * .72, yy_, zz + 9), (s * w * .36, yy_ - 4, zz + 10), 2., .3, y, 88 + i % 2, 'hueso2', 3.2)
-    an = 2.45 * bo                                                             # ángulo de las hojas
-    for s in (-1, 1):
-        gozne = (s * (w0 + 5), yc, z0 - 7)
-        for i in range(30):
-            u = i / 29; hh = ho * (1 - .10 * (2 * u - 1) ** 4)
-            for j in range(9):
-                v = j / 8; larg = (w0 + 5) * (1 - .16 * (2 * u - 1) ** 4); dx = -cos(an) * larg * v; dz = sin(an) * larg * v * .8 + 4.5 * sin(v * 1.57) * (1 - bo) - 5 * (2 * u - 1) ** 2
-                borde = u < .05 or u > .95 or v > .92; rem = (i in (4, 14, 25)) and j in (2, 6); ver = (j in (4,) and 5 < i < 24)
-                R.ell((gozne[0] + s * dx * 1., yc - hh + 2 * hh * u, gozne[2] + 9 + dz), ((2., 1.9, 1.6) if borde or rem else (4.2, 4.2, 1.7)), y, 92 + (s > 0) + 2 * (borde or rem), 'filo' if borde or rem else 'hierro2' if ver else 'hierro', 3.4 if not borde else 3.7)
-        if bo > .3:                                                            # pinchos por dentro, mojados
-            for i in range(5):
-                for v in (.45, .85): q = (gozne[0] - s * cos(an) * (w0 + 4) * v, yc - 27 + i * 13.5, gozne[2] + 11 + sin(an) * (w0 + 4) * v * .8); E.spike(R, y, q, add(q, (-s * 9 * bo, 1, 7)), 2.7, 97 + (s > 0), 'carne' if (i + (v > .5)) % 3 else 'filo', 4.2)
-        for h in (-24, 24): R.ell((gozne[0] + s * 1, yc + h, gozne[2] + 10), (3.6, 4.6, 3.6), y, 99, 'oxido', 4.)
-    if bo < .5:
-        k = 1 - 2 * bo
-        for i in range(6):
-            yy_ = yc - 27 + i * 11; zz = z0 + 9 - 4 * ((i - 2.5) / 2.5) ** 2
-            for s in (-1, 1): R.cap((-s * 8, yy_ - 3.4, zz), (s * 8, yy_ + 3.4, zz), 1.7 * k + .2, 1.7 * k + .2, y, 100 + (s > 0), 'hilo', 5.5); R.ell((s * 8.6, yy_ - 3.4, zz), (2.3, 2.3, 1.6), y, 102, 'filo', 5.5)
-    else:
-        for i in range(6): s = 1 if i % 2 else -1; p = (s * 24, yc + 26 - i * 10, z0 + 4); E.tube(R, y, [p, add(p, (s * 7, -2, 4)), add(p, (s * (9 + 3 * sin(a + i)), -12, 5)), add(p, (s * (7 + 5 * sin(a + i)), -23, 4))], (1.6, 1.5, 1.4, .8), 103 + i, 'hilo', 5.)
-    # --- hombreras: campanas de hierro con caras que empujan desde dentro y sangre helada
+                w = .07 * sin(a + j * 1.7 + (s > 0)) + .05 * s * (j - 1); sh = G(s * bx * gw, bh * gh, 2); r = (L * 1.66 + 4 * sin(a * 1.0 + j * 2 + s)) * (.25 + .75 * m)
+                hand = add(sh, (s * sin(g + w) * r, cos(g + w) * r - 5 * j, 14 + 22 * j)); brazo_preso(R, y, sh, hand, L * (.3 + .7 * m), -s, 300 + j * 10 + (s > 0) * 5, a + j, cerca, m * gr)
+    # --- piernas
     for i, s in enumerate((1, -1)):
-        o = add(c, (s * 42, 27, 0)); R.ell(o, (22, 16, 21), y, 110 + i, 'hierro', 1., keep=lambda p, q, r: q > -.25)
-        for j in range(3): R.ell(add(o, (0, -3.5 - j * 6, 1)), (22.5 - j * .6, 3.6, 21.5), y, 112 + j + 4 * i, 'hierro2' if j % 2 else 'hierro', 1.4); R.ell(add(o, (0, -6 - j * 6, 1)), (22.8 - j * .6, 1.1, 21.8), y, 120, 'filo', 1.5)
-        for j, (dx, dy, dz, L) in enumerate(((6, 13, 2, 24), (15, 8, 2, 20), (-4, 14, 2, 15))): p = add(o, (s * dx, dy, dz)); E.spike(R, y, p, add(p, (s * L * .55, L, -2)), 5, 121 + j, 'filo' if j else 'hueso2', 1.)
-        for j in range(5): p = add(o, (s * (-12 + j * 7), -19, 14 - abs(j - 2) * 2)); E.spike(R, y, p, add(p, (0, -9 - 5 * (j % 2), 0)), 2.3, 125 + j, 'hilo' if j % 2 else 'hielo', 1.6)
-        cara(R, y, add(o, (-s * 2, -1, 20)), 8.4, 130 + 3 * i, m * 1.3, a + i, t)
-    R.ell(add(c, (0, 33, 1)), (31, 11, 22), y, 140, 'piel_lobo', 1.6)          # cuello de lobo
-    for j in range(13): x = (j - 6) * 5; p = add(c, (x, 35 - abs(x) * .18, 20 - abs(x) * .3)); E.spike(R, y, p, add(p, (x * .25, -12 - 4 * (j % 2), 5)), 4.6, 141 + j % 3, 'piel_lobo', 2.4)
-    for j, (x0, y0, x1, y1, r) in enumerate(((-20, 36, -40, 78, 11), (20, 36, 46, 70, 12), (-34, 26, -84, 60, 10), (34, 26, 86, 50, 9.5))):
-        if m < .12: break
-        w = 5 * sin(a * (1 if j % 2 else -1) + j * 2); p0, p1 = add(c, (x0, y0 - 4, -2)), add(c, (x0 + (x1 - x0) * m + w, y0 + (y1 - y0) * m, 12 * m)); q = add(B.mix(p0, p1, .5), (x0 * .3, -6, -4)); E.tube(R, y, [p0, q, p1], (6.5 * m, 4.2 * m, 3.4 * m), 150 + j * 5, 'carne', .4)
-        for k in (.3, .5, .7, .88): w2 = add(B.mix(B.mix(p0, q, k), B.mix(q, p1, k), k), (0, 0, 0)); R.ell(w2, (5.2 * m, 1.3 * m, 5.2 * m), y, 151 + j * 5, 'hueso2', .9)
-        cara(R, y, add(p1, (0, 2, 3)), r * m, 152 + j * 5, m * 1.5, a * 2 + j * 2, t)
+        foot = (s * (25 + 6 * m), 5, 8 + 7 * (s < 0)); knee = (s * (25 + 5 * m), max(16, hip[1] * .55), 15); R.cap((s * 12, max(14, hip[1]), 0), knee, 13, 8.4, y, 40 + i, 'hierro', -.6)
+        R.cap(add(knee, (0, -3, 0)), F.part_of(knee, foot, .45), 8., 8.6, y, 42 + i, 'hierro', .3); R.cap(F.part_of(knee, foot, .45), add(foot, (0, 3, -2)), 8.6, 5.6, y, 42 + i, 'hierro', .3)
+        E.spike(R, y, add(knee, (0, -9, 7)), add(knee, (s * 3, 13, 13)), 7.4, 44 + i, 'hierro', 1.3); R.cap(add(knee, (0, -10, 12)), add(knee, (s * 2.6, 9, 14)), .9, .5, y, 46, 'canto', 1.6)
+        for h in (.38, .6): w = F.part_of(knee, foot, h); R.cap(add(w, (-7.6, 1.5, 5)), add(w, (7.6, 1.5, 5)), 1.1, 1.1, y, 48, 'canto', -.2)
+        E.spike(R, y, add(foot, (0, -.5, -5)), add(foot, (s * 5, -4, 25)), 8., 49 + i, 'hierro', .8); R.cap(add(foot, (-5, 2.5, 5)), add(foot, (6, 2.5, 6)), 1.1, 1.1, y, 51 + i, 'canto', .8)
+    # --- cintura larga (al crecer se le ve la columna) y faldares
+    R.cap(hip, add(c, (0, -12, 0)), 15 - 4 * m, 19 - 3 * m, y, 52, 'hierro' if m < .5 else 'fauce', .2)
+    if m > .3:
+        for i in range(5): u = i / 4; p = B.mix(hip, add(c, (0, -12, 0)), u); R.cap(add(p, (-11, 1, 8)), add(p, (11, 1, 8)), 2.5, 2.5, y, 53 + i % 2, 'hueso', -.2)
+    R.ell(add(hip, (0, 1, 0)), (21, 6, 16), y, 56, 'cuero', .6); R.ell(add(hip, (0, 1, 15)), (6.4, 6.4, 3), y, 57, 'canto', .2)
+    for s in (-1, 1):
+        for j in range(3): p = add(hip, (s * (11 + j * 3), -2 - j * 8, 10 - j)); R.ell(p, (9.4, 7.6, 7), y, 60 + j + 4 * (s > 0), 'hierro', 1.1 - j * .2); R.cap(add(p, (-7, -5.4, 4)), add(p, (7, -5.4, 4)), .9, .9, y, 70, 'canto', 1.)
+    # --- manto: tiras pesadas hasta el suelo, forro rojo, bajo helado. Es lo que da la forma de montaña
+    for i in range(20):
+        g = (-2.66 + i / 19 * 5.32); g2 = g * (1 - .03 * m); w = (1.6 + 2.6 * m) * sin(a - .9 * abs(i - 9.5)); sx, cz = sin(g2), -cos(g2)
+        p = add(c, (40 * sx, 13 - 3 * abs(sx), 17 * cz - 3)); q = (58 * sx + w + 4 * m * np.sign(sx), 48 + 5 * m, 27 * cz - 4 + ln * .3); corte = (12 + 12 * ((i * 7) % 4) / 3) * m; f = (74 * sx + w * 2 + 9 * m * np.sign(sx), 3.5 + 2 * (i % 3) + corte, 36 * cz - 4)
+        R.cap(p, q, 9.2, 9.6, y, 100 + i % 3, 'manto', .1); R.cap(q, f, 9.6, 8.4 - 4.4 * m, y, 100 + i % 3, 'manto', .3); R.cap(add(f, (0, 4, 1.4)), add(f, (0, -1.5, 1.4)), 8.4 - 4.6 * m, 5.6 - 3.6 * m, y, 104 + i % 3, 'escarcha' if i % 2 else 'pelo', -.6)
+        if i in (1, 18): R.cap(add(p, (-np.sign(sx) * 7, -4, -1)), add(f, (-np.sign(sx) * 8, 6, -4)), 5.4, 4.6, y, 108, 'forro', .5)
+    # --- peto: una cerradura
+    R.ell(add(c, (0, 2, 0)), (29, 24, 19), y, 110, 'hierro', -.2)
+    zc = c[2] + 19
+    if ab > .04:                                                                # por dentro: horno, costillas y el corazón
+        for i in range(19): u = i / 18; R.ell((0, c[1] - 23 + 46 * u, zc - 1 - 3 * (2 * u - 1) ** 2), ((2 + 16 * ab) * sin(pi * (u * .9 + .05)) ** .7, 2.4, 3), y, 111, 'carne' if i < 3 or i > 15 else 'fauce', -.4)
+        R.ell((0, c[1] + 3, zc + 2), (5.2 * ab * (1 + .16 * sin(a * 3)), 7. * ab * (1 + .16 * sin(a * 3)), 3), y, 112, 'brasa2', 1.)
+        for i in range(5):
+            u = (i + .7) / 5.3; w = (3 + 17 * ab) * sin(pi * u) ** .6; h = c[1] - 23 + 46 * u
+            for s in (-1, 1): E.tube(R, y, [(s * w * 1.1, h + 5, zc), (s * w * .95, h + 2, zc + 9), (s * w * .42, h - 5, zc + 12)], (3.2, 2.4, .4), 114 + i % 2, 'hueso', .7)
+    for s in (-1, 1):                                                           # las dos hojas del peto
+        o = s * 15 * ab; k = (lambda s: lambda p, q, r: p * s > -.60)(s); R.ell(add(c, (s * 13.5 + o, 3, 6 - 5 * ab)), (15, 22 + 2 * ab, 15.5), y, 120 + (s > 0), 'hierro', .8, keep=k)
+        pts = [add(c, (s * 1.2 + o * (1.06), 23, 17)), add(c, (s * 1.2 + o * 1.06, 2, 23 - 3 * ab)), add(c, (s * 1.2 + o * 1.06, -19, 17))]; E.tube(R, y, pts, (1.5, 1.5, 1.5), 122 + (s > 0), 'canto', 1.2)
+        for h in (14, 2, -10): R.cap(add(c, (s * 6 + o, h + 1, 21 - 3 * ab)), add(c, (s * 24 + o, h + 5, 10 - 4 * ab)), 1., .8, y, 124, 'canto', -.6)
+    if ab < .6:                                                                # placa de la cerradura, lo único que arde
+        zk = zc + 5.5; R.ell((0, c[1] + 3, zk), (10.5, 11.5, 3), y, 126, 'hierro', 2.4)
+        for i in range(16): g = i / 16 * TAU; R.ell((10.2 * cos(g), c[1] + 3 + 11.2 * sin(g), zk + 2), (1.5, 1.5, 1.3), y, 127, 'canto', 1.2)
+        R.ell((0, c[1] + 6, zk + 4), (3.3, 3.3, 1.6), y, 128, 'brasa2', 2.5 + P['eye'] * .5); R.cap((0, c[1] + 4, zk + 4), (0, c[1] - 3.6, zk + 4), 1.3, 2.6, y, 128, 'brasa2', 2.5 + P['eye'] * .5)
+    # --- cadenas cruzadas con las caras de los que lleva
+    for s in (-1, 1):
+        A_, Z_ = add(c, (s * 33, 15, 12)), add(c, (s * (38 + 10 * m), -52, 24)); cadena(R, y, A_, Z_, 130 + (s > 0) * 2, 13, -3, 1.5)
+        for j in range(6):
+            u = .10 + j * .155; p = add(B.mix(A_, Z_, u), (s * (1.5 + 4.6 * (1 if j % 2 else -1)) + .7 * sin(a + j), 0, 6 + j % 2)); mascara(R, y, p, 7.2 - (j % 3) * .7, 140 + j * 3 + (s > 0) * 18, m * (.7 + .3 * (j % 2)), a * (1 + j % 3) + j)
+    # --- hombreras: laderas que caen, con la nieve acumulada
+    for i, s in enumerate((1, -1)):
+        o = add(c, (s * 40, 22 + 2 * m, 0))
+        for j in range(4): R.ell(add(o, (s * (j * 4.6), -j * 6.4 + 2, 0)), (21.5 - j * 1.2, 12.5 - j * .6, 20 - j), y, 172 + j + i * 6, 'hierro', .9 - .1 * j, keep=lambda p, q, r: q > -.35); R.ell(add(o, (s * (j * 4.6 + .6), -j * 6.4 - 1.6, .4)), (21.8 - j * 1.2, 1.2, 20.3 - j), y, 184, 'canto', .0)
+        for (dx, dz, r, hh) in ((-5, -2, 12, 12.4), (5, -2, 10, 11.)): R.ell(add(o, (s * dx, hh, dz)), (r, 4.2, r * 1.1), y, 186 + i, 'escarcha', .6)
+        for j in range(4): p = add(o, (s * (-6 + j * 7.5), 6.5 - j * 1.6, 15 - j * 1.6)); E.spike(R, y, p, add(p, (0, -6 - 5 * (j % 2), 1)), 1.9, 188 + i, 'escarcha', .4)
+    # --- cuello de piel nevada: claro detrás del yelmo negro
+    for j in range(25):
+        g = -2.0 + j / 24 * 4.; p = add(c, (27 * sin(g), 23 - 2.5 * abs(sin(g)), 13 * cos(g))); E.spike(R, y, p, add(p, (10 * sin(g), -8 - 4 * (j % 2), 7 * cos(g) + 2)), 5.6, 200 + j % 4, 'pelo', -.5 + .5 * (j % 2))
+    R.ell(add(c, (0, 24, -3)), (26, 8, 15), y, 205, 'pelo', -1.2)
+    # --- yelmo alto, estrecho; una cruz de luz. Al romperse pierde la mitad de abajo: hay una boca
+    hd = add(c, (0, 26 + 15 * m + P['hd'] + .5 * br, 20 + ln * .35))
+    if m > .2: R.cap(add(c, (0, 20, 4)), add(hd, (0, -4, -3)), 7, 6, y, 206, 'carne', -.2)
+    fin = -12 + 9 * min(1, m * 1.4)
+    R.cap(add(hd, (0, 5, 0)), add(hd, (0, fin, 1)), 9.6, 8.6, y, 208, 'hierro', 1.2); R.ell(add(hd, (0, 8.6, 1)), (11.6, 3., 10.6), y, 209, 'hierro', 1.5); R.cap(add(hd, (-9, 7, 7)), add(hd, (9, 7, 7)), 1.9, 1.9, y, 210, 'canto', .4)
+    R.ell(add(hd, (0, 2.6, 7.4)), (7.8, 3.2, 3.), y, 211, 'fauce', 1.6)
+    for s in (-1, 1):
+        if P['eye'] > .1: R.cap(add(hd, (s * 2.6, 2.4, 10.6)), add(hd, (s * 5.8, 3.5, 9.4)), .6 + .25 * P['eye'], .4 + .2 * P['eye'], y, 212, 'brasa2', 4.5)
+        R.cap(add(hd, (s * 8.6, 5, 4)), add(hd, (s * 9., fin, 4)), 1.5, 1.5, y, 213, 'canto', -.2)
+    for j in range(7):
+        g = (j - 3) * .46; q = add(hd, (10.4 * sin(g), 9, 9 * cos(g) - .5)); E.spike(R, y, q, add(q, (4.2 * sin(g), (15 if j == 3 else 11 if j % 2 else 8), -2)), 2.7, 221 + j % 2, 'hierro', 1.7)
+    if m < .5:
+        for j in range(5): R.cap(add(hd, ((j - 2) * 3.1, 1, 10.6 - abs(j - 2) * .9)), add(hd, ((j - 2) * 2.8, -12, 10 - abs(j - 2))), .95, .95, y, 214, 'canto', .2)
+    else:
+        jw = add(hd, (0, -8, 3)); R.ell(add(jw, (0, 2, 1)), (8.6, 7, 7.4), y, 215, 'piel', -.1); R.ell(add(jw, (0, -1.5 - 2 * ab, 6.5)), (5.6, 5.6 + 1.2 * sin(a * 2), 3.5), y, 216, 'fauce', 2.)
+        R.cap(add(jw, (-5, -10 - 3 * ab, 5)), add(jw, (5, -10 - 3 * ab, 5)), 3.2, 3.2, y, 217, 'piel', .6)
+        for j in range(5): x = (j - 2) * 2.3; E.spike(R, y, add(jw, (x, 3.4, 9.4)), add(jw, (x, -1 - (j % 2), 10)), 1.25, 218, 'hueso', 2.); E.spike(R, y, add(jw, (x, -8.6 - 3 * ab, 9)), add(jw, (x, -4.2 - 3 * ab, 9.6)), 1.15, 219, 'hueso', 2.)
+    # --- brazos: codales, guanteletes; la llave en la derecha, el farol con lo que le queda en la izquierda
     hands = []
     for i, s in enumerate((1, -1)):
-        x, h, z = P['rh'] if s > 0 else P['lh']; sh = add(c, (s * 44, 17, 2)); hand = (s * x, h + br, z); e, hand = F.bend(sh, hand, 35, 35, (s * 1., .1, -.5)); hands.append(hand)
-        R.cap(sh, e, 12, 10, y, 180 + i, 'carne', .4); R.cap(F.part_of(sh, e, .45), e, 12.4, 11.4, y, 182 + i, 'hierro2', .6); R.ell(e, (12.6, 12, 12.6), y, 184 + i, 'hierro', .9); E.spike(R, y, add(e, (s * 8, 2, -2)), add(e, (s * 23, 9, -8)), 4.6, 186 + i, 'filo', 1.)
-        R.cap(F.part_of(e, hand, .18), F.part_of(e, hand, .82), 12, 14, y, 188 + i, 'hierro', .8)
-        for q in (.3, .55, .8): w = F.part_of(e, hand, q); R.cap(w, F.part_of(e, hand, q + .05), 12.6 + 2 * q, 12.8 + 2 * q, y, 190 + i, 'filo' if q > .7 else 'hierro2', .8) if q < .7 else R.cap(w, F.part_of(e, hand, q + .02), 14.4, 14.4, y, 191 + i, 'oxido', .9)
-        R.ell(hand, (11.5, 10.5, 11), y, 192 + i, 'hierro2', 1.)
-        for j in range(4): g = (j - 1.5) * 5.6; f = add(hand, (g, -2, 9)); k1 = add(f, (g * .25, -8 - 4 * m, 4)); R.cap(f, k1, 4, 3.4, y, 194 + j + 4 * i, 'hierro', 1.4); R.cap(k1, add(k1, (g * .2, -8 - 8 * m, 2)), 3.1, .4, y, 202 + j, 'filo', 1.6)
-    cadena(R, y, add(c, (-26, 24, 24)), add(c, (26, 24, 24)), 212, 15, 7 + 8 * m, 2.1) if bo < .6 else None
-    # --- yelmo de carcelero: una rendija. Al abrirse, dos mitades y la cara de dentro
-    hd = add(c, (0, 42 + 14 * m + P['hd'] + .6 * br, 14 + P['ln'] * .3)); ra = 7.5 * max(0, m - .25) / .75
-    if m > .1: R.cap(add(c, (0, 28, 4)), hd, 8, 7, y, 219, 'carne', .5)
-    if ra > .5: cara(R, y, add(hd, (0, -2, 6)), 12.5, 220, P['eye'], a, t)
-    for s in (-1, 1):
-        k = (lambda s: lambda p, q, r: p * s > -.02)(s); h2 = add(hd, (s * ra, 1 + ra * .3, 0)); R.ell(h2, (13.5, 16, 13.5), y, 223 + (s > 0), 'hierro', 2.6, keep=k)
-        R.cap(add(h2, (s * 4.5, -3, 11)), add(h2, (s * 6, -15, 9)), 6, 4, y, 223 + (s > 0), 'hierro', 2.6); R.cap(add(h2, (s * 1.6, 14, 6)), add(h2, (s * 1.8, -15, 14)), 1.5, 1.5, y, 225, 'filo', 3.4)
-        R.cap(add(h2, (s * 3, 2, 13.4)), add(h2, (s * 10, 3.4, 9)), 2.2, 1.7, y, 226, 'fauce', 3.6)
-        if m < .4: R.ell(add(h2, (s * 5.4, 2.4, 14)), (.5 + 1.5 * P['eye'],) * 2 + (1.4,), y, 227, 'brasa2', 5.)
-        for j in range(3): R.ell(add(h2, (s * (4.6 + j * .4), -5 - j * 3.4, 15.6 - j * .8)), (1.1, 1.1, 1), y, 226, 'fauce', 4.)
-        cu = [add(h2, v) for v in ((s * 9, 9, 0), (s * 19, 14, -3), (s * 25, 25, -3), (s * 21, 38 + 6 * m, 2))]; E.tube(R, y, cu, (5.4, 5, 3.6, .5), 228 + (s > 0), 'hueso2', 2.)
-    o = R.draw()[0]; px = lambda p: (NA / 2 + (p[0] * cos(y) + p[2] * sin(y)) * KA, PA + (-p[1] * F.COS + (p[2] * cos(y) - p[0] * sin(y)) * F.SIN) * KA)
-    F.FOOT = float(FOOT); return o, dict(manos=[px(h) for h in hands], pecho=px((0, c[1], z0)), cabeza=px(hd))
-
-
-def cara(R, y, p, r, part, viva, a, t, grieta=0.):
-    """Careta de hueso lisa. Con vida, los ojos se encienden y la mandíbula se descuelga."""
-    if r < 1: return
-    add = B.add; ab = max(0., min(1., viva - .8)) * r * (1 + .18 * sin(a * 2))
-    R.ell(add(p, (0, r * .25, 0)), (r * .86, r * .95, r * .5), y, part, 'piel', 2.4); R.cap(add(p, (0, -r * .1, r * .05)), add(p, (0, -r * .95 - ab * .75, 0)), r * .66, r * .4, y, part, 'piel', 2.35)
-    R.cap(add(p, (0, -r * .62, r * .5)), add(p, (0, -r * .72 - ab * .72, r * .45)), r * (.13 + .17 * min(1, viva)), r * (.1 + .2 * min(1, viva)), y, part + 1, 'fauce', 3.6)
-    for s in (-1, 1):                                                          # cuencas caídas hacia fuera, vacías
-        R.cap(add(p, (s * r * .26, r * .34, r * .42)), add(p, (s * r * .5, -r * .04, r * .36)), r * .2, r * .25, y, part + 1, 'fauce', 3.2)
-        R.cap(add(p, (s * r * .5, -r * .3, r * .36)), add(p, (s * r * .5, -r * .8, r * .2)), r * .07, r * .05, y, part + 1, 'carne', 3.)   # surco de lágrima
-        if viva > .2: R.ell(add(p, (s * r * .4, r * .1, r * .62)), (r * .07 + .55 * viva,) * 3, y, part + 1, 'brasa2', 5.)
-    if grieta > .1: E.tube(R, y, [add(p, (r * .1, r * 1.0, r * .2)), add(p, (-r * .12, r * .6, r * .56)), add(p, (r * .12, r * .25, r * .62)), add(p, (-r * .05, -r * .1, r * .62))], (r * .1, r * .08, r * .07, .3), part + 1, 'brasa2', 4.)
+        x, h, z = P['rh'] if s > 0 else P['lh']; sh = add(c, (s * 39, 9, 3)); e, hand = F.bend(sh, (s * x, h + br, z + ln * .3), 35, 35, (s * 1., -.35, -.4)); hands.append(hand)
+        R.cap(sh, e, 9.5, 8.2, y, 240 + i, 'hierro', -.5); R.ell(e, (8.6, 8.6, 8.6), y, 242 + i, 'hierro', .7); E.spike(R, y, add(e, (s * 4, 1, -2)), add(e, (s * 19, 9, -6)), 4.6, 244 + i, 'hierro', 1.2)
+        R.cap(F.part_of(e, hand, .14), F.part_of(e, hand, .80), 8., 11., y, 246 + i, 'hierro', .5); R.cap(F.part_of(e, hand, .80), F.part_of(e, hand, .87), 10.8, 10.8, y, 248 + i, 'canto', .1)
+        for q in (.32, .5, .68): w = F.part_of(e, hand, q); R.ell(add(w, (s * 1.5, 1.5, 8.6 + 1.5 * q)), (1.5, 1.5, 1.2), y, 250 + i, 'canto', .6)
+        E.spike(R, y, add(F.part_of(e, hand, .2), (s * 6, 0, 0)), add(F.part_of(e, hand, .2), (s * 17, 12, -5)), 4., 251 + i * 8, 'hierro', .9)
+        R.ell(hand, (7.6, 7.2, 7.2), y, 252 + i, 'hierro', 1.1)
+        for j in range(4): g = (j - 1.5) * 3.9; R.cap(add(hand, (g, 3, 5)), add(hand, (g * 1.02, -4.5, 8.4)), 2.5, 2.1, y, 254 + j + 4 * i, 'hierro', 1.9); R.ell(add(hand, (g, 3, 7)), (1.5, 1.4, 1.1), y, 262, 'canto', 1.6)
+    k = P['kx']
+    if k > .5: at = llave(R, y, (0, c[1] + 3, zc + 50 - 20 * (k - .5) * 2), (0.02, .10, -1.), 270, .6)
+    else: lx, lz = P['ll']; at = llave(R, y, add(hands[0], (0, 0, 5)), (lx, 1., lz), 270)
+    lamp = None
+    if k < .5:
+        l = hands[1]; sw = 4 * sin(a * .9); g0 = add(l, (sw * .3, -8, 4)); g1 = add(l, (sw, max(-34, 22 - l[1]), 6)); cadena(R, y, g0, g1, 284, 4, 0, 1.4); g2 = add(g1, (0, -9, 0)); lamp = g2
+        R.ell(g2, (4.6, 6.4, 4.6), y, 286, 'brasa2', .6 + .5 * sin(a * 3)); R.ell(add(g2, (0, 9, 0)), (7.6, 2.8, 7), y, 287, 'hierro', 1.5); R.ell(add(g2, (0, -9, 0)), (7.6, 2.2, 7), y, 288, 'hierro', 1.2)
+        for j in range(6): g = j / 6 * TAU + .3; R.cap(add(g2, (7 * cos(g), 8, 6 * sin(g))), add(g2, (7 * cos(g), -8, 6 * sin(g))), .95, .95, y, 289, 'canto' if j % 2 else 'hierro', .6)
+    R.cuts = (-.16, .14, .9); o = R.draw()[0]; px = lambda p: (NA / 2 + (p[0] * cos(y) + p[2] * sin(y)) * KA, PA + (-p[1] * F.COS + (p[2] * cos(y) - p[0] * sin(y)) * F.SIN) * KA)
+    F.FOOT = float(FOOT); return o, dict(manos=[px(h) for h in hands], pecho=px((0, c[1] + 3, zc)), cabeza=px(hd), farol=px(lamp) if lamp else None, llave=px(at(74)))
 
 
 if __name__ == '__main__':
-    o = Image.new('RGB', (NA * 3, NA), (92, 104, 120))
-    for k, P in enumerate((EN_PIE, mix(ENCOGE, ROTO, .5), ROTO)): i = Image.fromarray(morvath(P, .8)[0]); o.paste(i, (k * NA, 0), i)
+    todo = dict(d=DORMIDO, p=EN_PIE, t=TIRA, g=GOLPE_, k=CLAVA, r=ROTO, c=CIERRA); que = sys.argv[2] if len(sys.argv) > 2 else 'pr'
+    o = Image.new('RGB', (560 * len(que), 540), (122, 146, 172))
+    for n, k in enumerate(que): i = Image.fromarray(morvath(todo[k], .8)[0]); o.paste(i, (n * 560 - 40, -30), i)
     o.save(sys.argv[1])

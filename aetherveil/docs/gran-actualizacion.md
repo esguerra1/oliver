@@ -96,9 +96,13 @@ los barrotes. Costurera: cose a los caídos y los levanta; hay que ir a por ella
 se cuentan los que respiran, no los que hay. *Atados*: la cuerda une a dos jugadores (a solas, a un vecino) y hay que cruzar sin que se rompa. *La campana*: su sonido despierta
 lo que hay bajo la nieve; se usa para abrir camino o para atraerlos.
 
-**Morvath.** Despierta de un montón de nieve. Tres fases, 11 ataques, +65 % de vida y +45 % de daño sobre el Oráculo; 10 a 15 intentos hasta la primera victoria.
-Primera: hierro, lento y enorme, tira de la cadena. **Transformación:** la cuerda del peto revienta, las puertas se abren como una doncella de hierro, le crecen ocho brazos y
-cuatro caras, y se levanta un tercio más alto. Segunda: los brazos atacan por su cuenta; cada uno se puede cortar. Tercera: intenta coser a los jugadores a su cuerpo; quien queda
-atrapado pega desde dentro al corazón, el único sitio que le duele.
+**Morvath, el carcelero.** De lejos es una montaña negra con nieve encima. Lleva la celda a la espalda, con manos agarradas a los barrotes, y una llave del tamaño de un hombre.
+Un solo punto caliente: la cerradura del pecho. Tres fases, 11 ataques, +65 % de vida y +45 % de daño sobre el Oráculo; 10 a 15 intentos hasta la primera victoria.
+Primera: lento y enorme; la llave es un hacha. **Transformación:** se clava la llave en el pecho, la gira, y se abre él mismo: costillas, fuego, y los presos sacan los brazos por
+la reja. Segunda: seis brazos atacan por su cuenta; cada uno se puede cortar. Tercera: encierra a los jugadores en la celda de su espalda; quien queda dentro pega desde ahí al corazón.
+
+**La Última Celda.** Una prisión tallada en la montaña y, delante, un ruedo de hielo colgado de cuatro cadenas sobre el abismo. Se llega por un puente entre jaulas. Bajo el hielo está
+el pueblo entero, cogido de la mano; cuando Morvath gira la llave, todos abren los ojos. En el borde, el recuento tallado a rayas: la última está a medias.
+En el juego, cada fase rompe una cadena: el ruedo se inclina y queda menos sitio. Regla de color: todo frío y oscuro; lo caliente es siempre él o lo que va a hacer daño.
 
 **Camino:** 14 tramos, con otra forma: una subida en espiral a la montaña, del pueblo a la mina y de la mina a la cárcel, donde la ventisca borra lo andado.
