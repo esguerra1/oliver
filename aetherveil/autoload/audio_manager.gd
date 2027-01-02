@@ -8,6 +8,8 @@ const MUSIC_DB: float = -4.0
 const DUCK: float = 0.3
 ## Y lo que bajan los golpes, para que la frase se entienda.
 const DUCK_DB: float = -6.0
+## Entre una frase de combate de un jugador y la siguiente, sea de quien sea.
+const SHOUT_GAP: float = 10.0
 const EFFECTS_DB: float = -3.0
 const EARSHOT: float = 420.0
 const MAX_TAKES: int = 6
@@ -21,6 +23,11 @@ var _takes: Dictionary[StringName, Array] = {}
 var _pending: Array[StringName] = []
 var _speaker: AudioStreamPlayer
 var _duck_left: float = 0.0
+var _shout_wait: float = 0.0
+## Lo que suena es la frase de un jugador: un jefe puede cortarla.
+var _shouting: bool = false
+## El jefe tiene la palabra, con voz o solo con texto.
+var _floor_left: float = 0.0
 var _music: AudioStreamPlayer
 var _track: StringName = &""
 ## La que suena de verdad (al cambiar, la nueva entra tras el fundido) y por dónde iba cada una.
@@ -53,6 +60,8 @@ func _process(delta: float) -> void:
 		var stream := _stream(file)
 		if OS.has_feature("web") and not AudioServer.is_stream_registered_as_sample(stream):
 			AudioServer.register_stream_as_sample(stream)
+	_shout_wait = maxf(0.0, _shout_wait - delta)
+	_floor_left = maxf(0.0, _floor_left - delta)
 	if _duck_left > 0.0:
 		_duck_left -= delta
 		if _duck_left <= 0.0:
@@ -101,16 +110,35 @@ func voice(line: StringName, at: Vector2 = Vector2.INF) -> void:
 		for other in _voices:
 			if other.playing:
 				other.volume_db += DUCK_DB
+	_shouting = false
 	_speaker.stream = load(path)
 	_speaker.play()
 	_duck_left = _speaker.stream.get_length()
 	_duck(DUCK)
 
 
+## La frase de un jugador en combate: se calla si habla alguien o si otro habló hace poco.
+func shout(line: StringName, at: Vector2) -> void:
+	if _shout_wait > 0.0 or _floor_left > 0.0 or _duck_left > 0.0:
+		return
+	voice(line, at)
+	if _duck_left > 0.0:
+		_shouting = true
+		_shout_wait = SHOUT_GAP
+
+
+## El jefe toma la palabra: corta a los jugadores y nadie más habla hasta que termine.
+func give_floor(seconds: float) -> void:
+	_floor_left = maxf(_floor_left, seconds)
+	if _shouting:
+		hush_voice()
+
+
 ## Calla a quien esté hablando.
 func hush_voice() -> void:
 	_speaker.stop()
-	_duck_left = 0.0
+	_shouting = false
+	_duck_left = minf(_duck_left, 0.01) # en el siguiente cuadro la música vuelve a su sitio
 
 
 ## Deja listos estos sonidos poco a poco, antes de que hagan falta.

@@ -157,7 +157,7 @@ id = &"fist_storm"
 sound = &"fist_storm"
 display_name = "Tormenta de Puños"
 icon = &"gauntlets_2"
-description = "Diez golpes a tu alrededor sin dejar de moverte. Si aciertas, carga un 15% extra de Ultimate."
+description = "Diez golpes a tu alrededor sin dejar de moverte. Si aciertas, carga un 5% extra de Ultimate."
 cooldown = 9.0
 lock_time = 0.75
 action = &"spin"
@@ -166,7 +166,7 @@ repeats = 10
 interval = 0.075
 grow = 0.03
 follows_caster = true
-ultimate_gain = 15.0
+ultimate_gain = 5.0
 telegraph = SubResource("t3")
 
 [resource]

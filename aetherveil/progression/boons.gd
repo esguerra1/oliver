@@ -11,7 +11,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"wind": { "name": "Paso de Viento", "icon": &"t_dash", "stats": { &"speed": 0.12, &"dash": 0.25 } },
 	&"thirst": { "name": "Sed de Sangre", "icon": &"rune_blood", "stats": { &"lifesteal": 0.06 } },
 	&"storm": { "name": "Tormenta Interior", "icon": &"t_element", "stats": { &"element": 0.35, &"area": 0.1 } },
-	&"cataclysm": { "name": "Cataclismo", "icon": &"t_ult", "stats": { &"ult": 0.6 } },
+	&"cataclysm": { "name": "Cataclismo", "icon": &"t_ult", "stats": { &"ult": 0.4 } },
 	&"fortune": { "name": "Fortuna", "icon": &"chest_gold", "stats": { &"luck": 0.5, &"power": 0.08 } },
 	&"mercy": { "name": "Golpe de Gracia", "icon": &"t_execute", "stats": { &"execute": 0.35 } },
 }

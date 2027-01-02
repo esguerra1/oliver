@@ -26,6 +26,9 @@ var density: float:
 ## Opacidad de los controles táctiles.
 var controls: float = 1.0
 var haptics: bool = true
+## Con cuatro a la vez el jefe tiene que seguir viéndose: cuánto se ven los efectos de los compañeros, de 0 a 1.
+const ALLY_FX: Dictionary[StringName, float] = { &"low": 0.15, &"medium": 0.28, &"high": 0.6 }
+var ally_fx: StringName = &"medium"
 ## Retardo y fotogramas bajo el minimapa.
 var show_net: bool = false
 ## Con teclado: mantener una habilidad enseña su alcance y soltarla la lanza.
@@ -59,6 +62,7 @@ func _enter_tree() -> void:
 	haptics = file.get_value("touch", "haptics", true)
 	hold_to_aim = file.get_value("access", "hold_to_aim", false)
 	show_net = file.get_value("video", "net_line", false)
+	set_ally_fx(StringName(str(file.get_value("video", "ally_fx", "medium"))), false)
 
 
 func set_music(value: float, store: bool = true) -> void:
@@ -114,6 +118,15 @@ func set_quality(value: StringName, store: bool = true) -> void:
 	quality = value if QUALITIES.has(value) else &"auto"
 	_set_tier(_guess() if quality == &"auto" else [&"low", &"medium", &"high"].find(quality), false)
 	_store(store)
+
+
+func set_ally_fx(value: StringName, store: bool = true) -> void:
+	ally_fx = value if ALLY_FX.has(value) else &"medium"
+	_store(store)
+
+
+func ally_presence() -> float:
+	return ALLY_FX[ally_fx]
 
 
 func _set_tier(value: int, by_itself: bool) -> void:
@@ -174,6 +187,7 @@ func _store(really: bool) -> void:
 	file.set_value("video", "quality", String(quality))
 	file.set_value("video", "learned", _learned)
 	file.set_value("video", "net_line", show_net)
+	file.set_value("video", "ally_fx", String(ally_fx))
 	file.set_value("touch", "opacity", controls)
 	file.set_value("touch", "haptics", haptics)
 	file.set_value("access", "hold_to_aim", hold_to_aim)

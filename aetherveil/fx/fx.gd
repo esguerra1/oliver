@@ -22,8 +22,6 @@ const ELEMENT_SOUNDS: Dictionary[StringName, StringName] = {
 }
 
 
-## Con cuatro a la vez el jefe tiene que seguir viéndose: lo de los compañeros va tenue y las áreas grandes de quien juega, al suelo.
-const ALLY: float = 0.42
 ## Una hoja de efecto se ve bien hasta este tamaño; más grande son cuadros. Lo mayor se cubre con varias.
 const SHEET_MOST: float = 1.9
 const SHEET_REACH: float = 34.0
@@ -41,7 +39,7 @@ static func as_caster(peer: int, paint: Callable) -> void:
 
 ## Cuánto se ve lo de ese jugador en esta pantalla.
 static func presence(context: Node, peer: int) -> float:
-	return ALLY if peer != 0 and context.is_inside_tree() and context.multiplayer.has_multiplayer_peer() and peer != context.multiplayer.get_unique_id() else 1.0
+	return Settings.ally_presence() if peer != 0 and context.is_inside_tree() and context.multiplayer.has_multiplayer_peer() and peer != context.multiplayer.get_unique_id() else 1.0
 
 
 ## Lo que un golpe deja para un momento después, siempre que la zona siga abierta; recuerda de quién era.

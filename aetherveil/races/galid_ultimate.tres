@@ -24,6 +24,7 @@ sound = &"gal_ult"
 display_name = "Era Glacial"
 icon = &"t_haste"
 description = "Congelas todo a tu alrededor durante 3 segundos."
+cooldown = 34.0
 lock_time = 0.7
 zone_element = &"water"
 zone_time = 5.0

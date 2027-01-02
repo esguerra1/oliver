@@ -15,6 +15,8 @@ const POSTURE_STUN := Vector2(0.10, 0.40)
 const POSTURE_CUT: float = 0.45
 const POSTURE_BLIND: float = 0.30
 const BROKEN_TIME: float = 3.0
+## Segundos de Ultimate que gana todo el grupo al romperle la postura.
+const BROKEN_RUSH: float = 3.0
 ## Daño extra mientras está roto: los críticos, bastante más.
 const BROKEN_CRIT: float = 1.35
 const BROKEN_HIT: float = 1.15

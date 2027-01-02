@@ -24,6 +24,34 @@ static func create(inside: Control, p_limit: float = 0.0) -> TouchScroll:
 	return node
 
 
+## La envuelve para que su borde de abajo caiga siempre entre dos renglones: una línea a medias se lee mal.
+func whole_lines() -> MarginContainer:
+	var frame := MarginContainer.new()
+	frame.size_flags_vertical = SIZE_EXPAND_FILL
+	frame.add_child(self)
+	var trim := func() -> void:
+		frame.add_theme_constant_override(&"margin_bottom", roundi(frame.size.y - _last_line(frame.size.y)))
+	frame.resized.connect(trim, CONNECT_DEFERRED)
+	(get_child(0) as Control).resized.connect(trim, CONNECT_DEFERRED)
+	return frame
+
+
+## Hasta dónde llega el último renglón entero en este alto.
+func _last_line(room: float) -> float:
+	var inside := get_child(0) as Control
+	if inside.size.y <= room:
+		return room
+	var best := 0.0
+	for label: Label in inside.find_children("*", "Label", true, false):
+		var line := float(label.get_line_height() + label.get_theme_constant(&"line_spacing"))
+		var top := label.global_position.y - inside.global_position.y
+		for i in label.get_line_count():
+			var end := top + line * (i + 1)
+			if end <= room:
+				best = maxf(best, end)
+	return best if best > 0.0 else room
+
+
 func _fit() -> void:
 	if limit > 0.0 and get_child_count() > 0:
 		custom_minimum_size.y = minf((get_child(0) as Control).get_combined_minimum_size().y, limit)

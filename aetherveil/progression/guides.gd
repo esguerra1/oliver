@@ -17,7 +17,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"fishing": { "title": "Pesca", "icon": &"rod", "text": "Toca cuando el corcho se hunda (!). Luego tira hacia el lado que pide, arrastrando o con las teclas, hasta cerrar el anillo." },
 	&"relics": { "title": "Cartas de Reliquia", "icon": &"relic", "text": "Junta orbes y elige 1 de 3 cartas. Duran esta incursión." },
 	&"monolith": { "title": "Tu misión", "icon": &"portal", "text": "Sigue el camino de los faroles. Hay 2 monolitos: purifícalos y se abrirá la puerta del jefe." },
-	&"ultimate": { "title": "¡Ultimate lista!", "icon": &"t_ult", "text": "Es tu golpe más fuerte. Guárdala para cuando te rodeen." },
+	&"ultimate": { "title": "¡Ultimate lista!", "icon": &"t_ult", "text": "Es tu golpe más fuerte y tarda en volver. Una Esquiva Perfecta o romper la postura del jefe la adelantan." },
 	&"potion": { "title": "Te queda poca vida", "icon": &"potion", "text": "Usa la poción y te curas al momento." },
 	&"ritual": { "title": "Cámara de Ritual", "icon": &"rune", "text": "Aguanta 30 s dentro del círculo y ganarás un Cofre Dorado." },
 	&"home_farm": { "title": "Tu huerta", "icon": &"crop_wheat", "text": "Planta, riega y abona. Las semillas raras salen de las mazmorras." },

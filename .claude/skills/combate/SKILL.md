@@ -83,7 +83,13 @@ Prueba también lo feo: esquivar antes y después de tiempo, hacia el lado malo,
 ## Cuatro a la vez, y el jefe se sigue viendo
 Una partida grabada de cuatro lo dejó claro: los efectos propios tapaban al jefe y sus avisos.
 - Lo grande de quien juega va **al suelo**; por delante de la gente, solo chispas pequeñas (`Fx.sheet`).
-- Lo de los compañeros, al 42 % (`Fx.ALLY`). Para que se sepa de quién es, píntalo dentro de `Fx.as_caster(peer, …)`, y lo que llega un poco después, con `_soon`.
+- Lo de los compañeros, al 28 % de fábrica (`Settings.ALLY_FX`, se elige en Ajustes). Para que se sepa de quién es, píntalo dentro de `Fx.as_caster(peer, …)`, y lo que llega un poco después, con `_soon`.
 - Los avisos del enemigo van siempre encima del resto del suelo.
 - Una hoja de efecto no se estira más de `SHEET_MOST`: un área mayor se cubre con varias (`Fx.burst`). Estirada son cuadros.
 - Todo efecto nuevo se mira con cuatro a la vez sobre un jefe antes de darlo por bueno.
+
+## La Ultimate, los avisos y las voces (10.1)
+- La Ultimate va por **tiempo** (`cooldown` en `races/*_ultimate.tres`, de 30 a 40 s); golpear no la carga. Jugar bien la adelanta: Esquiva Perfecta
+  2 s, postura rota 3 s a todo el grupo (`rush_ultimate`). El tope de «Carga de Ultimate» es +40 %. Con carga por golpes salía cada 6 s y tapaba la pelea.
+- El borde del aviso enemigo se dibuja en la capa 6 (`TelegraphedAttack.RIM_Z`), sobre `FxOver` (5). El relleno se queda en el suelo: arriba taparía a la gente.
+- Frases de jugadores: `Sfx.shout`, con 10 s entre una y otra. El jefe manda: `Sfx.give_floor` corta a los demás, también si solo habla por escrito.

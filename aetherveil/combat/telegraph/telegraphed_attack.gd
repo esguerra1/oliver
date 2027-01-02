@@ -21,6 +21,10 @@ const MAX_TARGETS: int = 64
 const FLASH_TIME: float = 0.18
 const WARN_FLASH: float = 0.09
 const ARC_POINTS: int = 40
+## El borde de lo que lanzan los enemigos va por encima de cualquier efecto de los jugadores (FxOver está en 5).
+const RIM_Z: int = 6
+## El fogonazo, ahí arriba, es más suave: no puede tapar a quien tiene que esquivar.
+const RIM_FLASH: float = 0.22
 
 var params: TelegraphParams
 ## Si se indica, la zona acompaña a este nodo hasta el impacto (giros, cargas).
@@ -28,6 +32,7 @@ var follow: Node2D
 
 var _elapsed: float = 0.0
 var _resolved: bool = false
+var _rim: Node2D
 
 
 ## Crea el ataque en la capa de efectos (grupo "fx_layer"), que se dibuja por debajo de los personajes.
@@ -59,6 +64,11 @@ func cancel() -> void:
 
 
 func _ready() -> void:
+	if params.source_peer == 0 and params.show_area:
+		_rim = Node2D.new()
+		_rim.z_index = RIM_Z
+		_rim.draw.connect(_draw_rim)
+		add_child(_rim)
 	_cancel_ambient_tint()
 
 
@@ -73,6 +83,8 @@ func _physics_process(delta: float) -> void:
 	elif _resolved and _elapsed >= params.windup + FLASH_TIME:
 		queue_free()
 	queue_redraw()
+	if _rim != null:
+		_rim.queue_redraw()
 
 
 func _resolve() -> void:
@@ -159,41 +171,58 @@ func _draw() -> void:
 	# Base tenue con la zona completa, relleno que crece y un borde que parpadea al final.
 	_draw_shape(1.0, Color(params.color, 0.16))
 	_draw_shape(fill, Color(params.color, 0.26 + 0.24 * fill))
-	var urgent := fill > 0.75 and fmod(_elapsed, 0.12) < 0.06
 	# Justo antes de caer, un fogonazo blanco: ahora.
-	if params.source_peer == 0 and params.windup - _elapsed < WARN_FLASH and CharacterVisual.flashes:
+	if _about_to_land():
 		_draw_shape(1.0, Color(1, 1, 1, 0.62))
-	_draw_outline(Color.WHITE if urgent else Color(params.color, 0.95))
+	if _rim == null:
+		_draw_outline(self, _edge_color())
 
 
-func _draw_shape(amount: float, color: Color) -> void:
+## Lo que no puede taparse: hasta dónde llega el golpe y cuándo cae.
+func _draw_rim() -> void:
+	if _resolved:
+		return
+	if _about_to_land():
+		_draw_shape(1.0, Color(1, 1, 1, RIM_FLASH), _rim)
+	_draw_outline(_rim, _edge_color())
+
+
+func _about_to_land() -> bool:
+	return params.source_peer == 0 and params.windup - _elapsed < WARN_FLASH and CharacterVisual.flashes
+
+
+func _edge_color() -> Color:
+	return Color.WHITE if progress() > 0.75 and fmod(_elapsed, 0.12) < 0.06 else Color(params.color, 0.95)
+
+
+func _draw_shape(amount: float, color: Color, canvas: CanvasItem = self) -> void:
 	if amount <= 0.0:
 		return
 	match params.shape:
 		TelegraphParams.Shape.CIRCLE:
 			if params.inner > 0.0:
 				var band := (params.radius - params.inner) * amount
-				draw_arc(Vector2.ZERO, params.inner + band * 0.5, 0.0, TAU, ARC_POINTS, color, band)
+				canvas.draw_arc(Vector2.ZERO, params.inner + band * 0.5, 0.0, TAU, ARC_POINTS, color, band)
 			else:
-				draw_circle(Vector2.ZERO, params.radius * amount, color)
+				canvas.draw_circle(Vector2.ZERO, params.radius * amount, color)
 		TelegraphParams.Shape.LINE:
-			draw_rect(Rect2(0.0, -params.width * 0.5, params.length * amount, params.width), color)
+			canvas.draw_rect(Rect2(0.0, -params.width * 0.5, params.length * amount, params.width), color)
 		TelegraphParams.Shape.CONE:
-			draw_colored_polygon(_cone_points(params.radius * amount), color)
+			canvas.draw_colored_polygon(_cone_points(params.radius * amount), color)
 
 
-func _draw_outline(color: Color) -> void:
+func _draw_outline(canvas: CanvasItem, color: Color) -> void:
 	match params.shape:
 		TelegraphParams.Shape.CIRCLE:
-			draw_arc(Vector2.ZERO, params.radius, 0.0, TAU, ARC_POINTS, color, 1.0)
+			canvas.draw_arc(Vector2.ZERO, params.radius, 0.0, TAU, ARC_POINTS, color, 1.0)
 			if params.inner > 0.0:
-				draw_arc(Vector2.ZERO, params.inner, 0.0, TAU, ARC_POINTS, color, 1.0)
+				canvas.draw_arc(Vector2.ZERO, params.inner, 0.0, TAU, ARC_POINTS, color, 1.0)
 		TelegraphParams.Shape.LINE:
-			draw_rect(Rect2(0.0, -params.width * 0.5, params.length, params.width), color, false, 1.0)
+			canvas.draw_rect(Rect2(0.0, -params.width * 0.5, params.length, params.width), color, false, 1.0)
 		TelegraphParams.Shape.CONE:
 			var points := _cone_points(params.radius)
 			points.append(points[0])
-			draw_polyline(points, color, 1.0)
+			canvas.draw_polyline(points, color, 1.0)
 
 
 func _cone_points(reach: float) -> PackedVector2Array:

@@ -32,6 +32,10 @@ const SERVER_ID: int = 1
 ## Entre un consumible y el siguiente.
 const CONSUME_WAIT: float = 1.2
 const MAX_ULTIMATE: float = 100.0
+## La Ultimate se carga con el tiempo (race.ultimate.cooldown). Avanza a pasos para no mandar un dato por la red en cada cuadro.
+const ULTIMATE_STEP: float = 0.25
+## Segundos que adelanta una Esquiva Perfecta.
+const DODGE_RUSH: float = 2.0
 const ACTIONS: Dictionary[StringName, WeaponData.Slot] = {
 	&"attack": WeaponData.Slot.BASIC,
 	&"skill_1": WeaponData.Slot.SKILL_1,
@@ -123,6 +127,7 @@ var ultimate_charge: float = 0.0:
 	set(value):
 		ultimate_charge = value
 		ultimate_changed.emit(ultimate_charge, MAX_ULTIMATE)
+var _ultimate_tick: float = 0.0
 var shield: float = 0.0:
 	set(value):
 		if value > shield and is_inside_tree():
@@ -837,7 +842,7 @@ func _server_request_ultimate(weapon: int, target: Vector2) -> void:
 func _play_ultimate(weapon: int, origin: Vector2, target: Vector2) -> void:
 	if multiplayer.get_remote_sender_id() == SERVER_ID:
 		Fx.ultimate_cast(self, race.color)
-		Sfx.voice(StringName("ult_%s" % race.id), global_position)
+		Sfx.shout(StringName("ult_%s" % race.id), global_position)
 		visual.flash(0.12, race.color.lightened(0.5))
 		visual.squash(Vector2(0.75, 1.3))
 		if is_local():
@@ -870,10 +875,30 @@ func crit_stop() -> void:
 	Settings.buzz(18)
 
 
-## Servidor: la llaman los enemigos al recibir un golpe de este jugador.
+## Servidor: suma puntos de carga (0 a 100).
 func add_ultimate_charge(amount: float) -> void:
 	if multiplayer.is_server():
 		ultimate_charge = minf(MAX_ULTIMATE, ultimate_charge + amount * (1.0 + stat(&"ult")))
+
+
+## Servidor: premio por jugar bien, en segundos de recarga.
+func rush_ultimate(seconds: float) -> void:
+	if multiplayer.is_server():
+		ultimate_charge = minf(MAX_ULTIMATE, ultimate_charge + MAX_ULTIMATE * seconds / race.ultimate.cooldown)
+
+
+## Segundos que faltan para la Ultimate.
+func ultimate_left() -> float:
+	return (1.0 - ultimate_charge / MAX_ULTIMATE) * race.ultimate.cooldown / (1.0 + stat(&"ult"))
+
+
+func _charge_ultimate(delta: float) -> void:
+	if life_state != LifeState.ALIVE or ultimate_charge >= MAX_ULTIMATE:
+		return
+	_ultimate_tick += delta
+	if _ultimate_tick >= ULTIMATE_STEP:
+		add_ultimate_charge(MAX_ULTIMATE * _ultimate_tick / race.ultimate.cooldown)
+		_ultimate_tick = 0.0
 
 
 ## Servidor: vida robada. Se acumula para no llenar la pantalla de curaciones diminutas.
@@ -1031,7 +1056,7 @@ func _show_perfect_dodge() -> void:
 	FloatingText.spawn(self, global_position - Vector2(0, 52), "¡Esquiva perfecta!", FloatingText.Style.REACTION)
 	Sfx.play(&"perfect", 0.0, global_position)
 	if multiplayer.is_server():
-		add_ultimate_charge(8.0)
+		rush_ultimate(DODGE_RUSH)
 
 
 @rpc("authority", "call_local", "unreliable")
@@ -1313,6 +1338,7 @@ func _pet_bubble() -> void:
 
 
 func _server_process(delta: float) -> void:
+	_charge_ultimate(delta)
 	if shield > 0.0:
 		_shield_left -= delta
 		if _shield_left <= 0.0:

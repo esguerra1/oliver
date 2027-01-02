@@ -20,7 +20,7 @@ godot --path . -- --hub --touch                         # hub, con controles tá
 | Esquiva | Shift o clic derecho | Bota |
 | Cambiar de arma | Q o rueda | Botón del arma |
 | Skill 1 / Skill 2 / Racial | E / R / C | Botones con icono |
-| Ultimate | Espacio o F | Botón dorado |
+| Ultimate (se carga con el tiempo, 30-40 s) | Espacio o F | Botón dorado |
 | Consumibles | 1 / 2 / Z / X | Frascos (la bomba se apunta arrastrando) |
 | Usar, purificar, reanimar | E (algunos, mantener) | Aparece «!» al acercarse |
 | Equipo / Talentos / Pausa | Tab o I / K / Esc | Botones de arriba |

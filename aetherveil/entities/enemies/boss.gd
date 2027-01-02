@@ -746,8 +746,15 @@ func _lose_posture(part: float) -> void:
 		_cancel_attack()
 		_stagger(stagger_time(), "¡Postura rota!")
 		_shatter.rpc()
+		_reward_break()
 		_mute_left = 0.0
 		_provoke("broken")
+
+
+## Servidor: derribarlo es cosa de todos, y a todos les adelanta la Ultimate.
+func _reward_break() -> void:
+	for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
+		player.rush_ultimate(BossRules.BROKEN_RUSH)
 
 
 func stagger_time() -> float:

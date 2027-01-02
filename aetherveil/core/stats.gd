@@ -32,7 +32,7 @@ const INFO: Dictionary[StringName, Array] = {
 ## Topes: protegen el equilibrio y, en el servidor, descartan valores imposibles de un cliente.
 const CAPS: Dictionary[StringName, float] = {
 	&"power": 3.0, &"health": 3.0, &"crit": 0.6, &"crit_damage": 1.5, &"armor": 0.6, &"haste": 0.45, &"regen": 12.0,
-	&"speed": 0.4, &"healing": 1.0, &"lifesteal": 0.1, &"luck": 1.5, &"ult": 1.0, &"element": 0.75, &"thorns": 0.6,
+	&"speed": 0.4, &"healing": 1.0, &"lifesteal": 0.1, &"luck": 1.5, &"ult": 0.4, &"element": 0.75, &"thorns": 0.6,
 	&"execute": 0.6, &"dash": 0.5, &"rescue": 1.5, &"area": 0.4, &"tide": 0.4,
 	&"magnet": 1.5, &"wisdom": 0.3, &"phoenix": 1.0, &"dawn": 1.0,
 }

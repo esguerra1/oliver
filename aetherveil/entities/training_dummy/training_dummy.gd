@@ -13,7 +13,6 @@ const KINDS: Array[Dictionary] = [
 static var current: int = 0
 
 @export var max_health: float = 300.0
-@export var ultimate_per_hit: float = 8.0
 
 var health: float = 300.0:
 	set(value):
@@ -87,7 +86,7 @@ func receive_hit(hit: HitInfo) -> void:
 	if not _kind.has("hurt"):
 		health = health - damage if health > damage else max_health
 	_show_damage.rpc(damage, result.crit, hit.element, hit.source_peer)
-	Damage.credit(self, hit, damage, ultimate_per_hit)
+	Damage.credit(self, hit, damage)
 	Damage.try_echo(self, hit)
 
 

@@ -97,10 +97,10 @@ const _RUNES: Dictionary[StringName, Dictionary] = {
 ## time: segundos que dura; stats: mejora temporal; throw: se lanza apuntando. short: la frase de la mesa de alquimia.
 const _CONSUMABLES: Dictionary[StringName, Dictionary] = {
 	&"potion": { "name": "Poción de Vida", "iconKey": &"potion", "rarity": 0, "buyPrice": 40, "heal": 0.40, "text": "Recupera el 40% de la vida.", "short": "Recupera el 40% de la vida.", "craftRecipe": { &"glow": 2, &"fiber": 1 } },
-	&"ether": { "name": "Frasco de Éter", "iconKey": &"ether", "rarity": 1, "buyPrice": 80, "ult": 40.0, "text": "Carga 40 puntos de Ultimate.", "short": "Carga 40 puntos de Ultimate.", "craftRecipe": { &"glow": 3 } },
+	&"ether": { "name": "Frasco de Éter", "iconKey": &"ether", "rarity": 1, "buyPrice": 80, "ult": 20.0, "text": "Adelanta un 20% la recarga de la Ultimate.", "short": "Adelanta un 20% la Ultimate.", "craftRecipe": { &"glow": 3 } },
 	&"bomb": { "name": "Bomba de Esporas", "iconKey": &"bomb", "rarity": 1, "buyPrice": 60, "throw": { "range": 150.0, "radius": 56.0, "blind": 3.0, "damage": 24.0, "flight": 0.5 }, "text": "Se lanza: ciega 3 s a los enemigos del círculo.", "short": "Se lanza y ciega a los enemigos.", "craftRecipe": { &"glow": 2, &"dust": 1 } },
 	&"tonic": { "name": "Tónico de Escudo", "iconKey": &"tonic", "rarity": 1, "buyPrice": 100, "shield": 0.25, "time": 6.0, "text": "Escudo de piedra del 25% de la vida durante 6 s.", "short": "Escudo de piedra durante 6 s.", "craftRecipe": { &"salt": 1, &"ore": 2 } },
-	&"adrenaline": { "name": "Frasco de Adrenalina", "iconKey": &"adrenaline", "rarity": 2, "buyPrice": 0, "ult": 100.0, "text": "Llena la Ultimate. Se elabora con Cactus Solar.", "short": "Llena la Ultimate al momento.", "craftRecipe": { &"cactus": 2, &"glow": 1 } },
+	&"adrenaline": { "name": "Frasco de Adrenalina", "iconKey": &"adrenaline", "rarity": 2, "buyPrice": 0, "ult": 50.0, "text": "Adelanta la mitad de la recarga de la Ultimate. Se elabora con Cactus Solar.", "short": "Adelanta un 50% la Ultimate.", "craftRecipe": { &"cactus": 2, &"glow": 1 } },
 	&"fire": { "name": "Elixir de Fuego", "iconKey": &"elixir_fire", "rarity": 2, "buyPrice": 0, "time": 20.0, "stats": { &"power": 0.15, &"element": 0.15 }, "text": "+15% de daño y daño elemental durante 20 s.", "short": "+15% de daño durante 20 s.", "craftRecipe": { &"ember": 2, &"ore": 1 } },
 }
 ## buyPrice: ámbar en la carta de Mira. Lo que no lo trae se cocina con los ingredientes.

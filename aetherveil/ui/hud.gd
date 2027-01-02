@@ -274,7 +274,11 @@ func _draw_charge(at: Vector2) -> void:
 		var glint := fposmod(_time * 90.0, 120.0)
 		if glint < 84.0:
 			draw_rect(Rect2(at + Vector2(50 + glint, 21), Vector2(3, 5)), Color(1, 1, 1, 0.8))
-	_text(at + Vector2(140, 28), ("ESPACIO" if not TouchControls.active else "¡LISTA!") if full and fmod(_time, 0.8) < 0.55 else "%d%%" % int(charge * 100.0), gold if full else UiKit.DIM)
+	# Con el jefe delante, su barra ocupa ese sitio: el «¡LISTA!» ya está en el botón.
+	if not full:
+		_text(at + Vector2(140, 28), "%d s" % ceili(player.ultimate_left()), UiKit.DIM)
+	elif _boss_shown <= 0.0:
+		_text(at + Vector2(140, 28), "¡LISTA!" if TouchControls.active else "¡LISTA! · Espacio", gold)
 
 
 func _draw_skills() -> void:
@@ -310,6 +314,9 @@ func _draw_skills() -> void:
 	if not ready:
 		var fill := roundf(18.0 * (1.0 - player.ultimate_charge / PlayerController.MAX_ULTIMATE))
 		draw_rect(Rect2(at + Vector2(2, 2), Vector2(18, fill)), Color(0.05, 0.03, 0.1, 0.65))
+		_text(at + Vector2(11, 15), str(ceili(player.ultimate_left())), UiKit.GOLD, 0.5)
+	else:
+		_text(at + Vector2(11, -3), "¡LISTA!", UiKit.GOLD, 0.5)
 
 
 ## Bendiciones de la incursión, en fila bajo el retrato.
@@ -512,11 +519,14 @@ func _draw_boss(boss: Boss, title: String) -> void:
 	# Guardia: al vaciarla queda aturdido.
 	var charging := boss.is_charging()
 	var broken := boss.state == Enemy.State.STUN
-	var guard := Rect2(area.position + Vector2(0, 12), Vector2(wide, 4 if charging or broken else 2))
+	var guard := Rect2(area.position + Vector2(0, 12), Vector2(wide, 6 if charging or broken else 4))
 	var beat := 0.5 + 0.5 * sin(_time * 16.0)
 	draw_rect(guard.grow(2 if charging else 1), Color("#fff3b0").lerp(Boss.GLOW, beat) if charging else UiKit.INK)
 	draw_rect(guard, Color("#3a2c10"))
 	draw_rect(Rect2(guard.position, Vector2(roundf(wide * boss.poise), guard.size.y)), Color("#8ff5e4") if broken else Boss.GLOW.lerp(Color.WHITE, beat * 0.6) if charging else Boss.GLOW)
+	# Fuera del ataque cargado no baja de aquí: derribarlo es cosa de ese momento.
+	if not charging and not broken:
+		draw_rect(Rect2(guard.position + Vector2(roundf(wide * BossRules.POSTURE_FLOOR), 0), Vector2(1, guard.size.y)), Color("#ffe9b8"))
 	_text(Vector2(size.x * 0.5, BOSS_TOP - 6.0), title, UiKit.GOLD, 0.5)
 	var under := Vector2(size.x * 0.5, guard.end.y + 12.0)
 	if charging:
@@ -527,6 +537,8 @@ func _draw_boss(boss: Boss, title: String) -> void:
 		_text(under, "Frenesí de Éter", Color("#ff7aa8"), 0.5)
 	elif boss.frenzy_in < BossRules.FRENZY_WARN:
 		_text(under, "Frenesí en %d" % ceili(maxf(0.0, boss.frenzy_in)), Color("#ff7aa8"), 0.5)
+	else:
+		_text(under, "Postura", Boss.GLOW, 0.5)
 
 
 ## Cuántos sois, el retardo y los fotogramas: pequeño y apagado, bajo las monedas. Se quita en Ajustes.

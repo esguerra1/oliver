@@ -25,6 +25,7 @@ sound = &"myc_ult"
 display_name = "Bosque Vivo"
 icon = &"t_element"
 description = "El suelo florece: hiere a los enemigos, cura mucho y levanta a los aliados caídos."
+cooldown = 40.0
 lock_time = 0.7
 heal = 70.0
 support_radius = 150.0

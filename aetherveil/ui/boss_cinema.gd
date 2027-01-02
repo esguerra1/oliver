@@ -194,6 +194,7 @@ func say(text: String, quick: bool = false) -> void:
 	_quote = "«%s»" % text
 	_quote_time = maxf(QUOTE_TIME, 1.6 + text.length() * 0.06)
 	_quote_left = _quote_time
+	Sfx.give_floor(_quote_time)
 
 
 ## Cartel de victoria.

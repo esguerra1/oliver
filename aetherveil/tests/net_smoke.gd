@@ -59,9 +59,9 @@ func _host() -> void:
 	await until(func() -> bool: return ally.weapon_index == 1, "el cambio de arma se replica")
 	check(ally.visual.weapon.texture == ally.weapons[1].sheet, "se ve la segunda arma en su mano")
 	await until(func() -> bool: return ally.is_dashing, "el dash se replica")
-	await until(func() -> bool: return ally.ultimate_charge > 0.0, "golpear al muñeco carga la Ultimate en el servidor")
+	await until(func() -> bool: return ally.ultimate_charge > 0.0, "la Ultimate se carga sola en el servidor")
 	ally.add_ultimate_charge(100.0)
-	await until(func() -> bool: return ally.ultimate_charge == 0.0, "el servidor gasta la Ultimate")
+	await until(func() -> bool: return ally.ultimate_charge < 20.0, "el servidor gasta la Ultimate")
 	# Coraza de Ceniza: 20 físicos deben quitar 17.
 	hit(me.global_position, 20.0)
 	await wait(0.5)

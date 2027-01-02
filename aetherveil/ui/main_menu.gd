@@ -94,7 +94,6 @@ func _ready() -> void:
 	var scroll := TouchScroll.new()
 	scroll.size_flags_vertical = SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.add_child(scroll)
 	var sheet := VBoxContainer.new()
 	sheet.mouse_filter = MOUSE_FILTER_PASS
 	scroll.add_child(sheet)
@@ -103,6 +102,7 @@ func _ready() -> void:
 	_race_skills = VBoxContainer.new()
 	_race_skills.add_theme_constant_override(&"separation", 1)
 	sheet.add_child(_race_skills)
+	column.add_child(scroll.whole_lines())
 	var recent := WebShell.recent_room()
 	if not recent.is_empty():
 		column.add_child(UiKit.button("Volver a la sala %s" % recent.code, func() -> void:
@@ -130,6 +130,7 @@ func _ready() -> void:
 		show_status("Buscando la sala %s…" % _address.text if NetworkManager.uses_rooms() else "Conectando…")
 		join_pressed.emit(_address.text.strip_edges()))]))
 	_status = UiKit.paragraph("", 196, Color("#ffb35c"))
+	_status.hide() # sin nada que decir, el sitio es para la ficha de la raza
 	column.add_child(_status)
 
 	var model := (load("res://entities/player/player.tscn") as PackedScene).instantiate()
@@ -263,6 +264,7 @@ func show_status(text: String) -> void:
 	if text == "" and _status.text != "":
 		return
 	_status.text = text
+	_status.visible = text != ""
 
 
 func _pick_race(id: StringName) -> void:

@@ -252,7 +252,7 @@ func _boss() -> void:
 	me._consumed_at = -99999
 	me.use_consumable(&"adrenaline")
 	await wait(0.5)
-	check(me.ultimate_charge >= PlayerController.MAX_ULTIMATE, "la Adrenalina carga la Ultimate")
+	check(me.ultimate_charge >= 50.0 and me.ultimate_charge < 60.0, "la Adrenalina adelanta media Ultimate")
 
 
 func _trouble() -> void:

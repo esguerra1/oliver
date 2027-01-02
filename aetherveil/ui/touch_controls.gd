@@ -413,6 +413,7 @@ func _draw_button(id: StringName, down: bool) -> void:
 		if id == &"ultimate":
 			cooling = 1.0 - player.ultimate_charge / PlayerController.MAX_ULTIMATE
 			edge = UiKit.GOLD if cooling <= 0.0 else edge
+			text = str(ceili(player.ultimate_left())) if cooling > 0.0 else ""
 		elif id != &"attack":
 			var left := player.cooldown_left(SKILLS[id])
 			cooling = left / maxf(skill.cooldown, 0.01)
@@ -454,6 +455,8 @@ func _draw_button(id: StringName, down: bool) -> void:
 		var width := CrispText.width(text)
 		var from := (at + (Vector2(radius * 0.5, radius * 0.8) if id.begins_with("use") else Vector2(0, 4)) - Vector2(width * 0.5, 0)).round()
 		CrispText.draw(self, from, text, UiKit.TEXT)
+	if id == &"ultimate" and not off and cooling <= 0.0:
+		CrispText.draw(self, at + Vector2(0, -radius - 4.0), "¡LISTA!", UiKit.GOLD, 0.5)
 
 
 ## Sector oscuro que se va cerrando como un reloj: lo que falta de enfriamiento.

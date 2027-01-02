@@ -190,6 +190,7 @@ func _unravel() -> void:
 	_end_weaving()
 	poise = 0.0
 	_stagger(UNSTITCHED, "¡Descosida!")
+	_reward_break()
 	_shatter.rpc()
 
 

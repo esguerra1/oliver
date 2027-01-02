@@ -66,6 +66,7 @@ func build() -> void:
 		flashes_text())
 	flashes.name = "Flashes"
 	right.add_child(_graphics())
+	right.add_child(_ally_fx())
 	right.add_child(switches)
 	switches.add_child(flashes)
 	var net := UiKit.button("", func() -> void: pass)
@@ -125,23 +126,34 @@ func _slider(text: String, value: float, action: Callable) -> Control:
 	return UiKit.row([caption, slider])
 
 
-## Calidad gráfica: cuatro botones, con el elegido marcado.
 func _graphics() -> VBoxContainer:
+	var names := Settings.QUALITIES.duplicate()
+	names[&"auto"] = "Predet."
+	return _choices(names, func() -> StringName: return Settings.quality, Settings.set_quality, func() -> String:
+		return "Gráficos: %s" % Settings.QUALITIES[Settings.quality] + (" (ahora %s)" % ["Bajo", "Medio", "Alto"][Settings.tier] if Settings.quality == &"auto" else ""))
+
+
+func _ally_fx() -> VBoxContainer:
+	return _choices({ &"low": "Bajo", &"medium": "Medio", &"high": "Alto" }, func() -> StringName: return Settings.ally_fx, Settings.set_ally_fx, func() -> String: return "Efectos de aliados")
+
+
+## Una fila de botones con el elegido marcado. `caption` da el texto de encima, que puede cambiar al elegir.
+func _choices(names: Dictionary[StringName, String], chosen: Callable, choose: Callable, caption: Callable) -> VBoxContainer:
 	var box := VBoxContainer.new()
-	var caption := UiKit.label("", UiKit.DIM)
+	var title := UiKit.label("", UiKit.DIM)
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override(&"separation", 2)
-	box.add_child(caption)
+	box.add_child(title)
 	box.add_child(line)
 	var paint := func() -> void:
-		caption.text = "Gráficos: %s" % Settings.QUALITIES[Settings.quality] + (" (ahora %s)" % ["Bajo", "Medio", "Alto"][Settings.tier] if Settings.quality == &"auto" else "")
+		title.text = caption.call()
 		for button: Button in line.get_children():
-			var on := button.name == String(Settings.quality)
+			var on: bool = button.name == String(chosen.call())
 			button.add_theme_color_override(&"font_color", UiKit.GOLD if on else UiKit.TEXT)
 			button.add_theme_stylebox_override(&"normal", UiKit.box("button_hover" if on else "button", 4, 4))
-	for id: StringName in Settings.QUALITIES:
-		var button := UiKit.button("Predet." if id == &"auto" else Settings.QUALITIES[id], func() -> void:
-			Settings.set_quality(id)
+	for id in names:
+		var button := UiKit.button(names[id], func() -> void:
+			choose.call(id)
 			paint.call())
 		button.name = String(id)
 		line.add_child(button)

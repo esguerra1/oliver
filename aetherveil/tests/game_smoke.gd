@@ -141,7 +141,7 @@ func _combat() -> void:
 	check(clips.size() == 3 and clips[0] != clips[1] and clips[1] != clips[2], "combo de 3 golpes con 3 animaciones %s" % [clips])
 	check(foe.health < foe.max_health, "los golpes hieren (%.0f/%.0f)" % [foe.health, foe.max_health])
 	check(DebrisField.of(self).count() > 0, "cada golpe levanta partículas (%d)" % DebrisField.of(self).count())
-	check(me.ultimate_charge > 0.0, "golpear carga la Ultimate")
+	check(me.ultimate_charge > 0.0, "la Ultimate se carga con el tiempo")
 	foe.queue_free()
 	await _bestiary()
 	# Cada habilidad de cada arma, raza y Ultimate, sin errores y con daño.

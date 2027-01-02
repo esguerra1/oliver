@@ -21,14 +21,13 @@ static func resolve(hit: HitInfo, at: Vector2, health_ratio: float, facing: Vect
 	return { "amount": amount, "crit": crit }
 
 
-## Lo que gana quien golpea: vida robada y carga de Ultimate.
-static func credit(context: Node, hit: HitInfo, dealt: float, ultimate: float) -> void:
+## Lo que gana quien golpea: vida robada.
+static func credit(context: Node, hit: HitInfo, dealt: float) -> void:
 	if hit.source_peer == 0:
 		return
 	var player := PlayerController.find(context, hit.source_peer)
 	if player == null:
 		return
-	player.add_ultimate_charge(ultimate)
 	if hit.lifesteal > 0.0:
 		player.leech(dealt * hit.lifesteal, context as Node2D)
 

@@ -689,7 +689,7 @@ func receive_hit(hit: HitInfo) -> void:
 			if is_instance_valid(friend) and friend.is_alive() and friend.target == null:
 				friend.target = source
 	_take(amount, result.crit, &"reaction" if hit.reaction else hit.element, hit.source_peer, away * maxf(hit.knockback, 90.0))
-	Damage.credit(self, hit, amount, data.ultimate)
+	Damage.credit(self, hit, amount)
 	if result.crit and source != null:
 		RelicSystem.of(self).critical(source, self, amount)
 	if state == State.DEAD:
