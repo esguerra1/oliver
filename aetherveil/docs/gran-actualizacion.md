@@ -1,6 +1,6 @@
-# La gran actualización: Ruinas del Eclipse y Pantanos de Éter Negro
+# La gran actualización: Ruinas del Eclipse, Pantanos de Éter Negro y Cumbres Escarchadas
 
-Estado: **propuesta dibujada, sin aprobar y fuera del juego**. Dibujos en `tools/bocetos/` (`ekkarion`, `eclipse_y_pantano`).
+Estado: mapa 1 **aprobado, en construcción**. Mapas 2 y 3, propuesta dibujada. Dibujos en `tools/bocetos/` (`ekkarion`, `eclipse_y_pantano`, `cumbres`).
 
 Regla de las dos zonas: nada se recicla. Suelo, objetos, botín, enemigos, acertijos, sonido y jefe son propios, y todos cuentan la misma idea.
 El acertijo enseña la regla; el jefe la examina.
@@ -70,3 +70,35 @@ porque peguen sin avisar. Punto de partida, para ajustar con `revisar-balance` y
 - El cuerpo de Ekkarion aún recuerda a Vulcanor; tiene que moverse distinto (flotar, no pisar).
 - De los Pantanos faltan enemigos, mapa completo y botín.
 - Falta animar del todo a los cuatro enemigos y a los dos jefes, voces, música, los cuatro recuerdos de cada zona y la charla de la plaza.
+
+## Mapa 3: Cumbres Escarchadas y Morvath, «Nadie muere solo»
+Dibujado en `tools/bocetos/cumbres`. Es la zona de terror. Blanco y hierro negro; el único color vivo es el rojo: la cuerda, la carne y la sangre.
+
+**La historia, en el orden en que se descubre:**
+1. Un pueblo de mineros sin nadie. Entre las casas hay cuerda roja: se guiaban por ella en la ventisca. Parece un detalle bonito.
+2. Las puertas están atadas **por fuera**.
+3. Una libreta del recuento: cada noche, el carcelero Morvath cuenta a los vecinos. El frío mata a los que duermen solos, así que ordena dormir juntos. Después, atados.
+   Después, cosidos. El número nunca baja. La letra cambia: al final la escriben muchas manos a la vez.
+4. Se acabó la comida. Nadie murió de hambre. La libreta no explica cómo.
+5. Morvath juró que nadie moriría solo, y cumple: los lleva a todos dentro de la armadura. **Siguen despiertos.** Las caras de las hombreras no son adorno.
+   Cuando se calla la ventisca se les oye contar en voz baja.
+6. Vencerlo no los mata: los suelta. Y el recuento sigue: «… y cuatro más». Los jugadores.
+
+Su manera de no soltar: la promesa. Pregunta nueva que deja: ¿quién le enseñó a coser almas? (La misma puntada aparece en el Telar.)
+
+Terror sin abusar: cuerpos, costuras y sangre en pixel art; nada con niños heridos, nada de tortura en pantalla. El miedo lo ponen el sonido y lo que se entiende tarde.
+Al entrar por primera vez se ofrece «Sangre: completa / suave» (suave la vuelve nieve sucia), por la edad en las tiendas.
+
+**Enemigos.** Atados: dos cuerpos cosidos; al morir se parten y siguen los dos. Carcelero: una campana con alguien vivo dentro; si atrapa a un jugador, los demás rompen
+los barrotes. Costurera: cose a los caídos y los levanta; hay que ir a por ella. Cebo: un farol que pide ayuda en la ventisca, con la boca bajo la nieve.
+
+**Acertijos.** *La cuerda*: en la ventisca no se ve nada; se sigue la cuerda con la mano, y en los cruces hay que tirar de la que está tensa. *El recuento*: la puerta pide un número;
+se cuentan los que respiran, no los que hay. *Atados*: la cuerda une a dos jugadores (a solas, a un vecino) y hay que cruzar sin que se rompa. *La campana*: su sonido despierta
+lo que hay bajo la nieve; se usa para abrir camino o para atraerlos.
+
+**Morvath.** Despierta de un montón de nieve. Tres fases, 11 ataques, +65 % de vida y +45 % de daño sobre el Oráculo; 10 a 15 intentos hasta la primera victoria.
+Primera: hierro, lento y enorme, tira de la cadena. **Transformación:** la cuerda del peto revienta, las puertas se abren como una doncella de hierro, le crecen ocho brazos y
+cuatro caras, y se levanta un tercio más alto. Segunda: los brazos atacan por su cuenta; cada uno se puede cortar. Tercera: intenta coser a los jugadores a su cuerpo; quien queda
+atrapado pega desde dentro al corazón, el único sitio que le duele.
+
+**Camino:** 14 tramos, con otra forma: una subida en espiral a la montaña, del pueblo a la mina y de la mina a la cárcel, donde la ventisca borra lo andado.
