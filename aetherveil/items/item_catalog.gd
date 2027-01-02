@@ -94,7 +94,7 @@ const _RUNES: Dictionary[StringName, Dictionary] = {
 	&"ember": { "name": "Runa de Brasa", "iconKey": &"rune_ember", "color": Color("#ff9a3d"), "stats": { &"crit": 0.04, &"crit_damage": 0.10 }, "text": "Críticos más frecuentes y dolorosos." },
 }
 ## buyPrice: ámbar en el mercado (0: solo se elabora en casa). heal y shield: parte de la vida; ult: carga de Ultimate;
-## time: segundos que dura; stats: mejora temporal; throw: se lanza apuntando. short: la frase de la mesa de alquimia.
+## most: cuántos caben, si son menos de lo normal. time: segundos que dura; stats: mejora temporal; throw: se lanza apuntando. short: la frase de la mesa de alquimia.
 const _CONSUMABLES: Dictionary[StringName, Dictionary] = {
 	&"potion": { "name": "Poción de Vida", "iconKey": &"potion", "rarity": 0, "buyPrice": 40, "heal": 0.40, "text": "Recupera el 40% de la vida.", "short": "Recupera el 40% de la vida.", "craftRecipe": { &"glow": 2, &"fiber": 1 } },
 	&"ether": { "name": "Frasco de Éter", "iconKey": &"ether", "rarity": 1, "buyPrice": 80, "ult": 20.0, "text": "Adelanta un 20% la recarga de la Ultimate.", "short": "Adelanta un 20% la Ultimate.", "craftRecipe": { &"glow": 3 } },
@@ -102,6 +102,9 @@ const _CONSUMABLES: Dictionary[StringName, Dictionary] = {
 	&"tonic": { "name": "Tónico de Escudo", "iconKey": &"tonic", "rarity": 1, "buyPrice": 100, "shield": 0.25, "time": 6.0, "text": "Escudo de piedra del 25% de la vida durante 6 s.", "short": "Escudo de piedra durante 6 s.", "craftRecipe": { &"salt": 1, &"ore": 2 } },
 	&"adrenaline": { "name": "Frasco de Adrenalina", "iconKey": &"adrenaline", "rarity": 2, "buyPrice": 0, "ult": 50.0, "text": "Adelanta la mitad de la recarga de la Ultimate. Se elabora con Cactus Solar.", "short": "Adelanta un 50% la Ultimate.", "craftRecipe": { &"cactus": 2, &"glow": 1 } },
 	&"fire": { "name": "Elixir de Fuego", "iconKey": &"elixir_fire", "rarity": 2, "buyPrice": 0, "time": 20.0, "stats": { &"power": 0.15, &"element": 0.15 }, "text": "+15% de daño y daño elemental durante 20 s.", "short": "+15% de daño durante 20 s.", "craftRecipe": { &"ember": 2, &"ore": 1 } },
+	&"moon": { "name": "Elixir de Raíz Lunar", "iconKey": &"elixir_moon", "rarity": 3, "buyPrice": 0, "most": 3, "heal": 1.0, "shield": 0.35, "time": 8.0, "text": "Cura toda la vida y da un escudo del 35% durante 8 s. Caben 3.", "short": "Cura del todo y da un gran escudo.", "craftRecipe": { &"moonroot": 1, &"glow": 2, &"salt": 1 } },
+	&"storm": { "name": "Tormenta Embotellada", "iconKey": &"elixir_storm", "rarity": 3, "buyPrice": 0, "most": 3, "throw": { "range": 170.0, "radius": 78.0, "blind": 4.0, "damage": 95.0, "flight": 0.5 }, "text": "Se lanza: un trueno que hiere y ciega 4 s a todo el círculo. Caben 3.", "short": "Se lanza: gran daño y ceguera.", "craftRecipe": { &"stormbloom": 1, &"ember": 2, &"dust": 2 } },
+	&"sun": { "name": "Sol en Frasco", "iconKey": &"elixir_sun", "rarity": 4, "buyPrice": 0, "most": 2, "time": 30.0, "stats": { &"power": 0.25, &"element": 0.20, &"crit": 0.08 }, "text": "+25% de daño, +20% elemental y +8% de crítico durante 30 s. Caben 2.", "short": "+25% de daño durante 30 s.", "craftRecipe": { &"sunheart": 1, &"cactus": 1, &"ember": 1 } },
 }
 ## buyPrice: ámbar en la carta de Mira. Lo que no lo trae se cocina con los ingredientes.
 const _FOODS: Dictionary[StringName, Dictionary] = {
@@ -111,6 +114,9 @@ const _FOODS: Dictionary[StringName, Dictionary] = {
 	&"mush": { "name": "Seta de la suerte", "iconKey": &"food_mush", "rarity": 2, "stats": { &"luck": 0.35 }, "buyPrice": 180, "short": "Más suerte en la próxima incursión.", "craftRecipe": { &"glow": 2, &"wheat": 2 } },
 	&"bread": { "name": "Pan de éter", "iconKey": &"food_bread", "rarity": 0, "stats": { &"health": 0.12, &"regen": 1.0 }, "short": "Más vida en la próxima incursión.", "craftRecipe": { &"wheat": 5 } },
 	&"skewer": { "name": "Brocheta de brasa", "iconKey": &"crop_ember", "rarity": 1, "stats": { &"crit": 0.08, &"crit_damage": 0.12 }, "short": "Más críticos en la próxima incursión.", "craftRecipe": { &"ember": 3, &"wheat": 2 } },
+	&"broth_ember": { "name": "Caldo de rescoldo", "iconKey": &"food_broth_ember", "rarity": 2, "stats": { &"fire_guard": 0.10, &"health": 0.12 }, "short": "Aguanta el fuego en la próxima incursión.", "craftRecipe": { &"ember": 2, &"glow": 2, &"wheat": 2 } },
+	&"broth_salt": { "name": "Caldo de arrecife", "iconKey": &"food_broth_salt", "rarity": 2, "stats": { &"healing": 0.12, &"regen": 1.5, &"dash": 0.06 }, "short": "Te curas mejor en la próxima incursión.", "craftRecipe": { &"salt": 2, &"glow": 2, &"wheat": 2 } },
+	&"broth_sun": { "name": "Caldo del mediodía", "iconKey": &"food_broth_sun", "rarity": 2, "stats": { &"ult": 0.08, &"power": 0.10 }, "short": "La Ultimate vuelve antes.", "craftRecipe": { &"cactus": 2, &"wheat": 3 } },
 	&"soup": { "name": "Sopa de sal", "iconKey": &"food_soup", "rarity": 0, "stats": { &"health": 0.15, &"speed": 0.04 }, "craftRecipe": { &"fish_silver": 4 } },
 	&"grill": { "name": "Carpa a la brasa", "iconKey": &"fish_ember", "rarity": 1, "stats": { &"power": 0.13, &"crit": 0.04 }, "craftRecipe": { &"fish_ember": 3 } },
 	&"eel": { "name": "Anguila en éter", "iconKey": &"food_eel", "rarity": 2, "stats": { &"ult": 0.30, &"haste": 0.10 }, "craftRecipe": { &"fish_moon": 3 } },
@@ -129,6 +135,9 @@ const _MATERIALS: Dictionary[StringName, Dictionary] = {
 	&"glow": { "type": CROP, "name": "Hongo Luminoso", "iconKey": &"crop_glow", "color": Color("#8ff5e4"), "rarity": 1, "sellPrice": 12 },
 	&"ember": { "type": CROP, "name": "Flor de Brasa", "iconKey": &"crop_ember", "color": Color("#ff7a5e"), "rarity": 1, "sellPrice": 18 },
 	&"cactus": { "type": CROP, "name": "Cactus Solar", "iconKey": &"crop_cactus", "color": Color("#8fdc6a"), "rarity": 2, "sellPrice": 40 },
+	&"moonroot": { "type": CROP, "name": "Raíz Lunar", "iconKey": &"crop_moonroot", "color": Color("#c4d0ff"), "rarity": 3, "sellPrice": 190 },
+	&"stormbloom": { "type": CROP, "name": "Flor de Tormenta", "iconKey": &"crop_stormbloom", "color": Color("#82d2f2"), "rarity": 3, "sellPrice": 160 },
+	&"sunheart": { "type": CROP, "name": "Corazón de Sol", "iconKey": &"crop_sunheart", "color": Color("#ffd95a"), "rarity": 4, "sellPrice": 280 },
 	&"dust": { "type": MATERIAL, "name": "Polvo de Espora", "iconKey": &"mat_dust", "color": Color("#b8f07a"), "rarity": 0 },
 	&"remains": { "type": MATERIAL, "name": "Restos de criatura", "iconKey": &"mat_remains", "color": Color("#e8e0cc"), "rarity": 0 },
 	&"seed_wheat": { "type": SEED, "name": "Semilla de Trigo", "iconKey": &"seed_wheat", "color": Color("#ffd98a"), "rarity": 0, "buyPrice": 8 },
@@ -136,6 +145,9 @@ const _MATERIALS: Dictionary[StringName, Dictionary] = {
 	&"seed_ember": { "type": SEED, "name": "Semilla de Brasa", "iconKey": &"seed_ember", "color": Color("#ff7a5e"), "rarity": 1, "buyPrice": 22 },
 	&"seed_salt": { "type": SEED, "name": "Brote de Coral", "iconKey": &"seed_salt", "color": Color("#bff6ff"), "rarity": 1, "buyPrice": 28 },
 	&"seed_cactus": { "type": SEED, "name": "Semilla de Cactus", "iconKey": &"seed_cactus", "color": Color("#8fdc6a"), "rarity": 2, "buyPrice": 45 },
+	&"seed_moonroot": { "type": SEED, "name": "Semilla Lunar", "iconKey": &"seed_moonroot", "color": Color("#c4d0ff"), "rarity": 3 },
+	&"seed_stormbloom": { "type": SEED, "name": "Semilla de Tormenta", "iconKey": &"seed_stormbloom", "color": Color("#82d2f2"), "rarity": 3 },
+	&"seed_sunheart": { "type": SEED, "name": "Semilla de Sol", "iconKey": &"seed_sunheart", "color": Color("#ffd95a"), "rarity": 4 },
 	&"solar": { "type": MATERIAL, "name": "Cristal Solar", "iconKey": &"mat_solar", "color": Color("#ffe27a"), "rarity": 2 },
 	&"fish_silver": { "type": FISH, "name": "Sardina de Sal", "iconKey": &"fish_silver", "color": Color("#bfe2f2"), "rarity": 0, "sellPrice": 3 },
 	&"fish_ember": { "type": FISH, "name": "Carpa de Brasa", "iconKey": &"fish_ember", "color": Color("#ff9a6e"), "rarity": 1, "sellPrice": 6 },
@@ -165,7 +177,7 @@ static func _add(out: Dictionary[StringName, Dictionary], type: StringName, tabl
 	for id: StringName in table:
 		var entry: Dictionary = { "id": id, "type": type, "rarity": 0, "stats": {}, "sellPrice": 0, "craftRecipe": {} }
 		entry.merge(table[id], true)
-		entry.maxStack = STACK[entry.type]
+		entry.maxStack = entry.get("most", STACK[entry.type])
 		if type == WEAPON or type == ARMOR:
 			entry.sellPrice = GEAR_VALUE[entry.rarity]
 		out[_key(entry.type, id)] = entry
@@ -213,8 +225,8 @@ static func of(types: Array[StringName]) -> Dictionary[StringName, Dictionary]:
 
 
 ## Cuántos quedan al recoger `more` teniendo `have`: hasta el tope, sin quitar lo que una partida antigua ya tuviera.
-static func stack(type: StringName, have: int, more: int) -> int:
-	return maxi(have, mini(STACK[type], have + more))
+static func stack(type: StringName, have: int, more: int, id: StringName = &"") -> int:
+	return maxi(have, mini(int(get_item(type, id).get("maxStack", STACK[type])), have + more))
 
 
 static func rarity_color(rarity: int) -> Color:

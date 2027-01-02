@@ -22,6 +22,8 @@ var map: GameMap
 var _fresh: bool = true
 ## Número del viaje en curso; el servidor lo sube en cada uno.
 var _trip: int = 0
+## Quién ha pedido llevarnos a su propia isla.
+var _inviting: int = 0
 ## Lo que el líder tiene marcado en el Portal: { map, difficulty }. Lo ve todo el escuadrón.
 var choice: Dictionary = { "map": &"grove", "difficulty": 0, "mods": [] as Array[StringName] }
 signal choice_changed
@@ -121,18 +123,42 @@ func request_travel(id: StringName, difficulty: int, mods: Array = []) -> void:
 		travel(id, difficulty, { "mods": mods } if not mods.is_empty() else {})
 
 
-## Bram: ir a la isla de alguien del grupo. El líder zarpa; los demás se lo piden.
+## Bram: ir a la isla de alguien del grupo. El líder zarpa; los demás se lo piden. Si es de otro, su partida dice si nos recibe.
 func sail(owner: int) -> void:
-	if multiplayer.is_server():
+	if not multiplayer.is_server():
+		_ask_island.rpc_id(1, owner)
+	elif owner == 1 or owner == _inviting:
 		travel(&"island", 0, { "owner": owner })
 	else:
-		_ask_island.rpc_id(1, owner)
+		_knock.rpc_id(owner)
 
 
 @rpc("any_peer", "call_remote", "reliable")
 func _ask_island(owner: int) -> void:
 	if multiplayer.is_server() and map.peaceful and PlayerController.find(self, owner) != null:
-		island_asked.emit(multiplayer.get_remote_sender_id(), owner)
+		var from := multiplayer.get_remote_sender_id()
+		_inviting = from if from == owner else 0
+		island_asked.emit(from, owner)
+
+
+## En la pantalla del dueño: ¿recibe a este grupo?
+@rpc("authority", "call_local", "reliable")
+func _knock() -> void:
+	var access := SaveManager.profile.home.access
+	var friends: Dictionary = Social.book("friends")
+	var all_friends := get_tree().get_nodes_in_group(&"players").all(func(player: PlayerController) -> bool: return player.is_local() or friends.has(player.tag))
+	_open_door.rpc_id(1, access == &"all" or (access == &"friends" and all_friends))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _open_door(welcome: bool) -> void:
+	var owner := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or not map.peaceful or PlayerController.find(self, owner) == null:
+		return
+	if welcome:
+		travel(&"island", 0, { "owner": owner })
+	else:
+		get_tree().call_group(&"service_listener", &"notice", "%s no recibe visitas ahora" % PlayerController.find(self, owner).display_name)
 
 
 ## El líder cambia de incursión o dificultad: todos lo ven en su Portal antes de cruzar.
@@ -194,7 +220,7 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 		$Entities.remove_child(props)
 	map = (load(MAPS[id] + ".tscn") as PackedScene).instantiate()
 	map.name = "Map"
-	DayCycle.place = Biomes.ALL[id].get("hour", -1.0) if Biomes.ALL.has(id) else -1.0
+	DayCycle.place = Biomes.ALL[id].get("hour", -1.0) if Biomes.ALL.has(id) else DayCycle.CITY if id == &"hub" else -1.0
 	props = (load(MAPS[id] + "_props.tscn") as PackedScene).instantiate()
 	props.name = "Props"
 	add_child(map)

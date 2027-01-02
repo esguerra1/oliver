@@ -18,6 +18,10 @@ const SUNSET: float = 0.82
 ## Lo más oscuro que puede verse el mundo sumando hora y clima (luminancia).
 const DIMMEST: float = 0.40
 
+## La ciudad vive en un anochecer que no acaba.
+const CITY: float = 0.832
+const CITY_TINT := Color(0.88, 0.79, 0.99)
+
 ## Fija la hora en pruebas y capturas; negativo = la del reloj.
 static var forced: float = -1.0
 ## Hora parada de un lugar (Biomes: «hour»); negativo = el tiempo pasa.
@@ -30,8 +34,17 @@ static func hour() -> float:
 	return forced if forced >= 0.0 else place if place >= 0.0 else fposmod(Time.get_unix_time_from_system() / LENGTH, 1.0)
 
 
+## ¿Es de noche en el reloj, diga lo que diga la luz del lugar?
+static func moon_is_up() -> bool:
+	var now := forced if forced >= 0.0 else fposmod(Time.get_unix_time_from_system() / LENGTH, 1.0)
+	return now < SUNRISE or now > SUNSET
+
+
 static func tint() -> Color:
 	var now := hour()
+	# Más clara que una noche: aquí se viene a ver caras y escaparates.
+	if now == CITY:
+		return CITY_TINT
 	for i in range(1, SKY.size()):
 		if now <= SKY[i][0]:
 			return (SKY[i - 1][1] as Color).lerp(SKY[i][1], (now - SKY[i - 1][0]) / (SKY[i][0] - SKY[i - 1][0]))

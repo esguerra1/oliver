@@ -46,7 +46,7 @@ func refresh() -> void:
 			_add(GoodsCard.create(ItemDB.icon(info.egg), "Huevo de %s" % info.name, info.color, Vector2(86, 80)), id, true, "¡Listo para abrir!")
 		if profile.pets.has(id):
 			var card := GoodsCard.create(null, info.name, info.color, Vector2(86, 80))
-			var face := Pet.portrait(id)
+			var face := Pet.portrait(id, PetDB.form(profile.pet_level(id), profile.hearts(id)))
 			face.frame_coords = Vector2i(8, 0)
 			face.position = Vector2(43, 34)
 			card.add_child(face)
@@ -57,10 +57,10 @@ func refresh() -> void:
 		_side.add_child(UiKit.paragraph("Todavía no tienes mascotas. En el Bazar del Velo hay dos huevos distintos cada día.", 148))
 		return
 	var level := profile.pet_level(_picked)
-	var now := [_picked, _is_egg, level]
+	var now := [_picked, _is_egg, PetDB.form(level, profile.hearts(_picked))]
 	if now != _shown:
 		_shown = now
-		_stand.show_pet(_picked, level)
+		_stand.show_pet(_picked, PetDB.form(level, profile.hearts(_picked)))
 		_stand.modulate = Color(0.35, 0.3, 0.55) if _is_egg else Color.WHITE
 	if _is_egg:
 		_side.add_child(UiKit.label("Algo se mueve dentro…", UiKit.GOLD))

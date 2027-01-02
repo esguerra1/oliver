@@ -3,7 +3,7 @@ extends Node2D
 ## Los nueve sellos, alrededor del corazón de la plaza: la meta del juego se ve nada más llegar. Cada quien ve encendidos los suyos.
 ## Al volver de liberar a un guardián por primera vez, el suyo se enciende delante de ti.
 
-const RADIUS := Vector2(66, 37)
+const RADIUS := Vector2(95, 68)
 const STONE: Texture2D = preload("res://assets/world/seal_stone.png")
 const CELL := Vector2(18, 26)
 const OFF := Color("#3a3552")

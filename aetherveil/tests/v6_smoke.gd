@@ -380,6 +380,6 @@ func _sky() -> void:
 	check(found[1] > found[2] and found[2] > found[0], "y más fuerte cuanto más viento hace")
 	check(is_equal_approx(WorldProp.SWAY.get_shader_parameter(&"wind"), -0.35), "los árboles leen el mismo viento")
 	WeatherManager.wind = before
-	for map: StringName in [&"whispering_grove", &"hub", &"island", &"sunken_sanctuary", &"lost_dunes"]:
+	for map: StringName in [&"whispering_grove", &"sunken_sanctuary", &"lost_dunes"]:
 		var field := load("res://world/maps/%s_tufts.tres" % map) as TuftField
 		check(field.spots.size() > 100 and field.spots.size() == field.tones.size() and field.spots.size() == field.kinds.size(), "hay hierba en %s (%d)" % [map, field.spots.size()])

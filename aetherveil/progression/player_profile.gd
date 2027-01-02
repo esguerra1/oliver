@@ -292,7 +292,7 @@ func set_counts() -> Dictionary[StringName, int]:
 
 
 func add_consumable(id: StringName, amount: int = 1) -> void:
-	consumables[id] = ItemCatalog.stack(ItemCatalog.CONSUMABLE, consumables.get(id, 0), amount)
+	consumables[id] = ItemCatalog.stack(ItemCatalog.CONSUMABLE, consumables.get(id, 0), amount, id)
 	changed.emit()
 
 
@@ -369,8 +369,7 @@ func total_stats() -> Dictionary:
 	Stats.add(total, Talents.stats(talents))
 	if food != &"":
 		Stats.add(total, ItemDB.FOODS[food].stats)
-	if pet == &"pet_ember":
-		Stats.add(total, { &"crit": PetDB.crit(pet_level(pet), hearts(pet)) })
+	Stats.add(total, PetDB.stats(pet, pet_level(pet), hearts(pet)))
 	for id in brews:
 		Stats.add(total, ItemDB.CONSUMABLES[id].stats)
 	for id in boons:
@@ -477,11 +476,41 @@ func add_egg(id: StringName) -> void:
 	changed.emit()
 
 
+func pet_form(id: StringName) -> int:
+	return PetDB.form(pet_level(id), hearts(id))
+
+
+## Da de comer cosecha: lo raro alimenta más. Devuelve si lo ha comido.
+func feed_crop(id: StringName, crop: StringName) -> bool:
+	var tier: int = HomeState.CROPS.get(crop, {}).get("tier", 0)
+	if tier == 0 or not pets.has(id) or PetDB.grown(pet_level(id), hearts(id)):
+		return false
+	var cost := PetDB.CROPS_PER_MEAL[tier - 1]
+	if materials.get(crop, 0) < cost:
+		return false
+	materials[crop] -= cost
+	pets[id] += PetDB.MEAL[tier - 1]
+	_grow_fond(id, PetDB.MEAL[tier - 1])
+	changed.emit()
+	return true
+
+
+## La que va contigo ha ayudado a vencer a un jefe.
+func pet_triumph() -> void:
+	if pets.has(pet):
+		_grow_fond(pet, PetDB.TRIUMPH_POINTS)
+
+
 ## Abre un huevo: nace la mascota y sale contigo. Si ya la tenías, deja golosinas.
 func hatch(id: StringName) -> bool:
-	if eggs.get(id, 0) <= 0:
+	if eggs.get(id, 0) <= 0 or PetDB.needs_nest(id):
 		return false
 	eggs[id] -= 1
+	return born(id)
+
+
+## Nace; si ya la tenías, deja golosinas.
+func born(id: StringName) -> bool:
 	if pets.has(id):
 		treats += 4
 	else:

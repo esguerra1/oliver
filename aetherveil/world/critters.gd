@@ -6,7 +6,7 @@ extends Node2D
 ## mapa -> cuántas, color de su luz nocturna, colores, si vuela, velocidad.
 const KINDS: Dictionary[StringName, Dictionary] = {
 	&"grove": { "count": 12, "night": "#8ff5d8", "colors": ["#f29bc8", "#8ff5e4", "#fff2a8"], "flies": true, "speed": 16.0 },
-	&"hub": { "count": 12, "night": "#a9c8ff", "colors": ["#fff2a8", "#8ff5e4"], "flies": true, "speed": 14.0 },
+	&"hub": { "count": 22, "night": "#a9c8ff", "colors": ["#fff2a8", "#8ff5e4"], "flies": true, "speed": 14.0 },
 	&"island": { "count": 14, "night": "#d8f59a", "colors": ["#ffffff", "#ffd98a", "#f29bc8"], "flies": true, "speed": 16.0 },
 	&"cinder": { "count": 8, "colors": ["#ff9a3d", "#ffd45e"], "flies": true, "speed": 24.0 },
 	&"dunes": { "count": 7, "colors": ["#7a4a32", "#8f5f3a"], "flies": false, "speed": 14.0 },

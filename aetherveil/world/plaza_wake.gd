@@ -5,12 +5,12 @@ extends Node
 
 ## Cada rincón se enciende en su etapa; lo que no cae en ninguno, al vencer al Coloso. [centro, radio, etapa]
 const CORNERS: Array[Array] = [
-	[Vector2(0, 16), 30.0, Awakening.Stage.FORGE], [Vector2(-150, -200), 46.0, Awakening.Stage.FORGE],
-	[Vector2(-268, -104), 84.0, Awakening.Stage.TABLE], [Vector2(-262, 118), 90.0, Awakening.Stage.HUNT], [Vector2(0, -226), 110.0, Awakening.Stage.HUNT],
+	[Vector2(0, 36), 30.0, Awakening.Stage.FORGE], [Vector2(-330, -160), 110.0, Awakening.Stage.FORGE],
+	[Vector2(-392, 80), 130.0, Awakening.Stage.TABLE], [Vector2(-394, 380), 150.0, Awakening.Stage.HUNT], [Vector2(0, -180), 130.0, Awakening.Stage.HUNT],
 ]
 ## Píxeles por segundo a los que corre la luz desde donde nace.
-const SPREAD: float = 260.0
-const SOURCES: Dictionary[Awakening.Stage, Vector2] = { Awakening.Stage.TABLE: Vector2(-268, -64), Awakening.Stage.HUNT: Vector2(-262, 112), Awakening.Stage.LIGHT: Vector2(0, -226) }
+const SPREAD: float = 420.0
+const SOURCES: Dictionary[Awakening.Stage, Vector2] = { Awakening.Stage.TABLE: Vector2(-410, 90), Awakening.Stage.HUNT: Vector2(-372, 354), Awakening.Stage.LIGHT: Vector2(0, -200) }
 const GLOOM_SPEED: float = 0.32
 
 var _props: Node
@@ -76,7 +76,7 @@ func _light(stage: Awakening.Stage) -> void:
 		return
 	Sfx.play(&"purify" if stage == Awakening.Stage.LIGHT else &"rune", -2.0)
 	if stage == Awakening.Stage.LIGHT:
-		Fx.pulse(_props, PulseFx.Kind.RING, source, 420.0, Color("#ffe2a0"), 1.6, null, true)
+		Fx.pulse(_props, PulseFx.Kind.RING, source, 700.0, Color("#ffe2a0"), 1.6, null, true)
 	for prop: WorldProp in late:
 		var tween := prop.create_tween()
 		tween.tween_interval(prop.position.distance_to(source) / SPREAD)
@@ -91,6 +91,10 @@ func _gather(stage: Awakening.Stage) -> void:
 	for node in _props.get_children():
 		if node is Npc:
 			_place(node, stage >= Awakening.ARRIVES.get(node.service, Awakening.Stage.NEW))
+		elif node is Townsfolk:
+			node.visible = stage >= Awakening.Stage.LIGHT
+		elif node is ArcaneRing:
+			node.set_power(1.0 if stage >= Awakening.Stage.LIGHT else 0.35)
 
 
 func _place(node: Node2D, here: bool) -> void:

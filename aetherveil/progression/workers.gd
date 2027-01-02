@@ -1,7 +1,8 @@
 class_name Workers
 extends RefCounted
 ## Ayudantes de la isla: se les paga en ámbar por un Contrato de Exploración y, pasado un tiempo real, vuelven con
-## materiales. El encargo vive en HomeState.worker: { who, job, started }.
+## materiales. También leen un Diario lleno (Diary): viajan gratis, más lejos y traen más. El encargo vive en HomeState.worker:
+## { who, job, started, diary (grado, o -1 si fue pagado), happy }.
 
 const WHO: Dictionary[StringName, Dictionary] = {
 	&"mycelid": { "name": "Musgo", "race": "Micélido", "text": "Conoce los bosques: trae Madera de Éter y Fibra.", "brings": [&"wood", &"fiber"], "rare": &"dust" },
@@ -18,9 +19,28 @@ const JOBS: Array[Dictionary] = [
 static func hire(home: HomeState, who: StringName, job: int) -> bool:
 	if not home.worker.is_empty() or not WHO.has(who) or job < 0 or job >= JOBS.size():
 		return false
-	home.worker = { "who": who, "job": job, "started": HomeState.now() }
+	home.worker = { "who": who, "job": job, "started": HomeState.now(), "diary": -1, "happy": 0 }
 	home.changed.emit()
 	return true
+
+
+## Se lleva el mejor diario lleno.
+static func send_diary(home: HomeState, who: StringName, happy: int) -> bool:
+	if not home.worker.is_empty() or not WHO.has(who) or home.diaries.is_empty():
+		return false
+	var best: int = home.diaries.max()
+	home.diaries.erase(best)
+	home.worker = { "who": who, "job": 0, "started": HomeState.now(), "diary": best, "happy": happy }
+	home.changed.emit()
+	return true
+
+
+static func time(entry: Dictionary) -> int:
+	return Diary.seconds(entry.diary) if entry.diary >= 0 else int(JOBS[entry.job].time)
+
+
+static func haul(entry: Dictionary) -> Dictionary[StringName, int]:
+	return Diary.pay(entry.who, entry.diary, entry.happy) if entry.diary >= 0 else pay(entry.who, entry.job)
 
 
 ## Segundos que faltan; 0 si ya ha vuelto; -1 si no hay encargo.
@@ -28,7 +48,7 @@ static func left(home: HomeState) -> int:
 	if home.worker.is_empty():
 		return -1
 	home.worker.started = mini(home.worker.started, HomeState.now())
-	return maxi(0, int(JOBS[home.worker.job].time) - (HomeState.now() - int(home.worker.started)))
+	return maxi(0, time(home.worker) - (HomeState.now() - int(home.worker.started)))
 
 
 ## Quién está en la isla para que se le vea: nadie si anda de encargo, y el primero si aún no se ha contratado a ninguno.
@@ -51,17 +71,18 @@ static func collect(home: HomeState) -> Dictionary[StringName, int]:
 	var nothing: Dictionary[StringName, int] = {}
 	if left(home) != 0:
 		return nothing
-	var haul := pay(home.worker.who, home.worker.job)
+	var brought := haul(home.worker)
 	home.worker = {}
 	home.changed.emit()
-	return haul
+	return brought
 
 
 static func save(entry: Dictionary) -> Dictionary:
-	return {} if entry.is_empty() else { "who": String(entry.who), "job": entry.job, "started": entry.started }
+	return {} if entry.is_empty() else { "who": String(entry.who), "job": entry.job, "started": entry.started, "diary": entry.diary, "happy": entry.happy }
 
 
 static func read(raw: Variant) -> Dictionary:
 	if not raw is Dictionary or not WHO.has(StringName(str(raw.get("who", "")))):
 		return {}
-	return { "who": StringName(str(raw.who)), "job": clampi(int(raw.get("job", 0)), 0, JOBS.size() - 1), "started": maxi(0, int(raw.get("started", 0))) }
+	return { "who": StringName(str(raw.who)), "job": clampi(int(raw.get("job", 0)), 0, JOBS.size() - 1), "started": maxi(0, int(raw.get("started", 0))),
+			"diary": clampi(int(raw.get("diary", -1)), -1, Diary.GRADES - 1), "happy": clampi(int(raw.get("happy", 0)), 0, 100) }

@@ -1,224 +1,207 @@
-"""Pinta el hub "La Raíz Flotante": el corte de un tronco colosal que flota en el vacío.
+"""La Raíz Flotante: la ciudad que flota en el vacío. Suelo, paso, objetos y vecinos.
 
-  python3 tools/world/build_hub.py      suelo, colisión, objetos y NPC (reescribe hub_props.tscn)
+  python3 tools/world/build_hub.py      (antes: town.py, dusk.py, yard.py y garden.py, que dibujan lo que aquí se coloca)
 
-Requiere: pip install pillow numpy
+Trazado: la Ciudadela al norte, con el Portal por puerta, se ve al fondo de la avenida desde el Corazón; un barrio por oficio a cada lado
+(herrería y mercado arriba, taberna y patio de armas abajo), el Archivo y el observatorio flanqueando la Ciudadela, y el embarcadero al sur
+entre dos torres. Casi todo es simétrico, así nadie se pierde. terrain.py impide que algo flote, se pise o quede tapado.
 """
-import math
 import os
-import random
+import re
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
-W, H, OX, OY = 1040, 840, 520, 410                  # tamaño y dónde cae el (0, 0): delante del Portal
-RX, RY, DROP = 420, 330, 60                        # radios del tronco y alto de la corteza visible
-hx = lambda s: np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in s.split()], np.uint8)
-VOID = hx('#0b0a1a #100f26 #171634 #211f47 #2e2b5e')
-WOOD = hx('#33243a #46323f #594147 #6b5150 #806459')
-BARK = hx('#1a1426 #281d32 #38293b #4b3843 #63504f')
-MOSS = hx('#1f4148 #2b5a52 #3b7158 #56905f #7db56c')
-SLAB = hx('#30364f #424a63 #535d75 #68748a #8a96a5')
-AETHER = hx('#3a2f86 #5a48b8 #7f6be0 #8ff5e4')
+from garden import ROOT
+from terrain import GILT, PAVE, Ground, hx, scene, walls
 
-Y, X = np.mgrid[0:H, 0:W].astype(float)
-X, Y = X - OX, Y - OY
+W, H, OX, OY = 1680, 1250, 840, 630
+GRASS = hx('#1f2048 #2c3c6a #355872 #437a7c #66a28e #a8dcb0')                    # césped de anochecer
+CUPS = [hx(q) for q in ('#b98cf4 #ffffff', '#9468dc #e0c2ff', '#f2a4d4 #fff0c0', '#8fd8ff #ffffff')]
+ROCK = hx('#150f26 #2a2044 #403260 #5a487c #7a669a #a08cba')
+BARK = hx('#150f26 #2e1f3c #4a3252 #6a4a6c #8c6a88 #b090a8')
+LILAC = hx('#4c3a78 #7a58b4 #a47ee0 #d0b0ff')
+ETHER = hx('#2a6c9c #48b4d8 #a4f4ff')
+SAND = hx('#5a4664 #7e6478 #a48688 #c4a69a')
+G = Ground(W, H, OX, OY, 5, GRASS, CUPS, ROCK, BARK)
+G.shape(770, 466, 92)
+X, Y, N5, N14, N34, land, img, rnd = G.X, G.Y, G.N5, G.N14, G.N34, G.land, G.img, G.rnd
+box = lambda x0, y0, x1, y1: np.maximum(np.abs(X - (x0 + x1) / 2) - (x1 - x0) / 2, np.abs(Y - (y0 + y1) / 2) - (y1 - y0) / 2)
 
-
-def noise(cell, seed):
-    g = np.random.default_rng(seed).uniform(-1, 1, (H // cell + 3, W // cell + 3))
-    y, x = np.mgrid[0:H, 0:W] / cell
-    i, j = y.astype(int), x.astype(int)
-    u, v = y - i, x - j
-    u, v = u * u * (3 - 2 * u), v * v * (3 - 2 * v)
-    return (g[i, j] * (1 - v) + g[i, j + 1] * v) * (1 - u) + (g[i + 1, j] * (1 - v) + g[i + 1, j + 1] * v) * u
-
-
-N6, N14, N34, N80 = noise(6, 1), noise(14, 2), noise(34, 3), noise(80, 4)
-ang = np.arctan2(Y / RY, X / RX)
-lobes = 1 + .030 * np.sin(ang * 7 + 1) + .022 * np.sin(ang * 13 + 2) + .015 * np.sin(ang * 23)      # borde del tronco
-k = np.hypot(X / RX, Y / RY) / lobes
-R = k * 368
-
-# --- vacío: bandas de nubes de éter y estrellas
-v = N80 * .9 + N34 * .45 + (Y / H) * .7
-img = VOID[np.digitize(v, (-.5, .05, .55, 1.0))]
-rnd = random.Random(3)
-for _ in range(260):
-    x, y = rnd.randrange(2, W - 2), rnd.randrange(2, H - 2)
-    img[y, x] = AETHER[rnd.choice((1, 2, 2, 3))]
-    if rnd.random() < .12:
-        for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-            img[y + dy, x + dx] = AETHER[1]
-
-# --- corteza: baja en vertical desde el borde, con raíces que cuelgan
-floor = k < 1
-column = np.where(floor.any(0), H - 1 - np.argmax(floor[::-1], 0), -1)
-rows = np.arange(H)[:, None]
-fall = rows - column[None, :]
-xs = np.arange(W)
-hang = DROP + 16 * np.sin(xs / 17.) + 12 * np.sin(xs / 7.3 + 1) + 26 * np.maximum(0, np.sin(xs / 31. + .7)) ** 3
-side = (column[None, :] >= 0) & (fall > 0) & (fall < hang[None, :]) & (np.abs(X) < RX * .97)
-ridge = np.sin(X / 5.2 + 1.6 * N14) + .5 * np.sin(X / 2.3 + N6)
-tone = np.clip(2 + (ridge > .7).astype(int) - (ridge < -.6) - (fall > DROP * .55) - (X > 150) + (fall < 3) * 2, 0, 4)
-img[side] = BARK[tone][side]
-drip = side & (fall < 9 + 7 * N14 + 5 * np.sin(X / 6))
-img[drip] = MOSS[np.clip(3 - (fall / 5).astype(int), 0, 4)][drip]
-
-# --- anillos de crecimiento
-ring = (R + 9 * N34 + 3 * N14) / 9.5
-band = ring - np.floor(ring)
-idx = np.floor(ring).astype(int)
-t = 2 + ((idx * 7919) % 5 == 0).astype(int) - ((idx * 104729) % 4 == 0)
-t = np.where(band < .13, 0, np.where(band < .26, t + 1, t))
-crack = np.abs(np.sin(ang * 9 + .9 * N34 + .3)) < .016 + .0001 * R                                    # grietas radiales
-t = np.where(crack & (R > 60) & (N14 > -.2), 0, t)
-img[floor] = WOOD[np.clip(t, 0, 4)][floor]
-
-# --- musgo en el borde y en manchas
-moss = floor & ((k > .90 + .05 * N14) | (N34 + .5 * N14 > .82))
-mt = 1 + np.digitize(N14 + .5 * N6, (-.4, .5))
-img[moss] = MOSS[mt][moss]
-edge = moss & ~(np.roll(moss, 1, 0) & np.roll(moss, -1, 0) & np.roll(moss, 1, 1) & np.roll(moss, -1, 1)) & (k < .97)
-img[edge] = MOSS[0]
-rim = floor & (~np.roll(floor, 2, 0) | ~np.roll(floor, 2, 1))
-img[rim] = MOSS[4]
-for _ in range(900):
-    x, y = rnd.randrange(4, W - 4), rnd.randrange(6, H - 4)
-    if moss[y, x] and k[y, x] < .985:
-        for dx, dy, q in ((0, 0, 3), (1, -1, 3), (-1, -1, 3), (0, 1, 0)):
-            img[y + dy, x + dx] = MOSS[q]
+# --- calles: avenida norte-sur, tres calles de lado a lado y dos travesías
+TAU = np.pi * 2
+HEART = (0, 16)
+STREETS = [box(-40, -178, 40, 0), box(-30, 40, 30, 470), box(-664, -176, 664, -134), box(-250, 84, 250, 120), box(-664, 72, -236, 118), box(236, 72, 664, 118),
+           box(-664, 348, 664, 392), box(-254, -150, -212, 370), box(212, -150, 254, 370), box(-700, -150, -664, 370), box(664, -150, 700, 370), box(-196, -192, 196, -130)]
+YARD = box(296, 148, 502, 330)
+G.field = np.minimum.reduce(STREETS)
+G.earth = land & (G.field < 0)
+G.cobbles(G.field, (19, 12), .5, PAVE)
+# la gran plaza y la glorieta del embarcadero
+G.rings(0, 404, 62, 12, .6, PAVE, 15)
+ring = G.rings(*HEART, 158, 13, .8, PAVE, 17)
+ang = np.arctan2((Y - HEART[1]) * 1.4, X)
 
 
-# --- caminos de losas y explanadas
-def segment(ax, ay, bx, by):
-    u = np.clip(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / ((bx - ax) ** 2 + (by - ay) ** 2), 0, 1)
-    return np.hypot(X - ax - u * (bx - ax), Y - ay - u * (by - ay))
+def inlay(where, ramp, tone):
+    G.shade(land & where, ramp, tone)
 
 
-# Cada puesto: centro de su explanada, radio y el emblema pintado en el suelo, a medio camino desde la plaza.
-STATIONS = {'portal': (0, -214, 74, 'portal'), 'forge': (-268, -92, 62, 'hammer'), 'tavern': (-262, 118, 62, 'dish'), 'bazaar': (268, -92, 62, 'stall'),
-            'garden': (268, 122, 70, 'dummy'), 'chronicle': (-104, -206, 0, 'quest'), 'dock': (0, 250, 40, 'island')}
-SQUARE = (0, 14, 96)
-ends = [(0, -150), (-222, -72), (-218, 98), (222, -72), (216, 100), (-104, -176), (0, 296)]
-path = np.minimum.reduce([segment(0, 14, *q) for q in ends]) + 2 * N14
-i, off = np.floor(Y / 11).astype(int), (np.floor(Y / 11).astype(int) % 2) * 9
-j = np.floor((X + off) / 18).astype(int)
-u, w = (X + off) - j * 18, Y - i * 11
-key = (i * 7919 + j * 104729) % 9973
-WIDE = 21
-stone = (path < WIDE) & ((key % 97) / 97 > np.clip((path - 14) / 9, 0, 1) * .55) & floor
-st = np.where((u < 1.2) | (w < 1.2), 0, np.where(key % 6 == 0, 1, 2) + (w < 2.3) + (path < 7))
-img[stone] = SLAB[np.clip(st, 0, 4)][stone]
-kerb = floor & (np.abs(path - WIDE - 1) < 1.3)                                                        # bordillo: el camino se lee de lejos
-img[kerb] = WOOD[4]
-img[floor & (np.abs(path - WIDE - 3) < 1)] = WOOD[0]
+# El círculo del éter: aros, nueve rayos hacia los sellos y la luna en el norte. La luz que late encima es arcane_ring.png.
+rays = np.abs(((ang + np.pi / 2) * 9 / TAU + .5) % 1 - .5) * TAU * ring / 9
+star = np.abs(((ang + np.pi / 2) * 9 / TAU) % 1 - .5)
+mark = (np.abs(ring - 150) < 2) | (np.abs(ring - 112) < 1.5) | (np.abs(ring - 66) < 1.5) | (rays < 1.6) & (ring > 112) & (ring < 150) | (np.abs(ring - (74 + 62 * star)) < 2.1) & (ring > 72)
+for r, c in ((158, 2), (143, 1)):
+    inlay(np.abs(ring - r) < 1.6, GILT, c)
+inlay((ring > 114) & (ring < 142) & (star < .2) & (N5 > -.8), LILAC, 1 + (N14 > .2))
+inlay(np.abs(ring - 52) < 5, LILAC, 1)
+near = np.array(Image.fromarray((mark * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5))) > 0
+inlay(near & ~mark & (ring < 160), PAVE, 0)
+inlay(mark, ETHER, 1 + (N5 > 0))
+glow = Image.fromarray((mark * 255).astype(np.uint8))
+halo = np.maximum(np.array(glow.filter(ImageFilter.GaussianBlur(1))) * .9, np.array(glow.filter(ImageFilter.GaussianBlur(6))) * 2.2).clip(0, 255)
+cut = np.s_[OY + 16 - 128:OY + 16 + 128, OX - 176:OX + 176]
+light = np.zeros((256, 352, 4), np.uint8)
+light[..., :3], light[..., 3] = (110, 214, 255), (halo[cut] * .62).astype(np.uint8)
+Image.fromarray(light).save(os.path.join(ROOT, 'assets', 'world', 'arcane_ring.png'), optimize=True)
+# cenefa en la avenida y umbrales de cada barrio
+inlay((np.abs(np.abs(X) - 33) < 1.4) & (Y > -130) & (Y < -94), GILT, 1)
+inlay((np.abs(np.abs(X) - 23) < 1.4) & (Y > 132) & (Y < 340), GILT, 1)
+for x0 in (-233, 233):
+    for y0 in (-155, 102, 370):
+        d = np.abs(X - x0) + np.abs(Y - y0) * 1.3
+        inlay(d < 20, LILAC, 1 + (d < 12)), inlay(np.abs(d - 20) < 1.5, GILT, 2), inlay(d < 5, GILT, 2)
+# patio de armas: arena pisada con su ruedo
+G.shade(land & (YARD < 0), SAND, 2 + (N14 + .5 * N5 > .45).astype(int) - (N14 - .5 * N5 < -.6) - (YARD > -4))
+d = np.hypot(X - 399, (Y - 246) * 1.35)
+G.shade(np.abs(d - 62) < 1.6, SAND, 3), G.shade(np.abs(d - 65) < 1.2, SAND, 0)
+# estanques gemelos de la avenida
+POOLS = [(-128, -84), (128, -84)]
+for cx, cy in POOLS:
+    G.basin(np.hypot(np.maximum(np.abs(X - cx) - 42, 0), np.maximum(np.abs(Y - cy) - 10, 0) * 1.2) - 18)
+G.jetty(-20, 20, 434, 548)
+paved = (G.field < 6) | (ring < 160) | (YARD < 2) | (G.water < 9) | (np.hypot(X, (Y - 404) * 1.4) < 66)
+G.meadow(paved | (np.abs(X) < 30) & (Y > 400), 6500)
+# pétalos caídos: alfombra espesa bajo los árboles y suelta por las calles
+TREES = [('wisteria', 190, 262), ('wisteria_rose', 104, 272), ('willow', 190, -106), ('wisteria', 520, -24), ('wisteria', 226, 432), ('willow', 706, -30),
+         # arboleda tras los edificios: no se pisa, cierra el fondo
+         ('wisteria', 246, -250), ('wisteria_rose', 420, -268), ('wisteria', 566, -270), ('willow', 700, -230), ('willow', 300, -350), ('wisteria', 480, -345), ('wisteria_rose', 640, -330), ('wisteria', 210, -385), ('willow', 400, -400), ('wisteria', 560, -395)]
+PETAL = {'wisteria': hx('#6f48bc #9468dc #c8a4ff'), 'wisteria_rose': hx('#ac50a8 #d676c0 #ffc4e8'), 'willow': hx('#2a7090 #3f9aa8 #8fe0d4')}
 
 
-def pavement(cx, cy, r, tilt=1.35):
-    """Losas en anillos concéntricos."""
-    d = np.hypot(X - cx, (Y - cy) * tilt)
-    a = np.arctan2((Y - cy) * tilt, X - cx)
-    i = np.floor(d / 14).astype(int)
-    n = np.maximum(5, np.round(6.283 * (i + .5) * 14 / 22)).astype(int)
-    f = (a / 6.2832 + .5) * n + (i % 2) * .5
-    key = (i * 7919 + (np.floor(f).astype(int) % n) * 104729) % 9973
-    u, w = (f - np.floor(f)) * 6.283 * np.maximum(d, 1) / n, d - i * 14
-    on = floor & (d < r + 1.5 * N14)
-    st = np.where((u < 1.2) | (w < 1.2), 0, np.where(key % 5 == 0, 1, 2) + (key % 7 == 0))
-    img[on] = SLAB[np.clip(st, 0, 4)][on]
-    img[floor & (np.abs(d - r) < 1.4)] = SLAB[4]
-    img[floor & (np.abs(d - r - 2.4) < 1.1)] = WOOD[0]
-    return d, a
+def petals(x, y, ramp, n, rx, ry):
+    for _ in range(n):
+        a, m = rnd.random() * 6.283, rnd.random() ** .7
+        i, j = int(y + OY + ry * m * np.sin(a)), int(x + OX + rx * m * np.cos(a))
+        if 2 < i < H - 2 and 2 < j < W - 2 and G.k[i, j] < .97:
+            c = ramp[rnd.choice((0, 1, 1, 2))] if G.water[i, j] > 0 else ramp[2]
+            img[i, j:j + 2] = c
+            if rnd.random() < .5:
+                img[i + 1, j] = ramp[0]
 
 
-for name, (cx, cy, r, _) in STATIONS.items():
-    if r:
-        pavement(cx, cy, r)
-d, a = pavement(*SQUARE)
-petal = floor & (d < 92) & (d > 52) & (np.abs(((a * 8 / 6.2832) % 1) - .5) * 6.283 * d / 8 < 5.5 - np.abs(d - 72) * .27)   # rosa de los vientos
-img[petal] = AETHER[1]
-img[petal & (np.abs(((a * 8 / 6.2832) % 1) - .5) * 6.283 * d / 8 < 1.4)] = AETHER[2]
-for (cx, cy, r0, c) in ((0, 14, 48, 2), (0, 14, 94, 2), (0, -214, 52, 3), (0, -214, 66, 2)):
-    m = floor & (np.abs(np.hypot(X - cx, (Y - cy) * 1.35) - r0) < 1) & (N6 > -.7)
-    img[m] = AETHER[c]
-d, a = np.hypot(X, (Y + 214) * 1.35), np.arctan2((Y + 214) * 1.35, X)
-img[(np.abs(((a * 12 / 6.2832) % 1) - .5) * 6.283 * d / 12 < 1.3) & (d > 54) & (d < 64)] = AETHER[3]
-# arena del Jardín de Pruebas
-d = np.hypot(X - 268, (Y - 122) * 1.35)
-sand = floor & (d < 52 + 2 * N14)
-img[sand] = hx('#5a4048 #7a5a50 #9a7a5e #b8987a')[np.where(np.abs(d - 40) < 1, 3, np.where(N14 + .5 * N6 > .4, 2, 1))][sand]
+for kind, x, y in TREES:
+    for way in (-1, 1):
+        petals(x * way, y + 6, PETAL[kind], 420, 82, 46)
+for _ in range(60):
+    petals(rnd.uniform(-640, 640), rnd.uniform(-160, 380), PETAL[rnd.choice(('wisteria', 'wisteria', 'wisteria_rose'))], 26, 40, 16)
+G.fringe((0, 32))
+for x in range(-720, 730, 58):
+    if abs(x) > 50:
+        G.vine(x + rnd.uniform(-9, 9), rnd.randint(28, 74), rnd.random() * 6)
+for x in range(-690, 700, 88):
+    if abs(x) > 40:
+        G.root(x + rnd.uniform(-16, 16), rnd.randint(54, 96), rnd.choice((-1, 1)) * rnd.uniform(.5, 1.2), 5)
 
+# --- edificios
+SOLID = [(0, -200, 'citadel'), (-330, -180, 'archive'), (330, -180, 'observatory'), (-502, -180, 'town_2'), (502, -180, 'town_2'), (-628, -180, 'town_1'), (628, -180, 'town_1'),
+         (-392, 62, 'smithy'), (388, 62, 'pavilion'), (-596, 62, 'town_3'), (-394, 340, 'tavern'), (-594, 338, 'town_1'), (594, 338, 'town_1'),
+         (540, 62, 'stall'), (648, 62, 'stall_cloth'), (-84, 418, 'watchtower'), (84, 418, 'watchtower'), (0, 36, 'nexus_heart')]
+FENCES = [(296, 146, 9, False), (296, 146, 8, True), (512, 146, 8, True), (296, 338, 3, False), (440, 338, 3, False)]
+M = lambda kind, x, y: [(kind, -x, y), (kind, x, y, True)]                       # por parejas, en espejo
+PROPS = [q for kind, x, y in TREES for q in M(kind, x, y)]
+PROPS += [('street_lamp', -48, y, True) for y in (148, 300)] + [('street_lamp', 48, y) for y in (148, 300)]         # las de la avenida miran hacia fuera
+for kind, x, y in (('brazier_tall', 62, -170), ('banner_post', 62, -104), ('street_lamp', 206, -168), ('street_lamp', 270, -124),
+                   ('street_lamp', 268, 128), ('street_lamp', 200, 330), ('street_lamp', 424, -168), ('street_lamp', 566, -168), ('street_lamp', 600, 130), ('street_lamp', 380, 404), ('street_lamp', 590, 404), ('brazier_tall', 172, 52), ('brazier_tall', 172, -18),
+                   ('planter_bed', 130, 146), ('planter_bed', 124, 330), ('bench', 90, 262), ('bench', 162, 262), ('hedge', 76, 300), ('hedge', 170, 300), ('glow_lily', 130, 236), ('glow_lily_b', 104, 180), ('glow_lily_b', 196, 262), ('bush_wisteria', 60, 190), ('bush_lilac', 198, 176),
+                   ('statue', 124, 292), ('candles_a', 148, 300), ('candles_b', 100, 300), ('glow_lily_b', 188, -60), ('bush_wisteria', 196, -84), ('candles_a', 44, -178), ('candles_b', 78, -170),
+                   ('topiary', 270, 52), ('topiary', 268, 328), ('glow_lily', 284, -60), ('bush_wisteria', 290, -84), ('bush_lilac', 470, -120), ('bush_wisteria', 560, -118), ('planter_bed', 330, -118), ('hedge', 410, -116), ('hedge', 660, -120),
+                   ('ruin_arch', 168, -262), ('ruin_arch', 340, -300), ('ruin_arch', 676, -262), ('glow_lily', 430, 420), ('glow_lily_b', 520, 424), ('bush_wisteria', 340, 424), ('bush_lilac', 620, 428), ('bush_wisteria', 200, 420),  ('statue', 166, 422),
+                   ('bush_wisteria', 722, -90), ('glow_lily', 728, -30), ('bush_lilac', 724, 110), ('glow_lily_b', 722, 170), ('topiary', 722, 250), ('bush_wisteria', 720, 320), ('street_lamp', 712, 60), ('street_lamp', 712, 290),
+                   ('hedge', 640, 140), ('planter_bed', 560, 138), ('bush_lilac', 680, 190), ('lantern', 34, 470), ('lantern', 34, 528)):
+    PROPS += M(kind, x, y)
+# lo propio de cada oficio
+PROPS += [('weapon_rack', -300, 66), ('anvil', -446, 82), ('barrel', -508, 74), ('barrel', -490, 84), ('crate', -284, 78), ('coffer', -322, 86), ('wagon', -500, 148), ('hay', -450, 142), ('candles_b', -352, 98),
+          ('tavern_table', -478, 372), ('tavern_table', -300, 402), ('tavern_table', -338, 428), ('tavern_table', -462, 424), ('campfire', -400, 432), ('barrel', -504, 352), ('crate', -280, 350), ('urn', -290, 362),
+          ('crate', 286, 76), ('barrel', 494, 84), ('urn', 290, 92), ('urn', 482, 96), ('wagon', 476, 140), ('crate', 594, 80), ('coffer', 704, 84), ('pumpkins', 560, 98), ('candles_a', 336, 88),
+          ('target', 330, 176), ('target', 470, 176), ('weapon_rack', 400, 170), ('barrel', 318, 318), ('crate', 486, 314), ('hay', 482, 210), ('boat', 86, 506),
+          ('board', -254, -170), ('candles_a', -392, -168), ('crate', -56, 430), ('barrel', 56, 428), ('coffer', -54, 442)]
+NPCS = (('kaelen', 'Kaelen', 'Herrero', 'forge', 'hammer', -410, 90), ('mira', 'Mira', 'Tabernera', 'tavern', 'dish', -372, 354),
+        ('vespera', 'Vespera', 'Mercader del Velo', 'bazaar', 'stall', 388, 90), ('lyra', 'Lyra', 'Cronista', 'contracts', 'quest', -300, -152),
+        ('tork', 'Tork', 'Maestro de Guerra', 'training', 'dummy', 350, 236), ('bram', 'Bram', 'Guardamuelle', 'travel', 'island', -12, 500))
 
-def emblem(icon, cx, cy, plate=22):
-    """Letrero en el suelo: medallón de piedra con el icono del puesto incrustado."""
-    d = np.hypot(X - cx, (Y - cy) * 1.25)
-    img[d < plate] = SLAB[1]
-    img[np.abs(d - plate) < 1.2] = AETHER[3]
-    img[np.abs(d - plate + 3) < 1] = SLAB[0]
-    art = np.array(Image.open(os.path.join(ROOT, 'assets', 'icons', icon + '.png')).convert('RGBA'))
-    h, w = art.shape[:2]
-    y0, x0 = int(cy + OY - h / 2), int(cx + OX - w / 2)
-    spot = img[y0:y0 + h, x0:x0 + w]
-    on = art[..., 3] > 128
-    spot[on] = (art[..., :3][on] * .72 + SLAB[1] * .28).astype(np.uint8)
+taken = [(x - 6, x + 6, y - 6, y + n * 24 + 4) if away else (x - 6, x + n * 24 + 6, y - 5, y + 3) for x, y, n, away in FENCES]
+taken += [(x - 15, x + 15, y - 14, y + 8) for *_, x, y in NPCS] + [(-36, 36, -176, -60), (-26, 26, 120, 560), (366, 434, 196, 290), (-150, 150, 0, 110), (-50, -10, 380, 400)]
+# por el centro de cada calle no hay nada: por ahí pasea la gente (world/townsfolk.gd)
+taken += [(-660, 660, -166, -136), (-660, -236, 86, 116), (236, 660, 86, 116), (-250, 250, 92, 114), (-660, 660, 352, 390), (-248, -218, -150, 370), (218, 248, -150, 370)]
+FREE = ('lantern', 'petals')
+PROPS = G.settle(PROPS, SOLID, taken, FREE, ('boat',), ('brazier_tall', 'street_lamp', 'tavern_table', 'target', 'weapon_rack', 'boat', 'board', 'campfire', 'statue', 'anvil'))
+G.save('hub_ground')
 
+# --- paso: la línea norte corre por delante de la Ciudadela; cada edificio cierra también lo que taparía detrás
+rim = [(x, max(y, -184.0)) for x, y in G.edge((0, 21, 540.0))]
+blocks = []
+for x, y, kind in SOLID:
+    if y > -170 and kind not in ('nexus_heart', 'watchtower'):
+        x0, x1, *_ = G.foot(kind, x, y, 16)
+        tall = G.alpha(kind).shape[0] - 26
+        y0 = y - max(18, tall - 74)
+        blocks.append([(x0, y0), (x1, y0), (x1, y), (x0, y)])
+ponds = []
+for cx, cy in POOLS:
+    a = np.linspace(0, TAU, 28, False)
+    ponds.append([(cx + np.sign(np.cos(t)) * 42 + 20 * np.cos(t), cy + np.sign(np.sin(t)) * 10 + 15 * np.sin(t)) for t in a])
+walls('hub_walls', rim, *blocks, *ponds)
 
-for name, x, y in (('hammer', -148, -40), ('dish', -146, 66), ('stall', 148, -40), ('dummy', 146, 66), ('portal', 0, -104), ('quest', -66, -104), ('island', 0, 146)):
-    emblem(name, x, y)
-# muelle de tablas al sur
-dock = (np.abs(X) < 19) & (Y > 292) & (Y < 372)
-pl = hx('#3e2830 #6a4440 #8f6450 #b88a68')
-img[dock] = pl[np.where((Y.astype(int) % 7) == 0, 0, np.where((Y.astype(int) // 7) % 3 == 0, 3, 2))][dock]
-img[(np.abs(np.abs(X) - 19) < 1.2) & (Y > 292) & (Y < 374)] = pl[0]
-img[(np.abs(X) < 19) & (Y >= 372) & (Y < 378)] = pl[1]
+npcs = ''.join('\n[node name="%s" parent="." instance=ExtResource("3")]\nposition = Vector2(%d, %d)\ndisplay_name = "%s"\ntitle = "%s"\nicon = &"%s"\nservice = &"%s"\n' % (n, x, y, label, title, icon, service)
+               for n, label, title, service, icon, x, y in NPCS)
+scene('hub', PROPS + [(kind, x, y) for x, y, kind in SOLID], FENCES,
+      ['type="PackedScene" path="res://entities/npc/npc.tscn"', 'type="Script" path="res://world/interactable.gd"', 'type="Script" path="res://world/seal_ring.gd"', 'type="Script" path="res://world/arcane_ring.gd"',
+       'type="Script" path="res://world/townsfolk.gd"'], npcs + '''
+[node name="Circle" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(0, 16)
+script = ExtResource("6")
 
-os.makedirs(os.path.join(ROOT, 'assets', 'world'), exist_ok=True)
-Image.fromarray(img).save(os.path.join(ROOT, 'assets', 'world', 'hub_ground.png'), optimize=True)
+[node name="Seals" type="Node2D" parent="."]
+position = Vector2(0, 16)
+script = ExtResource("5")
 
-# --- colisión: el borde, algo hacia dentro
-pts = []
-for q in range(96):
-    b = q / 96 * 6.28318
-    r = .955 * (1 + .030 * math.sin(b * 7 + 1) + .022 * math.sin(b * 13 + 2) + .015 * math.sin(b * 23))
-    x, y = RX * r * math.cos(b), RY * r * math.sin(b)
-    pts.append((x, 352.0 if abs(x) < 18 and y > 0 else y))                 # el muelle sobresale
-segs = [c for p, q in zip(pts, pts[1:] + pts[:1]) for c in (*p, *q)]
-with open(os.path.join(ROOT, 'world', 'maps', 'hub_walls.tres'), 'w') as f:
-    f.write('[gd_resource type="ConcavePolygonShape2D" format=3]\n\n[resource]\nsegments = PackedVector2Array(%s)\n' % ', '.join('%.1f' % c for c in segs))
+[node name="SealsUse" type="Node2D" parent="."]
+position = Vector2(0, 64)
+script = ExtResource("4")
+service = &"path"
+prompt = "Mirar los sellos"
+reach = 32.0
 
-PROPS = (('nexus_heart', 0, 16), ('portal', 0, -226), ('lantern', -64, -196), ('lantern', 64, -196, True), ('crystal_aether', -84, -250), ('crystal_aether', 84, -250), ('root_arch', 172, -236, True),
-         ('board', -110, -216), ('bookshelf', -150, -214), ('lantern', -166, -188), ('bush_violet', 130, -210),
-         ('furnace', -300, -136), ('anvil', -262, -98), ('barrel', -326, -96), ('crate', -232, -138), ('crate', -218, -126), ('lantern', -206, -110),
-         ('table', -304, 128), ('table', -232, 146), ('barrel', -336, 96), ('barrel', -320, 86), ('campfire', -268, 160), ('log', -270, 188), ('stall', -262, 82), ('lantern', -204, 78),
-         ('stall', 244, -122), ('stall', 304, -110), ('crate', 336, -78), ('barrel', 206, -116), ('crystal', 330, -128), ('lantern', 206, -56, True), ('bush_flower', 268, -160),
-         ('fence', 214, 84), ('fence', 320, 84), ('fence', 268, 196), ('lantern', 200, 100, True), ('crate', 336, 150), ('log', 210, 178),
-         ('boat', 92, 344), ('lantern', -26, 286), ('lantern', 26, 286, True), ('barrel', -44, 268), ('crate', -58, 256), ('crate', 48, 262),
-         ('lantern', -96, 40), ('lantern', 96, 40, True), ('lantern', -70, -44), ('lantern', 70, -44, True), ('bush_flower', -112, -6), ('bush_flower', 112, -6), ('fern', -92, 84), ('fern', 92, 84),
-         ('tree_coral', -366, -20), ('tree_a', 366, 20), ('tree_a', -196, -206), ('tree_coral', 214, -204), ('mushroom_big', -352, 40), ('mushroom_small', -330, 54), ('mushroom_small', 350, 60),
-         ('tree_violet', -150, 220), ('tree_violet', 150, 226), ('bush', -190, 212), ('bush', 196, 220), ('rock_b', 372, -30), ('rock_b', -374, 10), ('fern', -160, 10), ('fern', 164, 16), ('mushroom_big', 118, 262), ('bush_violet', -112, 258))
-NPCS = (('kaelen', 'Kaelen', 'Herrero', 'forge', 'hammer', -268, -64), ('mira', 'Mira', 'Tabernera', 'tavern', 'dish', -262, 112),
-        ('vespera', 'Vespera', 'Mercader del Velo', 'bazaar', 'stall', 274, -78), ('lyra', 'Lyra', 'Cronista', 'contracts', 'quest', -110, -188),
-        ('tork', 'Tork', 'Maestro de Guerra', 'training', 'dummy', 222, 128), ('bram', 'Bram', 'Guardamuelle', 'travel', 'island', -20, 318))
-with open(os.path.join(ROOT, 'world', 'maps', 'hub_props.tscn'), 'w') as f:
-    f.write('[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]\n[ext_resource type="PackedScene" path="res://entities/npc/npc.tscn" id="2"]\n'
-            '[ext_resource type="Script" path="res://world/interactable.gd" id="3"]\n[ext_resource type="Script" path="res://world/seal_ring.gd" id="4"]\n\n[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')
-    for i, (kind, x, y, *flip) in enumerate(PROPS):
-        f.write('\n[node name="%s_%d" parent="." instance=ExtResource("1")]\nposition = Vector2(%d, %d)\nkind = &"%s"\n%s' % (kind, i, x, y, kind, 'flip = true\n' if flip else ''))
-    for name, label, title, service, icon, x, y in NPCS:
-        f.write('\n[node name="%s" parent="." instance=ExtResource("2")]\nposition = Vector2(%d, %d)\ndisplay_name = "%s"\ntitle = "%s"\nicon = &"%s"\nservice = &"%s"\n' % (name, x, y, label, title, icon, service))
-    f.write('\n[node name="Seals" type="Node2D" parent="."]\nposition = Vector2(0, 16)\nscript = ExtResource("4")\n'
-            '\n[node name="SealsUse" type="Node2D" parent="."]\nposition = Vector2(0, 40)\nscript = ExtResource("3")\nservice = &"path"\nprompt = "Mirar los sellos"\nreach = 30.0\n')
-    f.write('\n[node name="PortalUse" type="Node2D" parent="."]\nposition = Vector2(0, -198)\nscript = ExtResource("3")\nservice = &"portal"\nprompt = "Cruzar el Velo"\nreach = 46.0\n')
+[node name="PortalUse" type="Node2D" parent="."]
+position = Vector2(0, -172)
+script = ExtResource("4")
+service = &"portal"
+prompt = "Cruzar el Velo"
+reach = 46.0
 
-# medidas en la escena del mapa
-import re
+[node name="Townsfolk" type="Node2D" parent="."]
+y_sort_enabled = true
+script = ExtResource("7")
+''')
+
 path = os.path.join(ROOT, 'world', 'maps', 'hub.tscn')
-scene = open(path).read()
-scene = re.sub(r'Rect2\(-?\d+, -?\d+, \d+, \d+\)', 'Rect2(%d, %d, %d, %d)' % (-OX, -OY, W, H), scene)
-scene = re.sub(r'position = Vector2\(-?\d+, -?\d+\)(\ntexture = ExtResource\("2"\))', 'position = Vector2(%d, %d)\\1' % (-OX, -OY), scene)
-scene = re.sub(r'&"camp": Vector2\([^)]*\)', '&"camp": Vector2(0, 96)', scene)
-scene = re.sub(r'&"dummy": Vector2\([^)]*\)', '&"dummy": Vector2(268, 108)', scene)
-open(path, 'w').write(scene)
+text = open(path).read()
+text = re.sub(r'Rect2\(-?\d+, -?\d+, \d+, \d+\)', 'Rect2(%d, %d, %d, %d)' % (-OX, -OY, W, H), text)
+text = re.sub(r'position = Vector2\(-?\d+, -?\d+\)(\ntexture = ExtResource\("2"\))', 'position = Vector2(%d, %d)\\1' % (-OX, -OY), text)
+text = re.sub(r'emission_box_extents = Vector3\([^)]*\)', 'emission_box_extents = Vector3(700, 480, 1)', text)
+text = re.sub(r'&"camp": Vector2\([^)]*\)', '&"camp": Vector2(0, 92)', text)
+text = re.sub(r'&"dummy": Vector2\([^)]*\)', '&"dummy": Vector2(400, 226)', text)
+open(path, 'w').write(text)
 print('hub', W, H)

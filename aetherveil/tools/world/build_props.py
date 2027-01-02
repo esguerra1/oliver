@@ -707,39 +707,6 @@ def roof(s, cx, y0, y1, wide, mat, part=30, ridge=.62, over=5):
             R.z[Y, X], R.part[Y, X], R.mat[Y, X], R.tone[Y, X] = 61, part + 1, gold if abs(X - mid) < 4 else m, .9 if Y < top - 1 else .2
 
 
-def cabin(level):
-    """Cabaña del Nexo: de choza de madera a casa de dos plantas con torre de éter."""
-    def f():
-        s = Scene(230)
-        wide, tall = (30, 26) if level == 1 else (42, 30) if level == 2 else (48, 34)
-        block(s, -wide, wide, 0, 6, 26, 'stone', 1, 3)
-        block(s, -wide + 2, wide - 2, 6, 6 + tall, 24, 'plank', 2, 5)
-        for x in range(-wide + 2, wide - 1, 11):                                       # vigas
-            block(s, x, x + 3, 6, 6 + tall, 4, 'trunk', 3, x)
-        block(s, -7, 8, 6, 26, 2, 'trunk', 4)
-        block(s, -5, 6, 6, 24, 2, 'charred', 5)
-        for x in ((-wide // 2 - 6, wide // 2 + 2) if level > 1 else (14,)):            # ventanas con luz
-            block(s, x - 2, x + 8, 15, 26, 2, 'trunk', 6)
-            block(s, x, x + 6, 17, 24, 2, 'warm', 7)
-        roof(s, 0, 4 + tall, 4 + tall + (24, 28, 30)[level - 1], wide, 'tile')
-        if level > 1:                                                                  # chimenea y farol
-            block(s, wide - 20, wide - 11, 46, 74, 8, 'stone', 60, 2)
-            s.ball(13, 30, 16, 3.4, 'warm', 61, 2)
-        if level > 2:                                                                  # torre con cristal
-            block(s, -62, -36, 0, 74, 18, 'stone', 40, 9)
-            block(s, -54, -44, 44, 58, 2, 'glow', 41)
-            roof2 = [(74 + i * 4, 17 - i * 2.2) for i in range(8)]
-            for y, r in roof2:
-                s.ball(-49, y, 2, (r, 3.4, r * .8), 'tile', 42 + int(y) % 2)
-            s.rod((-49, 104, 2), (-49, 122, 2), 4.4, 1.2, 'glow', 50, 1.5)
-            block(s, 44, 66, 0, 24, 18, 'plank', 20, 4)
-            roof(s, 56, 22, 38, 13, 'tile', 35, .8, 3)
-        for x in (-wide - 6, wide + 5):
-            s.crown((x, 5, 12), (9, 6, 6), 'leaf', 3.4, 34, part=70 + int(x > 0), bright=.1)
-        return s.image()
-    return f
-
-
 def mill():
     """Molino de Éter, sin aspas: las pone y las gira HomePlot."""
     s = Scene(170)
@@ -769,48 +736,6 @@ def bed():
             tone = (.9 if Y < foot - 23 or Y == foot - 1 or X == cx - 25 else .1 if Y > foot else .45) if rim else .15 + .5 * wave + (.3 if (X * 7 + Y * 13) % 29 == 0 else 0)
             R.z[Y, X], R.part[Y, X], R.mat[Y, X], R.tone[Y, X] = 50, 1 if rim else 2, plank if rim else soil, tone
     return s.image()
-
-
-def crop(kind, stage):
-    """Cultivos: brote, a medias y listo."""
-    def f():
-        s = Scene(70, seed=stage)
-        for i, (x, z) in enumerate(((-12, 2), (-4, 8), (4, 0), (12, 7), (-8, 12), (7, 13))):
-            if kind == 'wheat':
-                h = (4, 13, 21)[stage]
-                s.rod((x, 0, z), (x + 1, h, z), 1.3, 1.1, 'grass' if stage < 2 else 'gold', 10 + i, n=22)
-                if stage:
-                    for k in range(2 + stage * 2):
-                        s.ball(x + 1 + (1.8 if k % 2 else -1.4), h - 3 + k * 1.7, z, (1.7, 1.8, 1.4), 'glow' if stage == 2 and k > 3 else 'warm', 20 + i, .5)
-            elif kind == 'glow':
-                h = (2, 6, 10)[stage]
-                s.rod((x, 0, z), (x, h, z), 1.4, 1.2, 'stem', 10 + i, n=12)
-                s.ball(x, h + 1.4, z, ((2.2, 1.8, 2), (4, 3, 3.6), (5.6, 4, 5))[stage], 'glow' if stage == 2 else 'cap', 20 + i, 1.2 * (stage == 2))
-            elif kind == 'ember':
-                h = (3, 9, 13)[stage]
-                s.rod((x, 0, z), (x + 1, h, z), 1.3, 1, 'grass', 10 + i, n=14)
-                if stage:
-                    s.ball(x + 1, h + 1, z, (2.2, 2.6, 2.2) if stage == 1 else (3, 3.4, 3), 'coral' if stage == 1 else 'lava', 20 + i, 1.2 * (stage == 2))
-                if stage == 2:
-                    for k in (-1, 1):
-                        s.ball(x + 1 + k * 3.2, h + .4, z, (2, 2.6, 1.8), 'coral', 30 + i)
-                    s.ball(x + 1, h + 4.4, z, 1.4, 'gold', 40 + i, 2)
-            elif kind == 'cactus':
-                h = (3, 8, 13)[stage]
-                s.rod((x, 0, z), (x, h, z), 2.4, 2, 'grass', 10 + i, n=14)
-                if stage:
-                    s.rod((x + 1, h * .45, z), (x + 4, h * .8, z), 1.4, 1.1, 'grass', 10 + i, n=8)
-                if stage == 2:
-                    s.ball(x, h + 2, z, 2.2, 'gold', 20 + i, 1.6)
-                    s.ball(x + 4, h * .8 + 1.6, z, 1.5, 'coral', 30 + i)
-            else:
-                h = (3, 8, 13)[stage]
-                for k in (-1, 0, 1):
-                    s.rod((x, 0, z), (x + k * h * .42, h - abs(k) * 2, z), 1.5, 1, 'coral', 10 + i, .15, n=9)
-                    if stage == 2:
-                        s.ball(x + k * h * .42, h - abs(k) * 2, z, 1.6, 'pearl', 20 + i, 1.4)
-        return s.image()
-    return f
 
 
 def node_wood():
@@ -1253,8 +1178,7 @@ def mirror():
 
 PROPS = dict(
     home_bed=home_bed, fireplace=fireplace, bookshelf=bookshelf, coffer=coffer, plant=plant, stand=stand, **{'trophy_' + k: trophy(k) for k in ('grove', 'cinder', 'dunes', 'sunken', 'quartz')},
-    cabin_1=cabin(1), cabin_2=cabin(2), cabin_3=cabin(3), mill=mill, bed=bed, fence=fence, alembic=alembic, sign=sign, boat=boat, nexus_heart=nexus_heart, node_wood=node_wood, node_ore=node_ore, node_fiber=node_fiber,
-    **{'crop_%s_%d' % (k, i): crop(k, i) for k in ('wheat', 'glow', 'salt', 'ember', 'cactus') for i in range(3)},
+    mill=mill, bed=bed, fence=fence, alembic=alembic, sign=sign, boat=boat, nexus_heart=nexus_heart, node_wood=node_wood, node_ore=node_ore, node_fiber=node_fiber,
     node_solar=node_solar, crystal_solar=crystal('gold', 72, ((0, 0, 2, 46, 7), (-11, 5, -8, 26, 5), (11, 4, 8, 30, 5))), prism_lamp=dressed(prism_lamp, **QUARTZ), great_prism=great_prism,
     rock_quartz=dressed(rock(ROCK_A, 72, 2), **QUARTZ), rock_quartz_b=dressed(rock(ROCK_B, 44, 5), **QUARTZ), rock_quartz_big=dressed(rock(((0, 0, 24, 34), (-22, 6, 13, 17), (21, 8, 10, 12)), 110, 9), **QUARTZ),
     pillar_quartz=dressed(pillar(56, False), **QUARTZ), pillar_quartz_broken=dressed(pillar(30, True), **QUARTZ), wall_quartz=dressed(wall_piece, **QUARTZ), monolith_prism=dressed(monolith('aether'), **QUARTZ), monolith_zenith=dressed(monolith('gold'), **QUARTZ),
@@ -1296,9 +1220,10 @@ if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
     from props_eclipse import ECLIPSE  # noqa: E402  (usan este mismo guion)
     from props_torn import COURT, MIRE, PEAKS  # noqa: E402
+    from props_home import HOME  # noqa: E402
     EDGE = {**dict.fromkeys(ECLIPSE, (46, 24, 36)), **dict.fromkeys(MIRE, (8, 14, 24)), **dict.fromkeys(PEAKS, (14, 18, 34)), **dict.fromkeys(COURT, (24, 10, 26))}
     only = sys.argv[1:]
-    for name, make in {**PROPS, **ECLIPSE, **MIRE, **PEAKS, **COURT}.items():
+    for name, make in {**PROPS, **ECLIPSE, **MIRE, **PEAKS, **COURT, **HOME}.items():
         if only and name not in only:
             continue
         F.INK = EDGE.get(name, (22, 22, 40))

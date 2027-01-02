@@ -4,8 +4,8 @@ extends Node2D
 ## Es solo decorado: no hay jugadores ni red. Al empezar la partida se suelta entero.
 
 ## Por dónde pasa la cámara y cada cuánto cambia el tiempo.
-const WALK: Array[Vector2] = [Vector2(-60, 10), Vector2(-200, -30), Vector2(-60, -190), Vector2(130, -60), Vector2(210, 90), Vector2(0, 190)]
-const SPEED: float = 9.0
+const WALK: Array[Vector2] = [Vector2(0, 40), Vector2(0, -150), Vector2(-330, -110), Vector2(-390, 90), Vector2(-390, 300), Vector2(0, 250), Vector2(390, 210), Vector2(390, 60)]
+const SPEED: float = 14.0
 static var MOODS: Array[int] = [WeatherManager.WeatherType.CLEAR, WeatherManager.WeatherType.DRIZZLE, WeatherManager.WeatherType.RAIN, WeatherManager.WeatherType.SNOW, WeatherManager.WeatherType.SPORE_FOG]
 const WEATHER_EVERY := Vector2(35.0, 60.0)
 
@@ -36,6 +36,7 @@ func _ready() -> void:
 	_camera.make_current()
 	critters.setup(&"hub")
 	breeze.setup(&"hub")
+	DayCycle.place = DayCycle.CITY
 	WeatherManager.indoors = false
 
 

@@ -1,177 +1,757 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
-[ext_resource type="Script" path="res://world/home_ground.gd" id="2"]
-[ext_resource type="Script" path="res://world/interactable.gd" id="3"]
-[ext_resource type="Script" path="res://world/fishing_spot.gd" id="4"]
+[ext_resource type="Script" path="res://world/props/fence_run.gd" id="2"]
+[ext_resource type="Script" path="res://world/home_ground.gd" id="3"]
+[ext_resource type="Script" path="res://world/interactable.gd" id="4"]
+[ext_resource type="Script" path="res://world/fishing_spot.gd" id="5"]
 
 [node name="Props" type="Node2D"]
 y_sort_enabled = true
 
 [node name="boat_0" parent="." instance=ExtResource("1")]
-position = Vector2(74, 318)
+position = Vector2(88, 420)
 kind = &"boat"
 
-[node name="lantern_1" parent="." instance=ExtResource("1")]
-position = Vector2(-24, 238)
-kind = &"lantern"
+[node name="tree_round_1" parent="." instance=ExtResource("1")]
+position = Vector2(-214, -176)
+kind = &"tree_round"
 
-[node name="lantern_2" parent="." instance=ExtResource("1")]
-position = Vector2(24, 238)
-kind = &"lantern"
-flip = true
+[node name="tree_round_2" parent="." instance=ExtResource("1")]
+position = Vector2(96, -196)
+kind = &"tree_round"
 
-[node name="crystal_aether_3" parent="." instance=ExtResource("1")]
-position = Vector2(0, 2)
-kind = &"crystal_aether"
+[node name="tree_round_3" parent="." instance=ExtResource("1")]
+position = Vector2(648, -190)
+kind = &"tree_round"
 
-[node name="table_4" parent="." instance=ExtResource("1")]
-position = Vector2(-30, 44)
-kind = &"table"
+[node name="tree_round_4" parent="." instance=ExtResource("1")]
+position = Vector2(-605, 277)
+kind = &"tree_round"
 
-[node name="log_5" parent="." instance=ExtResource("1")]
-position = Vector2(34, 46)
-kind = &"log"
+[node name="tree_plum_5" parent="." instance=ExtResource("1")]
+position = Vector2(-590, -176)
+kind = &"tree_plum"
 
-[node name="tree_a_6" parent="." instance=ExtResource("1")]
-position = Vector2(-318, -60)
-kind = &"tree_a"
+[node name="tree_plum_6" parent="." instance=ExtResource("1")]
+position = Vector2(-522, -232)
+kind = &"tree_plum"
 
-[node name="tree_b_7" parent="." instance=ExtResource("1")]
-position = Vector2(-290, -150)
-kind = &"tree_b"
+[node name="tree_plum_7" parent="." instance=ExtResource("1")]
+position = Vector2(-508, 250)
+kind = &"tree_plum"
 
-[node name="tree_coral_8" parent="." instance=ExtResource("1")]
-position = Vector2(300, -130)
-kind = &"tree_coral"
+[node name="tree_apple_8" parent="." instance=ExtResource("1")]
+position = Vector2(-250, -214)
+kind = &"tree_apple"
 
-[node name="tree_a_9" parent="." instance=ExtResource("1")]
-position = Vector2(330, -40)
-kind = &"tree_a"
-flip = true
+[node name="tree_apple_9" parent="." instance=ExtResource("1")]
+position = Vector2(-436, -214)
+kind = &"tree_apple"
 
-[node name="tree_b_10" parent="." instance=ExtResource("1")]
-position = Vector2(-320, 60)
-kind = &"tree_b"
-flip = true
+[node name="tree_apple_10" parent="." instance=ExtResource("1")]
+position = Vector2(-356, -232)
+kind = &"tree_apple"
 
-[node name="tree_a_11" parent="." instance=ExtResource("1")]
-position = Vector2(-70, -215)
-kind = &"tree_a"
+[node name="tree_apple_11" parent="." instance=ExtResource("1")]
+position = Vector2(-572, 200)
+kind = &"tree_apple"
 
-[node name="tree_coral_12" parent="." instance=ExtResource("1")]
-position = Vector2(60, -222)
-kind = &"tree_coral"
+[node name="tree_apple_12" parent="." instance=ExtResource("1")]
+position = Vector2(-446, 196)
+kind = &"tree_apple"
 
-[node name="bush_13" parent="." instance=ExtResource("1")]
-position = Vector2(-250, 190)
-kind = &"bush"
+[node name="tree_apple_13" parent="." instance=ExtResource("1")]
+position = Vector2(-380, 262)
+kind = &"tree_apple"
 
-[node name="bush_flower_14" parent="." instance=ExtResource("1")]
-position = Vector2(270, 190)
-kind = &"bush_flower"
+[node name="hay_14" parent="." instance=ExtResource("1")]
+position = Vector2(-576, 46)
+kind = &"hay"
 
-[node name="bush_violet_15" parent="." instance=ExtResource("1")]
-position = Vector2(-110, 210)
-kind = &"bush_violet"
+[node name="hay_15" parent="." instance=ExtResource("1")]
+position = Vector2(-576, 88)
+kind = &"hay"
 
-[node name="bush_flower_16" parent="." instance=ExtResource("1")]
-position = Vector2(110, 205)
-kind = &"bush_flower"
+[node name="hay_16" parent="." instance=ExtResource("1")]
+position = Vector2(-246, 298)
+kind = &"hay"
 
-[node name="bush_17" parent="." instance=ExtResource("1")]
-position = Vector2(120, -200)
-kind = &"bush"
+[node name="hay_17" parent="." instance=ExtResource("1")]
+position = Vector2(556, 8)
+kind = &"hay"
 
-[node name="bush_flower_18" parent="." instance=ExtResource("1")]
-position = Vector2(-130, -205)
-kind = &"bush_flower"
+[node name="coffer_18" parent="." instance=ExtResource("1")]
+position = Vector2(-134, 298)
+kind = &"coffer"
 
-[node name="rock_a_19" parent="." instance=ExtResource("1")]
-position = Vector2(-340, 0)
-kind = &"rock_a"
+[node name="coffer_19" parent="." instance=ExtResource("1")]
+position = Vector2(-186, 298)
+kind = &"coffer"
 
-[node name="rock_b_20" parent="." instance=ExtResource("1")]
-position = Vector2(340, 110)
-kind = &"rock_b"
+[node name="tool_rack_20" parent="." instance=ExtResource("1")]
+position = Vector2(560, -234)
+kind = &"tool_rack"
 
-[node name="reeds_21" parent="." instance=ExtResource("1")]
-position = Vector2(262, 88)
-kind = &"reeds"
+[node name="chop_block_21" parent="." instance=ExtResource("1")]
+position = Vector2(-128, -40)
+kind = &"chop_block"
 
-[node name="reeds_22" parent="." instance=ExtResource("1")]
-position = Vector2(356, 82)
-kind = &"reeds"
-flip = true
+[node name="seed_boxes_22" parent="." instance=ExtResource("1")]
+position = Vector2(558, -196)
+kind = &"seed_boxes"
 
-[node name="reeds_23" parent="." instance=ExtResource("1")]
-position = Vector2(326, 8)
-kind = &"reeds"
+[node name="beehive_23" parent="." instance=ExtResource("1")]
+position = Vector2(-520, -150)
+kind = &"beehive"
 
-[node name="crate_24" parent="." instance=ExtResource("1")]
-position = Vector2(232, 32)
+[node name="beehive_24" parent="." instance=ExtResource("1")]
+position = Vector2(-462, -150)
+kind = &"beehive"
+
+[node name="beehive_25" parent="." instance=ExtResource("1")]
+position = Vector2(-424, -142)
+kind = &"beehive"
+
+[node name="beehive_26" parent="." instance=ExtResource("1")]
+position = Vector2(-551, -124)
+kind = &"beehive"
+
+[node name="bush_berry_27" parent="." instance=ExtResource("1")]
+position = Vector2(-172, -226)
+kind = &"bush_berry"
+
+[node name="bush_berry_28" parent="." instance=ExtResource("1")]
+position = Vector2(-450, 292)
+kind = &"bush_berry"
+
+[node name="bush_berry_29" parent="." instance=ExtResource("1")]
+position = Vector2(-644, -40)
+kind = &"bush_berry"
+
+[node name="bush_berry_30" parent="." instance=ExtResource("1")]
+position = Vector2(-64, 104)
+kind = &"bush_berry"
+
+[node name="bush_berry_31" parent="." instance=ExtResource("1")]
+position = Vector2(634, 20)
+kind = &"bush_berry"
+
+[node name="bush_berry_32" parent="." instance=ExtResource("1")]
+position = Vector2(-420, -300)
+kind = &"bush_berry"
+
+[node name="bush_berry_33" parent="." instance=ExtResource("1")]
+position = Vector2(160, -300)
+kind = &"bush_berry"
+
+[node name="bush_berry_34" parent="." instance=ExtResource("1")]
+position = Vector2(540, -298)
+kind = &"bush_berry"
+
+[node name="bush_berry_35" parent="." instance=ExtResource("1")]
+position = Vector2(460, 88)
+kind = &"bush_berry"
+
+[node name="bush_berry_36" parent="." instance=ExtResource("1")]
+position = Vector2(230, 96)
+kind = &"bush_berry"
+
+[node name="hay_stack_37" parent="." instance=ExtResource("1")]
+position = Vector2(-336, 88)
+kind = &"hay_stack"
+
+[node name="hay_stack_38" parent="." instance=ExtResource("1")]
+position = Vector2(-367, 96)
+kind = &"hay_stack"
+
+[node name="pumpkins_39" parent="." instance=ExtResource("1")]
+position = Vector2(608, 0)
+kind = &"pumpkins"
+
+[node name="sunflower_row_40" parent="." instance=ExtResource("1")]
+position = Vector2(76, 276)
+kind = &"sunflower_row"
+
+[node name="sunflower_row_41" parent="." instance=ExtResource("1")]
+position = Vector2(132, 276)
+kind = &"sunflower_row"
+
+[node name="sunflower_row_42" parent="." instance=ExtResource("1")]
+position = Vector2(82, 294)
+kind = &"sunflower_row"
+
+[node name="sunflower_row_43" parent="." instance=ExtResource("1")]
+position = Vector2(138, 294)
+kind = &"sunflower_row"
+
+[node name="sunflower_row_44" parent="." instance=ExtResource("1")]
+position = Vector2(76, 312)
+kind = &"sunflower_row"
+
+[node name="sunflower_row_45" parent="." instance=ExtResource("1")]
+position = Vector2(132, 312)
+kind = &"sunflower_row"
+
+[node name="crate_46" parent="." instance=ExtResource("1")]
+position = Vector2(-62, 296)
 kind = &"crate"
 
-[node name="lantern_25" parent="." instance=ExtResource("1")]
-position = Vector2(238, 66)
+[node name="crate_47" parent="." instance=ExtResource("1")]
+position = Vector2(-88, 305)
+kind = &"crate"
+
+[node name="rowboat_48" parent="." instance=ExtResource("1")]
+position = Vector2(372, 262)
+kind = &"rowboat"
+
+[node name="mailbox_49" parent="." instance=ExtResource("1")]
+position = Vector2(62, -66)
+kind = &"mailbox"
+
+[node name="bush_round_50" parent="." instance=ExtResource("1")]
+position = Vector2(54, -226)
+kind = &"bush_round"
+
+[node name="bush_round_51" parent="." instance=ExtResource("1")]
+position = Vector2(-637, 43)
+kind = &"bush_round"
+
+[node name="bush_round_52" parent="." instance=ExtResource("1")]
+position = Vector2(-104, 108)
+kind = &"bush_round"
+
+[node name="bush_round_53" parent="." instance=ExtResource("1")]
+position = Vector2(-244, 104)
+kind = &"bush_round"
+
+[node name="bush_round_54" parent="." instance=ExtResource("1")]
+position = Vector2(108, 96)
+kind = &"bush_round"
+
+[node name="bush_round_55" parent="." instance=ExtResource("1")]
+position = Vector2(642, -60)
+kind = &"bush_round"
+
+[node name="bush_round_56" parent="." instance=ExtResource("1")]
+position = Vector2(640, 130)
+kind = &"bush_round"
+
+[node name="bush_round_57" parent="." instance=ExtResource("1")]
+position = Vector2(-10, 262)
+kind = &"bush_round"
+
+[node name="bush_round_58" parent="." instance=ExtResource("1")]
+position = Vector2(-560, -292)
+kind = &"bush_round"
+
+[node name="bush_round_59" parent="." instance=ExtResource("1")]
+position = Vector2(-210, -298)
+kind = &"bush_round"
+
+[node name="bush_round_60" parent="." instance=ExtResource("1")]
+position = Vector2(360, -300)
+kind = &"bush_round"
+
+[node name="bush_round_61" parent="." instance=ExtResource("1")]
+position = Vector2(300, 82)
+kind = &"bush_round"
+
+[node name="bush_round_62" parent="." instance=ExtResource("1")]
+position = Vector2(-260, 332)
+kind = &"bush_round"
+
+[node name="rock_a_63" parent="." instance=ExtResource("1")]
+position = Vector2(-340, 222)
+kind = &"rock_a"
+
+[node name="rock_a_64" parent="." instance=ExtResource("1")]
+position = Vector2(623, 244)
+kind = &"rock_a"
+
+[node name="lantern_65" parent="." instance=ExtResource("1")]
+position = Vector2(-20, 316)
 kind = &"lantern"
 
-[node name="fern_26" parent="." instance=ExtResource("1")]
-position = Vector2(-60, -150)
+[node name="lantern_66" parent="." instance=ExtResource("1")]
+position = Vector2(55, 302)
+kind = &"lantern"
+flip = true
+
+[node name="lantern_67" parent="." instance=ExtResource("1")]
+position = Vector2(-396, -112)
+kind = &"lantern"
+
+[node name="lantern_68" parent="." instance=ExtResource("1")]
+position = Vector2(-42, 20)
+kind = &"lantern"
+
+[node name="lantern_69" parent="." instance=ExtResource("1")]
+position = Vector2(74, 128)
+kind = &"lantern"
+flip = true
+
+[node name="lantern_70" parent="." instance=ExtResource("1")]
+position = Vector2(186, 179)
+kind = &"lantern"
+
+[node name="reeds_71" parent="." instance=ExtResource("1")]
+position = Vector2(232, 148)
+kind = &"reeds"
+
+[node name="reeds_72" parent="." instance=ExtResource("1")]
+position = Vector2(250, 140)
+kind = &"reeds"
+flip = true
+
+[node name="reeds_73" parent="." instance=ExtResource("1")]
+position = Vector2(520, 122)
+kind = &"reeds"
+
+[node name="reeds_74" parent="." instance=ExtResource("1")]
+position = Vector2(540, 130)
+kind = &"reeds"
+flip = true
+
+[node name="reeds_75" parent="." instance=ExtResource("1")]
+position = Vector2(566, 258)
+kind = &"reeds"
+
+[node name="reeds_76" parent="." instance=ExtResource("1")]
+position = Vector2(228, 274)
+kind = &"reeds"
+
+[node name="barrel_77" parent="." instance=ExtResource("1")]
+position = Vector2(-268, 244)
+kind = &"barrel"
+
+[node name="barrel_78" parent="." instance=ExtResource("1")]
+position = Vector2(-240, 250)
+kind = &"barrel"
+
+[node name="barrel_79" parent="." instance=ExtResource("1")]
+position = Vector2(646, -181)
+kind = &"barrel"
+
+[node name="crystal_aether_80" parent="." instance=ExtResource("1")]
+position = Vector2(-316, -196)
+kind = &"crystal_aether"
+
+[node name="crystal_aether_81" parent="." instance=ExtResource("1")]
+position = Vector2(-336, 300)
+kind = &"crystal_aether"
+
+[node name="crystal_aether_82" parent="." instance=ExtResource("1")]
+position = Vector2(654, 210)
+kind = &"crystal_aether"
+
+[node name="urn_83" parent="." instance=ExtResource("1")]
+position = Vector2(640, -120)
+kind = &"urn"
+
+[node name="urn_84" parent="." instance=ExtResource("1")]
+position = Vector2(556, -128)
+kind = &"urn"
+
+[node name="fern_85" parent="." instance=ExtResource("1")]
+position = Vector2(96, -66)
 kind = &"fern"
 
-[node name="fern_27" parent="." instance=ExtResource("1")]
-position = Vector2(50, -140)
+[node name="fern_86" parent="." instance=ExtResource("1")]
+position = Vector2(-272, 20)
 kind = &"fern"
 
-[node name="fern_28" parent="." instance=ExtResource("1")]
-position = Vector2(90, 120)
-kind = &"fern"
+[node name="flowers_pink_87" parent="." instance=ExtResource("1")]
+position = Vector2(-160, -218)
+kind = &"flowers_pink"
 
-[node name="fern_29" parent="." instance=ExtResource("1")]
-position = Vector2(-80, 130)
-kind = &"fern"
+[node name="flowers_white_88" parent="." instance=ExtResource("1")]
+position = Vector2(118, -150)
+kind = &"flowers_white"
 
-[node name="mushroom_small_30" parent="." instance=ExtResource("1")]
-position = Vector2(-270, 140)
+[node name="flowers_pink_89" parent="." instance=ExtResource("1")]
+position = Vector2(-586, -142)
+kind = &"flowers_pink"
+
+[node name="flowers_white_90" parent="." instance=ExtResource("1")]
+position = Vector2(-330, -160)
+kind = &"flowers_white"
+
+[node name="flowers_pink_91" parent="." instance=ExtResource("1")]
+position = Vector2(-622, 160)
+kind = &"flowers_pink"
+
+[node name="flowers_white_92" parent="." instance=ExtResource("1")]
+position = Vector2(-540, 280)
+kind = &"flowers_white"
+
+[node name="flowers_pink_93" parent="." instance=ExtResource("1")]
+position = Vector2(-350, 190)
+kind = &"flowers_pink"
+
+[node name="flowers_white_94" parent="." instance=ExtResource("1")]
+position = Vector2(-236, -52)
+kind = &"flowers_white"
+
+[node name="flowers_pink_95" parent="." instance=ExtResource("1")]
+position = Vector2(-112, 62)
+kind = &"flowers_pink"
+
+[node name="flowers_white_96" parent="." instance=ExtResource("1")]
+position = Vector2(-96, 76)
+kind = &"flowers_white"
+
+[node name="flowers_white_97" parent="." instance=ExtResource("1")]
+position = Vector2(104, 50)
+kind = &"flowers_white"
+
+[node name="flowers_pink_98" parent="." instance=ExtResource("1")]
+position = Vector2(144, 93)
+kind = &"flowers_pink"
+
+[node name="flowers_pink_99" parent="." instance=ExtResource("1")]
+position = Vector2(653, 82)
+kind = &"flowers_pink"
+
+[node name="flowers_white_100" parent="." instance=ExtResource("1")]
+position = Vector2(618, 96)
+kind = &"flowers_white"
+
+[node name="flowers_pink_101" parent="." instance=ExtResource("1")]
+position = Vector2(640, 225)
+kind = &"flowers_pink"
+
+[node name="flowers_white_102" parent="." instance=ExtResource("1")]
+position = Vector2(406, 329)
+kind = &"flowers_white"
+
+[node name="flowers_pink_103" parent="." instance=ExtResource("1")]
+position = Vector2(-480, -290)
+kind = &"flowers_pink"
+
+[node name="flowers_white_104" parent="." instance=ExtResource("1")]
+position = Vector2(-294, -296)
+kind = &"flowers_white"
+
+[node name="flowers_white_105" parent="." instance=ExtResource("1")]
+position = Vector2(30, -286)
+kind = &"flowers_white"
+
+[node name="flowers_pink_106" parent="." instance=ExtResource("1")]
+position = Vector2(420, -288)
+kind = &"flowers_pink"
+
+[node name="flowers_white_107" parent="." instance=ExtResource("1")]
+position = Vector2(330, 62)
+kind = &"flowers_white"
+
+[node name="flowers_pink_108" parent="." instance=ExtResource("1")]
+position = Vector2(420, 70)
+kind = &"flowers_pink"
+
+[node name="flowers_white_109" parent="." instance=ExtResource("1")]
+position = Vector2(-65, -12)
+kind = &"flowers_white"
+
+[node name="flowers_pink_110" parent="." instance=ExtResource("1")]
+position = Vector2(60, 4)
+kind = &"flowers_pink"
+
+[node name="flowers_white_111" parent="." instance=ExtResource("1")]
+position = Vector2(-475, 132)
+kind = &"flowers_white"
+
+[node name="flowers_pink_112" parent="." instance=ExtResource("1")]
+position = Vector2(-470, 308)
+kind = &"flowers_pink"
+
+[node name="flowers_white_113" parent="." instance=ExtResource("1")]
+position = Vector2(-330, 250)
+kind = &"flowers_white"
+
+[node name="flowers_pink_114" parent="." instance=ExtResource("1")]
+position = Vector2(-250, -130)
+kind = &"flowers_pink"
+
+[node name="flowers_gold_115" parent="." instance=ExtResource("1")]
+position = Vector2(112, -126)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_116" parent="." instance=ExtResource("1")]
+position = Vector2(-576, -132)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_117" parent="." instance=ExtResource("1")]
+position = Vector2(-612, -118)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_118" parent="." instance=ExtResource("1")]
+position = Vector2(-540, 62)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_119" parent="." instance=ExtResource("1")]
+position = Vector2(-629, 253)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_120" parent="." instance=ExtResource("1")]
+position = Vector2(-252, -34)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_121" parent="." instance=ExtResource("1")]
+position = Vector2(118, 18)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_122" parent="." instance=ExtResource("1")]
+position = Vector2(604, 110)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_123" parent="." instance=ExtResource("1")]
+position = Vector2(305, 320)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_124" parent="." instance=ExtResource("1")]
+position = Vector2(-560, -270)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_125" parent="." instance=ExtResource("1")]
+position = Vector2(-120, -290)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_126" parent="." instance=ExtResource("1")]
+position = Vector2(180, 76)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_127" parent="." instance=ExtResource("1")]
+position = Vector2(592, 72)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_128" parent="." instance=ExtResource("1")]
+position = Vector2(-106, -8)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_129" parent="." instance=ExtResource("1")]
+position = Vector2(-500, 160)
+kind = &"flowers_gold"
+
+[node name="flowers_gold_130" parent="." instance=ExtResource("1")]
+position = Vector2(-116, 338)
+kind = &"flowers_gold"
+
+[node name="flowers_blue_131" parent="." instance=ExtResource("1")]
+position = Vector2(-573, -152)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_132" parent="." instance=ExtResource("1")]
+position = Vector2(-400, 170)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_133" parent="." instance=ExtResource("1")]
+position = Vector2(-636, 104)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_134" parent="." instance=ExtResource("1")]
+position = Vector2(-240, 66)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_135" parent="." instance=ExtResource("1")]
+position = Vector2(96, -30)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_136" parent="." instance=ExtResource("1")]
+position = Vector2(210, 318)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_137" parent="." instance=ExtResource("1")]
+position = Vector2(-392, -288)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_138" parent="." instance=ExtResource("1")]
+position = Vector2(250, -290)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_139" parent="." instance=ExtResource("1")]
+position = Vector2(500, 62)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_140" parent="." instance=ExtResource("1")]
+position = Vector2(-620, 269)
+kind = &"flowers_blue"
+
+[node name="flowers_blue_141" parent="." instance=ExtResource("1")]
+position = Vector2(128, -226)
+kind = &"flowers_blue"
+
+[node name="lilies_142" parent="." instance=ExtResource("1")]
+position = Vector2(500, 176)
+kind = &"lilies"
+
+[node name="lilies_143" parent="." instance=ExtResource("1")]
+position = Vector2(532, 200)
+kind = &"lilies"
+flip = true
+
+[node name="lilies_144" parent="." instance=ExtResource("1")]
+position = Vector2(470, 262)
+kind = &"lilies"
+
+[node name="lilies_145" parent="." instance=ExtResource("1")]
+position = Vector2(340, 160)
+kind = &"lilies"
+
+[node name="flowers_red_146" parent="." instance=ExtResource("1")]
+position = Vector2(-216, -40)
+kind = &"flowers_red"
+
+[node name="flowers_red_147" parent="." instance=ExtResource("1")]
+position = Vector2(84, 36)
+kind = &"flowers_red"
+
+[node name="flowers_red_148" parent="." instance=ExtResource("1")]
+position = Vector2(-625, -232)
+kind = &"flowers_red"
+
+[node name="flowers_red_149" parent="." instance=ExtResource("1")]
+position = Vector2(246, 66)
+kind = &"flowers_red"
+
+[node name="flowers_red_150" parent="." instance=ExtResource("1")]
+position = Vector2(-536, 146)
+kind = &"flowers_red"
+
+[node name="flowers_red_151" parent="." instance=ExtResource("1")]
+position = Vector2(-210, 332)
+kind = &"flowers_red"
+
+[node name="mushroom_small_152" parent="." instance=ExtResource("1")]
+position = Vector2(-400, -170)
 kind = &"mushroom_small"
 
-[node name="mushroom_big_31" parent="." instance=ExtResource("1")]
-position = Vector2(0, -230)
-kind = &"mushroom_big"
+[node name="mushroom_small_153" parent="." instance=ExtResource("1")]
+position = Vector2(-230, -120)
+kind = &"mushroom_small"
 
-[node name="lantern_32" parent="." instance=ExtResource("1")]
-position = Vector2(-110, -20)
-kind = &"lantern"
+[node name="mushroom_small_154" parent="." instance=ExtResource("1")]
+position = Vector2(84, 85)
+kind = &"mushroom_small"
 
-[node name="lantern_33" parent="." instance=ExtResource("1")]
-position = Vector2(110, -10)
-kind = &"lantern"
-flip = true
+[node name="rock_b_155" parent="." instance=ExtResource("1")]
+position = Vector2(-330, 20)
+kind = &"rock_b"
 
-[node name="lantern_34" parent="." instance=ExtResource("1")]
-position = Vector2(-110, 86)
-kind = &"lantern"
+[node name="rock_b_156" parent="." instance=ExtResource("1")]
+position = Vector2(606, 262)
+kind = &"rock_b"
 
-[node name="lantern_35" parent="." instance=ExtResource("1")]
-position = Vector2(110, 92)
-kind = &"lantern"
-flip = true
+[node name="rock_b_157" parent="." instance=ExtResource("1")]
+position = Vector2(440, 100)
+kind = &"rock_b"
+
+[node name="rock_b_158" parent="." instance=ExtResource("1")]
+position = Vector2(200, 110)
+kind = &"rock_b"
+
+[node name="rock_b_159" parent="." instance=ExtResource("1")]
+position = Vector2(-30, 120)
+kind = &"rock_b"
+
+[node name="Fence_0" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-292, -270)
+script = ExtResource("2")
+posts = 40
+away = false
+
+[node name="Fence_1" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-292, -256)
+script = ExtResource("2")
+posts = 5
+away = true
+
+[node name="Fence_2" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(668, -250)
+script = ExtResource("2")
+posts = 11
+away = true
+
+[node name="Fence_3" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(140, 30)
+script = ExtResource("2")
+posts = 22
+away = false
+
+[node name="Fence_4" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-612, -104)
+script = ExtResource("2")
+posts = 8
+away = false
+
+[node name="Fence_5" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-356, -104)
+script = ExtResource("2")
+posts = 2
+away = false
+
+[node name="Fence_6" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-612, -90)
+script = ExtResource("2")
+posts = 8
+away = true
+
+[node name="Fence_7" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-300, -90)
+script = ExtResource("2")
+posts = 8
+away = true
+
+[node name="Fence_8" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-612, 110)
+script = ExtResource("2")
+posts = 13
+away = false
+
+[node name="Fence_9" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-292, 128)
+script = ExtResource("2")
+posts = 10
+away = false
+
+[node name="Fence_10" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-292, 142)
+script = ExtResource("2")
+posts = 7
+away = true
+
+[node name="Fence_11" type="StaticBody2D" parent="."]
+y_sort_enabled = true
+position = Vector2(-292, 318)
+script = ExtResource("2")
+posts = 10
+away = false
 
 [node name="Home" type="Node2D" parent="."]
 y_sort_enabled = true
-script = ExtResource("2")
+script = ExtResource("3")
 
 [node name="Dock" type="Node2D" parent="."]
-position = Vector2(0, 278)
-script = ExtResource("3")
+position = Vector2(12, 392)
+script = ExtResource("4")
 service = &"travel"
 prompt = "Zarpar"
 reach = 34.0
 
 [node name="FishingPier" type="Node2D" parent="."]
-position = Vector2(296, 46)
-script = ExtResource("4")
+position = Vector2(282, 202)
+script = ExtResource("5")
 place = &"island"
-water = Vector2(36, 2)
-reach = 30.0
+water = Vector2(52, 4)
+reach = 32.0

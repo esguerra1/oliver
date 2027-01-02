@@ -192,7 +192,7 @@ func _physics_process(delta: float) -> void:
 func _carrier(player: PlayerController) -> Pet:
 	if player == null or player.life_state != PlayerController.LifeState.ALIVE or drop.kind in [&"item", &"rune"]:
 		return null
-	var pet := Pet.mine(self, &"pet_spore")
+	var pet := Pet.mine(self, &"gather")
 	return pet if pet != null and pet.global_position.distance_to(global_position) < PetDB.reach(pet.level, pet.bond) else null
 
 

@@ -6,7 +6,7 @@ Usa el mismo dibujante que build_characters.py (figure.py de nb3-pixel-craft): m
 Filas: S, SE, E, NE, N (el oeste es el espejo). Animaciones: CLIPS y CURVES, en creature.py; las mismas que EnemyVisual.gd.
 Cada criatura es una función (foes_*.py, una por zona) que recibe el clip y el avance de 0 a 1 y coloca sus piezas.
 Salen la hoja recortada, lo que se rompe al morir (shatter) y entities/enemies/enemy_frames.gd, que dice dónde está cada dibujo.
-Las mascotas solo andan y reposan: hoja en cuadrícula de 12 columnas.
+Las mascotas tienen su propio guion: build_pets.py.
 """
 import base64
 import math
@@ -23,7 +23,7 @@ import figure as F
 import ink
 import regalia
 from atlas import halves, pack, trim
-from creature import CLIPS, Raster, dressed
+from creature import CLIPS, Raster
 from foes_court import FOES as COURT
 from foes_crystal import glass_wasp, prism_golem, quartz_scorpion, sun_beetle
 from foes_dunes import dune_scorpion, sand_djinn, sand_worm
@@ -31,7 +31,6 @@ from foes_grove import ether_moth, frost_golem, sapro_beast, sporeling, thorn_sh
 from foes_march import FOES as MARCH
 from foes_moor import bronze_guard, ember_salamander, magma_golem
 from foes_sanctuary import coral_sentinel, ether_medusa
-from pets import drop_pet, flame_pet
 
 YAWS = B.YAWS
 COUNT = sum(n for _, n in CLIPS)
@@ -50,9 +49,7 @@ ENEMIES = dict(
     sand_worm=(sand_worm, 96, 74, .92), dune_scorpion=(dune_scorpion, 112, 74, .82), sand_djinn=(sand_djinn, 80, 66, .80),
     coral_sentinel=(coral_sentinel, 96, 76, .84), ether_medusa=(ether_medusa, 80, 66, .84),
     quartz_scorpion=(quartz_scorpion, 112, 76, .82), prism_golem=(prism_golem, 112, 88, .86), glass_wasp=(glass_wasp, 96, 70, .92), sun_beetle=(sun_beetle, 80, 60, .80),
-    **MARCH, **COURT,
-    pet_ember=(flame_pet, 48, 38, .62), pet_drop=(drop_pet, 48, 36, .56), pet_shade=(dressed(ether_moth, wing='night', fungus='shade', cream='shade', plum='night', mustard='night', glow='red', aqua='red'), 48, 38, .42),
-    pet_moth=(ether_moth, 48, 38, .40), pet_spore=(sporeling, 48, 36, .42), pet_beast=(sapro_beast, 56, 42, .42))
+    **MARCH, **COURT)
 
 
 def row(job):
@@ -61,7 +58,7 @@ def row(job):
     F.FOOT = float(foot)
     y = math.radians(YAWS[r])
     out, cut = [], []
-    for clip, count in CLIPS[:2] if name.startswith('pet_') else CLIPS:
+    for clip, count in CLIPS:
         for f in range(count):
             R = Raster(cell, scale)
             draw(R, y, clip, f / count)
@@ -69,7 +66,7 @@ def row(job):
             if getattr(R, 'face', None):
                 regalia.finish(R, o, cell, foot)
             piece, edge = trim(o, foot)
-            out.append(o if name.startswith('pet_') else piece)
+            out.append(piece)
             if edge:
                 cut.append((r, clip, f))
     return out, cut
@@ -79,15 +76,11 @@ def save(name, rows):
     cell, foot = ENEMIES[name][1:3]
     folder = os.path.join(B.ASSETS, 'enemies')
     cut = sum((q[1] for q in rows), [])
-    flat = None
-    if name.startswith('pet_'):
-        sheet = np.concatenate([np.concatenate(q[0], 1) for q in rows], 0)
-    else:
-        cells = sum((q[0] for q in rows), [])
-        sheet, spots = pack([c[0] for c in cells], WIDE * 2 if name in INKED else WIDE)
-        flat = np.array([(*spots[i], o.shape[1], o.shape[0], ox, oy) for i, (o, ox, oy) in enumerate(cells)], '<i2')
-        last = START['death'] + dict(CLIPS)['death'] - 1
-        Image.fromarray(halves([q[0][last] for q in rows], cell, foot)).save(os.path.join(folder, 'shatter', name + '.png'), optimize=True)
+    cells = sum((q[0] for q in rows), [])
+    sheet, spots = pack([c[0] for c in cells], WIDE * 2 if name in INKED else WIDE)
+    flat = np.array([(*spots[i], o.shape[1], o.shape[0], ox, oy) for i, (o, ox, oy) in enumerate(cells)], '<i2')
+    last = START['death'] + dict(CLIPS)['death'] - 1
+    Image.fromarray(halves([q[0][last] for q in rows], cell, foot)).save(os.path.join(folder, 'shatter', name + '.png'), optimize=True)
     if name in INKED:
         sheet, INKS[name] = ink.split(sheet)
     Image.fromarray(sheet).save(os.path.join(folder, name + '.png'), optimize=True)

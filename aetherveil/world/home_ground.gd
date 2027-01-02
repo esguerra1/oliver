@@ -15,6 +15,13 @@ const FURNITURE: Array[Array] = [
 	[[&"fireplace", Vector2(0, -62)], [&"home_bed", Vector2(-112, -44)], [&"coffer", Vector2(58, -56)], [&"bookshelf", Vector2(-58, -62)], [&"table", Vector2(-98, 34)], [&"plant", Vector2(126, 56)], [&"plant", Vector2(-126, 58)], [&"stand", Vector2(104, -34)]],
 	[[&"fireplace", Vector2(0, -76)], [&"home_bed", Vector2(-150, -56)], [&"coffer", Vector2(60, -70)], [&"bookshelf", Vector2(-60, -76)], [&"bookshelf", Vector2(-102, -76)], [&"table", Vector2(-132, 30)], [&"table", Vector2(132, 30)], [&"plant", Vector2(164, 68)], [&"plant", Vector2(-164, 68)], [&"plant", Vector2(160, -72)], [&"stand", Vector2(116, -48)], [&"lantern", Vector2(-30, 66)], [&"lantern", Vector2(30, 66)]],
 ]
+const BARN := Vector2(-500, -18)
+const TROUGH := Vector2(-452, 6)
+const NEST := Vector2(-340, -14)
+const MILL := Vector2(606, -128)
+const DAIS := Vector2(-176, 26)
+## Boca de la chimenea en cada nivel, desde la base de la cabaña.
+const CHIMNEYS: Array[Vector2] = [Vector2(46, -128), Vector2(73, -146), Vector2(38, -172)]
 const TROPHY_ORDER: Array[String] = ["grove", "cinder", "dunes", "sunken", "quartz", "eclipse", "mire", "peaks", "court"]
 
 var _link: HomeLink
@@ -25,6 +32,7 @@ var _beds: Array[Node2D] = []
 var _sails: Node2D
 var _room: Node2D
 var _decor: Node2D
+var _relic: Node2D
 var _inside: bool = false
 var _time: float = 0.0
 var _tick: float = 0.0
@@ -41,6 +49,11 @@ func _ready() -> void:
 		_arena.map_changed.connect(_on_map)
 	SaveManager.profile.home.built.connect(_celebrate)
 	_refresh.call_deferred()
+
+
+func _read_mail(player: PlayerController) -> void:
+	if not _link.is_mine():
+		player.notice.emit("Isla de %s · Felicidad %d" % [_link.view.get("name", ""), _link.view.get("happy", 0)])
 
 
 func _exit_tree() -> void:
@@ -60,14 +73,19 @@ func _refresh() -> void:
 	_shown = _link.view.duplicate(true)
 	for id in HomeState.PLOTS:
 		var level: int = _shown.levels[String(id)]
-		if before.is_empty() or level != int(before.levels[String(id)]) or (id == &"pen" and before.pets != _shown.pets):
+		if before.is_empty() or level != int(before.levels[String(id)]) or (id == &"pen" and (before.pets != _shown.pets or before.trough != _shown.trough or before.nest != _shown.nest)):
 			_build(id, level)
 	if before.is_empty() or before.decor != _shown.decor:
 		_decorate(before)
+	if before.is_empty():
+		_use(Vector2(62, -58), "Tu isla" if _link.is_mine() else "Buzón", &"home_island" if _link.is_mine() else &"", self, _read_mail, 26.0)
+	if before.is_empty() or before.relic != _shown.relic or before.theme != _shown.theme:
+		_raise_relic()
+		DayCycle.place = HomeState.THEMES[StringName(_shown.theme)].hour
 	_plant()
 	if _shown.levels.cabin > 0 and (before.is_empty() or before.levels.cabin == 0 or before.worker != _shown.worker):
 		_place_helper(StringName(_shown.worker))
-	if before.is_empty() or before.levels.cabin != _shown.levels.cabin or before.mannequin != _shown.mannequin or before.trophies != _shown.trophies:
+	if before.is_empty() or before.levels.cabin != _shown.levels.cabin or before.mannequin != _shown.mannequin or before.trophies != _shown.trophies or before.room != _shown.room:
 		_furnish(_shown.levels.cabin)
 	GameMap.of(self).recollect()
 
@@ -112,48 +130,84 @@ func _build(id: StringName, level: int) -> void:
 	match id:
 		&"cabin":
 			_prop(StringName("cabin_%d" % level), plot.at, root)
+			root.add_child(ChimneySmoke.create(plot.at + CHIMNEYS[level - 1]))
 			_use(plot.at + Vector2(0, 12), "Entrar", &"", root, func(player: PlayerController) -> void: _walk(player, true), 30.0)
 		&"farm":
 			_beds.clear()
 			for i in HomeState.BED_COUNT[level]:
 				_beds.append(_bed(i, root, mine))
-			for x: float in [118.0, 160.0, 202.0]:
-				_prop(&"fence", Vector2(x, -136), root)
+			_prop(&"well", Vector2(600, -30), root)
 			if level > 1:
-				_prop(&"mill", Vector2(258, -84), root)
+				_prop(&"mill", MILL, root)
 				_sails = MillSails.new()
-				_sails.position = Vector2(258, -83.5)
+				_sails.position = MILL + Vector2(0, 0.5)
 				root.add_child(_sails)
 			if level > 2:
-				for x: float in [104.0, 216.0]:
-					_prop(&"prism_lamp", Vector2(x, -12), root)
+				for x: float in [269.0, 391.0]:
+					_prop(&"prism_lamp", Vector2(x, -226), root)
 			if mine:
-				_use(Vector2(236, -40), "Huerta", &"home_farm", root, Callable(), 26.0)
+				_use(Vector2(146, -112), "Huerta", &"home_farm", root, Callable(), 28.0)
+			else:
+				_use(Vector2(146, -112), "Regar su huerta", &"", root, _help, 34.0, 0.6)
 		&"craft":
-			_prop(&"alembic", plot.at + Vector2(-34, -16), root)
-			_prop(&"furnace", plot.at + Vector2(30, -26), root)
-			_prop(&"anvil", plot.at + Vector2(38, 6), root)
-			_prop(&"crate", plot.at + Vector2(-62, 6), root)
+			_prop(&"furnace", plot.at + Vector2(-86, -32), root)
+			_prop(&"oven", plot.at + Vector2(-16, -42), root)
+			_prop(&"alembic", plot.at + Vector2(64, -42), root)
+			_prop(&"anvil", plot.at + Vector2(4, 12), root)
+			_prop(&"workbench", plot.at + Vector2(84, 18), root)
 			if level > 1:
-				_prop(&"crystal_solar", plot.at + Vector2(-2, -44), root)
-				_prop(&"prism_lamp", plot.at + Vector2(66, -14), root)
-			if mine:
-				_use(plot.at + Vector2(0, 4), "Taller", &"home_craft", root, Callable(), 46.0)
+				_prop(&"crystal_solar", plot.at + Vector2(122, -38), root)
+				_prop(&"prism_lamp", plot.at + Vector2(-44, 34), root)
+			_use(plot.at + Vector2(0, 4), "Taller", &"home_craft", root, Callable(), 50.0)
 		&"pen":
-			for x: float in [-60.0, -18.0, 24.0, 60.0]:
-				_prop(&"fence", plot.at + Vector2(x, -46), root)
-			for x: float in [-60.0, 60.0]:
-				_prop(&"fence", plot.at + Vector2(x, 34), root)
-			_prop(&"log", plot.at + Vector2(-46, -20), root)
+			_prop(StringName("barn_%d" % level), BARN, root)
+			_prop(&"trough_full" if _shown.trough else &"trough", TROUGH, root)
 			if level > 1:
-				_prop(&"prism_lamp", plot.at + Vector2(48, -24), root)
-			for entry: Array in _shown.pets:
-				var animal := PenPet.create(StringName(entry[0]), entry[1], plot.at - Vector2(0, 6))
+				_prop(&"prism_lamp", Vector2(-316, -48), root)
+			if _shown.nest != "":
+				root.add_child(EchoNest.create(NEST, StringName(_shown.nest), mine))
+			for i in _shown.pets.size():
+				var entry: Array = _shown.pets[i]
+				var animal := HomePet.create(StringName(entry[0]), entry[2], i)
 				root.add_child(animal)
 				if mine:
 					_use(Vector2.ZERO, "Acariciar a %s" % PetDB.ALL[StringName(entry[0])].name, &"", animal, func(player: PlayerController) -> void: _caress(player, animal), 22.0)
 			if mine:
-				_use(plot.at + Vector2(0, 26), "Corral", &"home_pen", root, Callable(), 40.0)
+				_use(TROUGH + Vector2(0, 14), "Establo", &"home_pen", root, Callable(), 34.0)
+				_use(Vector2(-378, -84), "Establo", &"home_pen", root, Callable(), 30.0)
+
+
+## Pedestal de Trofeos Vivos: la reliquia de un jefe flota en la plazuela. Tocarla le arranca unas palabras.
+func _raise_relic() -> void:
+	if is_instance_valid(_relic):
+		_relic.queue_free()
+	_relic = Node2D.new()
+	_relic.position = DAIS
+	_relic.y_sort_enabled = true
+	add_child(_relic)
+	_prop(&"relic_dais", Vector2.ZERO, _relic)
+	if _shown.relic != "":
+		_relic.add_child(FloatingRelic.create(StringName(_shown.relic)))
+		_use(Vector2(0, 26), "Tocar la reliquia", &"", _relic, _listen, 30.0)
+	elif _link.is_mine():
+		_use(Vector2(0, 26), "Pedestal de reliquias", &"home_island", _relic, Callable(), 30.0)
+
+
+func _listen(player: PlayerController) -> void:
+	var zone := StringName(_shown.relic)
+	Fx.pulse(self, PulseFx.Kind.RING, DAIS - Vector2(0, 30), 50.0, Biomes.ALL[zone].color, 0.9, null, true)
+	Sfx.play(&"rare", -4.0, DAIS)
+	player.visual.play_action(&"use")
+	player.notice.emit("%s: «%s»" % [String(Biomes.ALL[zone].boss_name).get_slice(",", 0), VoiceLines.text(StringName("boss_%s_fall" % zone))])
+
+
+## Una visita riega la huerta del dueño.
+func _help(player: PlayerController) -> void:
+	_link.help()
+	player.visual.play_action(&"use")
+	for bed in _beds:
+		if is_instance_valid(bed):
+			_pour(bed.global_position)
 
 
 ## Los rincones del prado: su adorno o, en la propia, un cartel pequeño donde poner uno.
@@ -181,18 +235,24 @@ func _bed(i: int, root: Node2D, mine: bool) -> Node2D:
 	bed.position = HomeState.BEDS[i]
 	bed.y_sort_enabled = true
 	root.add_child(bed)
-	var ground := _prop(&"bed", Vector2.ZERO, bed)
-	ground.z_index = -1
-	var plant := Sprite2D.new()
-	plant.name = "Plant"
-	plant.offset.y = WorldProp.BELOW
-	bed.add_child(plant)
+	var wet := ColorRect.new()
+	wet.name = "Wet"
+	wet.color = Color(0.05, 0.04, 0.16, 0.42)
+	wet.position = Vector2(-50, -46)
+	wet.size = Vector2(100, 92)
+	wet.z_index = -1
+	wet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wet.hide()
+	bed.add_child(wet)
+	for row in CropRow.ROWS:
+		bed.add_child(CropRow.create(row))
 	var gauge := BedGauge.new()
 	gauge.name = "Gauge"
+	gauge.position = Vector2(0, 46)
 	gauge.z_index = 1
 	bed.add_child(gauge)
 	if mine:
-		var spot := _use(Vector2(0, -8), "Plantar", &"", bed, _tend.bind(i), 24.0)
+		var spot := _use(Vector2(0, 0), "Plantar", &"", bed, _tend.bind(i), 54.0)
 		spot.name = "Spot"
 	return bed
 
@@ -202,21 +262,15 @@ func _plant() -> void:
 		if not is_instance_valid(_beds[i]):
 			continue
 		var crop: Array = _shown.beds[i] if i < _shown.beds.size() else []
-		var plant := _beds[i].get_node(^"Plant") as Sprite2D
-		plant.visible = not crop.is_empty()
-		var wet: bool = not crop.is_empty() and crop[2]
-		(_beds[i].get_child(0) as Node2D).modulate = Color(0.68, 0.66, 0.82) if wet else Color.WHITE
+		(_beds[i].get_node(^"Wet") as ColorRect).visible = not crop.is_empty() and crop[2]
 		var gauge := _beds[i].get_node(^"Gauge") as BedGauge
-		gauge.wet = wet
+		gauge.wet = not crop.is_empty() and crop[2]
 		gauge.rich = not crop.is_empty() and crop[3]
 		gauge.stage = -1 if crop.is_empty() else crop[1]
 		gauge.queue_redraw()
-		if not crop.is_empty():
-			var picture: Texture2D = load("res://assets/world/props/crop_%s_%d.png" % [crop[0], crop[1]])
-			if plant.texture != null and plant.texture != picture and crop[1] > 0:
-				Fx.debris(self, _beds[i].global_position, &"leaf", 5, Vector2.ZERO, 0.6, 10.0)
-			plant.texture = picture
-			plant.offset.y = WorldProp.BELOW - picture.get_height() / 2.0
+		for node in _beds[i].get_children():
+			if node is CropRow and (node as CropRow).show_crop("" if crop.is_empty() else crop[0], 0 if crop.is_empty() else crop[1]):
+				Fx.debris(self, node.global_position, &"leaf", 4, Vector2.ZERO, 0.6, 10.0)
 
 
 # --- Huerta -------------------------------------------------------------------------------------------
@@ -228,7 +282,7 @@ func _tend(player: PlayerController, i: int) -> void:
 			FarmWindow.bed = i
 			get_tree().call_group(&"service_listener", &"open_service", &"home_farm", _beds[i])
 		0:
-			var got := home.harvest(i)
+			var got := home.harvest(i, _sky())
 			player.visual.play_action(&"use")
 			SaveManager.profile.add_material(got.crop, got.amount)
 			SaveManager.profile.track(&"harvest")
@@ -236,6 +290,10 @@ func _tend(player: PlayerController, i: int) -> void:
 			if got.golden:
 				_shine(_beds[i].global_position)
 				player.notice.emit("¡Cosecha Dorada! El doble de %s" % info.name)
+			if got.has("seed"):
+				SaveManager.profile.add_material(got.seed, 1)
+				_shine(_beds[i].global_position)
+				player.notice.emit("¡Ha mutado! Encuentras: %s" % EconomyManager.info(got.seed).name)
 			FloatingText.spawn(player, _beds[i].global_position - Vector2(0, 30), "+%d %s" % [got.amount, info.name], FloatingText.Style.INFO, info.color)
 			Fx.debris(self, _beds[i].global_position, &"leaf", 12, Vector2.ZERO, 1.1, 14.0)
 			Sfx.play(&"pluck", 0.0, _beds[i].global_position)
@@ -255,6 +313,11 @@ func _tend(player: PlayerController, i: int) -> void:
 				player.notice.emit("%s: faltan %s" % [HomeState.CROPS[home.beds[i].crop].name, FarmWindow.clock(left)])
 
 
+## Qué cielo cuenta para las mutaciones: el de verdad, aunque la isla tenga la luz parada.
+func _sky() -> StringName:
+	return &"rain" if WeatherManager.profile.rain > 0.0 else &"night" if DayCycle.moon_is_up() else &"day"
+
+
 func _pour(at: Vector2) -> void:
 	Fx.debris(self, at, &"water", 22, Vector2.ZERO, 0.9, 26.0)
 	Fx.pulse(self, PulseFx.Kind.SPLASH, at, 26.0, Color("#8fd8ff"), 0.5, null, true)
@@ -270,13 +333,13 @@ func _shine(at: Vector2) -> void:
 
 # --- Compañía -----------------------------------------------------------------------------------------
 
-func _caress(player: PlayerController, animal: PenPet) -> void:
-	var counted := SaveManager.profile.caress(animal._id)
+func _caress(player: PlayerController, animal: HomePet) -> void:
+	var counted := SaveManager.profile.caress(animal.id)
 	player.visual.play_action(&"use")
 	animal.love()
 	Sfx.play(&"pet", 0.0, animal.global_position)
 	if counted:
-		player.notice.emit("%s te quiere un poco más" % PetDB.ALL[animal._id].name)
+		player.notice.emit("%s te quiere un poco más" % PetDB.ALL[animal.id].name)
 	else:
 		player.notice.emit("Le encanta. La afinidad de hoy ya está; dale una golosina")
 
@@ -284,7 +347,7 @@ func _caress(player: PlayerController, animal: PenPet) -> void:
 func _place_helper(who: StringName) -> void:
 	if is_instance_valid(_helper):
 		_helper.queue_free()
-	_helper = Helper.create(who, HomeState.PLOTS[&"cabin"].at + Vector2(66, 34), _link.is_mine())
+	_helper = Helper.create(who, HomeState.PLOTS[&"cabin"].at + Vector2(-68, 30), _link.is_mine())
 	add_child(_helper)
 
 
@@ -302,7 +365,11 @@ func _sleep(player: PlayerController) -> void:
 		profile.changed.emit()
 		SaveManager.mark_dirty()
 		player.show_buff.rpc(Color("#b9a4ff"))
-		player.notice.emit("Bien Descansado: +10% de experiencia en la próxima incursión"))
+		if profile.home.bed_potion():
+			profile.add_consumable(&"potion")
+			player.notice.emit("Bien Descansado: +10% de experiencia, y una poción de regalo")
+		else:
+			player.notice.emit("Bien Descansado: +10% de experiencia en la próxima incursión"))
 
 # --- Cabaña por dentro --------------------------------------------------------------------------------
 
@@ -344,10 +411,11 @@ func _furnish(level: int) -> void:
 			_dress(item[1])
 		elif item[0] == &"home_bed" and _link.is_mine():
 			_use(item[1] + Vector2(0, 14), "Descansar", &"", _room, _sleep, 30.0)
-		elif item[0] == &"table" and _link.is_mine():
+		elif item[0] == &"table":
 			_use(item[1] + Vector2(0, 12), "Cocinar", &"home_kitchen", _room, Callable(), 30.0)
 		elif item[0] == &"fireplace":
 			_room.add_child(HearthSparks.at(item[1] + Vector2(0, -6)))
+	_hang(level, half)
 	var won := TROPHY_ORDER.filter(func(id: String) -> bool: return id in _shown.trophies)
 	if level > 1:
 		for i in won.size():
@@ -355,6 +423,27 @@ func _furnish(level: int) -> void:
 	_use(Vector2(0, half.y - 4), "Salir", &"", _room, func(player: PlayerController) -> void: _walk(player, false), 22.0)
 	if _link.is_mine():
 		_use(Vector2(0, -half.y + 26), "Mejorar la cabaña", &"build_cabin", _room, Callable(), 24.0)
+
+
+## Alfombra, paredes y suelo de dentro: lo puesto o, en la propia, la marca de un rincón libre.
+func _hang(level: int, _half: Vector2) -> void:
+	for i in Decor.OPEN[level]:
+		var id: String = _shown.room[i]
+		var at: Vector2 = Decor.ROOM_SPOTS[level - 1][i]
+		if id != "":
+			var piece := _prop(StringName(id), at, _room)
+			if Decor.ROOM[i] == &"rug":
+				piece.z_index = -1
+				piece.position.y += 24.0
+			elif Decor.ROOM[i] == &"wall":
+				piece.z_index = -1
+			elif int(Decor.ALL[StringName(id)].get("slots", 0)) > 0 and _link.is_mine():
+				_use(at + Vector2(0, 12), "Arcón", &"home_chest", _room, Callable(), 22.0)
+		elif _link.is_mine():
+			_room.add_child(DecorSpot.create(at))
+		if _link.is_mine():
+			var feet := Vector2(at.x, -_half.y + 20.0) if Decor.ROOM[i] == &"wall" else at + Vector2(0, 30 if int(Decor.ALL[StringName(id)].get("slots", 0) if id != "" else 0) > 0 else 8)
+			_use(feet, {&"rug": "Alfombra", &"wall": "Pared", &"floor": "Mueble"}[Decor.ROOM[i]], &"home_room", _room, func(_player: PlayerController) -> void: DecorWindow.spot = i, 20.0)
 
 
 func _dress(at: Vector2) -> void:
@@ -580,61 +669,108 @@ class HearthSparks extends Node2D:
 			draw_rect(Rect2(spot.round(), Vector2.ONE * (2.0 if life < 0.4 else 1.0)), Color(1.0, 0.85 - life * 0.5, 0.35, 1.0 - life))
 
 
-## Mascota suelta en el corral: pasea, se para, se sienta y salta si te acercas.
-class PenPet extends Node2D:
-	var _id: StringName
-	var _home: Vector2
-	var _goal: Vector2
-	var _rest: float = 0.0
+## Una fila de plantas de un bancal. Cada fila se ordena por su altura: se puede andar entre ellas.
+class CropRow extends Node2D:
+	const ROWS: int = 3
+	const ACROSS: int = 4
+	const GAP := Vector2(24, 24)
+	var _picture: Texture2D
 	var _time: float = randf() * 9.0
-	var _hop: float = 0.0
-	var _love: float = 0.0
-	var _sprite: Sprite2D
+	var _tick: float = 0.0
 
-	static func create(id: StringName, level: int, center: Vector2) -> PenPet:
-		var pet := PenPet.new()
-		pet._id = id
-		pet._home = center
-		pet.position = center + Vector2(randf_range(-50, 50), randf_range(-24, 24))
-		pet._goal = pet.position
-		pet._sprite = Pet.portrait(id)
-		pet._sprite.scale = Vector2.ONE * (1.0 + 0.09 * (level - 1))
-		pet.add_child(pet._sprite)
-		return pet
+	static func create(row: int) -> CropRow:
+		var node := CropRow.new()
+		node.position = Vector2(0, -14 + row * GAP.y)
+		return node
 
-	## Una caricia: se para, salta y suelta corazones.
-	func love() -> void:
-		_rest = 2.0
-		_goal = position
-		_hop = 1.0
-		_love = 1.0
+	## Devuelve si ha crecido.
+	func show_crop(crop: String, stage: int) -> bool:
+		var old := _picture
+		_picture = null if crop == "" else load("res://assets/world/props/crop_%s_%d.png" % [crop, stage])
+		set_process(_picture != null)
+		if old != _picture:
+			queue_redraw()
+		return old != null and _picture != null and old != _picture
 
 	func _process(delta: float) -> void:
 		_time += delta
-		_rest -= delta
-		if _love > 0.0:
-			_love = maxf(0.0, _love - delta * 0.7)
+		_tick -= delta
+		if _tick <= 0.0 and is_visible_in_tree():
+			_tick = 0.16
 			queue_redraw()
-		_hop = maxf(0.0, _hop - delta * 2.6)
-		var gap := _goal - position
-		var moving := gap.length() > 2.0 and _rest <= 0.0
-		if moving:
-			position += gap.normalized() * 22.0 * delta
-		elif _rest < -0.1:
-			_rest = randf_range(1.0, 4.0)
-			_goal = _home + Vector2(randf_range(-54, 54), randf_range(-26, 26))
-		var player := PlayerController.local(self)
-		if player != null and _hop <= 0.0 and player.global_position.distance_to(global_position) < 34.0 and randf() < delta * 1.4:
-			_hop = 1.0
-			Fx.debris(self, global_position, &"spark", 3, Vector2.ZERO, 0.5, 20.0)
-		var octant := posmod(roundi(gap.angle() / (PI / 4.0)), 8) if moving else 2
-		_sprite.frame_coords = Pet.pose(_time * 0.7, moving, octant)
-		_sprite.flip_h = octant in [3, 4, 5]
-		_sprite.position.y = -float(PetDB.ALL[_id].float) - sin(_time * 3.0) * (2.0 if PetDB.ALL[_id].float > 0.0 else 0.0) - sin(_hop * PI) * 9.0
+
+	## Se mecen por filas de píxeles enteros: la punta se mueve, el pie no.
+	func _draw() -> void:
+		if _picture == null:
+			return
+		var size := _picture.get_size()
+		var head := size.y - WorldProp.BELOW
+		for i in ACROSS:
+			var at := Vector2((i - (ACROSS - 1) * 0.5) * GAP.x - size.x * 0.5, -head).round()
+			var sway := roundf(sin(_time * 1.7 + i * 0.9 + position.y) * (0.6 + absf(WeatherManager.wind)))
+			var half := floorf(head * 0.5)
+			draw_texture_rect_region(_picture, Rect2(at + Vector2(sway, 0), Vector2(size.x, half)), Rect2(0, 0, size.x, half))
+			draw_texture_rect_region(_picture, Rect2(at + Vector2(0, half), Vector2(size.x, head - half)), Rect2(0, half, size.x, head - half))
+
+
+## La reliquia del pedestal: sube, baja y suelta motas del color de su zona.
+class FloatingRelic extends Node2D:
+	var _zone: StringName
+	var _time: float = 0.0
+	var _sprite: Sprite2D
+
+	static func create(zone: StringName) -> FloatingRelic:
+		var node := FloatingRelic.new()
+		node._zone = zone
+		node.position.y = 2.0
+		return node
+
+	func _ready() -> void:
+		var glow := Sprite2D.new()
+		glow.texture = WorldProp.GLOW
+		glow.material = WorldProp.GLOW_MATERIAL
+		glow.modulate = Biomes.ALL[_zone].color
+		glow.position.y = -34.0
+		add_child(glow)
+		_sprite = Sprite2D.new()
+		_sprite.texture = load(WorldProp.FOLDER % ("trophy_%s" % _zone))
+		_sprite.offset.y = WorldProp.BELOW - _sprite.texture.get_height() * 0.5
+		add_child(_sprite)
+
+	func _process(delta: float) -> void:
+		_time += delta
+		_sprite.position.y = roundf(-14.0 + sin(_time * 1.6) * 3.0)
+		queue_redraw()
 
 	func _draw() -> void:
-		draw_texture_rect(WorldProp.SHADOW, Rect2(-8, -3, 16, 7), false, Color(0, 0, 0.05, 0.34))
-		if _love > 0.0:
-			for i in 3:
-				var rise := (1.0 - _love) * (22.0 + i * 6.0)
-				draw_texture(UiKit.heart(true), Vector2(-14 + i * 10 + sin(rise * 0.3 + i) * 2.0, -26 - rise).round(), Color(1, 1, 1, minf(1.0, _love * 2.0)))
+		for i in 6:
+			var life := fposmod(_time * 0.3 + i / 6.0, 1.0)
+			draw_rect(Rect2(Vector2(sin(i * 2.1 + _time) * 20.0, -8.0 - life * 50.0).round(), Vector2(2, 2)), Color(Biomes.ALL[_zone].color, 1.0 - life))
+
+
+## El Huevo de Eco en su nido de paja: late más deprisa cuanto menos le falta.
+class EchoNest extends Node2D:
+	var _mine: bool
+	var _time: float = 0.0
+	var _egg: Sprite2D
+
+	static func create(at: Vector2, id: StringName, mine: bool) -> EchoNest:
+		var node := EchoNest.new()
+		node.position = at
+		node._mine = mine
+		node._egg = Sprite2D.new()
+		node._egg.texture = ItemDB.icon(PetDB.ALL[id].egg)
+		node._egg.position.y = -9.0
+		node.add_child(node._egg)
+		return node
+
+	func _process(delta: float) -> void:
+		var ready := _mine and SaveManager.profile.home.nest_left() == 0
+		_time += delta * (3.0 if ready else 1.0)
+		_egg.rotation = sin(_time * 9.0) * 0.14 * (1.0 if ready or fposmod(_time, 4.0) < 0.5 else 0.0)
+
+	func _draw() -> void:
+		for i in 22:
+			var turn := i * 2.4
+			var at := Vector2(cos(turn) * 13.0, sin(turn) * 5.0)
+			draw_line(at - Vector2(5, 1), at + Vector2(5, 1 - (i % 3)), [Color("#8a5a24"), Color("#dcae48"), Color("#f4d574")][i % 3], 2.0)

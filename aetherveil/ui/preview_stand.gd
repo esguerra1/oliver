@@ -4,7 +4,6 @@ extends Control
 
 var _visual: CharacterVisual
 var _pet: Sprite2D
-var _floats: float = 0.0
 var _time: float = 0.0
 
 
@@ -35,11 +34,10 @@ func show_card(card: Dictionary) -> void:
 	_place()
 
 
-func show_pet(id: StringName, level: int = 1) -> void:
+func show_pet(id: StringName, form: int = 0) -> void:
 	_clear()
-	_pet = Pet.portrait(id)
-	_pet.scale = Vector2.ONE * (2.0 + 0.18 * (level - 1))
-	_floats = PetDB.ALL[id].float
+	_pet = Pet.portrait(id, form)
+	_pet.scale = Vector2.ONE * 2.0
 	add_child(_pet)
 	_place()
 
@@ -74,7 +72,7 @@ func _process(delta: float) -> void:
 		_visual.facing = Vector2.DOWN.rotated(octant * PI / 4.0)
 	if _pet != null:
 		_pet.frame_coords = Vector2i(8 + int(_time * 5.0) % 4, 0 if int(_time / 1.4) % 4 != 1 else 1)
-		_pet.position.y = size.y - 18.0 - _floats * 1.6 + sin(_time * 3.4) * 3.0
+		_pet.position.y = size.y - 14.0
 	queue_redraw()
 
 

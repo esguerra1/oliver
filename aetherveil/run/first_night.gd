@@ -33,7 +33,7 @@ const RUN_FROM: float = -212.0
 const EDGE: float = -95.0
 const SLEEPER := Vector2(0, -735)
 ## Dónde despierta al caer: a los pies de Lyra.
-const AWAKE_AT := Vector2(-82, -160)
+const AWAKE_AT := Vector2(-270, -140)
 ## Aquí un golpe duele más que en ninguna parte: quien ignora un aviso lo nota. A cambio, no se puede perder.
 const STING: float = 1.8
 ## El de la esquiva aguanta más: que dé tiempo a verle dos avisos.

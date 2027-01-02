@@ -174,7 +174,7 @@ func _place_pet(at: Vector2) -> void:
 	var has := profile.pet != &""
 	var row := GearRow.create("Mascota" + (" · nivel %d" % profile.pet_level(profile.pet) if has else ""), PetDB.ALL[profile.pet].name if has else "Ninguna contigo", PetDB.ALL[profile.pet].color if has else UiKit.DIM, false)
 	if has:
-		var face := Pet.portrait(profile.pet)
+		var face := Pet.portrait(profile.pet, PetDB.form(profile.pet_level(profile.pet), profile.hearts(profile.pet)))
 		face.frame_coords = Vector2i(8, 0)
 		face.scale = Vector2.ONE * 0.75
 		face.position = Vector2(14, 25)

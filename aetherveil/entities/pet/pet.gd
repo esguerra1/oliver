@@ -10,10 +10,18 @@ const HEAVY_WINDUP: float = 0.75
 ## Dibujos de su hoja: andar y reposo.
 const WALK: int = 8
 const REST: int = 4
+## Filas de la hoja: cinco lados y, abajo, comer, dormir y alegrarse (cuatro dibujos cada uno).
+const SIDES: int = 5
+const EXTRA: Dictionary[StringName, int] = { &"eat": 0, &"sleep": 4, &"joy": 8 }
+## Cada cuánto husmea una exploradora.
+const SNIFF: float = 0.5
 
 var id: StringName
 var level: int = 1
-var bond: int = 0
+var bond: int = 0:
+	set(value):
+		bond = value
+		_dress()
 var owner_player: PlayerController
 
 var _velocity: Vector2 = Vector2.ZERO
@@ -24,6 +32,11 @@ var _alarm: float = 0.0
 var _spark_left: float = 0.0
 var _sprite: Sprite2D
 var _glow: Sprite2D
+var _form: int = 0
+var _sniff_left: float = 0.0
+## Lo que ha olido cerca: se ve un globo con una exclamación. Nunca señala el camino.
+var _scent: float = 0.0
+var _known: Vector2 = Vector2.INF
 
 
 static func create(player: PlayerController, pet_id: StringName, pet_level: int) -> Pet:
@@ -41,14 +54,22 @@ static func pose(time: float, moving: bool, octant: int) -> Vector2i:
 	return Vector2i(int(time * 13.0) % WALK if moving else WALK + int(time * 5.0) % REST, CharacterVisual.OCTANT_ROW[octant])
 
 
+static func sheet(pet_id: StringName, form: int) -> String:
+	return "res://assets/enemies/pets/%s_%d.png" % [pet_id, form]
+
+
+## Comer, dormir o alegrarse: dibujos de la última fila.
+static func extra(clip: StringName, time: float) -> Vector2i:
+	return Vector2i(EXTRA[clip] + int(time * (2.4 if clip == &"sleep" else 7.0)) % 4, SIDES)
+
+
 ## Solo el dibujo, para el bazar y el inventario.
-static func portrait(pet_id: StringName) -> Sprite2D:
-	var info: Dictionary = PetDB.ALL[pet_id]
+static func portrait(pet_id: StringName, form: int = 0) -> Sprite2D:
 	var sprite := Sprite2D.new()
-	sprite.texture = load("res://assets/enemies/%s.png" % pet_id)
+	sprite.texture = load(sheet(pet_id, form))
 	sprite.hframes = WALK + REST
-	sprite.vframes = 5
-	sprite.offset = Vector2(0, info.cell * 0.5 - info.feet)
+	sprite.vframes = SIDES + 1
+	sprite.offset = Vector2(0, PetDB.CELL * 0.5 - PetDB.FEET)
 	return sprite
 
 
@@ -67,9 +88,16 @@ func grow(new_level: int) -> void:
 	level = clampi(new_level, 1, PetDB.MAX_LEVEL)
 	if _sprite == null:
 		return
-	_sprite.scale = Vector2.ONE * (1.0 + 0.09 * (level - 1))
+	_dress()
 	_glow.scale = Vector2.ONE * (0.24 + 0.05 * level)
 	_glow.modulate = Color(PetDB.ALL[id].color, 0.12 + 0.07 * level)
+
+
+func _dress() -> void:
+	var now := PetDB.form(level, bond)
+	if _sprite != null and now != _form:
+		_form = now
+		_sprite.texture = load(sheet(id, _form))
 
 
 func _process(delta: float) -> void:
@@ -90,9 +118,9 @@ func _process(delta: float) -> void:
 	global_position += _velocity * delta
 	var speed := _velocity.length()
 	var moving := speed > 16.0
-	var height: float = PetDB.ALL[id].float
 	_hop = maxf(0.0, _hop - delta * 3.0)
-	_lift = height + sin(_time * 3.4) * (2.4 if height > 0.0 else 0.0) + (absf(sin(_time * 11.0)) * minf(speed * 0.03, 4.0) if height <= 0.0 and moving else 0.0) + sin(_hop * PI) * 9.0
+	# Las que vuelan ya vuelan en su dibujo.
+	_lift = (absf(sin(_time * 11.0)) * minf(speed * 0.02, 2.0) if moving else 0.0) + sin(_hop * PI) * 9.0
 	var look := _velocity if moving else owner_player.aim_direction
 	var octant := posmod(roundi(look.angle() / (PI / 4.0)), 8)
 	_sprite.frame_coords = pose(_time, moving, octant)
@@ -101,13 +129,14 @@ func _process(delta: float) -> void:
 	_sprite.rotation = clampf(_velocity.x * 0.0012, -0.22, 0.22)
 	_glow.position.y = -10.0 - _lift
 	_tick_alarm(delta)
-	if id == &"pet_ember" and moving:
+	_sniff(delta)
+	if PetDB.does(id, &"crit") and moving:
 		_spark_left -= delta
 		if _spark_left <= 0.0:
 			_spark_left = 0.16 - 0.02 * level
 			var field := DebrisField.of(self)
 			if field != null:
-				field.burst(global_position, &"ember", 1, -_velocity.normalized(), 0.25, 4.0)
+				field.burst(global_position, &"ember" if id == &"pet_ember" else &"gold", 1, -_velocity.normalized(), 0.25, 4.0)
 	queue_redraw()
 
 
@@ -116,9 +145,33 @@ func hop() -> void:
 	_hop = 1.0
 
 
-## Sombra Alada: el jefe prepara un golpe fuerte. Solo avisa a su dueño.
+## Exploradora: hay un cofre sin abrir o un acertijo a medias cerca. Solo lo cuenta a su dueño, y una vez por hallazgo.
+func _sniff(delta: float) -> void:
+	_scent = maxf(0.0, _scent - delta)
+	if not PetDB.does(id, &"scout") or not owner_player.is_local():
+		return
+	_sniff_left -= delta
+	if _sniff_left > 0.0:
+		return
+	_sniff_left = SNIFF
+	var run := RunDirector.of(self)
+	if run == null or not run.active:
+		return
+	var found := run.trial.next_spot(global_position) if run.trial.kind != &"waves" else Vector2.INF
+	for node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var chest := node as RunChest
+		if chest != null and chest.enabled and chest.global_position.distance_to(global_position) < found.distance_to(global_position):
+			found = chest.global_position
+	if found.distance_to(global_position) < PetDB.nose(level, bond) and found.distance_to(_known) > 40.0:
+		_known = found
+		_scent = 2.6
+		hop()
+		Sfx.play(&"pet", -2.0, Vector2.INF, 1.3)
+
+
+## Exploradora: el jefe prepara un golpe fuerte. Solo avisa a su dueño.
 func warn(windup: float) -> void:
-	if id != &"pet_shade" or windup < HEAVY_WINDUP or _alarm > 0.0:
+	if not PetDB.does(id, &"scout") or windup < HEAVY_WINDUP or _alarm > 0.0:
 		return
 	_alarm = 0.9
 	hop()
@@ -127,11 +180,11 @@ func warn(windup: float) -> void:
 		get_tree().call_group(&"hud", &"alarm")
 
 
-## La mascota del jugador de este cliente, si es de ese tipo.
-static func mine(context: Node, kind: StringName) -> Pet:
+## La mascota del jugador de este cliente, si tiene ese papel.
+static func mine(context: Node, role: StringName) -> Pet:
 	for node in context.get_tree().get_nodes_in_group(&"pets"):
 		var pet := node as Pet
-		if pet != null and pet.id == kind and is_instance_valid(pet.owner_player) and pet.owner_player.is_local():
+		if pet != null and PetDB.does(pet.id, role) and is_instance_valid(pet.owner_player) and pet.owner_player.is_local():
 			return pet
 	return null
 
@@ -152,3 +205,10 @@ func _draw() -> void:
 		draw_rect(Rect2(at + Vector2(-2, -2), Vector2(8, 16)), Color("#17101f"))
 		draw_rect(Rect2(at, Vector2(4, 7)), Color("#ff3a52"))
 		draw_rect(Rect2(at + Vector2(0, 9), Vector2(4, 3)), Color("#ff3a52"))
+	elif _scent > 0.0:
+		var at := Vector2(0, -46.0 - _lift - (4.0 * absf(sin(_time * 6.0)))).round()
+		draw_rect(Rect2(at - Vector2(7, 8), Vector2(14, 15)), Color("#17101f"))
+		draw_rect(Rect2(at - Vector2(6, 7), Vector2(12, 13)), Color("#fff4d0"))
+		draw_rect(Rect2(at + Vector2(-2, 7), Vector2(4, 2)), Color("#17101f"))
+		draw_rect(Rect2(at + Vector2(-1, -5), Vector2(2, 6)), Color("#d8862a"))
+		draw_rect(Rect2(at + Vector2(-1, 3), Vector2(2, 2)), Color("#d8862a"))

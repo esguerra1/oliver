@@ -52,8 +52,6 @@ def box(mask, r):
 # mapa: esquina, qué suelo, densidad por 100x100 px, flores, aclarado
 MAPS = {
     'whispering_grove': ((-720, -1180), green, 9, ('#e78aa8', '#f1d98a'), 1.52),
-    'hub': ((-520, -410), green, 26, ('#c9a8ff', '#f0b98a'), 1.45),
-    'island': ((-480, -360), green, 15, ('#ffffff', '#ffd3e6', '#ffe08a'), 1.32),
     'sunken_sanctuary': ((-720, -1180), sea, 4, (), (1.5, 1.42, 1.06)),
     'lost_dunes': ((-720, -1180), sand, 2.0, (), (.74, .78, .66)),
 }

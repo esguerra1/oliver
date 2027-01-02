@@ -2,11 +2,25 @@ class_name Decor
 extends RefCounted
 ## Adornos de la isla: en qué gastar el ámbar para siempre. No dan fuerza; cuentan de dónde vienes. Los de una zona los vende Bram
 ## cuando ya has liberado a su guardián. Cada uno se compra una vez y se pone en un rincón; moverlo es gratis.
+## where: dónde va; sin él, al prado. slots: huecos que suma al cofre.
 
 ## Rincones libres del prado (tools/world/build_island.py).
 const SPOTS: Array[Vector2] = [
-	Vector2(-72, -96), Vector2(70, -96), Vector2(-292, 20), Vector2(-74, 176), Vector2(76, 176), Vector2(-268, -34), Vector2(0, -168), Vector2(286, -40),
+	Vector2(-232, -160), Vector2(20, -230), Vector2(-250, 40), Vector2(-100, 30), Vector2(80, 66), Vector2(160, 110), Vector2(560, 80), Vector2(630, 150),
+	Vector2(-330, -290), Vector2(-620, -60), Vector2(-500, 180), Vector2(200, 300),
 ]
+## Lo que cabe en cada rincón: fuera, todo es prado; dentro, alfombra, pared y suelo. Una casa mayor abre más rincones (OPEN).
+const MEADOW: Array[StringName] = [&"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &""]
+const ROOM: Array[StringName] = [&"rug", &"wall", &"floor", &"wall", &"floor", &"floor", &"floor"]
+const OPEN: Array[int] = [0, 3, 5, 7]
+## Dónde cae cada uno en cada nivel de la cabaña, desde el centro del suelo.
+const ROOM_SPOTS: Array[Array] = [
+	[Vector2(0, 14), Vector2(62, -58), Vector2(52, 34)],
+	[Vector2(0, 14), Vector2(-108, -70), Vector2(96, 38), Vector2(104, -70), Vector2(40, 46)],
+	[Vector2(0, 14), Vector2(-150, -84), Vector2(76, 40), Vector2(124, -84), Vector2(-76, 40), Vector2(66, -18), Vector2(-76, -18)],
+]
+## Huecos que pueden llegar a sumar los arcones.
+const MOST_SLOTS: int = 25
 ## needs: el sello que hay que tener.
 const ALL: Dictionary[StringName, Dictionary] = {
 	&"mushroom_big": { "name": "Corro de setas", "price": 500, "needs": &"" },
@@ -29,7 +43,30 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"ice_cluster": { "name": "Hielo eterno", "price": 11000, "needs": &"peaks" },
 	&"kintsugi_column": { "name": "Columna remendada", "price": 16000, "needs": &"court" },
 	&"veiled_statue": { "name": "La que nunca dijo que no", "price": 24000, "needs": &"court" },
+	&"hay": { "name": "Balas de heno", "price": 700, "needs": &"" },
+	&"pumpkins": { "name": "Calabazas", "price": 1100, "needs": &"" },
+	&"rug_leaf": { "name": "Alfombra de hojas", "price": 900, "needs": &"", "where": &"rug" },
+	&"rug_ember": { "name": "Alfombra de la Fragua", "price": 2800, "needs": &"cinder", "where": &"rug" },
+	&"rug_moon": { "name": "Alfombra de luna", "price": 6500, "needs": &"quartz", "where": &"rug" },
+	&"wall_horns": { "name": "Cornamenta", "price": 1300, "needs": &"", "where": &"wall" },
+	&"wall_map": { "name": "Mapa del Velo", "price": 2400, "needs": &"dunes", "where": &"wall" },
+	&"wall_banner": { "name": "Estandarte del Velo", "price": 4800, "needs": &"eclipse", "where": &"wall" },
+	&"arcon": { "name": "Arcón de roble", "price": 1600, "needs": &"", "where": &"floor", "slots": 10 },
+	&"arcon_gold": { "name": "Arcón dorado", "price": 9000, "needs": &"sunken", "where": &"floor", "slots": 15 },
+	&"armchair": { "name": "Butaca junto al fuego", "price": 1500, "needs": &"", "where": &"floor" },
+	&"globe": { "name": "Globo del mundo", "price": 3400, "needs": &"dunes", "where": &"floor" },
+	&"fish_tank": { "name": "Pecera", "price": 4400, "needs": &"sunken", "where": &"floor" },
+	&"game_table": { "name": "Mesa de juego", "price": 2600, "needs": &"grove", "where": &"floor" },
 }
+
+
+static func kind(id: StringName) -> StringName:
+	return ALL[id].get("where", &"")
+
+
+## Huecos de cofre que suma lo puesto.
+static func slots(placed: Array[String]) -> int:
+	return placed.reduce(func(sum: int, id: String) -> int: return sum + (int(ALL[StringName(id)].get("slots", 0)) if id != "" else 0), 0)
 
 
 static func open(profile: PlayerProfile, id: StringName) -> bool:
@@ -45,14 +82,14 @@ static func picture(id: StringName) -> Texture2D:
 	return load(WorldProp.FOLDER % id)
 
 
-## Lo puesto en cada rincón, venga del disco o de un amigo: solo lo que existe y una vez cada cosa.
-static func read(raw: Variant) -> Array[String]:
+## Lo puesto en cada rincón, venga del disco o de un amigo: solo lo que existe, donde cabe y una vez cada cosa.
+static func read(raw: Variant, spots: Array[StringName] = MEADOW) -> Array[String]:
 	var out: Array[String] = []
-	out.resize(SPOTS.size())
+	out.resize(spots.size())
 	out.fill("")
 	if raw is Array:
-		for i in mini((raw as Array).size(), SPOTS.size()):
+		for i in mini((raw as Array).size(), spots.size()):
 			var id := str(raw[i])
-			if ALL.has(StringName(id)) and id not in out:
+			if ALL.has(StringName(id)) and id not in out and kind(StringName(id)) == spots[i]:
 				out[i] = id
 	return out

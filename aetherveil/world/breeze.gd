@@ -11,7 +11,7 @@ enum Kind { LEAF, PETAL, ASH, GRASS, BUBBLE, SHARD }
 ## Qué lleva el viento en cada mapa: cuántos, de qué color y cuánto caen.
 const PLACES: Dictionary[StringName, Dictionary] = {
 	&"grove": { "kinds": [Kind.LEAF, Kind.LEAF, Kind.PETAL], "count": 15, "colors": ["#6fbf7a", "#3f9a86", "#e07a8c", "#c9d86a"], "fall": 9.0 },
-	&"hub": { "kinds": [Kind.LEAF, Kind.PETAL], "count": 14, "colors": ["#9a7bf0", "#6fbf9a", "#c9a8ff", "#e8b86a"], "fall": 9.0 },
+	&"hub": { "kinds": [Kind.PETAL, Kind.PETAL, Kind.LEAF], "count": 26, "colors": ["#9a7bf0", "#f2a4d4", "#c9a8ff", "#72c8c0"], "fall": 8.0 },
 	&"island": { "kinds": [Kind.LEAF, Kind.PETAL, Kind.GRASS], "count": 15, "colors": ["#8fd07a", "#f2b8d8", "#ffe08a", "#5fae86"], "fall": 9.0 },
 	&"cinder": { "kinds": [Kind.ASH], "count": 14, "colors": ["#ffb35c", "#ff7a3d", "#8a7480"], "fall": -5.0 },
 	&"dunes": { "kinds": [Kind.GRASS, Kind.ASH], "count": 12, "colors": ["#e8c88a", "#b88a58", "#fff0c4"], "fall": 5.0 },

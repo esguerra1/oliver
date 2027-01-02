@@ -959,7 +959,7 @@ func receive_hit(hit: HitInfo) -> void:
 	for node in get_tree().get_nodes_in_group(&"enemies") if hit.source_enemy != "" else []:
 		if node is Enemy and node.name == hit.source_enemy:
 			RunTally.foe = (node as Enemy).data.id
-	_server_apply_damage.rpc_id(SERVER_ID, hit.damage, hit.type, hit.source_enemy, hit.origin)
+	_server_apply_damage.rpc_id(SERVER_ID, hit.damage * (1.0 - (stat(&"fire_guard") if hit.element == &"fire" else 0.0)), hit.type, hit.source_enemy, hit.origin)
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -1361,7 +1361,7 @@ func _server_process(delta: float) -> void:
 				regen += 1.5 * WeatherManager.symbiosis_multiplier()
 			if regen > 0.0 and health < max_health():
 				heal(regen, false)
-			if pet_id == &"pet_drop":
+			if PetDB.does(pet_id, &"heal"):
 				_bubble_left -= 1.0
 				if _bubble_left <= 0.0 and health < max_health():
 					_bubble_left = PetDB.BUBBLE_EVERY

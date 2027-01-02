@@ -16,7 +16,7 @@ curve = SubResource("curve")
 [sub_resource type="ParticleProcessMaterial" id="m0"]
 particle_flag_disable_z = true
 emission_shape = 3
-emission_box_extents = Vector3(400, 320, 1)
+emission_box_extents = Vector3(700, 480, 1)
 direction = Vector3(0, -1, 0)
 spread = 40.0
 initial_velocity_min = 4.0
@@ -27,17 +27,17 @@ alpha_curve = SubResource("fade")
 
 [node name="FloatingRoot" type="Node2D"]
 script = ExtResource("1")
-bounds = Rect2(-520, -410, 1040, 840)
+bounds = Rect2(-840, -630, 1680, 1250)
 map_id = &"hub"
 music = &"hub"
 peaceful = true
 landmarks = Dictionary[StringName, Vector2]({
-&"camp": Vector2(0, 96),
-&"dummy": Vector2(268, 108)
+&"camp": Vector2(0, 92),
+&"dummy": Vector2(400, 226)
 })
 
 [node name="Ground" type="Sprite2D" parent="."]
-position = Vector2(-520, -410)
+position = Vector2(-840, -630)
 texture = ExtResource("2")
 centered = false
 
@@ -54,5 +54,5 @@ amount = 80
 texture = ExtResource("7")
 lifetime = 7.0
 preprocess = 7.0
-visibility_rect = Rect2(-520, -410, 1040, 840)
+visibility_rect = Rect2(-840, -630, 1680, 1250)
 process_material = SubResource("m0")
