@@ -1,0 +1,572 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
+
+[node name="Props" type="Node2D"]
+y_sort_enabled = true
+
+[node name="monolith_vow_0" parent="." instance=ExtResource("1")]
+position = Vector2(-465, 176)
+kind = &"monolith_vow"
+
+[node name="monolith_vow_1" parent="." instance=ExtResource("1")]
+position = Vector2(465, 176)
+kind = &"monolith_vow"
+
+[node name="vow_candles_2" parent="." instance=ExtResource("1")]
+position = Vector2(-78, 1236)
+kind = &"vow_candles"
+
+[node name="vow_candles_3" parent="." instance=ExtResource("1")]
+position = Vector2(78, 1236)
+kind = &"vow_candles"
+
+[node name="kintsugi_column_4" parent="." instance=ExtResource("1")]
+position = Vector2(-130, 1266)
+kind = &"kintsugi_column"
+
+[node name="kintsugi_column_5" parent="." instance=ExtResource("1")]
+position = Vector2(130, 1266)
+kind = &"kintsugi_column"
+
+[node name="cut_threads_6" parent="." instance=ExtResource("1")]
+position = Vector2(-60, 1330)
+kind = &"cut_threads"
+
+[node name="cut_threads_b_7" parent="." instance=ExtResource("1")]
+position = Vector2(70, 1326)
+kind = &"cut_threads_b"
+
+[node name="porcelain_mourner_8" parent="." instance=ExtResource("1")]
+position = Vector2(116, 1310)
+kind = &"porcelain_mourner"
+
+[node name="needle_pillar_9" parent="." instance=ExtResource("1")]
+position = Vector2(30, 1200)
+kind = &"needle_pillar"
+
+[node name="tree_coral_10" parent="." instance=ExtResource("1")]
+position = Vector2(-470, 1040)
+kind = &"tree_coral"
+
+[node name="tree_violet_11" parent="." instance=ExtResource("1")]
+position = Vector2(-230, 1030)
+kind = &"tree_violet"
+
+[node name="bush_flower_12" parent="." instance=ExtResource("1")]
+position = Vector2(-440, 1130)
+kind = &"bush_flower"
+
+[node name="mushroom_big_13" parent="." instance=ExtResource("1")]
+position = Vector2(-250, 1130)
+kind = &"mushroom_big"
+
+[node name="crystal_aether_14" parent="." instance=ExtResource("1")]
+position = Vector2(-400, 1020)
+kind = &"crystal_aether"
+
+[node name="needle_pillar_15" parent="." instance=ExtResource("1")]
+position = Vector2(-340, 1020)
+kind = &"needle_pillar"
+
+[node name="fern_16" parent="." instance=ExtResource("1")]
+position = Vector2(-300, 1158)
+kind = &"fern"
+
+[node name="cut_threads_17" parent="." instance=ExtResource("1")]
+position = Vector2(-420, 1160)
+kind = &"cut_threads"
+
+[node name="porcelain_headless_18" parent="." instance=ExtResource("1")]
+position = Vector2(-490, 1100)
+kind = &"porcelain_headless"
+
+[node name="brazier_19" parent="." instance=ExtResource("1")]
+position = Vector2(210, 920)
+kind = &"brazier"
+
+[node name="brazier_20" parent="." instance=ExtResource("1")]
+position = Vector2(470, 920)
+kind = &"brazier"
+
+[node name="rock_ash_big_21" parent="." instance=ExtResource("1")]
+position = Vector2(440, 860)
+kind = &"rock_ash_big"
+
+[node name="crystal_ember_22" parent="." instance=ExtResource("1")]
+position = Vector2(250, 870)
+kind = &"crystal_ember"
+
+[node name="needle_pillar_b_23" parent="." instance=ExtResource("1")]
+position = Vector2(340, 860)
+kind = &"needle_pillar_b"
+
+[node name="pillar_ash_broken_24" parent="." instance=ExtResource("1")]
+position = Vector2(240, 990)
+kind = &"pillar_ash_broken"
+
+[node name="mask_heap_25" parent="." instance=ExtResource("1")]
+position = Vector2(440, 1000)
+kind = &"mask_heap"
+
+[node name="cut_threads_b_26" parent="." instance=ExtResource("1")]
+position = Vector2(340, 1020)
+kind = &"cut_threads_b"
+
+[node name="anvil_27" parent="." instance=ExtResource("1")]
+position = Vector2(400, 850)
+kind = &"anvil"
+
+[node name="palm_28" parent="." instance=ExtResource("1")]
+position = Vector2(-500, 740)
+kind = &"palm"
+
+[node name="palm_b_29" parent="." instance=ExtResource("1")]
+position = Vector2(-250, 720)
+kind = &"palm_b"
+
+[node name="faceless_30" parent="." instance=ExtResource("1")]
+position = Vector2(-430, 700)
+kind = &"faceless"
+
+[node name="urn_31" parent="." instance=ExtResource("1")]
+position = Vector2(-300, 830)
+kind = &"urn"
+
+[node name="pillar_sand_broken_32" parent="." instance=ExtResource("1")]
+position = Vector2(-480, 820)
+kind = &"pillar_sand_broken"
+
+[node name="needle_pillar_33" parent="." instance=ExtResource("1")]
+position = Vector2(-370, 700)
+kind = &"needle_pillar"
+
+[node name="bones_34" parent="." instance=ExtResource("1")]
+position = Vector2(-400, 850)
+kind = &"bones"
+
+[node name="cut_threads_35" parent="." instance=ExtResource("1")]
+position = Vector2(-240, 790)
+kind = &"cut_threads"
+
+[node name="coral_red_36" parent="." instance=ExtResource("1")]
+position = Vector2(-170, 500)
+kind = &"coral_red"
+
+[node name="coral_gold_37" parent="." instance=ExtResource("1")]
+position = Vector2(170, 500)
+kind = &"coral_gold"
+
+[node name="pearl_lamp_38" parent="." instance=ExtResource("1")]
+position = Vector2(-200, 590)
+kind = &"pearl_lamp"
+
+[node name="pearl_lamp_39" parent="." instance=ExtResource("1")]
+position = Vector2(200, 590)
+kind = &"pearl_lamp"
+
+[node name="pillar_sea_40" parent="." instance=ExtResource("1")]
+position = Vector2(-120, 470)
+kind = &"pillar_sea"
+
+[node name="pillar_sea_broken_41" parent="." instance=ExtResource("1")]
+position = Vector2(120, 470)
+kind = &"pillar_sea_broken"
+
+[node name="kelp_42" parent="." instance=ExtResource("1")]
+position = Vector2(-90, 660)
+kind = &"kelp"
+
+[node name="kelp_b_43" parent="." instance=ExtResource("1")]
+position = Vector2(96, 660)
+kind = &"kelp_b"
+
+[node name="needle_pillar_44" parent="." instance=ExtResource("1")]
+position = Vector2(64, 462)
+kind = &"needle_pillar"
+
+[node name="porcelain_mourner_45" parent="." instance=ExtResource("1")]
+position = Vector2(-64, 466)
+kind = &"porcelain_mourner"
+
+[node name="cut_threads_b_46" parent="." instance=ExtResource("1")]
+position = Vector2(150, 650)
+kind = &"cut_threads_b"
+
+[node name="brain_coral_47" parent="." instance=ExtResource("1")]
+position = Vector2(-160, 650)
+kind = &"brain_coral"
+
+[node name="spire_violet_48" parent="." instance=ExtResource("1")]
+position = Vector2(540, 550)
+kind = &"spire_violet"
+
+[node name="spire_cyan_49" parent="." instance=ExtResource("1")]
+position = Vector2(370, 540)
+kind = &"spire_cyan"
+
+[node name="mirror_50" parent="." instance=ExtResource("1")]
+position = Vector2(455, 510)
+kind = &"mirror"
+
+[node name="crystal_violet_51" parent="." instance=ExtResource("1")]
+position = Vector2(560, 630)
+kind = &"crystal_violet"
+
+[node name="crystal_cyan_52" parent="." instance=ExtResource("1")]
+position = Vector2(360, 640)
+kind = &"crystal_cyan"
+
+[node name="needle_pillar_b_53" parent="." instance=ExtResource("1")]
+position = Vector2(450, 520)
+kind = &"needle_pillar_b"
+
+[node name="marble_column_54" parent="." instance=ExtResource("1")]
+position = Vector2(-590, 190)
+kind = &"marble_column"
+
+[node name="marble_column_broken_55" parent="." instance=ExtResource("1")]
+position = Vector2(-340, 190)
+kind = &"marble_column_broken"
+
+[node name="sun_lamp_56" parent="." instance=ExtResource("1")]
+position = Vector2(-560, 300)
+kind = &"sun_lamp"
+
+[node name="sun_lamp_57" parent="." instance=ExtResource("1")]
+position = Vector2(-370, 300)
+kind = &"sun_lamp"
+
+[node name="tree_dusk_a_58" parent="." instance=ExtResource("1")]
+position = Vector2(-600, 270)
+kind = &"tree_dusk_a"
+
+[node name="sunflowers_59" parent="." instance=ExtResource("1")]
+position = Vector2(-400, 110)
+kind = &"sunflowers"
+
+[node name="sunflowers_b_60" parent="." instance=ExtResource("1")]
+position = Vector2(-540, 110)
+kind = &"sunflowers_b"
+
+[node name="porcelain_mourner_61" parent="." instance=ExtResource("1")]
+position = Vector2(-360, 140)
+kind = &"porcelain_mourner"
+
+[node name="needle_pillar_62" parent="." instance=ExtResource("1")]
+position = Vector2(-465, 120)
+kind = &"needle_pillar"
+
+[node name="willow_a_63" parent="." instance=ExtResource("1")]
+position = Vector2(580, 170)
+kind = &"willow_a"
+
+[node name="willow_b_64" parent="." instance=ExtResource("1")]
+position = Vector2(350, 170)
+kind = &"willow_b"
+
+[node name="wax_lamp_65" parent="." instance=ExtResource("1")]
+position = Vector2(560, 300)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_66" parent="." instance=ExtResource("1")]
+position = Vector2(370, 300)
+kind = &"wax_lamp"
+
+[node name="mirror_mourner_67" parent="." instance=ExtResource("1")]
+position = Vector2(590, 250)
+kind = &"mirror_mourner"
+
+[node name="ink_lily_68" parent="." instance=ExtResource("1")]
+position = Vector2(420, 110)
+kind = &"ink_lily"
+
+[node name="drowned_root_69" parent="." instance=ExtResource("1")]
+position = Vector2(540, 110)
+kind = &"drowned_root"
+
+[node name="porcelain_mourner_b_70" parent="." instance=ExtResource("1")]
+position = Vector2(356, 260)
+kind = &"porcelain_mourner_b"
+
+[node name="needle_pillar_b_71" parent="." instance=ExtResource("1")]
+position = Vector2(465, 116)
+kind = &"needle_pillar_b"
+
+[node name="porcelain_mourner_72" parent="." instance=ExtResource("1")]
+position = Vector2(-128, 250)
+kind = &"porcelain_mourner"
+
+[node name="porcelain_mourner_b_73" parent="." instance=ExtResource("1")]
+position = Vector2(128, 250)
+kind = &"porcelain_mourner_b"
+flip = true
+
+[node name="porcelain_headless_74" parent="." instance=ExtResource("1")]
+position = Vector2(-128, 60)
+kind = &"porcelain_headless"
+
+[node name="porcelain_headless_75" parent="." instance=ExtResource("1")]
+position = Vector2(128, 60)
+kind = &"porcelain_headless"
+flip = true
+
+[node name="vow_candles_76" parent="." instance=ExtResource("1")]
+position = Vector2(-132, 160)
+kind = &"vow_candles"
+
+[node name="vow_candles_77" parent="." instance=ExtResource("1")]
+position = Vector2(132, 160)
+kind = &"vow_candles"
+
+[node name="torn_curtain_78" parent="." instance=ExtResource("1")]
+position = Vector2(-196, -160)
+kind = &"torn_curtain"
+
+[node name="torn_curtain_b_79" parent="." instance=ExtResource("1")]
+position = Vector2(196, -160)
+kind = &"torn_curtain_b"
+
+[node name="vow_candles_80" parent="." instance=ExtResource("1")]
+position = Vector2(-120, -226)
+kind = &"vow_candles"
+
+[node name="vow_candles_81" parent="." instance=ExtResource("1")]
+position = Vector2(120, -226)
+kind = &"vow_candles"
+
+[node name="mask_heap_82" parent="." instance=ExtResource("1")]
+position = Vector2(-170, -120)
+kind = &"mask_heap"
+
+[node name="mask_heap_83" parent="." instance=ExtResource("1")]
+position = Vector2(176, -116)
+kind = &"mask_heap"
+
+[node name="kintsugi_column_84" parent="." instance=ExtResource("1")]
+position = Vector2(-130, -300)
+kind = &"kintsugi_column"
+
+[node name="kintsugi_column_85" parent="." instance=ExtResource("1")]
+position = Vector2(130, -300)
+kind = &"kintsugi_column"
+
+[node name="kintsugi_column_86" parent="." instance=ExtResource("1")]
+position = Vector2(-130, -385)
+kind = &"kintsugi_column"
+
+[node name="kintsugi_column_87" parent="." instance=ExtResource("1")]
+position = Vector2(130, -385)
+kind = &"kintsugi_column"
+
+[node name="vow_candles_88" parent="." instance=ExtResource("1")]
+position = Vector2(-76, -392)
+kind = &"vow_candles"
+
+[node name="vow_candles_89" parent="." instance=ExtResource("1")]
+position = Vector2(76, -392)
+kind = &"vow_candles"
+
+[node name="porcelain_mourner_90" parent="." instance=ExtResource("1")]
+position = Vector2(-160, -340)
+kind = &"porcelain_mourner"
+
+[node name="porcelain_mourner_b_91" parent="." instance=ExtResource("1")]
+position = Vector2(160, -340)
+kind = &"porcelain_mourner_b"
+flip = true
+
+[node name="great_loom_92" parent="." instance=ExtResource("1")]
+position = Vector2(0, -962)
+kind = &"great_loom"
+
+[node name="kintsugi_column_93" parent="." instance=ExtResource("1")]
+position = Vector2(-262, -890)
+kind = &"kintsugi_column"
+
+[node name="kintsugi_column_94" parent="." instance=ExtResource("1")]
+position = Vector2(262, -890)
+kind = &"kintsugi_column"
+
+[node name="porcelain_mourner_95" parent="." instance=ExtResource("1")]
+position = Vector2(-338, -740)
+kind = &"porcelain_mourner"
+
+[node name="porcelain_mourner_b_96" parent="." instance=ExtResource("1")]
+position = Vector2(338, -740)
+kind = &"porcelain_mourner_b"
+flip = true
+
+[node name="kintsugi_column_broken_97" parent="." instance=ExtResource("1")]
+position = Vector2(-326, -640)
+kind = &"kintsugi_column_broken"
+
+[node name="kintsugi_column_broken_98" parent="." instance=ExtResource("1")]
+position = Vector2(326, -640)
+kind = &"kintsugi_column_broken"
+
+[node name="vow_candles_99" parent="." instance=ExtResource("1")]
+position = Vector2(-246, -552)
+kind = &"vow_candles"
+
+[node name="vow_candles_100" parent="." instance=ExtResource("1")]
+position = Vector2(246, -552)
+kind = &"vow_candles"
+
+[node name="vow_candles_101" parent="." instance=ExtResource("1")]
+position = Vector2(-300, -820)
+kind = &"vow_candles"
+
+[node name="vow_candles_102" parent="." instance=ExtResource("1")]
+position = Vector2(300, -820)
+kind = &"vow_candles"
+
+[node name="mask_heap_103" parent="." instance=ExtResource("1")]
+position = Vector2(-96, -496)
+kind = &"mask_heap"
+
+[node name="mask_heap_104" parent="." instance=ExtResource("1")]
+position = Vector2(96, -496)
+kind = &"mask_heap"
+
+[node name="porcelain_headless_105" parent="." instance=ExtResource("1")]
+position = Vector2(-190, -934)
+kind = &"porcelain_headless"
+
+[node name="porcelain_headless_106" parent="." instance=ExtResource("1")]
+position = Vector2(190, -934)
+kind = &"porcelain_headless"
+flip = true
+
+[node name="needle_pillar_b_107" parent="." instance=ExtResource("1")]
+position = Vector2(-633, -521)
+kind = &"needle_pillar_b"
+
+[node name="needle_pillar_108" parent="." instance=ExtResource("1")]
+position = Vector2(628, -944)
+kind = &"needle_pillar"
+flip = true
+
+[node name="needle_pillar_109" parent="." instance=ExtResource("1")]
+position = Vector2(259, 79)
+kind = &"needle_pillar"
+flip = true
+
+[node name="kintsugi_column_broken_110" parent="." instance=ExtResource("1")]
+position = Vector2(-611, -93)
+kind = &"kintsugi_column_broken"
+flip = true
+
+[node name="needle_pillar_111" parent="." instance=ExtResource("1")]
+position = Vector2(-448, -994)
+kind = &"needle_pillar"
+
+[node name="kintsugi_column_broken_112" parent="." instance=ExtResource("1")]
+position = Vector2(-566, 582)
+kind = &"kintsugi_column_broken"
+
+[node name="needle_pillar_b_113" parent="." instance=ExtResource("1")]
+position = Vector2(693, -607)
+kind = &"needle_pillar_b"
+
+[node name="needle_pillar_b_114" parent="." instance=ExtResource("1")]
+position = Vector2(292, -265)
+kind = &"needle_pillar_b"
+
+[node name="porcelain_headless_115" parent="." instance=ExtResource("1")]
+position = Vector2(668, 37)
+kind = &"porcelain_headless"
+
+[node name="porcelain_headless_116" parent="." instance=ExtResource("1")]
+position = Vector2(-462, -731)
+kind = &"porcelain_headless"
+flip = true
+
+[node name="needle_pillar_b_117" parent="." instance=ExtResource("1")]
+position = Vector2(667, 567)
+kind = &"needle_pillar_b"
+
+[node name="needle_pillar_b_118" parent="." instance=ExtResource("1")]
+position = Vector2(-686, 168)
+kind = &"needle_pillar_b"
+
+[node name="kintsugi_column_broken_119" parent="." instance=ExtResource("1")]
+position = Vector2(173, 727)
+kind = &"kintsugi_column_broken"
+flip = true
+
+[node name="kintsugi_column_broken_120" parent="." instance=ExtResource("1")]
+position = Vector2(255, 1116)
+kind = &"kintsugi_column_broken"
+
+[node name="needle_pillar_b_121" parent="." instance=ExtResource("1")]
+position = Vector2(-276, 61)
+kind = &"needle_pillar_b"
+flip = true
+
+[node name="needle_pillar_b_122" parent="." instance=ExtResource("1")]
+position = Vector2(646, -367)
+kind = &"needle_pillar_b"
+flip = true
+
+[node name="kintsugi_column_broken_123" parent="." instance=ExtResource("1")]
+position = Vector2(-694, 909)
+kind = &"kintsugi_column_broken"
+flip = true
+
+[node name="needle_pillar_124" parent="." instance=ExtResource("1")]
+position = Vector2(656, 1013)
+kind = &"needle_pillar"
+
+[node name="kintsugi_column_broken_125" parent="." instance=ExtResource("1")]
+position = Vector2(-245, 400)
+kind = &"kintsugi_column_broken"
+
+[node name="needle_pillar_b_126" parent="." instance=ExtResource("1")]
+position = Vector2(685, 1258)
+kind = &"needle_pillar_b"
+flip = true
+
+[node name="needle_pillar_b_127" parent="." instance=ExtResource("1")]
+position = Vector2(-636, 1132)
+kind = &"needle_pillar_b"
+flip = true
+
+[node name="needle_pillar_128" parent="." instance=ExtResource("1")]
+position = Vector2(-278, -323)
+kind = &"needle_pillar"
+
+[node name="porcelain_headless_129" parent="." instance=ExtResource("1")]
+position = Vector2(315, 1345)
+kind = &"porcelain_headless"
+
+[node name="needle_pillar_b_130" parent="." instance=ExtResource("1")]
+position = Vector2(197, 310)
+kind = &"needle_pillar_b"
+flip = true
+
+[node name="kintsugi_column_broken_131" parent="." instance=ExtResource("1")]
+position = Vector2(-402, 1323)
+kind = &"kintsugi_column_broken"
+
+[node name="porcelain_headless_132" parent="." instance=ExtResource("1")]
+position = Vector2(506, 795)
+kind = &"porcelain_headless"
+
+[node name="needle_pillar_133" parent="." instance=ExtResource("1")]
+position = Vector2(399, -763)
+kind = &"needle_pillar"
+
+[node name="porcelain_headless_134" parent="." instance=ExtResource("1")]
+position = Vector2(368, -509)
+kind = &"porcelain_headless"
+flip = true
+
+[node name="porcelain_headless_135" parent="." instance=ExtResource("1")]
+position = Vector2(-205, 970)
+kind = &"porcelain_headless"
+flip = true
+
+[node name="porcelain_headless_136" parent="." instance=ExtResource("1")]
+position = Vector2(342, -1080)
+kind = &"porcelain_headless"

@@ -79,6 +79,33 @@ const ALL: Dictionary[StringName, Dictionary] = {
 		["Bram", "La niebla se abre al otro lado del río. Hay costas que no conozco. Buen viento hoy."],
 		["Lyra", "Me sobran páginas, Caminante. Esta vez, escríbelas tú."],
 	] },
+	&"after_eclipse": { "title": "La tarde que cayó", "cleared": &"eclipse", "lines": [
+		["Vespera", "¿Se ha hecho de noche en mi ciudad? ¿De noche de verdad?"],
+		["Vespera", "Ekkarion me vendía pan. Siempre decía «hasta mañana». Ahora entiendo por qué lo decía."],
+		["Kaelen", "El frenazo de ese reloj no lo forjé yo. Parar el sol no es cosa de martillo."],
+		["Vespera", "Alguien le concedió lo que pidió. Y eso, herrero, es mucho peor que robárselo."],
+	] },
+	&"after_mire": { "title": "Los que nadie reclamó", "cleared": &"mire", "lines": [
+		["Bram", "Había una tablilla con mi nombre. ¿A que sí?"],
+		["Bram", "Naerun me recogió. Aquel invierno. Me llevó a cuestas y me llamó «el chico de la risa»."],
+		["Lyra", "Yo no llegué a saber quién te encontró."],
+		["Bram", "No preguntaste. Da igual, hermana. Alguien me sacó del agua. Ya es mucho."],
+	] },
+	&"after_peaks": { "title": "Doscientos doce", "cleared": &"peaks", "lines": [
+		["Lyra", "Nacimos allí. La cuerda roja era para no perdernos. La trenzaba mi madre."],
+		["Tork", "He visto muchas órdenes malas. «Que nadie muera solo» parecía de las buenas."],
+		["Lyra", "Esa puntada la conozco. Es la misma que hay en mi Telar."],
+		["Tork", "Entonces di de quién es, cronista. Con todas las letras."],
+		["Lyra", "Maitehk. Se llama Maitehk. Fue ella quien cortó el Velo. Porque yo se lo pedí."],
+	] },
+	&"after_court": { "title": "No", "cleared": &"court", "lines": [
+		["Lyra", "¿Te dijo que no? ¿A ti? ¿En voz alta?"],
+		["Mira", "Mi abuela le encargó el vestido de boda. Le dio las gracias y nunca le preguntó si había comido."],
+		["Lyra", "Nadie le preguntó nada. Solo le pedíamos."],
+		["Vespera", "Hay algo más, Lyra. Dijo que vas todas las noches a pedirle lo mismo."],
+		["Lyra", "Yo no he vuelto a verla. Desde aquel día. Ni una sola vez."],
+		["Bram", "Entonces hay alguien ahí fuera con tu cara, hermana. Y todavía no ha terminado de pedir."],
+	] },
 }
 
 

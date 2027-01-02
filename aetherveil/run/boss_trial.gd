@@ -3,7 +3,8 @@ extends Node
 ## Probar un jefe sin recorrer su mazmorra: .../velo/?jefe=coloso (o, sin navegador, --jefe=coloso). Se empieza al pie de su
 ## escalinata con tu personaje, siempre a solas, y nada de lo que pase se guarda.
 
-const NAMES: Dictionary[String, StringName] = { "coloso": &"grove", "vulcanor": &"cinder", "devorador": &"dunes", "leviatan": &"sunken", "oraculo": &"quartz" }
+const NAMES: Dictionary[String, StringName] = { "coloso": &"grove", "vulcanor": &"cinder", "devorador": &"dunes", "leviatan": &"sunken", "oraculo": &"quartz",
+	"ekkarion": &"eclipse", "naerun": &"mire", "morvath": &"peaks", "maitehk": &"court" }
 const START := Vector2(0, -520)
 ## Nivel mínimo con el que se entra: el combate tiene que durar.
 const LEVEL: int = 8

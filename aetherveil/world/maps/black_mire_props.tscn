@@ -1,0 +1,1233 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
+
+[node name="Props" type="Node2D"]
+y_sort_enabled = true
+
+[node name="monolith_names_0" parent="." instance=ExtResource("1")]
+position = Vector2(-470, 146)
+kind = &"monolith_names"
+
+[node name="monolith_names_1" parent="." instance=ExtResource("1")]
+position = Vector2(470, 146)
+kind = &"monolith_names"
+
+[node name="name_post_2" parent="." instance=ExtResource("1")]
+position = Vector2(-92, 1292)
+kind = &"name_post"
+
+[node name="name_post_3" parent="." instance=ExtResource("1")]
+position = Vector2(92, 1292)
+kind = &"name_post"
+
+[node name="wax_lamp_4" parent="." instance=ExtResource("1")]
+position = Vector2(-58, 1214)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_5" parent="." instance=ExtResource("1")]
+position = Vector2(78, 1214)
+kind = &"wax_lamp"
+
+[node name="name_boat_6" parent="." instance=ExtResource("1")]
+position = Vector2(-120, 1330)
+kind = &"name_boat"
+
+[node name="ink_reeds_7" parent="." instance=ExtResource("1")]
+position = Vector2(120, 1326)
+kind = &"ink_reeds"
+
+[node name="ink_reeds_b_8" parent="." instance=ExtResource("1")]
+position = Vector2(-150, 1246)
+kind = &"ink_reeds_b"
+
+[node name="willow_a_9" parent="." instance=ExtResource("1")]
+position = Vector2(-150, 1090)
+kind = &"willow_a"
+
+[node name="drowned_root_10" parent="." instance=ExtResource("1")]
+position = Vector2(140, 1100)
+kind = &"drowned_root"
+
+[node name="ink_lily_11" parent="." instance=ExtResource("1")]
+position = Vector2(-60, 1120)
+kind = &"ink_lily"
+
+[node name="mirror_mourner_12" parent="." instance=ExtResource("1")]
+position = Vector2(96, 1000)
+kind = &"mirror_mourner"
+
+[node name="wax_lamp_13" parent="." instance=ExtResource("1")]
+position = Vector2(-40, 975)
+kind = &"wax_lamp"
+
+[node name="ink_reeds_14" parent="." instance=ExtResource("1")]
+position = Vector2(176, 1040)
+kind = &"ink_reeds"
+
+[node name="name_post_15" parent="." instance=ExtResource("1")]
+position = Vector2(-120, 990)
+kind = &"name_post"
+
+[node name="mire_bell_16" parent="." instance=ExtResource("1")]
+position = Vector2(-430, 850)
+kind = &"mire_bell"
+
+[node name="stilt_hut_a_17" parent="." instance=ExtResource("1")]
+position = Vector2(-560, 830)
+kind = &"stilt_hut_a"
+
+[node name="stilt_hut_b_18" parent="." instance=ExtResource("1")]
+position = Vector2(-310, 812)
+kind = &"stilt_hut_b"
+flip = true
+
+[node name="name_boat_19" parent="." instance=ExtResource("1")]
+position = Vector2(-500, 975)
+kind = &"name_boat"
+
+[node name="wax_lamp_20" parent="." instance=ExtResource("1")]
+position = Vector2(-350, 930)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_21" parent="." instance=ExtResource("1")]
+position = Vector2(-520, 912)
+kind = &"wax_lamp"
+
+[node name="mire_rock_22" parent="." instance=ExtResource("1")]
+position = Vector2(-572, 920)
+kind = &"mire_rock"
+
+[node name="ink_reeds_b_23" parent="." instance=ExtResource("1")]
+position = Vector2(-290, 925)
+kind = &"ink_reeds_b"
+
+[node name="name_post_24" parent="." instance=ExtResource("1")]
+position = Vector2(-470, 810)
+kind = &"name_post"
+flip = true
+
+[node name="willow_b_25" parent="." instance=ExtResource("1")]
+position = Vector2(520, 845)
+kind = &"willow_b"
+
+[node name="name_boat_26" parent="." instance=ExtResource("1")]
+position = Vector2(395, 950)
+kind = &"name_boat"
+
+[node name="drowned_root_b_27" parent="." instance=ExtResource("1")]
+position = Vector2(350, 850)
+kind = &"drowned_root_b"
+
+[node name="mire_rock_b_28" parent="." instance=ExtResource("1")]
+position = Vector2(540, 940)
+kind = &"mire_rock_b"
+
+[node name="ink_lily_29" parent="." instance=ExtResource("1")]
+position = Vector2(470, 975)
+kind = &"ink_lily"
+
+[node name="wax_lamp_30" parent="." instance=ExtResource("1")]
+position = Vector2(318, 905)
+kind = &"wax_lamp"
+
+[node name="ink_reeds_31" parent="." instance=ExtResource("1")]
+position = Vector2(560, 880)
+kind = &"ink_reeds"
+flip = true
+
+[node name="name_tree_32" parent="." instance=ExtResource("1")]
+position = Vector2(0, 540)
+kind = &"name_tree"
+
+[node name="willow_a_33" parent="." instance=ExtResource("1")]
+position = Vector2(-190, 540)
+kind = &"willow_a"
+
+[node name="willow_b_34" parent="." instance=ExtResource("1")]
+position = Vector2(190, 540)
+kind = &"willow_b"
+
+[node name="wax_lamp_35" parent="." instance=ExtResource("1")]
+position = Vector2(-110, 690)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_36" parent="." instance=ExtResource("1")]
+position = Vector2(110, 690)
+kind = &"wax_lamp"
+
+[node name="drowned_root_37" parent="." instance=ExtResource("1")]
+position = Vector2(-170, 690)
+kind = &"drowned_root"
+
+[node name="drowned_root_b_38" parent="." instance=ExtResource("1")]
+position = Vector2(175, 690)
+kind = &"drowned_root_b"
+
+[node name="mire_rock_b_39" parent="." instance=ExtResource("1")]
+position = Vector2(-70, 742)
+kind = &"mire_rock_b"
+
+[node name="ink_reeds_40" parent="." instance=ExtResource("1")]
+position = Vector2(60, 744)
+kind = &"ink_reeds"
+
+[node name="ink_reeds_b_41" parent="." instance=ExtResource("1")]
+position = Vector2(226, 620)
+kind = &"ink_reeds_b"
+
+[node name="ink_reeds_42" parent="." instance=ExtResource("1")]
+position = Vector2(-232, 620)
+kind = &"ink_reeds"
+
+[node name="name_boat_43" parent="." instance=ExtResource("1")]
+position = Vector2(-560, 130)
+kind = &"name_boat"
+
+[node name="name_boat_44" parent="." instance=ExtResource("1")]
+position = Vector2(-380, 120)
+kind = &"name_boat"
+
+[node name="name_boat_45" parent="." instance=ExtResource("1")]
+position = Vector2(-540, 290)
+kind = &"name_boat"
+flip = true
+
+[node name="name_post_46" parent="." instance=ExtResource("1")]
+position = Vector2(-400, 290)
+kind = &"name_post"
+
+[node name="wax_lamp_47" parent="." instance=ExtResource("1")]
+position = Vector2(-595, 210)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_48" parent="." instance=ExtResource("1")]
+position = Vector2(-345, 210)
+kind = &"wax_lamp"
+
+[node name="mire_rock_49" parent="." instance=ExtResource("1")]
+position = Vector2(-400, 100)
+kind = &"mire_rock"
+
+[node name="ink_reeds_50" parent="." instance=ExtResource("1")]
+position = Vector2(-520, 92)
+kind = &"ink_reeds"
+
+[node name="ink_reeds_b_51" parent="." instance=ExtResource("1")]
+position = Vector2(-430, 318)
+kind = &"ink_reeds_b"
+flip = true
+
+[node name="willow_a_52" parent="." instance=ExtResource("1")]
+position = Vector2(560, 130)
+kind = &"willow_a"
+
+[node name="willow_b_53" parent="." instance=ExtResource("1")]
+position = Vector2(380, 130)
+kind = &"willow_b"
+
+[node name="willow_c_54" parent="." instance=ExtResource("1")]
+position = Vector2(620, 255)
+kind = &"willow_c"
+
+[node name="name_post_55" parent="." instance=ExtResource("1")]
+position = Vector2(400, 290)
+kind = &"name_post"
+
+[node name="name_post_56" parent="." instance=ExtResource("1")]
+position = Vector2(540, 290)
+kind = &"name_post"
+
+[node name="wax_lamp_57" parent="." instance=ExtResource("1")]
+position = Vector2(345, 210)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_58" parent="." instance=ExtResource("1")]
+position = Vector2(600, 200)
+kind = &"wax_lamp"
+
+[node name="drowned_root_59" parent="." instance=ExtResource("1")]
+position = Vector2(470, 320)
+kind = &"drowned_root"
+
+[node name="ink_lily_60" parent="." instance=ExtResource("1")]
+position = Vector2(420, 110)
+kind = &"ink_lily"
+
+[node name="wax_lamp_61" parent="." instance=ExtResource("1")]
+position = Vector2(-160, 28)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_62" parent="." instance=ExtResource("1")]
+position = Vector2(160, 28)
+kind = &"wax_lamp"
+
+[node name="ink_lily_63" parent="." instance=ExtResource("1")]
+position = Vector2(-100, 60)
+kind = &"ink_lily"
+
+[node name="ink_lily_64" parent="." instance=ExtResource("1")]
+position = Vector2(110, -120)
+kind = &"ink_lily"
+
+[node name="ink_lily_65" parent="." instance=ExtResource("1")]
+position = Vector2(40, 62)
+kind = &"ink_lily"
+
+[node name="ink_reeds_66" parent="." instance=ExtResource("1")]
+position = Vector2(-196, -50)
+kind = &"ink_reeds"
+
+[node name="ink_reeds_b_67" parent="." instance=ExtResource("1")]
+position = Vector2(196, -50)
+kind = &"ink_reeds_b"
+
+[node name="name_post_68" parent="." instance=ExtResource("1")]
+position = Vector2(-140, -330)
+kind = &"name_post"
+
+[node name="name_post_69" parent="." instance=ExtResource("1")]
+position = Vector2(140, -330)
+kind = &"name_post"
+flip = true
+
+[node name="wax_lamp_70" parent="." instance=ExtResource("1")]
+position = Vector2(-72, -385)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_71" parent="." instance=ExtResource("1")]
+position = Vector2(72, -385)
+kind = &"wax_lamp"
+
+[node name="mirror_mourner_72" parent="." instance=ExtResource("1")]
+position = Vector2(-112, -372)
+kind = &"mirror_mourner"
+
+[node name="mirror_mourner_73" parent="." instance=ExtResource("1")]
+position = Vector2(112, -372)
+kind = &"mirror_mourner"
+flip = true
+
+[node name="drowned_root_74" parent="." instance=ExtResource("1")]
+position = Vector2(-150, -290)
+kind = &"drowned_root"
+
+[node name="drowned_root_b_75" parent="." instance=ExtResource("1")]
+position = Vector2(150, -290)
+kind = &"drowned_root_b"
+
+[node name="name_tree_76" parent="." instance=ExtResource("1")]
+position = Vector2(0, -962)
+kind = &"name_tree"
+
+[node name="willow_a_77" parent="." instance=ExtResource("1")]
+position = Vector2(-235, -900)
+kind = &"willow_a"
+
+[node name="willow_b_78" parent="." instance=ExtResource("1")]
+position = Vector2(235, -900)
+kind = &"willow_b"
+
+[node name="mirror_mourner_79" parent="." instance=ExtResource("1")]
+position = Vector2(-300, -760)
+kind = &"mirror_mourner"
+
+[node name="mirror_mourner_80" parent="." instance=ExtResource("1")]
+position = Vector2(300, -760)
+kind = &"mirror_mourner"
+flip = true
+
+[node name="wax_lamp_81" parent="." instance=ExtResource("1")]
+position = Vector2(-306, -650)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_82" parent="." instance=ExtResource("1")]
+position = Vector2(306, -650)
+kind = &"wax_lamp"
+
+[node name="name_post_83" parent="." instance=ExtResource("1")]
+position = Vector2(-236, -560)
+kind = &"name_post"
+
+[node name="name_post_84" parent="." instance=ExtResource("1")]
+position = Vector2(236, -560)
+kind = &"name_post"
+flip = true
+
+[node name="wax_lamp_85" parent="." instance=ExtResource("1")]
+position = Vector2(-90, -500)
+kind = &"wax_lamp"
+
+[node name="wax_lamp_86" parent="." instance=ExtResource("1")]
+position = Vector2(90, -500)
+kind = &"wax_lamp"
+
+[node name="willow_a_87" parent="." instance=ExtResource("1")]
+position = Vector2(-104, 397)
+kind = &"willow_a"
+
+[node name="ink_reeds_88" parent="." instance=ExtResource("1")]
+position = Vector2(-625, 1183)
+kind = &"ink_reeds"
+flip = true
+
+[node name="ink_reeds_b_89" parent="." instance=ExtResource("1")]
+position = Vector2(500, -271)
+kind = &"ink_reeds_b"
+flip = true
+
+[node name="stilt_hut_a_90" parent="." instance=ExtResource("1")]
+position = Vector2(-596, -170)
+kind = &"stilt_hut_a"
+flip = true
+
+[node name="mire_rock_91" parent="." instance=ExtResource("1")]
+position = Vector2(-466, 2)
+kind = &"mire_rock"
+
+[node name="willow_c_92" parent="." instance=ExtResource("1")]
+position = Vector2(-517, -351)
+kind = &"willow_c"
+flip = true
+
+[node name="ink_lily_93" parent="." instance=ExtResource("1")]
+position = Vector2(596, -401)
+kind = &"ink_lily"
+
+[node name="ink_lily_94" parent="." instance=ExtResource("1")]
+position = Vector2(-564, -69)
+kind = &"ink_lily"
+flip = true
+
+[node name="drowned_root_b_95" parent="." instance=ExtResource("1")]
+position = Vector2(-439, -307)
+kind = &"drowned_root_b"
+flip = true
+
+[node name="willow_b_96" parent="." instance=ExtResource("1")]
+position = Vector2(-413, -171)
+kind = &"willow_b"
+flip = true
+
+[node name="willow_a_97" parent="." instance=ExtResource("1")]
+position = Vector2(-683, -919)
+kind = &"willow_a"
+flip = true
+
+[node name="ink_lily_98" parent="." instance=ExtResource("1")]
+position = Vector2(-371, -895)
+kind = &"ink_lily"
+flip = true
+
+[node name="name_post_99" parent="." instance=ExtResource("1")]
+position = Vector2(-463, -924)
+kind = &"name_post"
+flip = true
+
+[node name="name_post_100" parent="." instance=ExtResource("1")]
+position = Vector2(-627, 1092)
+kind = &"name_post"
+
+[node name="willow_b_101" parent="." instance=ExtResource("1")]
+position = Vector2(674, 17)
+kind = &"willow_b"
+
+[node name="mire_rock_102" parent="." instance=ExtResource("1")]
+position = Vector2(677, 1180)
+kind = &"mire_rock"
+
+[node name="mire_rock_103" parent="." instance=ExtResource("1")]
+position = Vector2(-358, -509)
+kind = &"mire_rock"
+
+[node name="mire_rock_104" parent="." instance=ExtResource("1")]
+position = Vector2(665, 365)
+kind = &"mire_rock"
+
+[node name="willow_b_105" parent="." instance=ExtResource("1")]
+position = Vector2(-668, -649)
+kind = &"willow_b"
+
+[node name="willow_c_106" parent="." instance=ExtResource("1")]
+position = Vector2(518, -476)
+kind = &"willow_c"
+flip = true
+
+[node name="mire_rock_107" parent="." instance=ExtResource("1")]
+position = Vector2(-404, 1260)
+kind = &"mire_rock"
+
+[node name="ink_lily_108" parent="." instance=ExtResource("1")]
+position = Vector2(432, -1142)
+kind = &"ink_lily"
+flip = true
+
+[node name="ink_lily_109" parent="." instance=ExtResource("1")]
+position = Vector2(410, 17)
+kind = &"ink_lily"
+flip = true
+
+[node name="drowned_root_b_110" parent="." instance=ExtResource("1")]
+position = Vector2(-584, -915)
+kind = &"drowned_root_b"
+flip = true
+
+[node name="ink_reeds_b_111" parent="." instance=ExtResource("1")]
+position = Vector2(193, 255)
+kind = &"ink_reeds_b"
+flip = true
+
+[node name="willow_a_112" parent="." instance=ExtResource("1")]
+position = Vector2(424, -683)
+kind = &"willow_a"
+
+[node name="drowned_root_113" parent="." instance=ExtResource("1")]
+position = Vector2(-681, 1343)
+kind = &"drowned_root"
+flip = true
+
+[node name="ink_reeds_114" parent="." instance=ExtResource("1")]
+position = Vector2(-299, 1199)
+kind = &"ink_reeds"
+flip = true
+
+[node name="name_post_115" parent="." instance=ExtResource("1")]
+position = Vector2(-129, -1085)
+kind = &"name_post"
+
+[node name="ink_reeds_116" parent="." instance=ExtResource("1")]
+position = Vector2(-694, -804)
+kind = &"ink_reeds"
+
+[node name="ink_reeds_b_117" parent="." instance=ExtResource("1")]
+position = Vector2(-110, 296)
+kind = &"ink_reeds_b"
+
+[node name="ink_lily_118" parent="." instance=ExtResource("1")]
+position = Vector2(550, 514)
+kind = &"ink_lily"
+flip = true
+
+[node name="name_post_119" parent="." instance=ExtResource("1")]
+position = Vector2(-301, -158)
+kind = &"name_post"
+
+[node name="drowned_root_120" parent="." instance=ExtResource("1")]
+position = Vector2(453, -617)
+kind = &"drowned_root"
+flip = true
+
+[node name="mire_rock_121" parent="." instance=ExtResource("1")]
+position = Vector2(659, 450)
+kind = &"mire_rock"
+flip = true
+
+[node name="willow_b_122" parent="." instance=ExtResource("1")]
+position = Vector2(-636, 617)
+kind = &"willow_b"
+
+[node name="ink_reeds_b_123" parent="." instance=ExtResource("1")]
+position = Vector2(-309, 1301)
+kind = &"ink_reeds_b"
+flip = true
+
+[node name="ink_lily_124" parent="." instance=ExtResource("1")]
+position = Vector2(-575, -1112)
+kind = &"ink_lily"
+
+[node name="ink_lily_125" parent="." instance=ExtResource("1")]
+position = Vector2(115, -1048)
+kind = &"ink_lily"
+
+[node name="drowned_root_126" parent="." instance=ExtResource("1")]
+position = Vector2(-508, -226)
+kind = &"drowned_root"
+flip = true
+
+[node name="ink_lily_127" parent="." instance=ExtResource("1")]
+position = Vector2(194, -236)
+kind = &"ink_lily"
+flip = true
+
+[node name="name_boat_128" parent="." instance=ExtResource("1")]
+position = Vector2(-476, 1075)
+kind = &"name_boat"
+
+[node name="drowned_root_b_129" parent="." instance=ExtResource("1")]
+position = Vector2(309, -988)
+kind = &"drowned_root_b"
+flip = true
+
+[node name="name_post_130" parent="." instance=ExtResource("1")]
+position = Vector2(555, -896)
+kind = &"name_post"
+flip = true
+
+[node name="willow_a_131" parent="." instance=ExtResource("1")]
+position = Vector2(-572, -529)
+kind = &"willow_a"
+
+[node name="willow_b_132" parent="." instance=ExtResource("1")]
+position = Vector2(446, 1295)
+kind = &"willow_b"
+
+[node name="willow_b_133" parent="." instance=ExtResource("1")]
+position = Vector2(336, 1354)
+kind = &"willow_b"
+
+[node name="name_post_134" parent="." instance=ExtResource("1")]
+position = Vector2(426, -1030)
+kind = &"name_post"
+
+[node name="ink_lily_135" parent="." instance=ExtResource("1")]
+position = Vector2(-174, 146)
+kind = &"ink_lily"
+flip = true
+
+[node name="willow_a_136" parent="." instance=ExtResource("1")]
+position = Vector2(-441, -455)
+kind = &"willow_a"
+flip = true
+
+[node name="ink_lily_137" parent="." instance=ExtResource("1")]
+position = Vector2(183, 812)
+kind = &"ink_lily"
+
+[node name="ink_lily_138" parent="." instance=ExtResource("1")]
+position = Vector2(-220, -437)
+kind = &"ink_lily"
+
+[node name="willow_a_139" parent="." instance=ExtResource("1")]
+position = Vector2(-418, -58)
+kind = &"willow_a"
+flip = true
+
+[node name="name_post_140" parent="." instance=ExtResource("1")]
+position = Vector2(-512, -125)
+kind = &"name_post"
+
+[node name="mire_rock_141" parent="." instance=ExtResource("1")]
+position = Vector2(-287, -989)
+kind = &"mire_rock"
+flip = true
+
+[node name="mire_rock_142" parent="." instance=ExtResource("1")]
+position = Vector2(249, 1198)
+kind = &"mire_rock"
+
+[node name="ink_lily_143" parent="." instance=ExtResource("1")]
+position = Vector2(345, 383)
+kind = &"ink_lily"
+flip = true
+
+[node name="ink_lily_144" parent="." instance=ExtResource("1")]
+position = Vector2(601, -700)
+kind = &"ink_lily"
+flip = true
+
+[node name="name_post_145" parent="." instance=ExtResource("1")]
+position = Vector2(602, -574)
+kind = &"name_post"
+
+[node name="drowned_root_b_146" parent="." instance=ExtResource("1")]
+position = Vector2(-516, -652)
+kind = &"drowned_root_b"
+
+[node name="ink_reeds_147" parent="." instance=ExtResource("1")]
+position = Vector2(-599, -1035)
+kind = &"ink_reeds"
+
+[node name="drowned_root_148" parent="." instance=ExtResource("1")]
+position = Vector2(398, -943)
+kind = &"drowned_root"
+
+[node name="ink_reeds_b_149" parent="." instance=ExtResource("1")]
+position = Vector2(244, -150)
+kind = &"ink_reeds_b"
+flip = true
+
+[node name="mire_rock_150" parent="." instance=ExtResource("1")]
+position = Vector2(358, -178)
+kind = &"mire_rock"
+
+[node name="ink_lily_151" parent="." instance=ExtResource("1")]
+position = Vector2(266, -1114)
+kind = &"ink_lily"
+flip = true
+
+[node name="drowned_root_b_152" parent="." instance=ExtResource("1")]
+position = Vector2(-529, 581)
+kind = &"drowned_root_b"
+
+[node name="ink_lily_153" parent="." instance=ExtResource("1")]
+position = Vector2(553, -99)
+kind = &"ink_lily"
+
+[node name="drowned_root_154" parent="." instance=ExtResource("1")]
+position = Vector2(-649, -312)
+kind = &"drowned_root"
+
+[node name="mire_rock_155" parent="." instance=ExtResource("1")]
+position = Vector2(-435, -570)
+kind = &"mire_rock"
+
+[node name="ink_lily_156" parent="." instance=ExtResource("1")]
+position = Vector2(-348, -356)
+kind = &"ink_lily"
+
+[node name="willow_c_157" parent="." instance=ExtResource("1")]
+position = Vector2(-692, 768)
+kind = &"willow_c"
+
+[node name="drowned_root_158" parent="." instance=ExtResource("1")]
+position = Vector2(-207, -180)
+kind = &"drowned_root"
+flip = true
+
+[node name="ink_reeds_b_159" parent="." instance=ExtResource("1")]
+position = Vector2(-671, 1018)
+kind = &"ink_reeds_b"
+flip = true
+
+[node name="ink_lily_160" parent="." instance=ExtResource("1")]
+position = Vector2(558, -1145)
+kind = &"ink_lily"
+
+[node name="ink_reeds_161" parent="." instance=ExtResource("1")]
+position = Vector2(436, -389)
+kind = &"ink_reeds"
+
+[node name="name_boat_162" parent="." instance=ExtResource("1")]
+position = Vector2(-684, 1244)
+kind = &"name_boat"
+flip = true
+
+[node name="ink_reeds_163" parent="." instance=ExtResource("1")]
+position = Vector2(-611, -724)
+kind = &"ink_reeds"
+
+[node name="name_boat_164" parent="." instance=ExtResource("1")]
+position = Vector2(-179, 824)
+kind = &"name_boat"
+flip = true
+
+[node name="ink_reeds_b_165" parent="." instance=ExtResource("1")]
+position = Vector2(87, 865)
+kind = &"ink_reeds_b"
+
+[node name="drowned_root_166" parent="." instance=ExtResource("1")]
+position = Vector2(-432, -745)
+kind = &"drowned_root"
+
+[node name="mire_rock_167" parent="." instance=ExtResource("1")]
+position = Vector2(-480, 1302)
+kind = &"mire_rock"
+
+[node name="willow_a_168" parent="." instance=ExtResource("1")]
+position = Vector2(-538, 1219)
+kind = &"willow_a"
+
+[node name="willow_c_169" parent="." instance=ExtResource("1")]
+position = Vector2(-381, -816)
+kind = &"willow_c"
+
+[node name="ink_reeds_170" parent="." instance=ExtResource("1")]
+position = Vector2(406, -867)
+kind = &"ink_reeds"
+
+[node name="willow_a_171" parent="." instance=ExtResource("1")]
+position = Vector2(686, -154)
+kind = &"willow_a"
+
+[node name="drowned_root_172" parent="." instance=ExtResource("1")]
+position = Vector2(-306, 405)
+kind = &"drowned_root"
+
+[node name="willow_c_173" parent="." instance=ExtResource("1")]
+position = Vector2(351, -86)
+kind = &"willow_c"
+
+[node name="ink_lily_174" parent="." instance=ExtResource("1")]
+position = Vector2(555, 1110)
+kind = &"ink_lily"
+flip = true
+
+[node name="stilt_hut_a_175" parent="." instance=ExtResource("1")]
+position = Vector2(417, -480)
+kind = &"stilt_hut_a"
+
+[node name="ink_lily_176" parent="." instance=ExtResource("1")]
+position = Vector2(650, -824)
+kind = &"ink_lily"
+flip = true
+
+[node name="ink_lily_177" parent="." instance=ExtResource("1")]
+position = Vector2(-481, -1139)
+kind = &"ink_lily"
+flip = true
+
+[node name="willow_c_178" parent="." instance=ExtResource("1")]
+position = Vector2(673, 1319)
+kind = &"willow_c"
+flip = true
+
+[node name="ink_reeds_179" parent="." instance=ExtResource("1")]
+position = Vector2(-692, 6)
+kind = &"ink_reeds"
+flip = true
+
+[node name="drowned_root_b_180" parent="." instance=ExtResource("1")]
+position = Vector2(-10, -1068)
+kind = &"drowned_root_b"
+
+[node name="stilt_hut_a_181" parent="." instance=ExtResource("1")]
+position = Vector2(624, 769)
+kind = &"stilt_hut_a"
+
+[node name="willow_a_182" parent="." instance=ExtResource("1")]
+position = Vector2(498, -956)
+kind = &"willow_a"
+
+[node name="ink_lily_183" parent="." instance=ExtResource("1")]
+position = Vector2(675, -362)
+kind = &"ink_lily"
+
+[node name="willow_b_184" parent="." instance=ExtResource("1")]
+position = Vector2(664, -244)
+kind = &"willow_b"
+
+[node name="drowned_root_185" parent="." instance=ExtResource("1")]
+position = Vector2(481, -811)
+kind = &"drowned_root"
+
+[node name="name_boat_186" parent="." instance=ExtResource("1")]
+position = Vector2(538, 1185)
+kind = &"name_boat"
+
+[node name="willow_c_187" parent="." instance=ExtResource("1")]
+position = Vector2(-632, 547)
+kind = &"willow_c"
+
+[node name="ink_lily_188" parent="." instance=ExtResource("1")]
+position = Vector2(-69, -1151)
+kind = &"ink_lily"
+flip = true
+
+[node name="stilt_hut_a_189" parent="." instance=ExtResource("1")]
+position = Vector2(641, 610)
+kind = &"stilt_hut_a"
+
+[node name="ink_reeds_190" parent="." instance=ExtResource("1")]
+position = Vector2(-564, 1358)
+kind = &"ink_reeds"
+
+[node name="ink_reeds_191" parent="." instance=ExtResource("1")]
+position = Vector2(627, 699)
+kind = &"ink_reeds"
+flip = true
+
+[node name="stilt_hut_a_192" parent="." instance=ExtResource("1")]
+position = Vector2(-463, -1001)
+kind = &"stilt_hut_a"
+flip = true
+
+[node name="name_boat_193" parent="." instance=ExtResource("1")]
+position = Vector2(532, -194)
+kind = &"name_boat"
+
+[node name="mire_rock_194" parent="." instance=ExtResource("1")]
+position = Vector2(-257, 757)
+kind = &"mire_rock"
+flip = true
+
+[node name="ink_lily_195" parent="." instance=ExtResource("1")]
+position = Vector2(-652, 375)
+kind = &"ink_lily"
+flip = true
+
+[node name="name_boat_196" parent="." instance=ExtResource("1")]
+position = Vector2(-671, -497)
+kind = &"name_boat"
+flip = true
+
+[node name="name_boat_197" parent="." instance=ExtResource("1")]
+position = Vector2(598, -995)
+kind = &"name_boat"
+
+[node name="name_boat_198" parent="." instance=ExtResource("1")]
+position = Vector2(-350, -1094)
+kind = &"name_boat"
+
+[node name="drowned_root_199" parent="." instance=ExtResource("1")]
+position = Vector2(-658, -245)
+kind = &"drowned_root"
+flip = true
+
+[node name="ink_lily_200" parent="." instance=ExtResource("1")]
+position = Vector2(366, 1137)
+kind = &"ink_lily"
+
+[node name="name_boat_201" parent="." instance=ExtResource("1")]
+position = Vector2(463, 626)
+kind = &"name_boat"
+
+[node name="name_post_202" parent="." instance=ExtResource("1")]
+position = Vector2(510, -543)
+kind = &"name_post"
+flip = true
+
+[node name="name_boat_203" parent="." instance=ExtResource("1")]
+position = Vector2(-478, 1152)
+kind = &"name_boat"
+flip = true
+
+[node name="ink_reeds_b_204" parent="." instance=ExtResource("1")]
+position = Vector2(664, -627)
+kind = &"ink_reeds_b"
+
+[node name="ink_lily_205" parent="." instance=ExtResource("1")]
+position = Vector2(514, 720)
+kind = &"ink_lily"
+
+[node name="ink_reeds_206" parent="." instance=ExtResource("1")]
+position = Vector2(548, -330)
+kind = &"ink_reeds"
+flip = true
+
+[node name="willow_c_207" parent="." instance=ExtResource("1")]
+position = Vector2(-56, -999)
+kind = &"willow_c"
+flip = true
+
+[node name="ink_lily_208" parent="." instance=ExtResource("1")]
+position = Vector2(248, -417)
+kind = &"ink_lily"
+
+[node name="ink_lily_209" parent="." instance=ExtResource("1")]
+position = Vector2(-691, -387)
+kind = &"ink_lily"
+
+[node name="ink_reeds_210" parent="." instance=ExtResource("1")]
+position = Vector2(-184, 242)
+kind = &"ink_reeds"
+flip = true
+
+[node name="ink_reeds_b_211" parent="." instance=ExtResource("1")]
+position = Vector2(163, -1108)
+kind = &"ink_reeds_b"
+flip = true
+
+[node name="ink_reeds_b_212" parent="." instance=ExtResource("1")]
+position = Vector2(649, 1243)
+kind = &"ink_reeds_b"
+
+[node name="willow_c_213" parent="." instance=ExtResource("1")]
+position = Vector2(464, -142)
+kind = &"willow_c"
+
+[node name="mire_rock_214" parent="." instance=ExtResource("1")]
+position = Vector2(-210, -1132)
+kind = &"mire_rock"
+flip = true
+
+[node name="drowned_root_215" parent="." instance=ExtResource("1")]
+position = Vector2(669, -87)
+kind = &"drowned_root"
+flip = true
+
+[node name="name_post_216" parent="." instance=ExtResource("1")]
+position = Vector2(233, 388)
+kind = &"name_post"
+
+[node name="mire_rock_217" parent="." instance=ExtResource("1")]
+position = Vector2(-32, 848)
+kind = &"mire_rock"
+flip = true
+
+[node name="drowned_root_218" parent="." instance=ExtResource("1")]
+position = Vector2(311, 1259)
+kind = &"drowned_root"
+flip = true
+
+[node name="ink_reeds_b_219" parent="." instance=ExtResource("1")]
+position = Vector2(-658, 444)
+kind = &"ink_reeds_b"
+
+[node name="name_post_220" parent="." instance=ExtResource("1")]
+position = Vector2(177, -991)
+kind = &"name_post"
+
+[node name="name_boat_221" parent="." instance=ExtResource("1")]
+position = Vector2(-587, 730)
+kind = &"name_boat"
+flip = true
+
+[node name="mire_rock_222" parent="." instance=ExtResource("1")]
+position = Vector2(-525, 674)
+kind = &"mire_rock"
+
+[node name="stilt_hut_a_223" parent="." instance=ExtResource("1")]
+position = Vector2(566, -9)
+kind = &"stilt_hut_a"
+
+[node name="stilt_hut_a_224" parent="." instance=ExtResource("1")]
+position = Vector2(-570, -801)
+kind = &"stilt_hut_a"
+
+[node name="drowned_root_225" parent="." instance=ExtResource("1")]
+position = Vector2(-668, -116)
+kind = &"drowned_root"
+
+[node name="name_post_226" parent="." instance=ExtResource("1")]
+position = Vector2(672, -940)
+kind = &"name_post"
+flip = true
+
+[node name="ink_lily_227" parent="." instance=ExtResource("1")]
+position = Vector2(-330, -282)
+kind = &"ink_lily"
+flip = true
+
+[node name="drowned_root_228" parent="." instance=ExtResource("1")]
+position = Vector2(357, -544)
+kind = &"drowned_root"
+flip = true
+
+[node name="drowned_root_229" parent="." instance=ExtResource("1")]
+position = Vector2(382, 1206)
+kind = &"drowned_root"
+
+[node name="drowned_root_b_230" parent="." instance=ExtResource("1")]
+position = Vector2(-689, 673)
+kind = &"drowned_root_b"
+flip = true
+
+[node name="willow_b_231" parent="." instance=ExtResource("1")]
+position = Vector2(687, 519)
+kind = &"willow_b"
+flip = true
+
+[node name="stilt_hut_a_232" parent="." instance=ExtResource("1")]
+position = Vector2(403, -304)
+kind = &"stilt_hut_a"
+
+[node name="willow_c_233" parent="." instance=ExtResource("1")]
+position = Vector2(435, -50)
+kind = &"willow_c"
+
+[node name="ink_lily_234" parent="." instance=ExtResource("1")]
+position = Vector2(-368, 1066)
+kind = &"ink_lily"
+
+[node name="name_post_235" parent="." instance=ExtResource("1")]
+position = Vector2(679, -531)
+kind = &"name_post"
+
+[node name="ink_reeds_b_236" parent="." instance=ExtResource("1")]
+position = Vector2(191, 327)
+kind = &"ink_reeds_b"
+flip = true
+
+[node name="ink_lily_237" parent="." instance=ExtResource("1")]
+position = Vector2(-252, -1070)
+kind = &"ink_lily"
+
+[node name="drowned_root_238" parent="." instance=ExtResource("1")]
+position = Vector2(574, 1335)
+kind = &"drowned_root"
+flip = true
+
+[node name="name_post_239" parent="." instance=ExtResource("1")]
+position = Vector2(-204, 396)
+kind = &"name_post"
+
+[node name="name_post_240" parent="." instance=ExtResource("1")]
+position = Vector2(667, 1015)
+kind = &"name_post"
+flip = true
+
+[node name="stilt_hut_a_241" parent="." instance=ExtResource("1")]
+position = Vector2(399, -773)
+kind = &"stilt_hut_a"
+flip = true
+
+[node name="willow_b_242" parent="." instance=ExtResource("1")]
+position = Vector2(134, 423)
+kind = &"willow_b"
+flip = true
+
+[node name="ink_lily_243" parent="." instance=ExtResource("1")]
+position = Vector2(42, -995)
+kind = &"ink_lily"
+
+[node name="mire_rock_244" parent="." instance=ExtResource("1")]
+position = Vector2(685, -1078)
+kind = &"mire_rock"
+
+[node name="willow_c_245" parent="." instance=ExtResource("1")]
+position = Vector2(-161, -982)
+kind = &"willow_c"
+flip = true
+
+[node name="drowned_root_246" parent="." instance=ExtResource("1")]
+position = Vector2(-581, 20)
+kind = &"drowned_root"
+flip = true
+
+[node name="name_boat_247" parent="." instance=ExtResource("1")]
+position = Vector2(173, 131)
+kind = &"name_boat"
+flip = true
+
+[node name="ink_lily_248" parent="." instance=ExtResource("1")]
+position = Vector2(128, 194)
+kind = &"ink_lily"
+flip = true
+
+[node name="ink_lily_249" parent="." instance=ExtResource("1")]
+position = Vector2(-142, 897)
+kind = &"ink_lily"
+flip = true
+
+[node name="stilt_hut_a_250" parent="." instance=ExtResource("1")]
+position = Vector2(-322, -428)
+kind = &"stilt_hut_a"
+
+[node name="name_boat_251" parent="." instance=ExtResource("1")]
+position = Vector2(346, -416)
+kind = &"name_boat"
+flip = true
+
+[node name="ink_reeds_252" parent="." instance=ExtResource("1")]
+position = Vector2(-691, 76)
+kind = &"ink_reeds"
+flip = true
+
+[node name="ink_reeds_253" parent="." instance=ExtResource("1")]
+position = Vector2(554, 654)
+kind = &"ink_reeds"
+flip = true
+
+[node name="ink_lily_254" parent="." instance=ExtResource("1")]
+position = Vector2(683, 1087)
+kind = &"ink_lily"
+
+[node name="willow_b_255" parent="." instance=ExtResource("1")]
+position = Vector2(-409, -678)
+kind = &"willow_b"
+flip = true
+
+[node name="drowned_root_256" parent="." instance=ExtResource("1")]
+position = Vector2(-535, -426)
+kind = &"drowned_root"
+flip = true
+
+[node name="ink_lily_257" parent="." instance=ExtResource("1")]
+position = Vector2(307, -258)
+kind = &"ink_lily"
+
+[node name="willow_c_258" parent="." instance=ExtResource("1")]
+position = Vector2(687, -748)
+kind = &"willow_c"
+
+[node name="drowned_root_259" parent="." instance=ExtResource("1")]
+position = Vector2(-690, -1074)
+kind = &"drowned_root"
+
+[node name="willow_a_260" parent="." instance=ExtResource("1")]
+position = Vector2(640, -470)
+kind = &"willow_a"
+flip = true
+
+[node name="name_boat_261" parent="." instance=ExtResource("1")]
+position = Vector2(-679, -1139)
+kind = &"name_boat"
+flip = true
+
+[node name="name_post_262" parent="." instance=ExtResource("1")]
+position = Vector2(310, -1054)
+kind = &"name_post"
+
+[node name="drowned_root_b_263" parent="." instance=ExtResource("1")]
+position = Vector2(-375, 1140)
+kind = &"drowned_root_b"
+flip = true
+
+[node name="ink_lily_264" parent="." instance=ExtResource("1")]
+position = Vector2(-556, -291)
+kind = &"ink_lily"
+
+[node name="drowned_root_265" parent="." instance=ExtResource("1")]
+position = Vector2(298, -907)
+kind = &"drowned_root"
+flip = true
+
+[node name="mire_rock_266" parent="." instance=ExtResource("1")]
+position = Vector2(344, 1065)
+kind = &"mire_rock"
+flip = true
+
+[node name="willow_a_267" parent="." instance=ExtResource("1")]
+position = Vector2(677, 830)
+kind = &"willow_a"
+
+[node name="ink_lily_268" parent="." instance=ExtResource("1")]
+position = Vector2(244, 1120)
+kind = &"ink_lily"
+flip = true
+
+[node name="ink_reeds_b_269" parent="." instance=ExtResource("1")]
+position = Vector2(528, -1049)
+kind = &"ink_reeds_b"
+
+[node name="ink_reeds_b_270" parent="." instance=ExtResource("1")]
+position = Vector2(692, 950)
+kind = &"ink_reeds_b"
+
+[node name="name_boat_271" parent="." instance=ExtResource("1")]
+position = Vector2(-223, 308)
+kind = &"name_boat"
+flip = true
+
+[node name="willow_a_272" parent="." instance=ExtResource("1")]
+position = Vector2(511, -741)
+kind = &"willow_a"
+
+[node name="name_post_273" parent="." instance=ExtResource("1")]
+position = Vector2(-646, -574)
+kind = &"name_post"
+flip = true
+
+[node name="drowned_root_b_274" parent="." instance=ExtResource("1")]
+position = Vector2(522, 1253)
+kind = &"drowned_root_b"
+flip = true
+
+[node name="ink_lily_275" parent="." instance=ExtResource("1")]
+position = Vector2(-265, 1136)
+kind = &"ink_lily"
+
+[node name="name_post_276" parent="." instance=ExtResource("1")]
+position = Vector2(93, 276)
+kind = &"name_post"
+
+[node name="ink_lily_277" parent="." instance=ExtResource("1")]
+position = Vector2(90, -1155)
+kind = &"ink_lily"
+
+[node name="drowned_root_278" parent="." instance=ExtResource("1")]
+position = Vector2(680, 83)
+kind = &"drowned_root"
+
+[node name="ink_reeds_279" parent="." instance=ExtResource("1")]
+position = Vector2(442, 1086)
+kind = &"ink_reeds"
+
+[node name="mire_rock_280" parent="." instance=ExtResource("1")]
+position = Vector2(-500, -858)
+kind = &"mire_rock"
+
+[node name="ink_lily_281" parent="." instance=ExtResource("1")]
+position = Vector2(277, -498)
+kind = &"ink_lily"
+flip = true

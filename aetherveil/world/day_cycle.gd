@@ -20,12 +20,14 @@ const DIMMEST: float = 0.40
 
 ## Fija la hora en pruebas y capturas; negativo = la del reloj.
 static var forced: float = -1.0
+## Hora parada de un lugar (Biomes: «hour»); negativo = el tiempo pasa.
+static var place: float = -1.0
 ## Penumbra de un tramo oscuro (RunRoute), de 0 a 1. Los avisos de ataque deshacen el tinte: se leen igual.
 static var gloom: float = 0.0
 
 
 static func hour() -> float:
-	return forced if forced >= 0.0 else fposmod(Time.get_unix_time_from_system() / LENGTH, 1.0)
+	return forced if forced >= 0.0 else place if place >= 0.0 else fposmod(Time.get_unix_time_from_system() / LENGTH, 1.0)
 
 
 static func tint() -> Color:

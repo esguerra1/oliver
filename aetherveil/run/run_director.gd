@@ -42,6 +42,8 @@ var trials: Dictionary = {}
 ## Los grupos de esta incursión, ya barajados: [dónde, quiénes]. Solo en el servidor.
 var camps: Array = []
 var trial: MonolithTrial
+## El camino propio de los mapas largos (RunWay); null en los demás.
+var way: RunWay
 var gate_open: bool = false
 var boss: Boss
 var won: bool = false
@@ -57,6 +59,8 @@ var night: FirstNight
 var spawning: bool = true
 
 var _woken: Dictionary[int, bool] = {}
+## Quién salió de cada grupo, para saber si queda alguien.
+var _foes: Dictionary[int, Array] = {}
 var _wave_enemies: Array[Enemy] = []
 var _wave_left: float = 0.0
 ## Los de esta oleada que aún no han salido.
@@ -110,6 +114,7 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 	won = false
 	boss = null
 	_woken.clear()
+	_foes.clear()
 	_wave_enemies.clear()
 	_wave_queue.clear()
 	_dead_time.clear()
@@ -123,8 +128,12 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 		node.queue_free()
 	_monolith_nodes.clear()
 	_gate = null
+	way = null
 	if active:
 		_build_gate()
+		way = RunWay.of_map(self, biome_id)
+		if way != null:
+			add_child(way)
 		for id: StringName in biome.monoliths:
 			var node := Interactable.new()
 			node.position = biome.monoliths[id].at + Vector2(0, 14)
@@ -205,6 +214,8 @@ func objective() -> String:
 		return "Resiste dentro del círculo: %d s" % ceili(_ritual.left)
 	if _ritual.charge > 0.0:
 		return "Quédate en el círculo rúnico"
+	if way != null and way.objective() != "":
+		return way.objective()
 	if gate_open:
 		return "Sube la escalinata: %s" % biome.lair
 	return "Purifica los 2 monolitos" if purified.is_empty() else "Purifica el último monolito"
@@ -223,6 +234,8 @@ func next_spot(from: Vector2) -> Vector2:
 		return night.next_spot()
 	if _ritual.busy() or _ritual.charge > 0.0:
 		return _ritual.global_position
+	if way != null and way.next_spot(from) != Vector2.INF:
+		return way.next_spot(from)
 	if gate_open:
 		return BOSS_AT + Vector2(0, 60)
 	var best := Vector2.INF
@@ -256,6 +269,8 @@ func _physics_process(delta: float) -> void:
 	EnemySpawner.of(self).echo_level = echo_level()
 	EnemySpawner.of(self).difficulty = difficulty
 	_wake_camps(players)
+	if way != null and boss == null:
+		way.serve(delta, _standing(players))
 	_run_waves(delta)
 	if gate_open and boss == null and not _ritual.busy():
 		for player: PlayerController in players:
@@ -325,10 +340,51 @@ func _wake_camps(players: Array[Node]) -> void:
 			if player.global_position.distance_to(camps[i][0]) < WAKE_DISTANCE:
 				_woken[i] = true
 				var group := spawn_group(camps[i][1], camps[i][0], 10.0, 45.0)
+				_foes[i] = group
 				for enemy in group:
 					enemy.camped = true
 					enemy.pack = group
 				break
+
+
+func _standing(players: Array[Node]) -> Array[PlayerController]:
+	var out: Array[PlayerController] = []
+	for player: PlayerController in players:
+		if player.life_state == PlayerController.LifeState.ALIVE:
+			out.append(player)
+	return out
+
+
+## Ya salieron y no queda ninguno en pie.
+func camp_clear(i: int) -> bool:
+	return _foes.has(i) and not _foes[i].any(func(enemy: Variant) -> bool: return is_instance_valid(enemy) and (enemy as Enemy).is_alive())
+
+
+# --- El camino (RunWay): pide y avisa por aquí, que es quien está siempre en el mismo sitio del árbol.
+
+func refresh() -> void:
+	_send.call_deferred()
+
+
+func request_way(id: StringName) -> void:
+	_request_way.rpc_id(1, id)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_way(id: StringName) -> void:
+	if not multiplayer.is_server() or way == null or channeling != &"" or _ritual.busy() or won or boss != null:
+		return
+	way.request(id, PlayerController.find(self, multiplayer.get_remote_sender_id()))
+
+
+func way_event(id: StringName, value: int) -> void:
+	_way_event.rpc(id, value)
+
+
+@rpc("authority", "call_local", "reliable")
+func _way_event(id: StringName, value: int) -> void:
+	if way != null:
+		way.play(id, value)
 
 
 ## Un "!" al final del tipo lo hace élite. Con el Eco alto aparecen más élites.
@@ -428,11 +484,17 @@ func purify(id: StringName) -> void:
 			RelicSystem.of(self).earn(Relics.MONOLITH_XP)
 	echo = minf(100.0, echo + 8.0)
 	_purified_fx.rpc(id, echo_level())
-	if purified.size() >= biome.monoliths.size():
-		gate_open = true
+	if way != null:
+		way.purified(id)
+	_ready_gate()
 	if dreaming():
 		night.purified()
 	_send()
+
+
+func _ready_gate() -> void:
+	if purified.size() >= biome.monoliths.size() and (way == null or way.ready_for_gate()):
+		gate_open = true
 
 
 func _start_boss() -> void:
@@ -469,7 +531,10 @@ func _check_fallen(players: Array[Node], delta: float) -> void:
 		_wipe_left -= delta
 		if _wipe_left <= 0.0:
 			_wipe_left = -1.0
-			finished.emit(false)
+			if way != null and way.rest >= 0:
+				_retry(players)
+			else:
+				finished.emit(false)
 		return
 	_wipe_left = -1.0
 	for player: PlayerController in players:
@@ -477,9 +542,29 @@ func _check_fallen(players: Array[Node], delta: float) -> void:
 			_dead_time[player.peer_id] = _dead_time.get(player.peer_id, 0.0) + delta
 			if _dead_time[player.peer_id] >= RESPAWN_TIME:
 				_dead_time.erase(player.peer_id)
-				player.server_respawn(Vector2(0, 70))
+				player.server_respawn(way.respawn() if way != null else Vector2(0, 70))
 		else:
 			_dead_time.erase(player.peer_id)
+
+
+## En los mapas largos no se vuelve a la plaza: se vuelve al último descanso. Lo vencido sigue vencido; lo demás se recompone.
+func _retry(players: Array[Node]) -> void:
+	channeling = &""
+	trial.dismiss()
+	wave = 0
+	_wave_queue.clear()
+	_wave_enemies.clear()
+	_dead_time.clear()
+	for i: int in _foes.keys():
+		if not camp_clear(i):
+			_foes.erase(i)
+			_woken.erase(i)
+	boss = null
+	EnemySpawner.of(self).clear()
+	_retry_fx.rpc()
+	for i in players.size():
+		(players[i] as PlayerController).server_respawn(way.respawn() + Vector2.from_angle(TAU * i / NetworkManager.MAX_PLAYERS) * 24.0, 1.0)
+	_send()
 
 
 # ====================================================================================================
@@ -487,12 +572,13 @@ func _check_fallen(players: Array[Node], delta: float) -> void:
 # ====================================================================================================
 
 func _state() -> Dictionary:
-	return { "echo": echo, "purified": purified, "channel": channeling, "wave": wave, "gate": gate_open, "won": won, "nodes": nodes, "trial": trial.state(),
+	return { "echo": echo, "purified": purified, "channel": channeling, "wave": wave, "gate": gate_open, "won": won, "nodes": nodes, "trial": trial.state(), "way": way.state() if way != null else {},
 			"boss": String(boss.name) if is_instance_valid(boss) else "" }
 
 
 func _send() -> void:
 	_sync_left = 1.0
+	_ready_gate()
 	_sync.rpc(_state())
 
 
@@ -519,6 +605,8 @@ func _sync(state: Dictionary) -> void:
 		_build_nodes()
 	if state.gate:
 		open_gate()
+	if way != null:
+		way.read(state.get("way"))
 	for node in _monolith_nodes:
 		node.enabled = channeling == &"" and node.service not in purified and not won and (not dreaming() or node.service == FirstNight.MONOLITH and night.beat == FirstNight.Beat.STONE)
 	if won and _exit == null:
@@ -548,6 +636,8 @@ func doors() -> Array[RID]:
 	var out: Array[RID] = []
 	if is_instance_valid(_gate):
 		out.append(_gate.get_rid())
+	if way != null:
+		out.append_array(way.doors())
 	return out
 
 
@@ -654,8 +744,21 @@ func _victory_fx() -> void:
 
 
 @rpc("authority", "call_local", "reliable")
+func _retry_fx() -> void:
+	boss = null
+	for node in get_tree().get_first_node_in_group(TelegraphedAttack.FX_LAYER_GROUP).get_children():
+		if node is TelegraphedAttack:
+			(node as TelegraphedAttack).cancel()
+	var shift := GameMap.of(self).get_node_or_null(^"LairShift")
+	if shift != null:
+		shift.queue_free()
+	changed.emit()
+
+
+@rpc("authority", "call_local", "reliable")
 func _wipe_fx() -> void:
-	RunTally.finish(false)
+	if way == null or way.rest < 0:
+		RunTally.finish(false)
 	CameraShake.shake(self, 0.8)
 	Sfx.play(&"wipe")
 	var player := PlayerController.local(self)

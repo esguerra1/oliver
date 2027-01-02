@@ -35,6 +35,18 @@ const LINES: Array[Dictionary] = [
 	{ "id": &"talk_travel_3", "after": &"grove", "text": "Lyra y yo nacimos en la nieve. Ella tirita. Yo ya no." },
 	{ "id": &"talk_travel_4", "after": &"sunken", "text": "No quise acompañarte a la Fosa. Ya conozco el camino." },
 	{ "id": &"talk_travel_5", "after": &"truth", "text": "¿Sabes qué echo de menos? Tener frío. Lo demás está muy bien." },
+	{ "id": &"talk_forge_eclipse", "after": &"eclipse", "text": "Un reloj parado. Lo he abierto. No tiene nada roto. Eso es lo que asusta." },
+	{ "id": &"talk_forge_peaks", "after": &"peaks", "text": "Ese hierro lo han enfriado con miedo. Se nota en el grano." },
+	{ "id": &"talk_tavern_mire", "after": &"mire", "text": "Me he aprendido tres nombres de los tuyos. Los digo mientras friego." },
+	{ "id": &"talk_tavern_court", "after": &"court", "text": "Hoy le he dicho que no a un cliente. ¡Dos veces! Qué gusto, oye." },
+	{ "id": &"talk_bazaar_eclipse", "after": &"eclipse", "text": "En mi ciudad ya hay noche. Vendo velas. No me mires así, alguien tenía que hacerlo." },
+	{ "id": &"talk_bazaar_court", "after": &"court", "text": "Una diosa que no cobra. Así acabó, claro." },
+	{ "id": &"talk_contracts_mire", "after": &"mire", "text": "Dime los nombres despacio. Esta vez los escribo todos." },
+	{ "id": &"talk_contracts_court", "after": &"court", "text": "Alguien usa mi cara. Si me ves de noche junto al río, pregúntame qué cenamos ayer." },
+	{ "id": &"talk_training_peaks", "after": &"peaks", "text": "Contad siempre a los vuestros. Pero soltadlos, ¿eh? Soltadlos." },
+	{ "id": &"talk_training_court", "after": &"court", "text": "¡Le has ganado a ESA! Yo habría corrido. Y ya sabes que corro bien." },
+	{ "id": &"talk_travel_mire", "after": &"mire", "text": "Hay botas rojas en la orilla. Las he puesto a secar. Por si vuelve." },
+	{ "id": &"talk_travel_peaks", "after": &"peaks", "text": "Guardo un trozo de cuerda roja. Está atada a la barca." },
 ]
 
 

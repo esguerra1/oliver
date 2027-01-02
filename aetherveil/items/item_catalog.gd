@@ -37,6 +37,10 @@ const _WEAPONS: Dictionary[StringName, Dictionary] = {
 	&"axe": { "name": "Hacha Sísmica", "iconKey": &"axe", "weapon": &"seismic_axe", "stats": { &"power": 0.08 } },
 	&"staff": { "name": "Báculo Prismático", "iconKey": &"staff", "weapon": &"prismatic_staff", "stats": { &"power": 0.05, &"element": 0.05 } },
 	&"gauntlets": { "name": "Guanteletes de Plasma", "iconKey": &"plasma_gauntlets", "weapon": &"plasma_gauntlets", "stats": { &"power": 0.05, &"haste": 0.03 } },
+	&"needle_eclipse": { "name": "Aguja de Mediodía", "iconKey": &"needle_eclipse", "weapon": &"prismatic_staff", "stats": { &"power": 0.06, &"element": 0.06 }, "set": &"eclipse", "source": &"eclipse", "rarity": 1 },
+	&"sickle_mire": { "name": "Hoz de los Nombres", "iconKey": &"sickle_mire", "weapon": &"aether_scythe", "stats": { &"power": 0.06, &"lifesteal": 0.015 }, "set": &"mire", "source": &"mire", "rarity": 1 },
+	&"axe_peaks": { "name": "Hacha del Carcelero", "iconKey": &"axe_peaks", "weapon": &"seismic_axe", "stats": { &"power": 0.09, &"execute": 0.05 }, "set": &"peaks", "source": &"peaks", "rarity": 1 },
+	&"thimble_court": { "name": "Dedales de Maitehk", "iconKey": &"thimble_court", "weapon": &"plasma_gauntlets", "stats": { &"power": 0.06, &"crit": 0.03, &"haste": 0.03 }, "set": &"court", "source": &"court", "rarity": 2 },
 }
 ## source: de dónde sale. Vacío, de cualquier parte; un bioma, solo de su botín; "forge", solo de la forja; "rare", de la
 ## forja o del botín Épico o mejor. traits: efectos que no crecen con la rareza.
@@ -67,6 +71,18 @@ const _ARMOR: Dictionary[StringName, Dictionary] = {
 	&"nexus_magnet": { "name": "Nexo del Imán", "slot": ItemData.Slot.NEXUS, "iconKey": &"nexus_magnet", "stats": { &"luck": 0.04, &"speed": 0.01 }, "source": &"rare", "traits": { &"magnet": 1.0 }, "rarity": 2 },
 	&"nexus_phoenix": { "name": "Nexo del Fénix", "slot": ItemData.Slot.NEXUS, "iconKey": &"nexus_phoenix", "stats": { &"health": 0.03, &"healing": 0.03 }, "source": &"rare", "traits": { &"phoenix": 1.0 }, "rarity": 2 },
 	&"nexus_sage": { "name": "Nexo del Erudito", "slot": ItemData.Slot.NEXUS, "iconKey": &"nexus_sage", "stats": { &"ult": 0.04, &"haste": 0.02 }, "source": &"rare", "traits": { &"wisdom": 0.20 }, "rarity": 2 },
+	&"chest_eclipse": { "name": "Coraza del Girasol Ciego", "slot": ItemData.Slot.CHEST, "iconKey": &"chest_eclipse", "stats": { &"health": 0.06, &"element": 0.03 }, "set": &"eclipse", "source": &"eclipse", "rarity": 1 },
+	&"cape_eclipse": { "name": "Manto del Último Turno", "slot": ItemData.Slot.CAPE, "iconKey": &"cape_eclipse", "stats": { &"speed": 0.02, &"crit_damage": 0.07 }, "set": &"eclipse", "source": &"eclipse", "rarity": 1 },
+	&"nexus_eclipse": { "name": "Reloj Parado", "slot": ItemData.Slot.NEXUS, "iconKey": &"nexus_eclipse", "stats": { &"haste": 0.04, &"ult": 0.05 }, "set": &"eclipse", "source": &"eclipse", "rarity": 1 },
+	&"chest_mire": { "name": "Coraza de Tablillas", "slot": ItemData.Slot.CHEST, "iconKey": &"chest_mire", "stats": { &"health": 0.08, &"healing": 0.04 }, "set": &"mire", "source": &"mire", "rarity": 1 },
+	&"cape_mire": { "name": "Manto de Juncos", "slot": ItemData.Slot.CAPE, "iconKey": &"cape_mire", "stats": { &"armor": 0.03, &"regen": 0.5 }, "set": &"mire", "source": &"mire", "rarity": 1 },
+	&"nexus_mire": { "name": "Campana Ahogada", "slot": ItemData.Slot.NEXUS, "iconKey": &"nexus_mire", "stats": { &"lifesteal": 0.012, &"health": 0.03 }, "set": &"mire", "source": &"mire", "rarity": 1 },
+	&"chest_peaks": { "name": "Coraza Recosida", "slot": ItemData.Slot.CHEST, "iconKey": &"chest_peaks", "stats": { &"health": 0.07, &"armor": 0.03 }, "set": &"peaks", "source": &"peaks", "rarity": 1 },
+	&"cape_peaks": { "name": "Capa de la Cuerda Roja", "slot": ItemData.Slot.CAPE, "iconKey": &"cape_peaks", "stats": { &"armor": 0.03, &"thorns": 0.06 }, "set": &"peaks", "source": &"peaks", "rarity": 1 },
+	&"nexus_peaks": { "name": "Corazón que no Para", "slot": ItemData.Slot.NEXUS, "iconKey": &"nexus_peaks", "stats": { &"power": 0.04, &"health": 0.04 }, "set": &"peaks", "source": &"peaks", "rarity": 1 },
+	&"chest_court": { "name": "Coraza de Oro y Loza", "slot": ItemData.Slot.CHEST, "iconKey": &"chest_court", "stats": { &"health": 0.06, &"crit": 0.03 }, "set": &"court", "source": &"court", "rarity": 2 },
+	&"cape_court": { "name": "Alas del Sí", "slot": ItemData.Slot.CAPE, "iconKey": &"cape_court", "stats": { &"dash": 0.05, &"crit_damage": 0.07 }, "set": &"court", "source": &"court", "rarity": 2 },
+	&"nexus_court": { "name": "Ojo de la Diosa", "slot": ItemData.Slot.NEXUS, "iconKey": &"nexus_court", "stats": { &"power": 0.04, &"crit": 0.03 }, "set": &"court", "source": &"court", "rarity": 2 },
 }
 const _RUNES: Dictionary[StringName, Dictionary] = {
 	&"echo": { "name": "Runa de Eco", "iconKey": &"rune_echo", "color": Color("#8ff5e4"), "stats": { &"echo_hit": 0.18 }, "text": "18% de repetir el golpe con la mitad del daño." },

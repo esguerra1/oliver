@@ -18,6 +18,9 @@ const PLACES: Dictionary[StringName, Dictionary] = {
 	&"sunken": { "kinds": [Kind.BUBBLE], "count": 12, "colors": ["#bff6ff", "#8fe0f0"], "fall": -9.0 },
 	&"quartz": { "kinds": [Kind.SHARD], "count": 12, "colors": ["#c9a0ff", "#9ff0f4", "#ffe07a"], "fall": 7.0 },
 	&"eclipse": { "kinds": [Kind.LEAF, Kind.PETAL, Kind.ASH], "count": 14, "colors": ["#c8503c", "#e89a4a", "#8a3a4e", "#ffd98a"], "fall": 8.0 },
+	&"mire": { "kinds": [Kind.BUBBLE, Kind.PETAL], "count": 11, "colors": ["#8fb8b4", "#ff9cc4", "#55808a"], "fall": -5.0 },
+	&"peaks": { "kinds": [Kind.SHARD, Kind.ASH], "count": 18, "colors": ["#ffffff", "#d6e4f2", "#aadcee"], "fall": 12.0 },
+	&"court": { "kinds": [Kind.PETAL, Kind.SHARD], "count": 18, "colors": ["#fffaf2", "#eab04a", "#f0604c", "#ffb090"], "fall": 6.0 },
 }
 ## Cuánto corre el aire con el viento a 1, y lo que se mueve aunque esté en calma.
 const PACE: float = 120.0

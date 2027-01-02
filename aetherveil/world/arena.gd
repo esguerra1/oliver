@@ -10,6 +10,7 @@ signal travel_started(map_id: StringName)
 const MAPS: Dictionary[StringName, String] = {
 	&"hub": "res://world/maps/hub", &"grove": "res://world/maps/whispering_grove", &"cinder": "res://world/maps/cinder_moor", &"dunes": "res://world/maps/lost_dunes",
 	&"sunken": "res://world/maps/sunken_sanctuary", &"quartz": "res://world/maps/crystal_desert", &"island": "res://world/maps/island",
+	&"eclipse": "res://world/maps/eclipse_ruins", &"mire": "res://world/maps/black_mire", &"peaks": "res://world/maps/frost_peaks", &"court": "res://world/maps/chaos_court",
 }
 const TRAVEL_TIME: float = 2.2
 
@@ -193,6 +194,7 @@ func _apply_map(id: StringName, difficulty: int = 0, extra: Dictionary = {}) -> 
 		$Entities.remove_child(props)
 	map = (load(MAPS[id] + ".tscn") as PackedScene).instantiate()
 	map.name = "Map"
+	DayCycle.place = Biomes.ALL[id].get("hour", -1.0) if Biomes.ALL.has(id) else -1.0
 	props = (load(MAPS[id] + "_props.tscn") as PackedScene).instantiate()
 	props.name = "Props"
 	add_child(map)

@@ -1,0 +1,1175 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
+
+[node name="Props" type="Node2D"]
+y_sort_enabled = true
+
+[node name="monolith_count_0" parent="." instance=ExtResource("1")]
+position = Vector2(-450, 276)
+kind = &"monolith_count"
+
+[node name="monolith_count_1" parent="." instance=ExtResource("1")]
+position = Vector2(470, 66)
+kind = &"monolith_count"
+
+[node name="count_fire_2" parent="." instance=ExtResource("1")]
+position = Vector2(54, 1282)
+kind = &"count_fire"
+
+[node name="frost_cabin_a_3" parent="." instance=ExtResource("1")]
+position = Vector2(-116, 1246)
+kind = &"frost_cabin_a"
+
+[node name="rope_post_4" parent="." instance=ExtResource("1")]
+position = Vector2(108, 1226)
+kind = &"rope_post"
+
+[node name="snow_rock_b_5" parent="." instance=ExtResource("1")]
+position = Vector2(-60, 1326)
+kind = &"snow_rock_b"
+
+[node name="snow_pine_a_6" parent="." instance=ExtResource("1")]
+position = Vector2(-176, 1300)
+kind = &"snow_pine_a"
+
+[node name="snow_pine_b_7" parent="." instance=ExtResource("1")]
+position = Vector2(170, 1284)
+kind = &"snow_pine_b"
+
+[node name="rope_post_8" parent="." instance=ExtResource("1")]
+position = Vector2(-44, 1164)
+kind = &"rope_post"
+
+[node name="frost_cabin_b_9" parent="." instance=ExtResource("1")]
+position = Vector2(-170, 970)
+kind = &"frost_cabin_b"
+
+[node name="frost_cabin_a_10" parent="." instance=ExtResource("1")]
+position = Vector2(166, 966)
+kind = &"frost_cabin_a"
+
+[node name="frost_cabin_b_11" parent="." instance=ExtResource("1")]
+position = Vector2(30, 918)
+kind = &"frost_cabin_b"
+flip = true
+
+[node name="hook_rack_12" parent="." instance=ExtResource("1")]
+position = Vector2(210, 1052)
+kind = &"hook_rack"
+
+[node name="frozen_hand_13" parent="." instance=ExtResource("1")]
+position = Vector2(-176, 1072)
+kind = &"frozen_hand"
+
+[node name="cell_lamp_14" parent="." instance=ExtResource("1")]
+position = Vector2(-70, 1070)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_15" parent="." instance=ExtResource("1")]
+position = Vector2(82, 1080)
+kind = &"cell_lamp"
+
+[node name="count_fire_16" parent="." instance=ExtResource("1")]
+position = Vector2(-40, 1012)
+kind = &"count_fire"
+
+[node name="frost_cage_17" parent="." instance=ExtResource("1")]
+position = Vector2(96, 940)
+kind = &"frost_cage"
+
+[node name="snow_rock_b_18" parent="." instance=ExtResource("1")]
+position = Vector2(226, 1000)
+kind = &"snow_rock_b"
+
+[node name="rope_post_19" parent="." instance=ExtResource("1")]
+position = Vector2(-380, 860)
+kind = &"rope_post"
+
+[node name="rope_post_20" parent="." instance=ExtResource("1")]
+position = Vector2(-520, 812)
+kind = &"rope_post"
+
+[node name="frozen_hand_21" parent="." instance=ExtResource("1")]
+position = Vector2(-452, 768)
+kind = &"frozen_hand"
+
+[node name="cell_lamp_22" parent="." instance=ExtResource("1")]
+position = Vector2(-560, 850)
+kind = &"cell_lamp"
+
+[node name="snow_rock_23" parent="." instance=ExtResource("1")]
+position = Vector2(-410, 752)
+kind = &"snow_rock"
+
+[node name="ice_cluster_b_24" parent="." instance=ExtResource("1")]
+position = Vector2(-500, 890)
+kind = &"ice_cluster_b"
+
+[node name="rope_post_25" parent="." instance=ExtResource("1")]
+position = Vector2(-232, 682)
+kind = &"rope_post"
+
+[node name="rope_post_26" parent="." instance=ExtResource("1")]
+position = Vector2(16, 716)
+kind = &"rope_post"
+
+[node name="rope_post_27" parent="." instance=ExtResource("1")]
+position = Vector2(244, 612)
+kind = &"rope_post"
+
+[node name="ice_cluster_b_28" parent="." instance=ExtResource("1")]
+position = Vector2(-120, 690)
+kind = &"ice_cluster_b"
+
+[node name="frozen_hand_29" parent="." instance=ExtResource("1")]
+position = Vector2(130, 728)
+kind = &"frozen_hand"
+
+[node name="ice_cluster_30" parent="." instance=ExtResource("1")]
+position = Vector2(540, 560)
+kind = &"ice_cluster"
+
+[node name="ice_cluster_b_31" parent="." instance=ExtResource("1")]
+position = Vector2(380, 552)
+kind = &"ice_cluster_b"
+
+[node name="rope_post_32" parent="." instance=ExtResource("1")]
+position = Vector2(420, 672)
+kind = &"rope_post"
+
+[node name="frozen_hand_33" parent="." instance=ExtResource("1")]
+position = Vector2(520, 660)
+kind = &"frozen_hand"
+
+[node name="cell_lamp_34" parent="." instance=ExtResource("1")]
+position = Vector2(336, 620)
+kind = &"cell_lamp"
+
+[node name="ice_cluster_b_35" parent="." instance=ExtResource("1")]
+position = Vector2(580, 630)
+kind = &"ice_cluster_b"
+
+[node name="rope_post_36" parent="." instance=ExtResource("1")]
+position = Vector2(250, 440)
+kind = &"rope_post"
+
+[node name="rope_post_37" parent="." instance=ExtResource("1")]
+position = Vector2(-20, 492)
+kind = &"rope_post"
+
+[node name="rope_post_38" parent="." instance=ExtResource("1")]
+position = Vector2(-240, 370)
+kind = &"rope_post"
+
+[node name="ice_cluster_b_39" parent="." instance=ExtResource("1")]
+position = Vector2(120, 500)
+kind = &"ice_cluster_b"
+
+[node name="frozen_hand_40" parent="." instance=ExtResource("1")]
+position = Vector2(-140, 470)
+kind = &"frozen_hand"
+
+[node name="hook_rack_41" parent="." instance=ExtResource("1")]
+position = Vector2(-560, 290)
+kind = &"hook_rack"
+
+[node name="frost_cage_42" parent="." instance=ExtResource("1")]
+position = Vector2(-350, 268)
+kind = &"frost_cage"
+
+[node name="frost_cage_43" parent="." instance=ExtResource("1")]
+position = Vector2(-540, 400)
+kind = &"frost_cage"
+
+[node name="cell_lamp_44" parent="." instance=ExtResource("1")]
+position = Vector2(-600, 350)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_45" parent="." instance=ExtResource("1")]
+position = Vector2(-326, 350)
+kind = &"cell_lamp"
+
+[node name="frozen_hand_46" parent="." instance=ExtResource("1")]
+position = Vector2(-400, 420)
+kind = &"frozen_hand"
+
+[node name="snow_rock_b_47" parent="." instance=ExtResource("1")]
+position = Vector2(-620, 300)
+kind = &"snow_rock_b"
+
+[node name="count_fire_48" parent="." instance=ExtResource("1")]
+position = Vector2(-500, 420)
+kind = &"count_fire"
+
+[node name="frost_cage_49" parent="." instance=ExtResource("1")]
+position = Vector2(-214, 70)
+kind = &"frost_cage"
+
+[node name="frost_cage_50" parent="." instance=ExtResource("1")]
+position = Vector2(196, 70)
+kind = &"frost_cage"
+
+[node name="cell_lamp_51" parent="." instance=ExtResource("1")]
+position = Vector2(-120, 180)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_52" parent="." instance=ExtResource("1")]
+position = Vector2(110, 180)
+kind = &"cell_lamp"
+
+[node name="snow_rock_b_53" parent="." instance=ExtResource("1")]
+position = Vector2(-190, 150)
+kind = &"snow_rock_b"
+
+[node name="snow_rock_b_54" parent="." instance=ExtResource("1")]
+position = Vector2(180, 150)
+kind = &"snow_rock_b"
+
+[node name="ice_cluster_55" parent="." instance=ExtResource("1")]
+position = Vector2(560, 70)
+kind = &"ice_cluster"
+
+[node name="ice_cluster_56" parent="." instance=ExtResource("1")]
+position = Vector2(384, 66)
+kind = &"ice_cluster"
+
+[node name="ice_cluster_b_57" parent="." instance=ExtResource("1")]
+position = Vector2(620, 140)
+kind = &"ice_cluster_b"
+
+[node name="frozen_hand_58" parent="." instance=ExtResource("1")]
+position = Vector2(400, 190)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_59" parent="." instance=ExtResource("1")]
+position = Vector2(560, 200)
+kind = &"frozen_hand"
+
+[node name="cell_lamp_60" parent="." instance=ExtResource("1")]
+position = Vector2(320, 120)
+kind = &"cell_lamp"
+
+[node name="hook_rack_61" parent="." instance=ExtResource("1")]
+position = Vector2(470, 20)
+kind = &"hook_rack"
+
+[node name="ice_cluster_b_62" parent="." instance=ExtResource("1")]
+position = Vector2(500, 226)
+kind = &"ice_cluster_b"
+
+[node name="cell_lamp_63" parent="." instance=ExtResource("1")]
+position = Vector2(-170, -190)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_64" parent="." instance=ExtResource("1")]
+position = Vector2(170, -190)
+kind = &"cell_lamp"
+
+[node name="frost_cage_65" parent="." instance=ExtResource("1")]
+position = Vector2(-184, -110)
+kind = &"frost_cage"
+
+[node name="frost_cage_66" parent="." instance=ExtResource("1")]
+position = Vector2(184, -110)
+kind = &"frost_cage"
+
+[node name="cell_lamp_67" parent="." instance=ExtResource("1")]
+position = Vector2(-84, -385)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_68" parent="." instance=ExtResource("1")]
+position = Vector2(84, -385)
+kind = &"cell_lamp"
+
+[node name="frost_cage_69" parent="." instance=ExtResource("1")]
+position = Vector2(-140, -300)
+kind = &"frost_cage"
+
+[node name="frost_cage_70" parent="." instance=ExtResource("1")]
+position = Vector2(140, -300)
+kind = &"frost_cage"
+
+[node name="cell_door_71" parent="." instance=ExtResource("1")]
+position = Vector2(-150, -372)
+kind = &"cell_door"
+
+[node name="cell_door_72" parent="." instance=ExtResource("1")]
+position = Vector2(150, -372)
+kind = &"cell_door"
+
+[node name="cell_door_73" parent="." instance=ExtResource("1")]
+position = Vector2(0, -972)
+kind = &"cell_door"
+
+[node name="cell_door_74" parent="." instance=ExtResource("1")]
+position = Vector2(-128, -958)
+kind = &"cell_door"
+
+[node name="cell_door_75" parent="." instance=ExtResource("1")]
+position = Vector2(128, -958)
+kind = &"cell_door"
+
+[node name="cell_door_76" parent="." instance=ExtResource("1")]
+position = Vector2(-236, -908)
+kind = &"cell_door"
+
+[node name="cell_door_77" parent="." instance=ExtResource("1")]
+position = Vector2(236, -908)
+kind = &"cell_door"
+
+[node name="cell_lamp_78" parent="." instance=ExtResource("1")]
+position = Vector2(-62, -946)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_79" parent="." instance=ExtResource("1")]
+position = Vector2(62, -946)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_80" parent="." instance=ExtResource("1")]
+position = Vector2(-304, -780)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_81" parent="." instance=ExtResource("1")]
+position = Vector2(304, -780)
+kind = &"cell_lamp"
+
+[node name="frost_cage_82" parent="." instance=ExtResource("1")]
+position = Vector2(-316, -660)
+kind = &"frost_cage"
+
+[node name="frost_cage_83" parent="." instance=ExtResource("1")]
+position = Vector2(300, -660)
+kind = &"frost_cage"
+
+[node name="cell_lamp_84" parent="." instance=ExtResource("1")]
+position = Vector2(-240, -552)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_85" parent="." instance=ExtResource("1")]
+position = Vector2(240, -552)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_86" parent="." instance=ExtResource("1")]
+position = Vector2(-92, -500)
+kind = &"cell_lamp"
+
+[node name="cell_lamp_87" parent="." instance=ExtResource("1")]
+position = Vector2(92, -500)
+kind = &"cell_lamp"
+
+[node name="snow_pine_a_88" parent="." instance=ExtResource("1")]
+position = Vector2(603, 1336)
+kind = &"snow_pine_a"
+
+[node name="snow_pine_a_89" parent="." instance=ExtResource("1")]
+position = Vector2(-658, 108)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="frozen_hand_90" parent="." instance=ExtResource("1")]
+position = Vector2(-350, 1166)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_rock_91" parent="." instance=ExtResource("1")]
+position = Vector2(542, 1067)
+kind = &"snow_rock"
+
+[node name="snow_pine_a_92" parent="." instance=ExtResource("1")]
+position = Vector2(-309, 1297)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_rock_b_93" parent="." instance=ExtResource("1")]
+position = Vector2(-384, 1076)
+kind = &"snow_rock_b"
+
+[node name="ice_cluster_94" parent="." instance=ExtResource("1")]
+position = Vector2(311, 1116)
+kind = &"ice_cluster"
+
+[node name="frozen_hand_95" parent="." instance=ExtResource("1")]
+position = Vector2(-509, 1058)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_96" parent="." instance=ExtResource("1")]
+position = Vector2(640, 1208)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_97" parent="." instance=ExtResource("1")]
+position = Vector2(-425, -349)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_pine_a_98" parent="." instance=ExtResource("1")]
+position = Vector2(340, 969)
+kind = &"snow_pine_a"
+
+[node name="snow_pine_b_99" parent="." instance=ExtResource("1")]
+position = Vector2(84, 379)
+kind = &"snow_pine_b"
+
+[node name="snow_pine_b_100" parent="." instance=ExtResource("1")]
+position = Vector2(654, 994)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="frozen_hand_101" parent="." instance=ExtResource("1")]
+position = Vector2(598, -304)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_rock_102" parent="." instance=ExtResource("1")]
+position = Vector2(-545, 107)
+kind = &"snow_rock"
+flip = true
+
+[node name="snow_rock_103" parent="." instance=ExtResource("1")]
+position = Vector2(428, 1328)
+kind = &"snow_rock"
+flip = true
+
+[node name="snow_rock_104" parent="." instance=ExtResource("1")]
+position = Vector2(-349, 1021)
+kind = &"snow_rock"
+flip = true
+
+[node name="snow_rock_b_105" parent="." instance=ExtResource("1")]
+position = Vector2(340, -282)
+kind = &"snow_rock_b"
+
+[node name="rope_post_106" parent="." instance=ExtResource("1")]
+position = Vector2(-633, 1087)
+kind = &"rope_post"
+
+[node name="snow_pine_b_107" parent="." instance=ExtResource("1")]
+position = Vector2(355, 1249)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_pine_b_108" parent="." instance=ExtResource("1")]
+position = Vector2(-334, -111)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="ice_cluster_109" parent="." instance=ExtResource("1")]
+position = Vector2(397, -185)
+kind = &"ice_cluster"
+
+[node name="snow_pine_a_110" parent="." instance=ExtResource("1")]
+position = Vector2(-582, 1253)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="ice_cluster_111" parent="." instance=ExtResource("1")]
+position = Vector2(543, 1185)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_pine_a_112" parent="." instance=ExtResource("1")]
+position = Vector2(-569, 1353)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_a_113" parent="." instance=ExtResource("1")]
+position = Vector2(525, 1270)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="ice_cluster_114" parent="." instance=ExtResource("1")]
+position = Vector2(-533, 1191)
+kind = &"ice_cluster"
+
+[node name="frozen_hand_115" parent="." instance=ExtResource("1")]
+position = Vector2(342, 1318)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_116" parent="." instance=ExtResource("1")]
+position = Vector2(-522, -20)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_rock_b_117" parent="." instance=ExtResource("1")]
+position = Vector2(153, 358)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="snow_pine_b_118" parent="." instance=ExtResource("1")]
+position = Vector2(395, -235)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_pine_a_119" parent="." instance=ExtResource("1")]
+position = Vector2(-661, 1305)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_a_120" parent="." instance=ExtResource("1")]
+position = Vector2(429, 1023)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_rock_b_121" parent="." instance=ExtResource("1")]
+position = Vector2(-492, -123)
+kind = &"snow_rock_b"
+
+[node name="ice_cluster_122" parent="." instance=ExtResource("1")]
+position = Vector2(242, 1333)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_pine_a_123" parent="." instance=ExtResource("1")]
+position = Vector2(-450, -187)
+kind = &"snow_pine_a"
+
+[node name="ice_cluster_124" parent="." instance=ExtResource("1")]
+position = Vector2(409, 372)
+kind = &"ice_cluster"
+
+[node name="snow_pine_b_125" parent="." instance=ExtResource("1")]
+position = Vector2(-347, -339)
+kind = &"snow_pine_b"
+
+[node name="snow_rock_b_126" parent="." instance=ExtResource("1")]
+position = Vector2(-625, -76)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="snow_pine_b_127" parent="." instance=ExtResource("1")]
+position = Vector2(327, -117)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="ice_cluster_128" parent="." instance=ExtResource("1")]
+position = Vector2(-383, 131)
+kind = &"ice_cluster"
+
+[node name="ice_cluster_129" parent="." instance=ExtResource("1")]
+position = Vector2(-665, -128)
+kind = &"ice_cluster"
+flip = true
+
+[node name="ice_cluster_130" parent="." instance=ExtResource("1")]
+position = Vector2(474, -270)
+kind = &"ice_cluster"
+
+[node name="rope_post_131" parent="." instance=ExtResource("1")]
+position = Vector2(269, 241)
+kind = &"rope_post"
+flip = true
+
+[node name="snow_pine_b_132" parent="." instance=ExtResource("1")]
+position = Vector2(482, 1217)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="ice_cluster_133" parent="." instance=ExtResource("1")]
+position = Vector2(-266, -284)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_pine_a_134" parent="." instance=ExtResource("1")]
+position = Vector2(689, 1320)
+kind = &"snow_pine_a"
+
+[node name="snow_rock_b_135" parent="." instance=ExtResource("1")]
+position = Vector2(-417, -45)
+kind = &"snow_rock_b"
+
+[node name="snow_pine_b_136" parent="." instance=ExtResource("1")]
+position = Vector2(-653, 1142)
+kind = &"snow_pine_b"
+
+[node name="snow_rock_137" parent="." instance=ExtResource("1")]
+position = Vector2(-680, 44)
+kind = &"snow_rock"
+
+[node name="frozen_hand_138" parent="." instance=ExtResource("1")]
+position = Vector2(639, -346)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_pine_a_139" parent="." instance=ExtResource("1")]
+position = Vector2(497, -156)
+kind = &"snow_pine_a"
+
+[node name="snow_pine_a_140" parent="." instance=ExtResource("1")]
+position = Vector2(582, 906)
+kind = &"snow_pine_a"
+
+[node name="snow_rock_141" parent="." instance=ExtResource("1")]
+position = Vector2(263, 350)
+kind = &"snow_rock"
+flip = true
+
+[node name="snow_pine_b_142" parent="." instance=ExtResource("1")]
+position = Vector2(521, 1012)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_pine_a_143" parent="." instance=ExtResource("1")]
+position = Vector2(-656, -16)
+kind = &"snow_pine_a"
+
+[node name="snow_rock_b_144" parent="." instance=ExtResource("1")]
+position = Vector2(-390, 1352)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="rope_post_145" parent="." instance=ExtResource("1")]
+position = Vector2(495, 1358)
+kind = &"rope_post"
+
+[node name="frozen_hand_146" parent="." instance=ExtResource("1")]
+position = Vector2(-655, 928)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_pine_a_147" parent="." instance=ExtResource("1")]
+position = Vector2(-499, 1312)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_rock_148" parent="." instance=ExtResource("1")]
+position = Vector2(254, -269)
+kind = &"snow_rock"
+
+[node name="rope_post_149" parent="." instance=ExtResource("1")]
+position = Vector2(-19, 334)
+kind = &"rope_post"
+
+[node name="snow_pine_a_150" parent="." instance=ExtResource("1")]
+position = Vector2(-301, -12)
+kind = &"snow_pine_a"
+
+[node name="snow_rock_b_151" parent="." instance=ExtResource("1")]
+position = Vector2(524, -313)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="ice_cluster_152" parent="." instance=ExtResource("1")]
+position = Vector2(-637, -267)
+kind = &"ice_cluster"
+
+[node name="frozen_hand_153" parent="." instance=ExtResource("1")]
+position = Vector2(286, -159)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_rock_b_154" parent="." instance=ExtResource("1")]
+position = Vector2(391, 296)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="frozen_hand_155" parent="." instance=ExtResource("1")]
+position = Vector2(-356, -229)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_156" parent="." instance=ExtResource("1")]
+position = Vector2(489, -221)
+kind = &"frozen_hand"
+
+[node name="snow_pine_a_157" parent="." instance=ExtResource("1")]
+position = Vector2(564, -244)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_b_158" parent="." instance=ExtResource("1")]
+position = Vector2(-287, 1232)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="rope_post_159" parent="." instance=ExtResource("1")]
+position = Vector2(650, -267)
+kind = &"rope_post"
+
+[node name="snow_pine_a_160" parent="." instance=ExtResource("1")]
+position = Vector2(-664, 984)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_b_161" parent="." instance=ExtResource("1")]
+position = Vector2(243, 1213)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_pine_b_162" parent="." instance=ExtResource("1")]
+position = Vector2(-599, 161)
+kind = &"snow_pine_b"
+
+[node name="frozen_hand_163" parent="." instance=ExtResource("1")]
+position = Vector2(414, 862)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_164" parent="." instance=ExtResource("1")]
+position = Vector2(-387, 1234)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_pine_a_165" parent="." instance=ExtResource("1")]
+position = Vector2(228, 1273)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="rope_post_166" parent="." instance=ExtResource("1")]
+position = Vector2(592, 364)
+kind = &"rope_post"
+flip = true
+
+[node name="snow_pine_a_167" parent="." instance=ExtResource("1")]
+position = Vector2(-689, -212)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_a_168" parent="." instance=ExtResource("1")]
+position = Vector2(479, 1129)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_b_169" parent="." instance=ExtResource("1")]
+position = Vector2(-564, -300)
+kind = &"snow_pine_b"
+
+[node name="ice_cluster_170" parent="." instance=ExtResource("1")]
+position = Vector2(-591, -185)
+kind = &"ice_cluster"
+
+[node name="snow_pine_a_171" parent="." instance=ExtResource("1")]
+position = Vector2(592, -171)
+kind = &"snow_pine_a"
+
+[node name="snow_pine_b_172" parent="." instance=ExtResource("1")]
+position = Vector2(-241, 1343)
+kind = &"snow_pine_b"
+
+[node name="rope_post_173" parent="." instance=ExtResource("1")]
+position = Vector2(-580, 48)
+kind = &"rope_post"
+
+[node name="snow_rock_b_174" parent="." instance=ExtResource("1")]
+position = Vector2(-298, 50)
+kind = &"snow_rock_b"
+
+[node name="snow_rock_b_175" parent="." instance=ExtResource("1")]
+position = Vector2(-545, -250)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="snow_pine_a_176" parent="." instance=ExtResource("1")]
+position = Vector2(680, -62)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_rock_177" parent="." instance=ExtResource("1")]
+position = Vector2(380, 910)
+kind = &"snow_rock"
+flip = true
+
+[node name="rope_post_178" parent="." instance=ExtResource("1")]
+position = Vector2(-500, -342)
+kind = &"rope_post"
+
+[node name="frozen_hand_179" parent="." instance=ExtResource("1")]
+position = Vector2(-430, 1282)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_pine_b_180" parent="." instance=ExtResource("1")]
+position = Vector2(-687, -351)
+kind = &"snow_pine_b"
+
+[node name="snow_pine_a_181" parent="." instance=ExtResource("1")]
+position = Vector2(398, -61)
+kind = &"snow_pine_a"
+
+[node name="snow_rock_b_182" parent="." instance=ExtResource("1")]
+position = Vector2(-679, 1355)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="snow_pine_b_183" parent="." instance=ExtResource("1")]
+position = Vector2(-687, 180)
+kind = &"snow_pine_b"
+
+[node name="rope_post_184" parent="." instance=ExtResource("1")]
+position = Vector2(-680, 1214)
+kind = &"rope_post"
+flip = true
+
+[node name="snow_pine_b_185" parent="." instance=ExtResource("1")]
+position = Vector2(-453, 1206)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="ice_cluster_186" parent="." instance=ExtResource("1")]
+position = Vector2(60, 299)
+kind = &"ice_cluster"
+
+[node name="snow_pine_a_187" parent="." instance=ExtResource("1")]
+position = Vector2(684, -210)
+kind = &"snow_pine_a"
+
+[node name="snow_rock_b_188" parent="." instance=ExtResource("1")]
+position = Vector2(-510, 998)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="snow_pine_b_189" parent="." instance=ExtResource("1")]
+position = Vector2(690, 83)
+kind = &"snow_pine_b"
+
+[node name="snow_rock_b_190" parent="." instance=ExtResource("1")]
+position = Vector2(-216, 1189)
+kind = &"snow_rock_b"
+
+[node name="snow_pine_b_191" parent="." instance=ExtResource("1")]
+position = Vector2(456, -359)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_rock_192" parent="." instance=ExtResource("1")]
+position = Vector2(686, 1129)
+kind = &"snow_rock"
+flip = true
+
+[node name="snow_pine_b_193" parent="." instance=ExtResource("1")]
+position = Vector2(-677, 264)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_rock_194" parent="." instance=ExtResource("1")]
+position = Vector2(638, 1264)
+kind = &"snow_rock"
+
+[node name="ice_cluster_195" parent="." instance=ExtResource("1")]
+position = Vector2(-437, 7)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_pine_a_196" parent="." instance=ExtResource("1")]
+position = Vector2(341, -340)
+kind = &"snow_pine_a"
+
+[node name="snow_pine_a_197" parent="." instance=ExtResource("1")]
+position = Vector2(-260, -214)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="ice_cluster_198" parent="." instance=ExtResource("1")]
+position = Vector2(-464, 1121)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_pine_b_199" parent="." instance=ExtResource("1")]
+position = Vector2(-602, -347)
+kind = &"snow_pine_b"
+
+[node name="snow_pine_a_200" parent="." instance=ExtResource("1")]
+position = Vector2(603, 1155)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="rope_post_201" parent="." instance=ExtResource("1")]
+position = Vector2(-464, -236)
+kind = &"rope_post"
+flip = true
+
+[node name="snow_rock_b_202" parent="." instance=ExtResource("1")]
+position = Vector2(-667, 859)
+kind = &"snow_rock_b"
+
+[node name="ice_cluster_203" parent="." instance=ExtResource("1")]
+position = Vector2(603, -117)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_rock_204" parent="." instance=ExtResource("1")]
+position = Vector2(428, 1077)
+kind = &"snow_rock"
+flip = true
+
+[node name="snow_rock_b_205" parent="." instance=ExtResource("1")]
+position = Vector2(677, 212)
+kind = &"snow_rock_b"
+
+[node name="snow_rock_206" parent="." instance=ExtResource("1")]
+position = Vector2(653, 891)
+kind = &"snow_rock"
+flip = true
+
+[node name="rope_post_207" parent="." instance=ExtResource("1")]
+position = Vector2(283, 914)
+kind = &"rope_post"
+
+[node name="snow_rock_208" parent="." instance=ExtResource("1")]
+position = Vector2(-418, -103)
+kind = &"snow_rock"
+flip = true
+
+[node name="ice_cluster_209" parent="." instance=ExtResource("1")]
+position = Vector2(631, -25)
+kind = &"ice_cluster"
+flip = true
+
+[node name="rope_post_210" parent="." instance=ExtResource("1")]
+position = Vector2(695, -149)
+kind = &"rope_post"
+
+[node name="snow_pine_a_211" parent="." instance=ExtResource("1")]
+position = Vector2(329, 1169)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_rock_212" parent="." instance=ExtResource("1")]
+position = Vector2(469, 326)
+kind = &"snow_rock"
+flip = true
+
+[node name="snow_rock_b_213" parent="." instance=ExtResource("1")]
+position = Vector2(-286, 1092)
+kind = &"snow_rock_b"
+
+[node name="snow_rock_214" parent="." instance=ExtResource("1")]
+position = Vector2(190, 1145)
+kind = &"snow_rock"
+flip = true
+
+[node name="rope_post_215" parent="." instance=ExtResource("1")]
+position = Vector2(363, 1049)
+kind = &"rope_post"
+
+[node name="snow_pine_a_216" parent="." instance=ExtResource("1")]
+position = Vector2(682, 1079)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_a_217" parent="." instance=ExtResource("1")]
+position = Vector2(404, -130)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_rock_b_218" parent="." instance=ExtResource("1")]
+position = Vector2(-695, 335)
+kind = &"snow_rock_b"
+
+[node name="snow_pine_a_219" parent="." instance=ExtResource("1")]
+position = Vector2(-449, 99)
+kind = &"snow_pine_a"
+
+[node name="ice_cluster_220" parent="." instance=ExtResource("1")]
+position = Vector2(493, 900)
+kind = &"ice_cluster"
+
+[node name="ice_cluster_221" parent="." instance=ExtResource("1")]
+position = Vector2(-129, 314)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_pine_b_222" parent="." instance=ExtResource("1")]
+position = Vector2(515, -98)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_rock_223" parent="." instance=ExtResource("1")]
+position = Vector2(604, 291)
+kind = &"snow_rock"
+
+[node name="snow_rock_b_224" parent="." instance=ExtResource("1")]
+position = Vector2(-218, 1116)
+kind = &"snow_rock_b"
+
+[node name="ice_cluster_225" parent="." instance=ExtResource("1")]
+position = Vector2(-581, 1025)
+kind = &"ice_cluster"
+flip = true
+
+[node name="frozen_hand_226" parent="." instance=ExtResource("1")]
+position = Vector2(416, -315)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_227" parent="." instance=ExtResource("1")]
+position = Vector2(170, 224)
+kind = &"frozen_hand"
+flip = true
+
+[node name="frozen_hand_228" parent="." instance=ExtResource("1")]
+position = Vector2(-485, -72)
+kind = &"frozen_hand"
+flip = true
+
+[node name="ice_cluster_229" parent="." instance=ExtResource("1")]
+position = Vector2(-508, 1240)
+kind = &"ice_cluster"
+flip = true
+
+[node name="rope_post_230" parent="." instance=ExtResource("1")]
+position = Vector2(457, 952)
+kind = &"rope_post"
+
+[node name="rope_post_231" parent="." instance=ExtResource("1")]
+position = Vector2(-249, -356)
+kind = &"rope_post"
+flip = true
+
+[node name="snow_rock_232" parent="." instance=ExtResource("1")]
+position = Vector2(223, 308)
+kind = &"snow_rock"
+
+[node name="snow_pine_b_233" parent="." instance=ExtResource("1")]
+position = Vector2(-305, -166)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_rock_b_234" parent="." instance=ExtResource("1")]
+position = Vector2(-446, -292)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="snow_pine_a_235" parent="." instance=ExtResource("1")]
+position = Vector2(327, -38)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_b_236" parent="." instance=ExtResource("1")]
+position = Vector2(-300, -65)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="frozen_hand_237" parent="." instance=ExtResource("1")]
+position = Vector2(-16, 281)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_238" parent="." instance=ExtResource("1")]
+position = Vector2(-561, 1117)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_pine_b_239" parent="." instance=ExtResource("1")]
+position = Vector2(598, 958)
+kind = &"snow_pine_b"
+
+[node name="rope_post_240" parent="." instance=ExtResource("1")]
+position = Vector2(694, 359)
+kind = &"rope_post"
+flip = true
+
+[node name="snow_pine_b_241" parent="." instance=ExtResource("1")]
+position = Vector2(-380, 63)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_pine_b_242" parent="." instance=ExtResource("1")]
+position = Vector2(-587, 1305)
+kind = &"snow_pine_b"
+
+[node name="snow_rock_b_243" parent="." instance=ExtResource("1")]
+position = Vector2(264, -324)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="frozen_hand_244" parent="." instance=ExtResource("1")]
+position = Vector2(600, 1035)
+kind = &"frozen_hand"
+
+[node name="snow_pine_b_245" parent="." instance=ExtResource("1")]
+position = Vector2(694, -307)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_rock_246" parent="." instance=ExtResource("1")]
+position = Vector2(329, 869)
+kind = &"snow_rock"
+
+[node name="ice_cluster_247" parent="." instance=ExtResource("1")]
+position = Vector2(394, 1198)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_pine_a_248" parent="." instance=ExtResource("1")]
+position = Vector2(-589, -126)
+kind = &"snow_pine_a"
+
+[node name="ice_cluster_249" parent="." instance=ExtResource("1")]
+position = Vector2(-271, 1153)
+kind = &"ice_cluster"
+flip = true
+
+[node name="snow_pine_b_250" parent="." instance=ExtResource("1")]
+position = Vector2(-227, 1268)
+kind = &"snow_pine_b"
+flip = true
+
+[node name="snow_rock_b_251" parent="." instance=ExtResource("1")]
+position = Vector2(313, 294)
+kind = &"snow_rock_b"
+
+[node name="frozen_hand_252" parent="." instance=ExtResource("1")]
+position = Vector2(247, -88)
+kind = &"frozen_hand"
+
+[node name="frozen_hand_253" parent="." instance=ExtResource("1")]
+position = Vector2(245, 1088)
+kind = &"frozen_hand"
+flip = true
+
+[node name="ice_cluster_254" parent="." instance=ExtResource("1")]
+position = Vector2(336, 362)
+kind = &"ice_cluster"
+
+[node name="frozen_hand_255" parent="." instance=ExtResource("1")]
+position = Vector2(-109, 256)
+kind = &"frozen_hand"
+
+[node name="snow_pine_b_256" parent="." instance=ExtResource("1")]
+position = Vector2(445, 1263)
+kind = &"snow_pine_b"
+
+[node name="snow_pine_a_257" parent="." instance=ExtResource("1")]
+position = Vector2(690, 943)
+kind = &"snow_pine_a"
+flip = true
+
+[node name="snow_pine_a_258" parent="." instance=ExtResource("1")]
+position = Vector2(695, 32)
+kind = &"snow_pine_a"
+
+[node name="frozen_hand_259" parent="." instance=ExtResource("1")]
+position = Vector2(-432, 956)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_rock_260" parent="." instance=ExtResource("1")]
+position = Vector2(203, 867)
+kind = &"snow_rock"
+flip = true
+
+[node name="snow_rock_b_261" parent="." instance=ExtResource("1")]
+position = Vector2(-211, -55)
+kind = &"snow_rock_b"
+flip = true
+
+[node name="frozen_hand_262" parent="." instance=ExtResource("1")]
+position = Vector2(603, 1097)
+kind = &"frozen_hand"
+flip = true
+
+[node name="snow_rock_263" parent="." instance=ExtResource("1")]
+position = Vector2(-429, 1013)
+kind = &"snow_rock"
+
+[node name="snow_rock_b_264" parent="." instance=ExtResource("1")]
+position = Vector2(292, -226)
+kind = &"snow_rock_b"
+
+[node name="snow_pine_b_265" parent="." instance=ExtResource("1")]
+position = Vector2(-690, 1047)
+kind = &"snow_pine_b"
+
+[node name="snow_rock_b_266" parent="." instance=ExtResource("1")]
+position = Vector2(576, -59)
+kind = &"snow_rock_b"
+
+[node name="snow_pine_b_267" parent="." instance=ExtResource("1")]
+position = Vector2(-499, 38)
+kind = &"snow_pine_b"

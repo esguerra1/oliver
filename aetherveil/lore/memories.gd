@@ -42,6 +42,30 @@ const ALL: Dictionary[StringName, Array] = {
 		{ "id": &"quartz_3", "who": "Nyxen", "voice": "past_quartz", "body": &"noctalid", "pose": &"idle", "text": "La cronista quiere saber por dónde cortar el Velo. Se lo diré. En todos los futuros se lo digo." },
 		{ "id": &"quartz_4", "who": "Nyxen", "voice": "past_quartz", "body": &"noctalid", "pose": &"wave", "text": "Veo a alguien que se levanta después de morir y no repite nada. No sale en ningún futuro. Qué alegría." },
 	],
+	&"eclipse": [
+		{ "id": &"eclipse_1", "who": "La mujer de Ekkarion", "voice": "past_woman", "body": &"noctalid", "pose": &"sit", "text": "Ven a ver la puesta de sol. No me mires así. Solo es una puesta de sol." },
+		{ "id": &"eclipse_2", "who": "Una vecina", "voice": "past_woman", "body": &"noctalid", "pose": &"idle", "text": "Los girasoles llevan tres días mirando al mismo sitio. Y los niños no consiguen dormirse." },
+		{ "id": &"eclipse_3", "who": "Ekkarion", "voice": "past_cinder", "body": &"cinderforged", "pose": &"shout", "text": "¡Que nadie encienda los faroles! Si no hay faroles, no es de noche." },
+		{ "id": &"eclipse_4", "who": "La mujer de Ekkarion", "voice": "past_woman", "body": &"noctalid", "pose": &"wave", "text": "Estoy cansada, amor. Llevo cansada la misma tarde entera. Déjala caer." },
+	],
+	&"mire": [
+		{ "id": &"mire_1", "who": "Una niña del pantano", "voice": "past_child", "body": &"galid", "pose": &"wave", "text": "Naerun dice que si repites un nombre tres veces antes de dormir, ya no se pierde." },
+		{ "id": &"mire_2", "who": "Naerun", "voice": "past_sunken", "body": &"galid", "pose": &"pickup", "text": "A este no lo ha reclamado nadie. Pues lo reclamo yo. Anota: el hombre de las botas rojas." },
+		{ "id": &"mire_3", "who": "Una barquera", "voice": "past_woman", "body": &"galid", "pose": &"idle", "text": "Baja alguno, hombre. Los muertos no te lo van a agradecer. Y a los vivos no nos has mirado en un año." },
+		{ "id": &"mire_4", "who": "Naerun", "voice": "past_sunken", "body": &"galid", "pose": &"sit", "text": "Ya no sé cuál de todas estas voces era la mía." },
+	],
+	&"peaks": [
+		{ "id": &"peaks_1", "who": "Lyra de pequeña", "voice": "past_lyra", "body": &"lyra", "pose": &"wave", "text": "¡Bram, no sueltes la cuerda! Si la sueltas no te encuentro. Y si no te encuentro, me castigan." },
+		{ "id": &"peaks_2", "who": "Morvath", "voice": "past_guard", "body": &"cinderforged", "pose": &"idle", "text": "Doscientos doce. Están todos. Esta noche dormid de dos en dos. Es una orden." },
+		{ "id": &"peaks_3", "who": "Una presa", "voice": "past_woman", "body": &"mycelid", "pose": &"sit", "text": "Nos cosió las mangas para que nadie se levantara dormido. Le di las gracias. Le di las gracias." },
+		{ "id": &"peaks_4", "who": "Morvath", "voice": "past_guard", "body": &"cinderforged", "pose": &"use", "text": "Doscientos doce. ¿Veis? No falta ninguno. Dejad de gritar, que me descuento." },
+	],
+	&"court": [
+		{ "id": &"court_1", "who": "Maitehk", "voice": "past_vespera", "body": &"vespera", "pose": &"use", "text": "Otro vestido para el sábado. No he dormido, pero es una boda. ¿Cómo se dice que no a una boda?" },
+		{ "id": &"court_2", "who": "Lyra", "voice": "past_lyra", "body": &"lyra", "pose": &"sit", "text": "Solo un corte. El más pequeño que sepas hacer. Por favor. Por favor, Maitehk." },
+		{ "id": &"court_3", "who": "Maitehk", "voice": "past_vespera", "body": &"vespera", "pose": &"idle", "text": "Me han pedido que pare. Y me han pedido que siga. A los dos les he dicho que sí." },
+		{ "id": &"court_4", "who": "Maitehk", "voice": "past_vespera", "body": &"vespera", "pose": &"sit", "text": "La cronista viene todas las noches a pedirme lo mismo. No la vuestra. La otra." },
+	],
 }
 
 

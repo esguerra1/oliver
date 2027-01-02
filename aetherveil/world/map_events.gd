@@ -10,6 +10,8 @@ const EVERY := Vector2(34.0, 52.0)
 const NAMES: Dictionary[StringName, Array] = {
 	&"bloom": ["¡Florecen las esporas!", Color("#f29bc8")], &"eruption": ["¡La tierra entra en erupción!", Color("#ff9a3d")],
 	&"devils": ["¡Remolinos de arena!", Color("#ffd98a")], &"tide": ["¡Sube la marea!", Color("#7fe6f5")], &"prisms": ["¡Caen prismas del cielo!", Color("#c9a0ff")],
+	&"noon": ["¡Dan las doce: fuera del sol!", Color("#ffd76a")], &"names": ["¡Alguien te llama desde abajo!", Color("#ff9cc4")],
+	&"avalanche": ["¡Alud! Busca el hueco", Color("#aadcee")], &"stitch": ["¡El mundo se cose!", Color("#f0604c")],
 }
 const BOTH: int = PhysicsLayers.PLAYERS | PhysicsLayers.ENEMIES
 
@@ -65,6 +67,31 @@ func play(event: StringName, at: Vector2) -> void:
 			for i in 4:
 				var way := corners[(i + 1) % 4] - corners[i]
 				strike(TelegraphParams.Shape.LINE, corners[i], 3.0, 18.0, { "length": way.length(), "width": 20.0, "rotation": way.angle(), "fx": &"prism_line", "element": &"prismatic", "color": Color("#ff2448") })
+		&"noon":
+			# La aguja de un reloj gira sobre la plaza: doce horas, una detrás de otra. Se anda con ella, no contra ella.
+			var from := randf() * TAU
+			for hour in 12:
+				strike(TelegraphParams.Shape.LINE, at, 1.5 + 0.26 * hour, 19.0, { "length": 210.0, "width": 30.0, "rotation": from + TAU * hour / 12.0, "fx": &"prism_line", "element": &"fire", "color": Color("#ff5a3c"), "knockback": 120.0 })
+		&"names":
+			# Manos que buscan a cada uno donde estaba hace un momento: quien se queda quieto, se queda.
+			for player: PlayerController in get_tree().get_nodes_in_group(&"players"):
+				for step in 5:
+					get_tree().create_timer(0.55 * step).timeout.connect(_hand.bind(player.peer_id))
+		&"avalanche":
+			# Dos frentes que bajan de la montaña, cada uno con su hueco en otro sitio.
+			var open := randi_range(0, 2)
+			for front in 2:
+				for lane in 7:
+					if lane == open + 3 * front or lane == open + 3 * front + 1:
+						continue
+					strike(TelegraphParams.Shape.LINE, at + Vector2(-180.0 + 60.0 * lane, -210.0), 1.8 + 1.5 * front, 20.0, { "length": 400.0, "width": 54.0, "rotation": PI / 2.0, "fx": &"glacier", "element": &"ice", "color": Color("#ff3a4c"), "knockback": 230.0 })
+		&"stitch":
+			# Un punto de cruz enorme: primero un lado, luego el otro.
+			var lean := randf_range(-0.25, 0.25)
+			for side in 2:
+				for row in 3:
+					var way := Vector2.from_angle(lean + PI / 4.0 + side * PI / 2.0)
+					strike(TelegraphParams.Shape.LINE, at - way * 210.0 + way.orthogonal() * (row - 1) * 92.0, 1.5 + 1.1 * side + 0.16 * row, 20.0, { "length": 420.0, "width": 26.0, "rotation": way.angle(), "fx": &"needles", "color": Color("#ff3a3a"), "knockback": 140.0 })
 		&"tide":
 			# Tres olas que cruzan la zona, con un hueco cada una.
 			var way := -1.0 if randf() < 0.5 else 1.0
@@ -75,6 +102,12 @@ func play(event: StringName, at: Vector2) -> void:
 						continue
 					strike(TelegraphParams.Shape.LINE, at + Vector2(-190.0 * way, -125.0 + 50.0 * lane), 1.7 + 1.1 * wave, 17.0, { "length": 380.0, "width": 44.0,
 							"rotation": 0.0 if way > 0.0 else PI, "fx": &"water_line", "element": &"water", "color": Color("#ff4f72"), "knockback": 240.0 })
+
+
+func _hand(peer: int) -> void:
+	var player := PlayerController.find(self, peer)
+	if player != null and player.life_state == PlayerController.LifeState.ALIVE and not _run.won and _run.boss == null:
+		strike(TelegraphParams.Shape.CIRCLE, player.global_position, 1.15, 17.0, { "radius": 32.0, "fx": &"roots", "element": &"water", "color": Color("#ff4f72"), "stun": 0.5 })
 
 
 ## Servidor: una zona avisada que hiere a los dos bandos.

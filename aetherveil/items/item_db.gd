@@ -27,6 +27,10 @@ const SETS: Dictionary[StringName, Dictionary] = {
 	&"quartz": { "name": "Prisma Eterno", "stats": { &"element": 0.12, &"ult": 0.15 } },
 	&"dawn": { "name": "Alba Solar", "stats": { &"crit": 0.15, &"dawn": 1.0 } },
 	&"veil": { "name": "Caminante del Velo", "stats": { &"speed": 0.15, &"dash": 0.20 } },
+	&"eclipse": { "name": "Hora Parada", "stats": { &"haste": 0.12, &"element": 0.12 } },
+	&"mire": { "name": "Los que no se Olvidan", "stats": { &"lifesteal": 0.02, &"healing": 0.20 } },
+	&"peaks": { "name": "Nadie Cae Solo", "stats": { &"armor": 0.08, &"rescue": 0.40, &"power": 0.05 } },
+	&"court": { "name": "El Hilo del Sí", "stats": { &"crit": 0.10, &"crit_damage": 0.20, &"dash": 0.10 } },
 }
 ## Vistas del catálogo maestro (ItemCatalog): ahí se definen y se cambian.
 static var CONSUMABLES: Dictionary[StringName, Dictionary] = ItemCatalog.of([ItemCatalog.CONSUMABLE])

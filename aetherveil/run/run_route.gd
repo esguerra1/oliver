@@ -23,6 +23,10 @@ const STYLE: Dictionary[StringName, Dictionary] = {
 	&"dunes": { "fx": &"quake", "element": &"", "color": Color("#ff5a3c"), "from": &"sand" },
 	&"sunken": { "fx": &"splash", "element": &"water", "color": Color("#ff4f72"), "from": &"water" },
 	&"quartz": { "fx": &"shard", "element": &"", "color": Color("#ff2448"), "from": &"quartz" },
+	&"eclipse": { "fx": &"prism_line", "element": &"fire", "color": Color("#ff5a3c"), "from": &"gold" },
+	&"mire": { "fx": &"splash", "element": &"water", "color": Color("#ff4f72"), "from": &"wax" },
+	&"peaks": { "fx": &"glacier", "element": &"ice", "color": Color("#ff3a4c"), "from": &"ice" },
+	&"court": { "fx": &"needles", "element": &"", "color": Color("#ff3a3a"), "from": &"porcelain" },
 }
 
 var _run: RunDirector

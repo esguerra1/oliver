@@ -15,7 +15,7 @@ const FURNITURE: Array[Array] = [
 	[[&"fireplace", Vector2(0, -62)], [&"home_bed", Vector2(-112, -44)], [&"coffer", Vector2(58, -56)], [&"bookshelf", Vector2(-58, -62)], [&"table", Vector2(-98, 34)], [&"plant", Vector2(126, 56)], [&"plant", Vector2(-126, 58)], [&"stand", Vector2(104, -34)]],
 	[[&"fireplace", Vector2(0, -76)], [&"home_bed", Vector2(-150, -56)], [&"coffer", Vector2(60, -70)], [&"bookshelf", Vector2(-60, -76)], [&"bookshelf", Vector2(-102, -76)], [&"table", Vector2(-132, 30)], [&"table", Vector2(132, 30)], [&"plant", Vector2(164, 68)], [&"plant", Vector2(-164, 68)], [&"plant", Vector2(160, -72)], [&"stand", Vector2(116, -48)], [&"lantern", Vector2(-30, 66)], [&"lantern", Vector2(30, 66)]],
 ]
-const TROPHY_ORDER: Array[String] = ["grove", "cinder", "dunes", "sunken", "quartz"]
+const TROPHY_ORDER: Array[String] = ["grove", "cinder", "dunes", "sunken", "quartz", "eclipse", "mire", "peaks", "court"]
 
 var _link: HomeLink
 var _arena: Arena
@@ -328,7 +328,7 @@ func _furnish(level: int) -> void:
 	var won := TROPHY_ORDER.filter(func(id: String) -> bool: return id in _shown.trophies)
 	if level > 1:
 		for i in won.size():
-			_prop(StringName("trophy_" + won[i]), Vector2(-half.x + 22 + i * 24.0, half.y - 8) if i < 2 else Vector2(half.x - 20 - (i - 2) * 20.0, half.y - 8), _room)
+			_prop(StringName("trophy_" + won[i]), Vector2(-half.x + 22 + i * 24.0, half.y - 8) if i < 2 else Vector2(half.x - 20 - (i - 2) * 20.0, half.y - 8) if i < 5 else Vector2((half.x - 14) * (1 if i % 2 else -1), half.y - 34 - 26 * ((i - 5) / 2)), _room)
 	_use(Vector2(0, half.y - 4), "Salir", &"", _room, func(player: PlayerController) -> void: _walk(player, false), 22.0)
 	if _link.is_mine():
 		_use(Vector2(0, -half.y + 26), "Mejorar la cabaña", &"build_cabin", _room, Callable(), 24.0)
