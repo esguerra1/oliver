@@ -3,6 +3,7 @@ extends RefCounted
 ## Tarjetas que explican cada puesto la primera vez que se abre. Se releen en ☰ → Guía Rápida.
 
 const ALL: Dictionary[StringName, Dictionary] = {
+	&"path": { "title": "Para qué estás aquí", "icon": &"quest", "text": "El Velo se rompió y los muertos volvieron sin saberlo: son los ecos. Nueve guardianes sujetan la herida con su cuerpo. Libéralos a los nueve." },
 	&"forge": { "title": "Kaelen · Forja de Ceniza", "icon": &"hammer", "text": "Mejora tu equipo de +1 a +5, une runas, forja piezas especiales y recicla lo que sobre." },
 	&"tavern": { "title": "Mira · Taberna del Nexo", "icon": &"dish", "text": "Un plato te da fuerza toda la próxima mazmorra. También recarga tus frascos." },
 	&"shop": { "title": "Vespera · Mercado", "icon": &"coin", "text": "Toca algo para ver qué hace. Lo primero: un par de pociones." },
@@ -20,6 +21,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"potion": { "title": "Te queda poca vida", "icon": &"potion", "text": "Usa la poción y te curas al momento." },
 	&"ritual": { "title": "Cámara de Ritual", "icon": &"rune", "text": "Aguanta 30 s dentro del círculo y ganarás un Cofre Dorado." },
 	&"home_farm": { "title": "Tu huerta", "icon": &"crop_wheat", "text": "Planta, riega y abona. Las semillas raras salen de las mazmorras." },
+	&"home_decor": { "title": "Adorna tu isla", "icon": &"home", "text": "Cómpralos una vez y cámbialos de rincón cuando quieras. Cada guardián liberado trae adornos nuevos." },
 	&"home_kitchen": { "title": "Cocina y alquimia", "icon": &"kitchen", "text": "Con tu cosecha y tu pesca haces comida y frascos gratis." },
 	&"home_worker": { "title": "Tu ayudante", "icon": &"worker", "text": "Págale y vuelve más tarde: te traerá materiales." },
 	&"guard": { "title": "El jefe se cubre", "icon": &"shield", "text": "De frente desvía y responde. Espera, rodéalo o rómpele la guardia con un golpe que aturda." },

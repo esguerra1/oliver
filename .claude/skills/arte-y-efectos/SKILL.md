@@ -74,6 +74,10 @@ La carpeta es de `assets/`. Arregla cada uno en el guion que lo genera, y devuel
   España («os», «vosotros», «has visto»). Un jefe habla grave (por debajo de 90 Hz), con pecho, gruñido y el eco de su sala al final de todo: comprimir después del eco
   emborrona las palabras. Menos gruñido al morir, menos bajada al gritar (`MOOD`). Cuesta unos 0,42 créditos por letra, contando las indicaciones al actor. Como aquí no se oye,
   se comprueba pasando la voz a texto y midiendo su tono. Lo que diga va en `historia`.
+- Música de jefe: Dark Souls 3 lo hace con poco, dos temas largos (uno por fase) y una transición que **espera al final de la frase**. Cortar al instante suena a error; para
+  lo inmediato, un golpe corto encima. Con fases muy rápidas no da tiempo: la música sigue a la fase, no a la vida.
+- Inquietar sin volumen: compás irregular con un patrón que se repite (3+3+3+4 y 3+3+4, como la batalla de Ganondorf), melodía que no cuadra con él y acordes de cuartas, que no dicen si es
+  alegre o triste. Solo para quien representa el caos: si todos suenan raros, ninguno.
 Toda acción suena. Lo repetido lleva 2–3 variantes o el tono algo cambiado. Lo raro y lo peligroso tienen sonido propio, y la música baja
 cuando importan. Todo sale de `tools/audio/catalog.py` (descripción, duración y volumen); añade ahí el sonido nuevo y crea solo ese:
 `python3 tools/audio/build_audio.py CARPETA nombre` (gasta créditos de ElevenLabs: unos 10 por segundo de efecto y 750 por minuto de música).

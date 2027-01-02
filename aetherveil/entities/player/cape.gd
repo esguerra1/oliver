@@ -82,7 +82,20 @@ func _draw() -> void:
 		for i in 5:
 			var at := local[1 + i % 3] + Vector2(sin(i * 2.4) * 5.0 * wide, i % 2)
 			draw_rect(Rect2(at.round(), Vector2.ONE), Color(1, 1, 1, 0.35 + 0.65 * absf(sin(_time * 1.7 + i * 1.3))))
-	if info.has("glow"):
+	# El borde arde y suelta chispas.
+	if info.has("embers"):
+		for i in 7:
+			var life := fposmod(_time * 0.9 + i * 0.37, 1.0)
+			var at := last + lay * sin(i * 2.4) + Vector2(sin(_time * 3.0 + i) * 2.0, -life * 15.0)
+			draw_rect(Rect2(at.round(), Vector2.ONE * (2.0 if life < 0.4 else 1.0)), Color((info.trim as Color).lerp(Color("#ffe9a0"), 1.0 - life), 1.0 - life))
+	# Tablillas con los nombres que alguien llevaba a cuestas.
+	if info.has("tags"):
+		for i in 4:
+			var at := (local[1 + i % 3] + Vector2((-4.5 + i * 3.0) * wide, sin(_time * 2.0 + i) * 0.8)).round()
+			draw_rect(Rect2(at - Vector2(1, 1), Vector2(4, 6)), Color("#17101f"))
+			draw_rect(Rect2(at, Vector2(2, 4)), info.trim)
+			draw_rect(Rect2(at + Vector2(0, 1), Vector2(2, 1)), Color("#8a5a48"))
+	if info.has("glow") or info.has("embers"):
 		draw_line(last - lay - Vector2(0, 2), last + lay - Vector2(0, 2), Color((info.trim as Color).lightened(0.4), 0.5 + 0.5 * sin(_time * 4.0)), 1.0)
 	# El broche: de frente es lo que más se ve.
 	if show_behind_parent and _clasp != null:

@@ -157,7 +157,7 @@ func _boss() -> void:
 	run.echo = 0.0
 	check(PathGuide.goal(me, main.arena).distance_to(run.next_spot(me.global_position)) < 1.0 and run.next_spot(me.global_position) != Vector2.INF, "guía al monolito más cercano")
 	var easy := BossRules.health(0, 1)
-	check(BossRules.health(1, 1) >= easy * 1.2 and BossRules.health(2, 1) <= easy * 1.25 and BossRules.health(2, 4) > BossRules.health(2, 1), "más vida en Corrupto y Cataclismo, y con 3 o 4 jugadores")
+	check(BossRules.health(1, 1) >= easy * 1.2 and BossRules.health(2, 1) <= easy * 1.4 and BossRules.health(2, 4) > BossRules.health(2, 1), "más vida en Corrupto y Cataclismo, y con 3 o 4 jugadores")
 	run.gate_open = true
 	me.server_teleport(RunDirector.BOSS_AT + Vector2(60, 40))
 	var band := main.arena.find_children("*", "BattleMusic", true, false)[0] as BattleMusic

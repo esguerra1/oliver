@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../../aetherveil/')
-BOSSES = ('crystal_oracle', 'dune_devourer', 'moss_colossus', 'salt_leviathan', 'vulcanor')
+BOSSES = ('crystal_oracle', 'dune_devourer', 'moss_colossus', 'salt_leviathan', 'vulcanor', 'ekkarion', 'naerun', 'morvath', 'maitehk')
 CELL, SIDE = 112, 32
 name = lambda f: os.path.basename(f)[:-4]
 light = lambda c: (np.asarray(c, float) @ [.2126, .7152, .0722]) / 255
@@ -15,14 +15,18 @@ light = lambda c: (np.asarray(c, float) @ [.2126, .7152, .0722]) / 255
 RACES = ('mycelid', 'cinderforged', 'noctalid', 'galid')          # el orden de Appearance.RACE_ORDER
 TRAIT = dict(zip(RACES, ('7a1f3d b0304a dd5250 ff8f6b 4d1430', 'd8431f f4752a ffab3d ffe27a 8a2018', '5b2a86 8a3fc0 b968ec e6a8ff 38195a', '1c8fa8 2fc6d2 7ff2ea e0fffa 125a78')))
 HEAD = [int(v) for v in re.search(r'AT[^(]*\(\[(\d+), (\d+)', open(ROOT + 'entities/player/head_anchors.gd').read()).groups()]
-PACKED = dict(re.findall(r'&"(\w+)": "([\w+/=]+)"', open(ROOT + 'entities/enemies/enemy_frames.gd').read()))
+PACKED = dict(re.findall(r'&"(\w+)": "([\w+/=]+)"', open(ROOT + 'entities/enemies/enemy_frames.gd').read().split('const PACKED')[1].split('\n}')[0]))
+INK = dict(re.findall(r'&"(\w+)": "([0-9a-f]+)"', open(ROOT + 'entities/enemies/enemy_frames.gd').read()))        # hojas de un solo canal: sus tonos van aparte
+sys.path.append(ROOT + 'tools/characters')
+from ink import join
 
 BODY = dict(re.findall(r'&"(\w+)": PackedInt32Array\(\[([\d, -]+)\]', open(ROOT + 'entities/player/character_frames.gd').read()))
 
 
 def first(f):
     """el primer dibujo, de frente. A las razas les pone su cabeza de siempre (sombrero, llamas, orejas o corona), sin ojos"""
-    im = Image.open(f).convert('RGBA')
+    im = Image.open(f)
+    im = Image.fromarray(join(np.array(im), INK[name(f)])) if im.mode == 'L' and name(f) in INK else im.convert('RGBA')
     if name(f) in PACKED:
         x, y, w, h = np.frombuffer(base64.b64decode(PACKED[name(f)]), '<i2')[8 * 6:8 * 6 + 4].tolist()              # hoja recortada: el primero en reposo
         return im.crop((x, y, x + w, y + h))
@@ -54,7 +58,7 @@ def alike(files, limit):
     return sorted(((np.logical_and(s[a], s[b]).sum() / np.logical_or(s[a], s[b]).sum(), a, b) for a, b in itertools.combinations(s, 2)), reverse=True), limit
 
 
-foes = [f for f in sorted(glob(ROOT + 'assets/enemies/*.png')) if name(f) not in BOSSES and 'pet_' not in f]
+foes = [f for f in sorted(glob(ROOT + 'assets/enemies/*.png')) if not name(f).startswith(BOSSES) and 'pet_' not in f]
 races = [f for f in sorted(glob(ROOT + 'assets/characters/*.png')) if name(f) != 'appearance']
 
 for title, files in (('RAZAS', races), ('ENEMIGOS', foes)):

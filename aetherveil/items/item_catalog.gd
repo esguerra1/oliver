@@ -25,7 +25,7 @@ const STORED: Array[StringName] = [MATERIAL, CROP, SEED, FISH]
 ## Cuántos caben juntos de cada tipo. Quien ya tuviera más en una partida antigua lo conserva.
 const STACK: Dictionary[StringName, int] = { WEAPON: 1, ARMOR: 1, RUNE: 99, CONSUMABLE: 99, FOOD: 1, TREAT: 99, MATERIAL: 9999, CROP: 9999, SEED: 9999, FISH: 9999 }
 ## Valor de reciclar una pieza según su rareza (Común, Raro, Épico, Corrupto, Mítico).
-const GEAR_VALUE: Array[int] = [12, 36, 90, 170, 340]
+const GEAR_VALUE: Array[int] = [10, 28, 78, 150, 320]
 ## Fuerza de una runa por nivel (I, II, III) y su rareza.
 const RUNE_POWER: Array[float] = [1.0, 1.7, 2.6]
 const RUNE_RARITY: Array[int] = [1, 2, 4]

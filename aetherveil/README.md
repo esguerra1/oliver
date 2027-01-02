@@ -49,8 +49,13 @@ Arboleda (`run/first_night.gd`) y una plaza a oscuras que se va encendiendo (`wo
 necesitado, uno por vuelta. Las partidas de antes y quien entra en la sala de un amigo lo tienen todo abierto. La raza se elige al empezar y no cambia.
 
 La Raíz Flotante (hub) → Portal del Velo → Arboleda: purificar dos monolitos (3 oleadas cada uno) abre el Santuario → Coloso de
-Musgo (fases al 70% y 35%; en la furia, Eco al doble y Tormenta de Esporas) → vuelta al hub. El **Eco de Éter** sube con el
+Musgo (fases al 70% y 35%; en la furia, Eco al doble y Tormenta de Esporas) → vuelta al hub. En grupo los jefes tienen más vida y pegan algo más (`BossRules.CROWD_HEALTH`, `EnemySpawner`). El **Eco de Éter** sube con el
 tiempo: enemigos más duros, mejor botín y más lágrimas.
+
+**Para qué se juega** (`Seals`, `PathWindow`, `SealRing`): nueve guardianes, nueve sellos alrededor del cristal de la plaza. Cada uno da una apariencia que
+no se vende (`Cosmetics`, `"earned"`) y un título; con los nueve, unas alas. Lo que viene después se ve siempre en `Ahead`.
+
+**Al caer** (`Remnant`) se queda donde moriste una parte de tu ámbar, con tope; vuelves y lo recuperas. Si caes antes, se pierde.
 
 **Incursiones** (`run/biomes.gd`): Arboleda, Páramo de Ceniza, Dunas del Olvido, Santuario Hundido y **Desierto de Cristal**, que se abre al
 vencer el Santuario. En el desierto el cristal pulido resbala, llueven prismas (`WeatherType.PRISM_RAIN`), los rayos del Gólem de
@@ -73,7 +78,7 @@ más rápido y sus ataques crecen) y refuerzos si el duelo se alarga. Su dibujo 
 entrada, `BossCinema.play_boss_intro(BossIntro)`, con los datos de `"intro"` en `Biomes`. Para probar uno a solas y sin guardar: `velo/?jefe=coloso`
 (`vulcanor`, `devorador`, `leviatan`, `oraculo`, `ekkarion`, `naerun`, `morvath`, `maitehk`; `BossTrial`). Cada pocos ataques sueltan un **Ataque Cargado** (brillan en dorado); golpearlos o aturdirlos en ese
 momento les rompe la **postura** y caen 3 segundos. Castigan a quien se queda lejos, a los que se amontonan y a quien reanima sin protegerse. A los
-4 minutos entran en **Frenesí de Éter**.
+5 minutos entran en **Frenesí de Éter**.
 
 **Ingenio de los jefes** (`BossWits`): las mañas son comunes y cada jefe las usa más que el anterior. Si le pegas sin parar se **cubre** (media luna de luz: de
 frente desvía, por la espalda no), y desde Vulcanor **devuelve el golpe**; esquivar esa respuesta a tiempo lo deja vendido, y un golpe que aturde le rompe la
@@ -86,7 +91,7 @@ vida, les rompes la postura, vuelves tras perder). Solo hablan los jefes; los en
 exige riesgo (forja especial, fusión de runas, isla); los Fragmentos, el Bazar y los huevos raros. `Salvage` recicla y `DailyRewards` es el regalo diario.
 
 **Isla del Nexo** (`HomeState`, `HomeGround`): cinco cultivos que se riegan y abonan, cocina y alquimia, cofre ampliable, cama («Bien Descansado»), corral
-con afinidad y un ayudante que sale de encargo (`Workers`).
+con afinidad, un ayudante que sale de encargo (`Workers`) y ocho rincones para **adornos** (`Decor`), la meta larga del ámbar.
 
 Cada monolito purificado da a elegir una **bendición** (`Boons`) que dura toda la incursión. Hay cofres fuera del camino, élites con
 rasgo (veloz, blindado, volátil) y un resumen con rango al terminar.
@@ -102,7 +107,7 @@ La primera arma es siempre la de linaje: la raza se elige al crear el personaje 
 Guadaña, el Hacha o el Báculo. Tras una esquiva perfecta (**Foco**), la Skill 1 sale en su versión mayor.
 
 Hub: Forja (mejorar, forjar, fundir runas, vender), Mercado, Taberna (comida, estelas, mascotas), Tablón de Contratos, Jardín de
-Pruebas con DPS. Comercio entre jugadores desde Pausa, con doble confirmación. Se guarda solo en `user://save_data.json`.
+Pruebas con DPS. Comercio entre jugadores desde Pausa, con doble confirmación y tope según el nivel de quien recibe. Se guarda solo en `user://save_data.json`.
 
 ## Carpetas
 
@@ -169,6 +174,7 @@ abierto; el Santuario, islas con pasarelas; el Cristal, un cañón en zigzag. El
 
 ```bash
 python3 tools/world/build_props.py           # imágenes de los objetos
+python3 tools/world/build_seal.py            # piedras de los sellos (build_icon.py: icono del juego)
 python3 tools/world/build_sky.py             # nubes, bruma, luz del agua, salpicaduras y hojas
 python3 tools/world/build_tufts.py           # hierba: después de rehacer cualquier suelo
 python3 tools/world/build_grove.py           # suelo, agua y colisión

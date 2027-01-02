@@ -19,6 +19,10 @@ static var rift: bool = false
 static var record: bool = false
 ## Era el jefe de la semana y aún tenía premio.
 static var weekly: bool = false
+## Lo ganado por liberar a este guardián por primera vez (Seals).
+## Ámbar que quedó en el suelo al caer (Remnant).
+static var spilled: int = 0
+static var prizes: Array[StringName] = []
 
 ## Perdió la última: los vecinos lo comentan hasta la siguiente incursión.
 static var beaten: bool = false
@@ -38,6 +42,8 @@ static func reset() -> void:
 	rift = false
 	record = false
 	weekly = false
+	prizes = []
+	spilled = 0
 
 
 static func finish(victory: bool) -> void:

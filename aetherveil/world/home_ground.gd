@@ -24,6 +24,7 @@ var _made: Dictionary[StringName, Node2D] = {}
 var _beds: Array[Node2D] = []
 var _sails: Node2D
 var _room: Node2D
+var _decor: Node2D
 var _inside: bool = false
 var _time: float = 0.0
 var _tick: float = 0.0
@@ -61,6 +62,8 @@ func _refresh() -> void:
 		var level: int = _shown.levels[String(id)]
 		if before.is_empty() or level != int(before.levels[String(id)]) or (id == &"pen" and before.pets != _shown.pets):
 			_build(id, level)
+	if before.is_empty() or before.decor != _shown.decor:
+		_decorate(before)
 	_plant()
 	if _shown.levels.cabin > 0 and (before.is_empty() or before.levels.cabin == 0 or before.worker != _shown.worker):
 		_place_helper(StringName(_shown.worker))
@@ -151,6 +154,26 @@ func _build(id: StringName, level: int) -> void:
 					_use(Vector2.ZERO, "Acariciar a %s" % PetDB.ALL[StringName(entry[0])].name, &"", animal, func(player: PlayerController) -> void: _caress(player, animal), 22.0)
 			if mine:
 				_use(plot.at + Vector2(0, 26), "Corral", &"home_pen", root, Callable(), 40.0)
+
+
+## Los rincones del prado: su adorno o, en la propia, un cartel pequeño donde poner uno.
+func _decorate(before: Dictionary) -> void:
+	if is_instance_valid(_decor):
+		_decor.queue_free()
+	_decor = Node2D.new()
+	_decor.y_sort_enabled = true
+	add_child(_decor)
+	for i in Decor.SPOTS.size():
+		var id: String = _shown.decor[i]
+		var at := Decor.SPOTS[i]
+		if id != "":
+			_prop(StringName(id), at, _decor)
+			if not before.is_empty() and before.decor[i] != id:
+				_shine(at)
+		if _link.is_mine() and _shown.levels.cabin > 0:
+			if id == "":
+				_decor.add_child(DecorSpot.create(at))
+			_use(at + Vector2(0, 8), "Cambiar el adorno" if id != "" else "Poner un adorno", &"home_decor", _decor, func(_player: PlayerController) -> void: DecorWindow.spot = i, 30.0)
 
 
 func _bed(i: int, root: Node2D, mine: bool) -> Node2D:

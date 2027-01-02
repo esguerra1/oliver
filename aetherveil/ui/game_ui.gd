@@ -6,11 +6,11 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"forge": [ForgeWindow, "La Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "La Taberna del Nexo"], &"bazaar": [BazaarWindow, "El Bazar del Velo"],
 	&"contracts": [ContractsWindow, "Crónicas de Lyra"], &"travel": [TravelWindow, "La barca de Bram"], &"training": [TrainingWindow, "Jardín de Pruebas"],
 	&"build_cabin": [BuildWindow, "Cabaña"], &"build_farm": [BuildWindow, "Huerta"], &"build_craft": [BuildWindow, "Taller"], &"build_pen": [BuildWindow, "Corral de Mascotas"],
-	&"home_farm": [FarmWindow, "Huerta"], &"home_craft": [CraftWindow, "Taller personal"], &"home_kitchen": [CraftWindow, "Cocina y Alquimia"], &"home_worker": [WorkerWindow, "Tu ayudante"], &"home_chest": [ChestWindow, "Cofre personal"], &"home_pen": [PenWindow, "Corral de Mascotas"], &"portal": [PortalWindow, "Portal del Velo"],
+	&"home_farm": [FarmWindow, "Huerta"], &"home_decor": [DecorWindow, "Adornos de la isla"], &"home_craft": [CraftWindow, "Taller personal"], &"home_kitchen": [CraftWindow, "Cocina y Alquimia"], &"home_worker": [WorkerWindow, "Tu ayudante"], &"home_chest": [ChestWindow, "Cofre personal"], &"home_pen": [PenWindow, "Corral de Mascotas"], &"portal": [PortalWindow, "Portal del Velo"],
 	&"inventory": [InventoryWindow, "Equipo"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
 	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"trouble": [RoomTrouble, "Sala"], &"daily": [DailyWindow, "Regalo diario"], &"results": [ResultsWindow, "Incursión"],
 	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
-	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"album": [AlbumWindow, "Álbum"], &"account": [AccountWindow, "Tu cuenta"], &"creator": [CreatorWindow, "Tu personaje"],
+	&"menu": [MenuWindow, "Menú"], &"guides": [GuidesWindow, "Guía Rápida"], &"album": [AlbumWindow, "Álbum"], &"path": [PathWindow, "Tu camino"], &"account": [AccountWindow, "Tu cuenta"], &"creator": [CreatorWindow, "Tu personaje"],
 }
 
 ## Títulos que cruzan la pantalla: margen a cada lado y lo más arriba que salen.
@@ -210,6 +210,8 @@ func bind_arena(p_arena: Arena) -> void:
 func bind(p_player: PlayerController) -> void:
 	player = p_player
 	hud.bind(player)
+	if arena != null:
+		arena.run.watch_fall(player)
 	player.notice.connect(func(text: String) -> void: notice(text))
 
 
@@ -295,7 +297,7 @@ func _whisper(map: GameMap) -> void:
 ## La conversación que toca, si la hay; después, el regalo del día.
 func _tell_story(seconds: float) -> void:
 	if not StoryScene.auto or Scenes.waiting(SaveManager.profile) == &"":
-		_offer_gift(seconds + 0.4)
+		_offer(seconds + 0.4)
 		return
 	await get_tree().create_timer(seconds).timeout
 	if is_inside_tree() and is_instance_valid(player) and not _leaving and not busy() and not dialog_open() and arena.map.map_id == &"hub":
@@ -331,7 +333,7 @@ func _after_story() -> void:
 		_tell_story(0.9)
 		return
 	if arena != null and arena.map != null and arena.map.map_id == &"hub":
-		_offer_gift(0.8)
+		_offer(0.8)
 
 
 ## Un eco quieto acaba de contar lo suyo (MemoryEcho).
@@ -343,13 +345,19 @@ func remember(place: StringName, memory: Dictionary, prize: Dictionary) -> void:
 		notice("Recuerdo %d de %d%s" % [had, Memories.ALL[place].size(), ": ¡lugar completo!" if whole else ""], UiKit.GOLD if whole else MemoryEcho.LIGHT, &"book")
 
 
-## En la plaza, el calendario se abre solo si hoy queda regalo y no hay nada más delante.
-func _offer_gift(seconds: float) -> void:
-	if not Awakening.is_open(SaveManager.profile, &"daily") or not DailyRewards.can_claim(SaveManager.profile):
+## Lo único que se abre solo en la plaza, y de uno en uno: a quien aún no sabe para qué está aquí, su camino; a los demás, el regalo del día.
+func _offer(seconds: float) -> void:
+	var profile := SaveManager.profile
+	var service: StringName = &""
+	if not profile.seen_guides.has(&"path"):
+		service = &"path"
+	elif Awakening.is_open(profile, &"daily") and DailyRewards.can_claim(profile):
+		service = &"daily"
+	else:
 		return
 	await get_tree().create_timer(seconds).timeout
-	if is_inside_tree() and is_instance_valid(player) and not _leaving and not busy() and not dialog_open() and arena.map.map_id == &"hub" and DailyRewards.can_claim(SaveManager.profile):
-		open_service(&"daily", null)
+	if is_inside_tree() and is_instance_valid(player) and not _leaving and not busy() and not dialog_open() and arena.map.map_id == &"hub" and (service != &"daily" or DailyRewards.can_claim(profile)):
+		open_service(service, null)
 
 
 func _open_later(service: StringName, seconds: float) -> void:

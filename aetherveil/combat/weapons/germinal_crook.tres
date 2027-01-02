@@ -14,7 +14,7 @@ element = &"spore"
 damage_type = 1
 knockback = 40.0
 show_area = false
-damage = 13.0
+damage = 16.0
 
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("t")
@@ -26,7 +26,7 @@ element = &"spore"
 damage_type = 1
 knockback = 40.0
 show_area = false
-damage = 14.0
+damage = 17.0
 
 [sub_resource type="Resource" id="c2"]
 script = ExtResource("t")
@@ -38,7 +38,7 @@ element = &"spore"
 damage_type = 1
 knockback = 150.0
 show_area = false
-damage = 26.0
+damage = 31.0
 fx = &"spore"
 
 [sub_resource type="Resource" id="basic"]

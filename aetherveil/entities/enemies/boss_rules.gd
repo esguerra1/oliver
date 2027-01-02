@@ -90,13 +90,14 @@ const LAST_FLASH: float = 2.1
 const DEATH_TIME: float = 3.4
 
 # --- Aguante extra: por dificultad (Normal, Corrupto, Cataclismo) y por jugadores (1 a 4).
-const HEALTH: Array[float] = [1.0, 1.2, 1.25]
-const CROWD_HEALTH: Array[float] = [1.0, 1.0, 1.1, 1.2]
+const HEALTH: Array[float] = [1.0, 1.25, 1.4]
+## Se suma a EnemySpawner.HEALTH_PER_PLAYER: cuatro pegan a la vez y el jefe solo mira a uno.
+const CROWD_HEALTH: Array[float] = [1.0, 1.3, 1.7, 2.05]
 ## Lo que tarda en cambiar de fase.
 const CHANGE_TIME: Array[float] = [1.5, 1.22, 1.15]
 
 # --- Frenesí de Éter: si el duelo se alarga.
-const FRENZY_AT: float = 240.0
+const FRENZY_AT: float = 300.0
 const FRENZY_WARN: float = 30.0
 const FRENZY_TEMPO: float = 0.83
 const FRENZY_DAMAGE: float = 1.10

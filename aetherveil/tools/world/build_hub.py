@@ -203,11 +203,13 @@ NPCS = (('kaelen', 'Kaelen', 'Herrero', 'forge', 'hammer', -268, -64), ('mira', 
         ('tork', 'Tork', 'Maestro de Guerra', 'training', 'dummy', 222, 128), ('bram', 'Bram', 'Guardamuelle', 'travel', 'island', -20, 318))
 with open(os.path.join(ROOT, 'world', 'maps', 'hub_props.tscn'), 'w') as f:
     f.write('[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]\n[ext_resource type="PackedScene" path="res://entities/npc/npc.tscn" id="2"]\n'
-            '[ext_resource type="Script" path="res://world/interactable.gd" id="3"]\n\n[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')
+            '[ext_resource type="Script" path="res://world/interactable.gd" id="3"]\n[ext_resource type="Script" path="res://world/seal_ring.gd" id="4"]\n\n[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')
     for i, (kind, x, y, *flip) in enumerate(PROPS):
         f.write('\n[node name="%s_%d" parent="." instance=ExtResource("1")]\nposition = Vector2(%d, %d)\nkind = &"%s"\n%s' % (kind, i, x, y, kind, 'flip = true\n' if flip else ''))
     for name, label, title, service, icon, x, y in NPCS:
         f.write('\n[node name="%s" parent="." instance=ExtResource("2")]\nposition = Vector2(%d, %d)\ndisplay_name = "%s"\ntitle = "%s"\nicon = &"%s"\nservice = &"%s"\n' % (name, x, y, label, title, icon, service))
+    f.write('\n[node name="Seals" type="Node2D" parent="."]\nposition = Vector2(0, 16)\nscript = ExtResource("4")\n'
+            '\n[node name="SealsUse" type="Node2D" parent="."]\nposition = Vector2(0, 40)\nscript = ExtResource("3")\nservice = &"path"\nprompt = "Mirar los sellos"\nreach = 30.0\n')
     f.write('\n[node name="PortalUse" type="Node2D" parent="."]\nposition = Vector2(0, -198)\nscript = ExtResource("3")\nservice = &"portal"\nprompt = "Cruzar el Velo"\nreach = 46.0\n')
 
 # medidas en la escena del mapa

@@ -7,6 +7,7 @@ extends RefCounted
 static func list(profile: PlayerProfile, limit: int = 3) -> Array[Dictionary]:
 	var now: Array[Dictionary] = []
 	var later: Array[Dictionary] = []
+	_remnant(profile, now)
 	_story(profile, now, later)
 	_temper(profile, now, later)
 	if Awakening.is_open(profile, &"daily"):
@@ -15,9 +16,23 @@ static func list(profile: PlayerProfile, limit: int = 3) -> Array[Dictionary]:
 	_helper(profile, now, later)
 	if Awakening.whole(profile):
 		_weekly(profile, later)
+	_gold(profile, later)
 	_gate(profile, later)
 	now.append_array(later)
 	return now.slice(0, limit)
+
+
+## Lo que dejó en el suelo al caer.
+static func _remnant(profile: PlayerProfile, now: Array[Dictionary]) -> void:
+	if not profile.remnant.is_empty():
+		now.append(_line(&"coin", "Tu rastro: %d de ámbar en %s" % [profile.remnant.amount, Biomes.ALL[StringName(profile.remnant.biome)].name]))
+
+
+## La pieza dorada asegurada, cuando ya está cerca: la mala suerte también cuenta para algo.
+static func _gold(profile: PlayerProfile, later: Array[Dictionary]) -> void:
+	var left := DropTables.GOLD_AFTER - int(profile.droughts.get(&"gold", 0))
+	if left <= DropTables.GOLD_AFTER / 2 and Awakening.whole(profile):
+		later.append(_line(&"chest_gold", "Pieza dorada asegurada en %d jefes o antes" % left if left > 1 else "El próximo jefe suelta una pieza dorada"))
 
 
 static func _gift(profile: PlayerProfile, now: Array[Dictionary], later: Array[Dictionary]) -> void:

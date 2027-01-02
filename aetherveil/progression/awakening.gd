@@ -18,7 +18,7 @@ enum Stage {
 const OPENS: Dictionary[StringName, Stage] = {
 	&"chat": Stage.FORGE, &"inventory": Stage.FORGE, &"contracts": Stage.FORGE, &"forge": Stage.FORGE, &"emotes": Stage.FORGE,
 	&"tavern": Stage.TABLE, &"portal": Stage.HUNT, &"training": Stage.HUNT,
-	&"talents": Stage.LIGHT, &"creator": Stage.LIGHT,
+	&"talents": Stage.LIGHT, &"creator": Stage.LIGHT, &"path": Stage.FORGE,
 	&"travel": Stage.DOCK, &"daily": Stage.DOCK, &"fishing": Stage.DOCK, &"shop": Stage.SHOP, &"pets": Stage.PETS, &"jobs": Stage.JOBS,
 	&"bazaar": Stage.ALL, &"album": Stage.ALL,
 }

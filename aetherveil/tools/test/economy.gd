@@ -29,7 +29,7 @@ func scrap(level: int, hard: int) -> float:
 
 func fight(level: int, hard: int) -> float:
 	var risk: float = 1.0 + ([1.0, 1.5, 2.5][hard] - 1.0) * load("res://items/loot_manager.gd").EXTRA_AMBER
-	return ((489.0 if level < 5 else FIGHT) + EXTRA) * 1.1 * risk * money.level_worth(level)
+	return money.PAY * ((489.0 if level < 5 else FIGHT) + EXTRA) * 1.1 * risk * money.level_worth(level)
 
 
 func temper(rarity: int, level: int) -> int:

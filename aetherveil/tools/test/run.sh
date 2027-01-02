@@ -1,5 +1,5 @@
 #!/bin/bash
-# Pruebas del juego, a la vez y cada una en su propia red:   tools/test/run.sh [game maps ways net late home cloud weather biomes progress v4 v5 v6 touch awakening gate trial relay social rejoin]
+# Pruebas del juego, a la vez y cada una en su propia red:   tools/test/run.sh [game maps ways net late home cloud weather biomes progress v4 v5 v6 v10 touch awakening gate trial relay social rejoin]
 # Resume cada una y sale con 1 si algo falla. Con todas tarda unos cuatro minutos.
 . "$(dirname "$0")/env.sh"
 L=$VELO_TMP/log; export L
@@ -27,6 +27,7 @@ progress() { solo 'FAST="--fixed-fps 60" one progress 90 progress_smoke --no-sav
 v4() { solo 'FAST="--fixed-fps 60" one v4 90 v4_smoke --no-save'; }
 v5() { solo 'FAST="--fixed-fps 60" one v5 110 v5_smoke --no-save --touch'; }
 v6() { solo 'FAST="--fixed-fps 60" one v6 100 v6_smoke --no-save --touch'; }
+v10() { solo 'FAST="--fixed-fps 60" one v10 100 v10_smoke --no-save --touch'; }
 touch() { solo 'FAST="--fixed-fps 60" one touch 100 touch_smoke --no-save --touch'; }
 awakening() { solo 'FAST="--fixed-fps 60" one awakening 120 awakening_smoke --no-save --touch'; }
 gate() { for k in 0 1; do solo "FAST='--fixed-fps 60' one gate_$k 120 gate_smoke --no-save --part=$k" & done; wait; }
@@ -38,7 +39,7 @@ social() { solo 'python3 tests/mqtt_stub.py 9101 & B=$!; sleep .5; A="--relay=ws
 	one social_carla 85 social_smoke $A --who=carla; wait $P1 $P2; kill $B'; }
 rejoin() { solo 'tests/rejoin_smoke.sh > "$L/t_rejoin.txt" 2>&1; echo "salida=$?" >> "$L/t_rejoin.txt"'; }
 # Primero las que dependen del reloj, en tres tandas y con la máquina para ellas; después, el resto.
-all=" ${*:-game maps ways net late home cloud weather biomes progress v4 v5 v6 touch awakening gate trial relay social rejoin} "
+all=" ${*:-game maps ways net late home cloud weather biomes progress v4 v5 v6 v10 touch awakening gate trial relay social rejoin} "
 for wave in "net relay weather rejoin" "late home social cloud" "maps"; do
 	for t in $wave; do [[ "$all" == *" $t "* ]] && $t & done; wait
 	all=$(for t in $all; do [[ " $wave " == *" $t "* ]] || printf " %s" "$t"; done)" "

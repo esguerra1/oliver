@@ -66,7 +66,7 @@ static func roll_item(table: StringName, level: int, boost: float = 1.0, favoure
 ## DropTables, si no es la de su tipo.
 static func roll_drops(tier: int, amber: int, level: int, echo: int, luck: float, scale: float = 1.0, favoured: StringName = &"", table: StringName = &"") -> Array[Dictionary]:
 	var drops: Array[Dictionary] = []
-	var gold := int(amber * EconomyManager.level_worth(level) * randf_range(0.8, 1.25) * (1.0 + 0.10 * echo) * (1.0 + (scale - 1.0) * EXTRA_AMBER))
+	var gold := int(amber * EconomyManager.PAY * EconomyManager.level_worth(level) * randf_range(0.8, 1.25) * (1.0 + 0.10 * echo) * (1.0 + (scale - 1.0) * EXTRA_AMBER))
 	for i in clampi(gold / 4, 1, 6 + tier * 3):
 		drops.append({ "kind": &"amber", "amount": maxi(1, gold / clampi(gold / 4, 1, 6 + tier * 3)) })
 	if randf() < 0.10 + 0.05 * tier:

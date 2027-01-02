@@ -84,9 +84,11 @@ func _show_today() -> void:
 
 
 func _show_wardrobe() -> void:
-	var owned := Cosmetics.ALL.keys().filter(func(id: StringName) -> bool: return id in profile.cosmetics)
+	# Lo ganado también se enseña antes de tenerlo: es a lo que se aspira.
+	var owned := Cosmetics.ALL.keys().filter(func(id: StringName) -> bool: return id in profile.cosmetics or Cosmetics.ALL[id].has("earned"))
 	owned.sort_custom(func(a: StringName, b: StringName) -> bool:
-		return Cosmetics.KINDS.find(Cosmetics.ALL[a].kind) < Cosmetics.KINDS.find(Cosmetics.ALL[b].kind))
+		var mine := [a in profile.cosmetics, b in profile.cosmetics]
+		return mine[0] if mine[0] != mine[1] else Cosmetics.KINDS.find(Cosmetics.ALL[a].kind) < Cosmetics.KINDS.find(Cosmetics.ALL[b].kind))
 	var scroll := TouchScroll.new()
 	scroll.custom_minimum_size = Vector2(312, 178)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -103,10 +105,13 @@ func _look_card(id: StringName) -> GoodsCard:
 	var info: Dictionary = Cosmetics.ALL[id]
 	var card := GoodsCard.create(ItemDB.icon(Cosmetics.icon(id)), info.name, ItemDB.RARITY_COLORS[info.rarity], Vector2(74, 68))
 	card.paint = (info.color as Color).lightened(0.15)
-	card.cost = Cosmetics.cost(id)
+	card.cost = {} if info.has("earned") else Cosmetics.cost(id)
 	card.mouse_filter = MOUSE_FILTER_PASS
 	if id in profile.cosmetics:
 		card.state = "Puesto" if profile.look.get(info.kind, &"") == id else "En tu armario"
+	elif info.has("earned"):
+		card.state = "Se gana"
+		card.dimmed = true
 	_wire(card, { "type": "look", "id": id })
 	return card
 
@@ -141,6 +146,9 @@ func _show_picked() -> void:
 				_side.add_child(UiKit.big_button("Quitar" if worn else "Poner", func() -> void:
 					profile.wear(_picked.id)
 					Sfx.play(&"chain", -4.0), not (worn and _picked.id == &"aether")))
+			elif info.has("earned"):
+				_side.add_child(UiKit.paragraph(Seals.source(_picked.id), 118))
+				_side.add_child(UiKit.big_button("Ver mi camino", func() -> void: service_wanted.emit(&"path")))
 			else:
 				_offer("%s · %s" % [Cosmetics.KIND_NAMES[info.kind], ItemDB.RARITY_NAMES[info.rarity]], Cosmetics.cost(_picked.id), func() -> void:
 					profile.own_cosmetic(_picked.id)

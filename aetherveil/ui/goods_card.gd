@@ -12,6 +12,8 @@ var cost: Dictionary = {}
 var edge: Color = Color("#d8d6e6")
 var selected: bool = false
 var dimmed: bool = false
+## El dibujo entero aunque haya que encogerlo; si no, llena la tarjeta y se recorta.
+var whole: bool = false
 var _inside: bool = false
 
 
@@ -21,6 +23,7 @@ static func create(p_icon: Texture2D, p_title: String, p_edge: Color, extent: Ve
 	card.title = p_title
 	card.edge = p_edge
 	card.custom_minimum_size = extent
+	card.clip_contents = true
 	return card
 
 
@@ -49,8 +52,12 @@ func _draw() -> void:
 		draw_rect(Rect2(2, size.y - 6.0 - i * 5.0, size.x - 4, 5), Color(edge, 0.15 - i * 0.035))
 	draw_rect(area.grow(-1.5), UiKit.GOLD if selected else Color(edge, 0.9), false, 1.0)
 	if icon != null:
-		var at := Vector2((size.x - icon.get_width()) * 0.5, 4 - (1 if _inside else 0)).floor()
-		draw_texture(icon, at, Color(paint, 0.4) if dimmed else paint)
+		# Lo que no cabe se encoge a la mitad o al tercio: así los cuadros del dibujo siguen siendo iguales.
+		var room := Vector2(size.x - 6.0, size.y - 18.0)
+		var shrink := clampi(ceili(maxf(icon.get_width() / room.x, icon.get_height() / room.y) - 0.25), 1, 4) if whole else 1
+		var drawn := icon.get_size() / shrink
+		var top := 4.0 if not whole else maxf(3.0, room.y - drawn.y + 2.0)
+		draw_texture_rect(icon, Rect2(Vector2((size.x - drawn.x) * 0.5, top - (1 if _inside else 0)).floor(), drawn), false, Color(paint, 0.4) if dimmed else paint)
 	var words := CrispText.BODY.get_multiline_string_size(title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 4, CrispText.BODY_SIZE)
 	draw_multiline_string(CrispText.BODY, Vector2(2, size.y - 16.0 - words.y + 9.0), title, HORIZONTAL_ALIGNMENT_CENTER, size.x - 4, CrispText.BODY_SIZE, -1, UiKit.TEXT if not dimmed else UiKit.DIM)
 	if state != "":

@@ -142,7 +142,8 @@ func _show_stats() -> void:
 	for key: StringName in Stats.CAPS:
 		var value: float = minf(total.get(key, 0.0), Stats.CAPS[key])
 		if absf(value) > 0.0005 and Stats.INFO[key][1] != "!":
-			_stats.add_child(UiKit.paragraph(Stats.describe(key, value), 92, UiKit.TEXT))
+			var full: bool = value >= Stats.CAPS[key] - 0.0005
+			_stats.add_child(UiKit.paragraph(Stats.describe(key, value) + (" (tope)" if full else ""), 92, UiKit.GOLD if full else UiKit.TEXT))
 	if profile.food != &"":
 		_stats.add_child(UiKit.paragraph("Comida: %s" % ItemDB.FOODS[profile.food].name, 92, UiKit.BETTER))
 	if profile.rested:

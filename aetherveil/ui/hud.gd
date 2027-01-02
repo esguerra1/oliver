@@ -560,7 +560,14 @@ func _draw_marks() -> void:
 func _fate() -> String:
 	if player.revive_progress > 0.0:
 		return "Te están levantando…"
-	return "Un aliado puede levantarte: %d s" % ceili(player.bleedout_left) if _someone_stands() else ALONE
+	return "Un aliado puede levantarte: %d s" % ceili(player.bleedout_left) if _someone_stands() else _alone()
+
+
+## Cae todo el grupo: a dónde se vuelve y qué se queda aquí.
+func _alone() -> String:
+	var run := RunDirector.of(self)
+	var back := "Vuelves al último descanso" if run != null and run.way != null and run.way.rest >= 0 else ALONE
+	return back if RunTally.spilled <= 0 else "Dejas aquí %d de ámbar: vuelve a por él" % RunTally.spilled
 
 
 func _someone_stands() -> bool:
@@ -575,7 +582,7 @@ func _draw_prompt() -> void:
 		return
 	if player.life_state == PlayerController.LifeState.DEAD:
 		_text(Vector2(size.x * 0.5, 96), "Has muerto", Color("#ff5a6e"), 0.5, true)
-		_text(Vector2(size.x * 0.5, 112), "Volverás al Campamento en un momento" if _someone_stands() else ALONE, UiKit.TEXT, 0.5)
+		_text(Vector2(size.x * 0.5, 112), "Volverás al Campamento en un momento" if _someone_stands() and RunTally.spilled <= 0 else _alone(), UiKit.TEXT, 0.5)
 		return
 	var target := player.interactable
 	if target == null or not is_instance_valid(target) or ui.busy():

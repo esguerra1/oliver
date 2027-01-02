@@ -229,7 +229,7 @@ func _bazaar() -> void:
 	for day in 60:
 		for id in Cosmetics.daily(day) + Cosmetics.daily_eggs(day):
 			seen[id] = true
-	check(seen.size() == Cosmetics.ALL.size() - 1 + PetDB.EGGS.size(), "en 60 días sale todo")
+	check(seen.size() == Cosmetics.ALL.values().filter(func(one: Dictionary) -> bool: return one.price > 0).size() + PetDB.EGGS.size(), "en 60 días sale todo lo que se vende")
 	main.arena.travel(&"hub")
 	await until(func() -> bool: return main.arena.in_hub(), "de vuelta")
 	await wait(0.3)
@@ -446,6 +446,7 @@ func _return() -> void:
 
 
 func _save() -> void:
+	Seals.grant(profile) # como al abrir la partida
 	var copy := PlayerProfile.new()
 	copy.load_dict(JSON.parse_string(JSON.stringify(profile.to_dict())))
 	check(copy.pets == profile.pets and copy.pet == profile.pet and copy.look == profile.look and copy.treats == profile.treats, "mascotas y apariencia se guardan")

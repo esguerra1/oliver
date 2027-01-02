@@ -69,7 +69,7 @@ func _ready() -> void:
 	title.add_theme_constant_override(&"line_spacing", -9)
 	title.add_theme_color_override(&"font_outline_color", UiKit.INK)
 	title.add_theme_constant_override(&"outline_size", 8)
-	title.position = Vector2(4, -6)
+	title.position = Vector2(4, 2)
 	title.size = Vector2(230, 60)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(title)
@@ -135,8 +135,8 @@ func _ready() -> void:
 	var model := (load("res://entities/player/player.tscn") as PackedScene).instantiate()
 	_visual = model.get_node(^"Visual").duplicate()
 	model.free()
-	_visual.position = Vector2(126, 200)
-	_visual.scale = Vector2(3, 3)
+	_visual.position = Vector2(126, 196)
+	_visual.scale = Vector2(2, 2)
 	add_child(_visual)
 	_pick_race(SaveManager.profile.race)
 	if NetworkManager.uses_rooms() and _address.text != "":
@@ -148,7 +148,7 @@ func _ready() -> void:
 	style.size = Vector2(100, 22)
 	add_child(style)
 	var version := UiKit.label("Versión %s" % ProjectSettings.get_setting("application/config/version", "1"), UiKit.DIM)
-	version.position = Vector2(98, 254)
+	version.position = Vector2(80, 248)
 	add_child(version)
 	_social = UiKit.big_button("Amigos", func() -> void:
 		_store()

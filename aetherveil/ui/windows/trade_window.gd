@@ -75,9 +75,18 @@ func _show(offer: Dictionary, grid: GridContainer) -> void:
 		grid.add_child(slot)
 
 
-func _on_updated(_offer: Dictionary, theirs: Dictionary, my_ok: bool, their_ok: bool) -> void:
+func _on_updated(offer: Dictionary, theirs: Dictionary, my_ok: bool, their_ok: bool) -> void:
 	_show(theirs, _theirs)
 	_their_amber.text = str(int(theirs.amber))
+	# Lo que no cabe en el trato vuelve a la bolsa, diciendo por qué.
+	var too_much: bool = int(offer.amber) < _coins
+	var too_high: bool = offer.items.size() < _items.size()
+	if too_much or too_high:
+		_coins = int(offer.amber)
+		_items = ui.arena.trades.offered.duplicate()
+		refresh()
+		_state.text = "A su nivel no puede recibir más ámbar en esta sala" if too_much else "Esa pieza es de demasiado nivel para la otra persona"
+		return
 	_state.text = "Has confirmado; falta el otro" if my_ok else "El otro ya confirmó" if their_ok else "Cambiar algo anula las confirmaciones"
 
 

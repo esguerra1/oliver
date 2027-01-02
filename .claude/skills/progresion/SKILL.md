@@ -73,3 +73,22 @@ Responden al instante y distinto a cada mimo. Solas, pasean, duermen o juegan. D
 ## Antes de darlo por bueno
 ¿Qué hará quien quiera aprovecharse? ¿Y quien solo tiene cinco minutos en el celular? Los precios, con `revisar-balance`.
 Nada de compras con dinero, prisas falsas ni castigos por no entrar.
+
+## Economía: que ganar cueste y gastar apetezca
+- **Entradas y salidas.** Cada moneda que entra (enemigos, cofres, reciclar) necesita una salida que siga siendo apetecible a nivel alto: templar,
+  forjar, adornos. Si solo entra, los precios dejan de significar nada. Lo que entra se aprieta con un solo número: `EconomyManager.PAY`.
+- **Ritmo de metas**, en incursiones (`economy.gd` lo simula): una por incursión al empezar, cada 2–3 a medio camino, cada 3–5 al final; solo el
+  lujo mayor llega a 8. Más espacio es un muro; menos, no se valora nada.
+- **Los primeros pasos, baratos; el último, caro** (`UPGRADE_GROWTH`). Así quien empieza nota la mejora y quien lleva semanas tiene meta.
+- **Gasto sin fuerza.** El lujo de verdad es lo que se ve: `Decor` (isla) y apariencias. No rompe el equilibrio y dura cuando el equipo ya está hecho.
+- **Comprar no sustituye a jugar.** Diablo 3 cerró su casa de subastas porque comprar era mejor que buscar botín. La tienda da lo azul; lo mejor,
+  se gana. Por eso lo de los guardianes (`earned`) no se vende.
+- **Regalar, con tope.** `TradeManager.AMBER_MOST` y `LEVELS_OVER`: un amigo ayuda, no se salta el juego por ti.
+- **Perder algo, nunca todo** (`Remnant`): una parte con tope y que se puede recuperar. Da tensión al volver; perderlo todo hace cerrar el juego.
+
+## Probabilidad sin trampas
+- Con probabilidad 1/N, tras N intentos solo lo ha conseguido el 63 %; un 5 % sigue sin nada tras 3N. Ese 5 % es quien se va: de ahí la racha
+  asegurada (`DropTables.EPIC_AFTER`, `GOLD_AFTER`), que además **se dice** cuando está cerca (`Ahead._gold`).
+- Repartir un premio en partes (fragmentos, runas que se funden) baja la mala suerte sin cambiar la media.
+- Dos opciones iguales de media no se sienten igual: la de mucha varianza es para quien ya va sobrado.
+- Nunca enseñar una probabilidad falsa, ni pagar por azar, ni asustar con «se acaba».

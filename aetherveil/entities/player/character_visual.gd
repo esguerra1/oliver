@@ -300,7 +300,7 @@ func dress(look: Dictionary) -> void:
 	_aura = null
 	var cape := Cosmetics.valid(&"cape", look.get(&"cape", ""))
 	if cape != &"":
-		_cape = Cape.new()
+		_cape = EchoWings.new() if Cosmetics.ALL[cape].has("wings") else Cape.new()
 		_cape.info = Cosmetics.ALL[cape]
 		_cape.visual = self
 		add_child(_cape)

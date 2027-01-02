@@ -10,7 +10,7 @@ Habla en **español**, breve y sin tecnicismos. Se juega sobre todo en el **celu
 cd aetherveil && tools/test/setup.sh     # descarga Godot y prepara las pruebas; después: . tools/test/env.sh
 tools/test/run.sh                        # todas las pruebas, unos cuatro minutos
 ```
-Al trabajar en el juego usa las skills del proyecto: `mejorar-juego` (empieza por ella), `programacion`, `identidad-visual`, `pixel-art`, `combate`, `progresion`, `historia`, `arte-y-efectos`, `nueva-zona`, `revisar-balance`, `probar-online`,
+Al trabajar en el juego usa las skills del proyecto: `mejorar-juego` (empieza por ella), `programacion`, `identidad-visual`, `pixel-art`, `combate`, `progresion`, `historia`, `arte-y-efectos`, `nueva-zona`, `personajes`, `mmo-y-mazmorras`, `motivacion`, `godot-efectos`, `revisar-balance`, `probar-online`,
 `rendimiento` y `publicar`.
 
 `TODO.md` lleva lo que falta y las ideas apuntadas.

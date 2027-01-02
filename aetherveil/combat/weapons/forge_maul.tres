@@ -13,7 +13,7 @@ windup = 0.2
 knockback = 190.0
 stun = 0.18
 show_area = false
-damage = 29.0
+damage = 27.0
 
 [sub_resource type="Resource" id="c1"]
 script = ExtResource("t")
@@ -24,7 +24,7 @@ windup = 0.2
 knockback = 190.0
 stun = 0.18
 show_area = false
-damage = 31.0
+damage = 29.0
 
 [sub_resource type="Resource" id="c2"]
 script = ExtResource("t")
@@ -35,7 +35,7 @@ windup = 0.3
 knockback = 340.0
 stun = 0.5
 show_area = false
-damage = 58.0
+damage = 54.0
 interrupts = true
 fx = &"slam"
 

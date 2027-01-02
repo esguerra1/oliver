@@ -26,6 +26,8 @@ func build() -> void:
 	if win:
 		if RunTally.rift:
 			_rift_reward()
+		for id in RunTally.prizes:
+			_won(id)
 		if RunTally.weekly:
 			content.add_child(UiKit.row([UiKit.label("¡Jefe de la semana!", UiKit.GOLD), UiKit.space(), UiKit.price(WeeklyBoss.PRIZE, false)]))
 		var record := profile.best_time <= 0.0 or RunTally.seconds < profile.best_time
@@ -37,11 +39,12 @@ func build() -> void:
 	else:
 		if EnemyData.DB.has(RunTally.foe):
 			content.add_child(UiKit.row([UiKit.picture(Album.portrait(RunTally.foe)), UiKit.paragraph("%s: %s" % [EnemyData.DB[RunTally.foe].title, Album.NOTES[RunTally.foe]], WIDE - 56.0, UiKit.TEXT)]))
-		content.add_child(UiKit.paragraph("Conservas todo lo que ganaste.", WIDE, UiKit.DIM))
+		content.add_child(UiKit.paragraph("Dejaste %d de ámbar donde caíste. Vuelve a por él: si caes antes, se pierde." % profile.remnant.amount if not profile.remnant.is_empty() and RunTally.spilled > 0 else "Conservas todo lo que ganaste.", WIDE, UiKit.GOLD if RunTally.spilled > 0 else UiKit.DIM))
 	_ahead(1)
 	RunTally.result = ""
 	RunTally.rift = false
 	RunTally.weekly = false
+	RunTally.prizes = []
 	if win or not multiplayer.is_server():
 		content.add_child(UiKit.primary_button("Seguir", func() -> void: close_requested.emit()))
 		return
@@ -51,6 +54,18 @@ func build() -> void:
 		close_requested.emit())
 	again.size_flags_horizontal = SIZE_EXPAND_FILL
 	content.add_child(UiKit.row([UiKit.big_button("Ahora no", func() -> void: close_requested.emit()), again]))
+
+
+## Apariencia ganada por el sello: se ofrece, no se pone sola.
+func _won(id: StringName) -> void:
+	var info := Cosmetics.ALL[id]
+	var icon := UiKit.icon(Cosmetics.icon(id))
+	icon.modulate = info.color
+	var wear := UiKit.button("Ponérmelo", func() -> void:
+		profile.wear(id)
+		Sfx.play(&"chain", -4.0))
+	wear.pressed.connect(func() -> void: wear.disabled = true)
+	content.add_child(UiKit.row([icon, UiKit.paragraph("Sello nuevo: %s" % info.name, WIDE - 96.0, ItemDB.RARITY_COLORS[info.rarity]), UiKit.space(), wear]))
 
 
 ## Con qué seguir, ahora o mañana.

@@ -11,6 +11,8 @@ const BOSSES: Dictionary[String, String] = {
 	"ekkarion": "res://entities/enemies/boss_ekkarion.tscn", "naerun": "res://entities/enemies/boss_naerun.tscn", "morvath": "res://entities/enemies/boss_morvath.tscn", "maitehk": "res://entities/enemies/boss_maitehk.tscn",
 }
 const HEALTH_PER_PLAYER: float = 0.45
+## Y cuánto más pega todo por cada jugador de más: en grupo hay quien levante a los caídos.
+const DAMAGE_PER_PLAYER: float = 0.1
 ## Son menos que antes, así que cada uno aguanta un poco más.
 const TOUGHNESS: float = 1.15
 
@@ -54,7 +56,7 @@ func spawn_enemy(kind: StringName, at: Vector2, elite: bool = false, appear: flo
 		"rush": Rifts.FRENZY if run != null and run.has_mod(&"frenzy") else 1.0,
 		"affix": String(Enemy.AFFIXES.keys().pick_random()) if elite and data.tier < 3 else "",
 		"health": roundf(data.health * (TOUGHNESS if data.tier < 3 else 1.0) * scale * float(hard.health) * (2.4 if elite else 1.0)),
-		"damage": (1.0 + 0.05 * (level - 1.0)) * (1.0 + 0.10 * echo_level) * (1.0 + Relics.ENEMY_DAMAGE * squad) * (1.25 if elite else 1.0) * float(hard.damage),
+		"damage": (1.0 + DAMAGE_PER_PLAYER * maxi(0, players.size() - 1)) * (1.0 + 0.05 * (level - 1.0)) * (1.0 + 0.10 * echo_level) * (1.0 + Relics.ENEMY_DAMAGE * squad) * (1.25 if elite else 1.0) * float(hard.damage),
 	}) as Enemy
 
 

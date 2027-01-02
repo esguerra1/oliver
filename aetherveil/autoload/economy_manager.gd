@@ -20,29 +20,31 @@ const INFO: Dictionary[StringName, Dictionary] = {
 ## Cuánto más vale todo por cada nivel: lo que sueltan los enemigos, lo que se recicla y lo que cuesta mejorar, comprar o forjar.
 ## Premios y precios usan la misma cuenta (level_worth): una mejora cuesta las mismas incursiones al empezar que al final.
 const LEVEL_WORTH: float = 0.05
+## Cuánto del ámbar escrito en cada enemigo y cofre llega a la bolsa. Un solo número para apretar o aflojar todo lo que entra.
+const PAY: float = 0.8
 ## Poner al día una pieza querida: ámbar por cada nivel que sube, por la fuerza de su rareza. Siempre más de lo que
 ## ganaría al reciclarla.
 const CATCH_UP: float = 55.0
 ## Mejorar una pieza: ámbar de la primera mejora (por la fuerza de su rareza) y cuánto crece cada una.
 const UPGRADE_AMBER: float = 36.0
-const UPGRADE_GROWTH: float = 2.15
+const UPGRADE_GROWTH: float = 2.45
 ## Rebaja por rareza: lo blanco y lo azul se templa barato, y al reciclar vuelve la mitad de lo gastado. Así merece la pena
 ## mejorar lo que se tiene mientras llega algo mejor. UPGRADE_BACK, siempre menos de lo que se paga con la rebaja del taller de la isla.
 const UPGRADE_EASE: Array[float] = [0.6, 0.75, 1.0, 1.0, 1.0]
-const UPGRADE_BACK: float = 0.5
+const UPGRADE_BACK: float = 0.31
 ## Sacar una runa de una pieza, por su nivel.
 const RUNE_REMOVAL: Dictionary[int, int] = { 1: 180, 2: 450, 3: 950 }
 ## El escaparate de Vespera: veces lo que vale la pieza al reciclarla. Una azul cuesta cerca de un tercio de incursión.
 const SHOP_MARKUP: float = 10.0
 ## Ampliar la mochila: cada tramo de PlayerProfile.BAG_SIZES.
-const BAG_MORE: Array[Dictionary] = [{ AMBER: 1800 }, { AMBER: 8000 }]
+const BAG_MORE: Array[Dictionary] = [{ AMBER: 1800 }, { AMBER: 10000 }]
 ## Lágrimas por fundir tres runas, según el nivel que sale.
 const FUSION_TEARS: Dictionary[int, int] = { 2: 5, 3: 14 }
 ## Elegir la pieza cuesta más que esperar a que caiga: la emoción está en el botín y esto es el plan B.
 ## Forja especial: por rareza, ámbar, lágrimas y piezas del material de su bioma.
 const SPECIAL_FORGE: Dictionary[int, Dictionary] = {
-	2: { "amber": 700, "tears": 80, "materials": 12 },
-	4: { "amber": 2500, "tears": 300, "materials": 30 },
+	2: { "amber": 1200, "tears": 80, "materials": 12 },
+	4: { "amber": 5000, "tears": 300, "materials": 30 },
 }
 ## Reciclar: por rareza, probabilidad de sacar materiales y cuántos como mucho. El Cristal Solar, desde Épico.
 const SALVAGE_CHANCE: Array[float] = [0.35, 0.60, 0.80, 0.90, 1.0]

@@ -1,7 +1,8 @@
 class_name Cosmetics
 extends RefCounted
 ## Catálogo de apariencia: capas, auras de Nexo, tintes y estelas. Nada de esto cambia el combate.
-## Se pagan con fragmentos cromáticos y las de lujo ("amber") con mucho ámbar, para quien ya lo tiene todo; el Bazar del Velo enseña cuatro distintos cada día.
+## Se pagan con fragmentos cromáticos y las de lujo ("amber") con mucho ámbar, para quien ya lo tiene todo; el Bazar del Velo enseña cuatro distintos
+## cada día. Las ganadas ("earned") no se venden: cuentan lo que ha hecho quien las lleva (Seals).
 
 const KINDS: Array[StringName] = [&"cape", &"aura", &"skin", &"trail"]
 const KIND_NAMES: Dictionary[StringName, String] = { &"cape": "Capa", &"aura": "Aura", &"skin": "Tinte", &"trail": "Estela" }
@@ -13,12 +14,12 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"cape_night": { "kind": &"cape", "name": "Capa estrellada", "rarity": 2, "price": 22, "color": Color("#3a3f96"), "trim": Color("#cfe6ff"), "stars": true },
 	&"cape_forge": { "kind": &"cape", "name": "Capa de la Fragua", "rarity": 3, "price": 34, "color": Color("#7a2320"), "trim": Color("#ff9a3d"), "glow": true },
 	&"cape_veil": { "kind": &"cape", "name": "Capa del Velo", "rarity": 4, "price": 50, "color": Color("#7b4fd6"), "trim": Color("#ffe27a"), "stars": true, "glow": true },
-	&"cape_royal": { "kind": &"cape", "name": "Manto real", "rarity": 4, "price": 15000, "amber": true, "color": Color("#8a1f4a"), "trim": Color("#ffe27a"), "stars": true, "glow": true },
+	&"cape_royal": { "kind": &"cape", "name": "Manto real", "rarity": 4, "price": 22000, "amber": true, "color": Color("#8a1f4a"), "trim": Color("#ffe27a"), "stars": true, "glow": true },
 	&"aura_leaf": { "kind": &"aura", "name": "Hojas errantes", "rarity": 1, "price": 14, "color": Color("#8df08a"), "style": &"orbit" },
 	&"aura_ember": { "kind": &"aura", "name": "Ascuas vivas", "rarity": 2, "price": 24, "color": Color("#ff9a3d"), "style": &"rise" },
 	&"aura_rune": { "kind": &"aura", "name": "Círculo rúnico", "rarity": 3, "price": 36, "color": Color("#8ff5e4"), "style": &"ring" },
 	&"aura_void": { "kind": &"aura", "name": "Vacío del Nexo", "rarity": 4, "price": 52, "color": Color("#d08bff"), "style": &"void" },
-	&"aura_sun": { "kind": &"aura", "name": "Corona del Cénit", "rarity": 4, "price": 25000, "amber": true, "color": Color("#ffd35a"), "style": &"ring" },
+	&"aura_sun": { "kind": &"aura", "name": "Corona del Cénit", "rarity": 4, "price": 40000, "amber": true, "color": Color("#ffd35a"), "style": &"ring" },
 	&"skin_spectral": { "kind": &"skin", "name": "Tinte espectral", "rarity": 2, "price": 26, "color": Color("#8fe8ff"), "ramp": [Color("#10233d"), Color("#3f8fb0"), Color("#e4ffff")], "mix": 0.72 },
 	&"skin_obsidian": { "kind": &"skin", "name": "Tinte de obsidiana", "rarity": 2, "price": 26, "color": Color("#6f688c"), "ramp": [Color("#0d0a14"), Color("#3a3450"), Color("#c9bfe8")], "mix": 0.75 },
 	&"skin_crimson": { "kind": &"skin", "name": "Tinte carmesí", "rarity": 3, "price": 38, "color": Color("#ff5a6e"), "ramp": [Color("#2a0a16"), Color("#b0283c"), Color("#ffd2b0")], "mix": 0.66 },
@@ -27,7 +28,18 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"ember": { "kind": &"trail", "name": "Estela de ascuas", "rarity": 1, "price": 15, "color": Color("#ff9a3d") },
 	&"spore": { "kind": &"trail", "name": "Estela de esporas", "rarity": 1, "price": 15, "color": Color("#f29bc8") },
 	&"gold": { "kind": &"trail", "name": "Estela dorada", "rarity": 3, "price": 40, "color": Color("#ffe27a") },
-	&"dawn": { "kind": &"trail", "name": "Estela del alba", "rarity": 4, "price": 10000, "amber": true, "color": Color("#ff8fb8") },
+	# Ganadas: las da un guardián (Seals.PRIZES) y no se venden.
+	&"aura_petals": { "kind": &"aura", "name": "Pétalos de Thalorn", "rarity": 2, "earned": true, "price": 0, "color": Color("#ffb3d4"), "style": &"petals" },
+	&"cape_anvil": { "kind": &"cape", "name": "Manto del Primer Yunque", "rarity": 3, "earned": true, "price": 0, "color": Color("#33262e"), "trim": Color("#ff8a2e"), "embers": true },
+	&"nameless": { "kind": &"trail", "name": "Estela sin nombre", "rarity": 2, "earned": true, "price": 0, "color": Color("#ffd98a") },
+	&"aura_tide": { "kind": &"aura", "name": "Marea de Borealis", "rarity": 3, "earned": true, "price": 0, "color": Color("#6fd8ff"), "style": &"tide" },
+	&"skin_prism": { "kind": &"skin", "name": "Tinte de Nyxen", "rarity": 3, "earned": true, "price": 0, "color": Color("#d8a6ff"), "ramp": [Color("#2a1458"), Color("#a05fd8"), Color("#c8fff4")], "mix": 0.7 },
+	&"aura_eclipse": { "kind": &"aura", "name": "Corona del Sol Detenido", "rarity": 4, "earned": true, "price": 0, "color": Color("#ffb43c"), "style": &"eclipse" },
+	&"cape_names": { "kind": &"cape", "name": "Capa de los Nombres", "rarity": 3, "earned": true, "price": 0, "color": Color("#31424a"), "trim": Color("#e8d9b0"), "tags": true },
+	&"rope": { "kind": &"trail", "name": "Estela de la cuerda roja", "rarity": 3, "earned": true, "price": 0, "color": Color("#ff4a4a") },
+	&"aura_threads": { "kind": &"aura", "name": "Hilos de Maitehk", "rarity": 4, "earned": true, "price": 0, "color": Color("#ff5a48"), "style": &"threads" },
+	&"wings_echo": { "kind": &"cape", "name": "Alas de los Nueve", "rarity": 4, "earned": true, "price": 0, "color": Color("#8ff5e4"), "trim": Color("#ffe27a"), "wings": true },
+	&"dawn": { "kind": &"trail", "name": "Estela del alba", "rarity": 4, "price": 14000, "amber": true, "color": Color("#ff8fb8") },
 }
 
 

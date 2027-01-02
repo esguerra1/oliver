@@ -39,6 +39,8 @@ static func spawn(context: Node, attack_params: TelegraphParams) -> TelegraphedA
 	var layer := context.get_tree().get_first_node_in_group(FX_LAYER_GROUP)
 	assert(layer != null, "Falta un nodo en el grupo 'fx_layer'.")
 	layer.add_child(attack)
+	if attack_params.source_peer != 0:
+		layer.move_child(attack, 0) # lo de los enemigos se lee por encima
 	return attack
 
 
@@ -84,7 +86,7 @@ func _resolve() -> void:
 		if target.has_method(&"preview_hit"):
 			target.call(&"preview_hit", hit)
 	if params.fx != &"":
-		Fx.impact(self, params.fx, global_position, params.radius, rotation, params.length)
+		Fx.as_caster(params.source_peer, func() -> void: Fx.impact(self, params.fx, global_position, params.radius, rotation, params.length))
 	if params.source_peer != 0 or params.damage >= 20.0:
 		get_tree().call_group(WorldProp.REACTIVE_GROUP, &"react_to", self) # cajas y vasijas
 		var map := GameMap.of(self)
@@ -141,7 +143,7 @@ func _inside_cone(body: Node2D) -> bool:
 ## Deshace el tinte del CanvasModulate: el aviso conserva su color con tormenta o de noche.
 func _cancel_ambient_tint() -> void:
 	var tint := WeatherManager.tint * WeatherManager.ambient_tint
-	modulate = Color(1.0 / maxf(tint.r, 0.1), 1.0 / maxf(tint.g, 0.1), 1.0 / maxf(tint.b, 0.1))
+	modulate = Color(1.0 / maxf(tint.r, 0.1), 1.0 / maxf(tint.g, 0.1), 1.0 / maxf(tint.b, 0.1), Fx.presence(self, params.source_peer))
 
 
 # --- Dibujo -----------------------------------------------------------------------------------------

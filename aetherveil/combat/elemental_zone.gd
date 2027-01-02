@@ -27,7 +27,10 @@ static func create(context: Node, p_element: StringName, at: Vector2, p_radius: 
 	zone.left = seconds * WeatherManager.duration_multiplier(p_element)
 	zone.source_peer = peer
 	zone.quiet = p_quiet
-	Fx.under(context).add_child(zone)
+	zone.modulate.a = Fx.presence(context, peer)
+	var layer := Fx.under(context)
+	layer.add_child(zone)
+	layer.move_child(zone, 0)
 	return zone
 
 
@@ -35,7 +38,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	var style: StringName = { &"water": &"frost", &"fire": &"fire", &"spore": &"spore", &"electric": &"volt" }.get(element, &"")
 	if not quiet:
-		Fx.impact(self, style, global_position, radius)
+		Fx.as_caster(source_peer, func() -> void: Fx.impact(self, style, global_position, radius))
 	if multiplayer.is_server() and not quiet:
 		_check_reactions.call_deferred()
 

@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]
 [ext_resource type="PackedScene" path="res://entities/npc/npc.tscn" id="2"]
 [ext_resource type="Script" path="res://world/interactable.gd" id="3"]
+[ext_resource type="Script" path="res://world/seal_ring.gd" id="4"]
 
 [node name="Props" type="Node2D"]
 y_sort_enabled = true
@@ -331,6 +332,17 @@ display_name = "Bram"
 title = "Guardamuelle"
 icon = &"island"
 service = &"travel"
+
+[node name="Seals" type="Node2D" parent="."]
+position = Vector2(0, 16)
+script = ExtResource("4")
+
+[node name="SealsUse" type="Node2D" parent="."]
+position = Vector2(0, 40)
+script = ExtResource("3")
+service = &"path"
+prompt = "Mirar los sellos"
+reach = 30.0
 
 [node name="PortalUse" type="Node2D" parent="."]
 position = Vector2(0, -198)

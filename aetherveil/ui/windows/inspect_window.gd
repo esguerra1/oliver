@@ -24,6 +24,7 @@ func build() -> void:
 	var race := RaceDB.get_race(StringName(card.r))
 	side.add_child(UiKit.label(card.n if card.n != "" else "Viajero", UiKit.GOLD, true))
 	side.add_child(UiKit.label("%s · nivel %d · %s" % [race.display_name, card.l, race.role]))
+	side.add_child(UiKit.label("%s · %d de %d sellos" % [Seals.title(card.s), card.s, Seals.PRIZES.size()], Color("#8ff5e4")))
 	var here := _here(tag)
 	var now := Social.state_of(tag)
 	side.add_child(UiKit.label(("%s · %s" % [tag, "En tu sala" if here else Social.STATES[now]]) if tag != "" else "Sin tag", UiKit.DIM))

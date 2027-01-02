@@ -54,6 +54,8 @@ var memories: Dictionary[StringName, int] = {}
 var scenes: Dictionary[StringName, int] = {}
 var said: Dictionary[StringName, int] = {}
 var chapter_count: int = 0
+## Ámbar que quedó donde cayó (Remnant): { biome, amount, x, y } o vacío.
+var remnant: Dictionary = {}
 ## Atajos de consumibles del combate, en orden (véase QUICK).
 var quick: Array[StringName] = QUICK.duplicate()
 var consumables: Dictionary[StringName, int] = { &"potion": 3, &"ether": 1 }
@@ -356,7 +358,7 @@ func loadout() -> Dictionary:
 		"name": player_name, "tag": str(social.tag), "level": level, "stats": Stats.sanitized(stats), "runes": rune_effects,
 		"weapons": [String(gear[&"weapon_1"].data().weapon_id), String(gear[&"weapon_2"].data().weapon_id)],
 		"temper": [gear[&"weapon_1"].upgrade, gear[&"weapon_2"].upgrade],
-		"appearance": appearance(), "relics": counts(relics), "look": plain(look), "pet": String(pet), "pet_level": pet_level(pet), "pet_bond": hearts(pet),
+		"appearance": appearance(), "relics": counts(relics), "look": plain(look), "pet": String(pet), "pet_level": pet_level(pet), "pet_bond": hearts(pet), "seals": Seals.count(self),
 		"nexus": gear[&"nexus"].rarity if gear[&"nexus"] != null else -1,
 	}
 
@@ -515,7 +517,7 @@ func to_dict() -> Dictionary:
 		"look": plain(look), "pet": String(pet), "pets": pets, "eggs": eggs, "treats": treats, "social": social, "cosmetics": cosmetics, "runs_won": runs_won, "appearance": appearance(), "appearances": appearances, "wake": wake, "seenGuides": seen_guides, "cleared": cleared, "best_time": best_time,
 		"quick": quick.map(func(id: StringName) -> String: return String(id)), "rested": rested, "daily": daily, "bonds": bonds, "caressed": caressed,
 		"materials": materials, "home": home.to_dict(), "rift_best": rift_best, "rifts_won": rifts_won, "defeated": defeated, "found": found, "weekly": weekly, "chapter": chapter, "chapter_count": chapter_count,
-		"story_last": Story.last(chapter), "story_order": Story.ORDER, "memories": memories, "scenes": scenes, "said": said,
+		"story_last": Story.last(chapter), "story_order": Story.ORDER, "remnant": remnant, "memories": memories, "scenes": scenes, "said": said,
 	}
 
 
@@ -621,6 +623,7 @@ func load_dict(raw: Dictionary) -> void:
 	_load_counts(_dictionary(raw, "cleared"), cleared, Biomes.ALL.keys())
 	if runs_won > 0 and cleared.is_empty():
 		cleared[&"grove"] = 1 # partidas de cuando solo existía la Arboleda
+	Seals.grant(self) # quien ya los había vencido recibe lo suyo
 	best_time = maxf(0.0, float(raw.get("best_time", 0.0)))
 	weekly = WeeklyBoss.restore(_dictionary(raw, "weekly"))
 	_load_album(raw)
@@ -633,6 +636,7 @@ func load_dict(raw: Dictionary) -> void:
 		if float(marks.get(str(i), 0.0)) > 1.0:
 			rift_best[i] = float(marks[str(i)])
 	rifts_won = maxi(0, int(raw.get("rifts_won", 0)))
+	remnant = Remnant.read(raw.get("remnant"))
 	chapter = Story.resume(raw)
 	chapter_count = maxi(0, int(raw.get("chapter_count", 0)))
 	_load_lore(raw)

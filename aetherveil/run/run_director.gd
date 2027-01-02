@@ -71,6 +71,8 @@ var _spawn_left: float = 0.0
 var _dead_time: Dictionary[int, float] = {}
 var _sync_left: float = 0.0
 var _wipe_left: float = -1.0
+## Este jugador ya ha dejado su rastro en esta caída.
+var _spilled: bool = false
 var _gate: StaticBody2D
 var _monolith_nodes: Array[Interactable] = []
 var _exit: Interactable
@@ -114,6 +116,7 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 	wave = 0
 	gate_open = false
 	tries = 0
+	_spilled = false
 	won = false
 	boss = null
 	_woken.clear()
@@ -151,6 +154,7 @@ func setup(map: GameMap, p_difficulty: int = 0, p_mods: Array[StringName] = []) 
 			add_child(RunChest.create(at))
 		for at: Vector2 in biome.get("fishing", []) if not dreaming() else []:
 			add_child(FishingSpot.create(at, biome_id))
+		Remnant.place(self)
 	changed.emit()
 
 
@@ -730,7 +734,12 @@ func _victory_fx() -> void:
 		if attack != null and attack.params.source_peer == 0:
 			attack.cancel()
 	SaveManager.profile.runs_won += 1
+	var first := not SaveManager.profile.cleared.has(biome_id)
 	SaveManager.profile.cleared[biome_id] = maxi(SaveManager.profile.cleared.get(biome_id, 0), difficulty + 1)
+	# El primer sello de una zona se celebra al volver a la plaza.
+	if first:
+		Seals.fresh = biome_id
+		RunTally.prizes = Seals.grant(SaveManager.profile)
 	SaveManager.profile.track(&"boss")
 	RunTally.finish(true)
 	RunTally.weekly = WeeklyBoss.win(SaveManager.profile, biome_id)
@@ -744,6 +753,24 @@ func _victory_fx() -> void:
 		if player.life_state == PlayerController.LifeState.ALIVE:
 			player.visual.play_action(&"cheer")
 			Fx.debris(player, player.global_position, &"gold", 24, Vector2.ZERO, 1.6)
+
+
+## El jugador de esta pantalla ha caído del todo: deja parte de su ámbar donde estaba. Una vez por caída.
+func _drop_remnant() -> void:
+	var player := PlayerController.local(self)
+	if player == null or _spilled or dreaming():
+		return
+	_spilled = true
+	RunTally.spilled = Remnant.leave(self, player.global_position)
+
+
+func watch_fall(player: PlayerController) -> void:
+	player.life_state_changed.connect(func(state: PlayerController.LifeState) -> void:
+		if state == PlayerController.LifeState.DEAD and active and not won:
+			_drop_remnant()
+		elif state == PlayerController.LifeState.ALIVE:
+			_spilled = false
+			RunTally.spilled = 0)
 
 
 @rpc("authority", "call_local", "reliable")
@@ -761,6 +788,7 @@ func _retry_fx() -> void:
 
 @rpc("authority", "call_local", "reliable")
 func _wipe_fx() -> void:
+	_drop_remnant()
 	if way == null or way.rest < 0:
 		RunTally.finish(false)
 	CameraShake.shake(self, 0.8)

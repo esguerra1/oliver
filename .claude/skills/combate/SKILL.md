@@ -37,6 +37,19 @@ Parte de cómo lo hacen los RPG de acción, los juegos tipo Souls y los de horda
 - La escalera entre jefes va en `BossWits`: el primero enseña, el último lo usa todo. Una maña nueva se añade para todos y se dosifica ahí.
 - **Mídelo jugando solo**: un minuto de golpes seguidos contra cada uno y contar. La primera guardia «funcionaba» en las pruebas y en una pelea real no salía nunca.
 
+## Una pelea de jefe, por tiempos
+Presentarlo → entrada con fuerza → lo normal (aprender) → sube → giro a mitad → lo último, lo más intenso → caída que se celebra → **calma**. Después de ganar no se cuenta nada
+importante: nadie está escuchando.
+- Empieza por la lista de lo que el jugador ya sabe hacer y busca un ataque que pruebe cada cosa. El aspecto viene después.
+- Lo que hará falta contra él se enseña **antes**, en el camino, en pequeño y sin castigo.
+- Aviso: entre 1 y 1,5 s es lo más cómodo; pasados 2 s la gente cuenta en vez de sentir. Más largo no es siempre más fácil.
+- Dos avisos no se parecen: si levantar el brazo y echarlo atrás se confunden de reojo, son el mismo aviso. Cambia silueta, lado y sonido.
+- El hueco da para **un combo entero más llegar hasta él**. Menos frustra. Y cuanto más hace esperar, mayor el hueco.
+- Que parezca que te destroza más de lo que te quita. El daño va con el tamaño de lo que se ve.
+- Lo que se puede tocar, se tocará: lo que aún no sirve debe verse apagado.
+- Para hacerlo más difícil sin quitar claridad: encadenar, cambiar el ritmo de algo aprendido, ampliar el alcance, sumar un compañero ya conocido. Lo último, subir la velocidad.
+- Mide **cuánto dura** con cuatro jugadores y el equipo de esa zona. Si una fase no da tiempo a ver cada ataque una vez, esa fase no existe.
+
 ## Antes de programar un ataque
 Una línea con todo, suyo o enemigo: **qué responde quien lo recibe** · preparar · golpear · volver · alcance y forma · hasta cuándo apunta · qué lo corta · coste y espera · qué se ve y
 se oye al fallar, acertar y ser parado. Si no sabes qué se responde, todavía no es un ataque.
@@ -58,3 +71,19 @@ se oye al fallar, acertar y ser parado. Si no sabes qué se responde, todavía n
 Captura el golpe fotograma a fotograma y míralo. Juega con el dedo: ¿acierta a lo que apuntabas? Con cuatro jugadores, ¿se ven los
 avisos? Los números, con `revisar-balance`.
 Prueba también lo feo: esquivar antes y después de tiempo, hacia el lado malo, pulsar muchas veces, cortar el ataque a medias y morir a la vez.
+
+## Lo que tomamos de Elden Ring y Dark Souls
+- **Difícil y justo**: cada golpe del jefe se ve venir, tiene respuesta y deja un hueco. Morir enseña algo; si no, es un fallo nuestro.
+- **El premio de leerlo es el hueco**, no un daño regalado. Más vida sin más que aprender es relleno: antes de subirla, mira si las fases se llegan a ver.
+- **La pelea se adapta al grupo**: más gente, más vida y algo más de daño; lo que se pide es repartirse, levantarse y turnarse.
+- **Riesgo al caer, con vuelta**: dejas algo donde caíste y el camino hasta allí importa (`Remnant`). Cerca del jefe, un descanso: repetir la pelea, no el paseo.
+- **Silencio y presencia**: nombre, barra y poco más. Lo que no hace falta leer no está.
+- No tomamos: peso del equipo, aguante para atacar, castigos que quiten lo aprendido ni explicaciones escondidas.
+
+## Cuatro a la vez, y el jefe se sigue viendo
+Una partida grabada de cuatro lo dejó claro: los efectos propios tapaban al jefe y sus avisos.
+- Lo grande de quien juega va **al suelo**; por delante de la gente, solo chispas pequeñas (`Fx.sheet`).
+- Lo de los compañeros, al 42 % (`Fx.ALLY`). Para que se sepa de quién es, píntalo dentro de `Fx.as_caster(peer, …)`, y lo que llega un poco después, con `_soon`.
+- Los avisos del enemigo van siempre encima del resto del suelo.
+- Una hoja de efecto no se estira más de `SHEET_MOST`: un área mayor se cubre con varias (`Fx.burst`). Estirada son cuadros.
+- Todo efecto nuevo se mira con cuatro a la vez sobre un jefe antes de darlo por bueno.

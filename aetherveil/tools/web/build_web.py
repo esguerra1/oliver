@@ -31,8 +31,15 @@ if result.returncode or "ERROR" in result.stderr:
         sys.exit(1)
 
 page = OUT / "index.html"
+# Lo que se ve al pasar el enlace por un chat.
+SITE = "https://esguerra1.github.io/oliver/velo/"
+WHAT = "Nueve guardianes sujetan la herida del Velo. Libéralos con hasta tres amigos. Gratis, en el navegador."
+SHARE = "".join(f'<meta {key}="{name}" content="{value}">' for key, name, value in (
+    ("name", "description", WHAT), ("property", "og:type", "website"), ("property", "og:title", "Velo de Éter"), ("property", "og:description", WHAT),
+    ("property", "og:url", SITE), ("property", "og:image", SITE + "portada.jpg"), ("name", "twitter:card", "summary_large_image")))
+shutil.copy2(ROOT / "tools/web/portada.jpg", OUT / "portada.jpg")
 # Pantalla entera también con muesca: los márgenes seguros los pone el juego (SafeArea).
-PAGE = (swap(swap(page.read_text(), "initial-scale=1.0", "initial-scale=1.0, viewport-fit=cover"), "</head>", "".join("<script>\n" + (ROOT / "tools/web" / name).read_text() + "</script>\n" for name in ("velo.js", "CloudSaveManager.js")) + "</head>"))
+PAGE = (swap(swap(page.read_text(), "initial-scale=1.0", "initial-scale=1.0, viewport-fit=cover"), "</head>", SHARE + "".join("<script>\n" + (ROOT / "tools/web" / name).read_text() + "</script>\n" for name in ("velo.js", "CloudSaveManager.js")) + "</head>"))
 
 # El motor duplica el audio entero cada vez que suena y crea un procesador por sonido: en un celular, la pestaña acababa
 # muriendo por memoria. Los búferes se pueden compartir y nadie pregunta por la posición de reproducción.

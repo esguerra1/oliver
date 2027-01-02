@@ -72,6 +72,9 @@ var worker: Dictionary = {}
 ## Lo que enseña el maniquí: { race, weapon, look } o vacío.
 var mannequin: Dictionary = {}
 var pen_since: int = 0
+## Adornos: qué hay en cada rincón (Decor.SPOTS) y cuáles se han comprado.
+var decor: Array[String] = Decor.read(null)
+var owned_decor: Array[StringName] = []
 
 
 static func _build_recipes() -> Array[Dictionary]:
@@ -140,6 +143,17 @@ func chest_cost() -> Dictionary:
 ## Quien llama ya ha cobrado.
 func widen_chest() -> void:
 	chest_more = mini(chest_more + 1, EconomyManager.CHEST_MORE.size())
+	changed.emit()
+
+
+## Pone un adorno propio en un rincón (o lo vacía); si estaba en otro, se muda.
+func place_decor(at: int, id: String) -> void:
+	if at < 0 or at >= decor.size() or (id != "" and StringName(id) not in owned_decor):
+		return
+	var old := decor.find(id)
+	if id != "" and old >= 0:
+		decor[old] = ""
+	decor[at] = id
 	changed.emit()
 
 
@@ -266,13 +280,13 @@ func view(profile: PlayerProfile) -> Dictionary:
 	for id in profile.pets:
 		if id != profile.pet:
 			animals.append([String(id), profile.pet_level(id)])
-	return read_view({ "name": profile.player_name, "levels": levels, "beds": plants, "pets": animals, "mannequin": mannequin, "worker": String(Workers.at_home(self)),
+	return read_view({ "name": profile.player_name, "levels": levels, "beds": plants, "pets": animals, "mannequin": mannequin, "worker": String(Workers.at_home(self)), "decor": decor,
 			"trophies": profile.cleared.keys().map(func(id: StringName) -> String: return String(id)) })
 
 
 ## Valida una vista ajena; siempre devuelve todos los campos.
 static func read_view(raw: Dictionary) -> Dictionary:
-	var out := { "name": PlayerProfile.clean_name(str(raw.get("name", ""))), "levels": {}, "beds": [], "pets": [], "mannequin": {}, "trophies": [], "worker": "" }
+	var out := { "name": PlayerProfile.clean_name(str(raw.get("name", ""))), "levels": {}, "beds": [], "pets": [], "mannequin": {}, "trophies": [], "worker": "", "decor": Decor.read(raw.get("decor")) }
 	var stored: Dictionary = raw.get("levels") if raw.get("levels") is Dictionary else {}
 	for id in PLOTS:
 		out.levels[String(id)] = clampi(int(stored.get(id, stored.get(String(id), 0))), 0, PLOTS[id].levels.size())
@@ -315,7 +329,7 @@ func to_dict() -> Dictionary:
 		kept[String(id)] = levels[id]
 	return { "levels": kept, "beds": beds.map(func(bed: Dictionary) -> Dictionary: return {} if bed.is_empty() else { "crop": String(bed.crop), "planted": bed.planted, "watered": bed.watered, "fertilized": bed.fertilized }),
 			"chest": chest.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "mannequin": mannequin, "pen_since": pen_since,
-			"runes": PlayerProfile.counts(chest_runes), "chest_more": chest_more, "worker": Workers.save(worker) }
+			"runes": PlayerProfile.counts(chest_runes), "chest_more": chest_more, "worker": Workers.save(worker), "decor": decor, "owned_decor": owned_decor.map(func(id: StringName) -> String: return String(id)) }
 
 
 func load_dict(raw: Dictionary) -> void:
@@ -344,3 +358,12 @@ func load_dict(raw: Dictionary) -> void:
 		if ItemDB.RUNES.has(StringName(str(id))) and int(stones[id]) > 0:
 			chest_runes[StringName(str(id))] = mini(int(stones[id]), RUNE_STACK)
 	worker = Workers.read(raw.get("worker"))
+	owned_decor.clear()
+	if raw.get("owned_decor") is Array:
+		for entry: Variant in raw.owned_decor:
+			if Decor.ALL.has(StringName(str(entry))) and StringName(str(entry)) not in owned_decor:
+				owned_decor.append(StringName(str(entry)))
+	decor = Decor.read(raw.get("decor"))
+	for i in decor.size():
+		if StringName(decor[i]) not in owned_decor:
+			decor[i] = ""
