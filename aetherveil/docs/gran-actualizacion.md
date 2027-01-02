@@ -17,7 +17,7 @@ El acertijo enseña la regla; el jefe la examina.
 Quiénes eran: el Can guardaba una puerta; el Centinela daba la hora; el Farolero encendía la calle; el Astrónomo miró el eclipse y no apartó la vista.
 
 ## El camino hasta Ekkarion
-Hoy: de 5 a 7 tramos y dos monolitos. Aquí: **13 tramos y tres horas que encender**, más del doble de recorrido que el Desierto de Cristal. Dibujado entero en
+Hoy: de 5 a 7 tramos y dos monolitos. Aquí: **13 tramos y tres horas que encender**, casi el doble de recorrido (1,8 veces) que el Desierto de Cristal. Dibujado entero en
 `recorrido.py`. Largo no es andar más: cada tramo pide algo distinto y ninguno se repite.
 
 1. **Camino de Girasoles:** un respiro. 2. **Calle de la Última Hora:** emboscada. 3. **Plaza del Gnomon:** la sombra del reloj abre los barrios, en el orden que se quiera.
