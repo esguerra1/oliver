@@ -16,6 +16,25 @@ El acertijo enseña la regla; el jefe la examina.
 
 Quiénes eran: el Can guardaba una puerta; el Centinela daba la hora; el Farolero encendía la calle; el Astrónomo miró el eclipse y no apartó la vista.
 
+## El camino hasta Ekkarion
+Hoy: de 5 a 7 tramos y dos monolitos. Aquí: **13 tramos y tres horas que encender**, más del doble de recorrido que el Desierto de Cristal. Dibujado entero en
+`recorrido.py`. Largo no es andar más: cada tramo pide algo distinto y ninguno se repite.
+
+1. **Camino de Girasoles:** un respiro. 2. **Calle de la Última Hora:** emboscada. 3. **Plaza del Gnomon:** la sombra del reloj abre los barrios, en el orden que se quiera.
+- **Oeste:** 4. Mercado sin Voces, faroleros en grupo. 5. Callejón Apagado, a oscuras con la jauría. 6. La Última Cena, oleadas: **primera hora**.
+- **Este:** 7. Jardín de Sombras, las estatuas se empujan. 8. El Vacío, puente de sombras. 9. Observatorio, jefe menor: **segunda hora**.
+- **Centro**, cerrado hasta tener las dos: 10. Escalinata del Ocaso, la luz quema y hay que correr de columna en columna. 11. Estanque del Eclipse, acertijo final:
+  **tercera hora**. 12. Puente Partido, cruzar mientras atacan. 13. Antesala, los dos guardianes.
+
+Reglas del camino:
+- Sin atajos: la puerta tiene seis luces y cada hora enciende dos. Se ve de lejos cuánto falta, sin menú.
+- Entre 15 y 20 minutos la primera vez (objetivo, por medir jugando). Para el celular hacen falta **descansos**: farol en la Plaza, en la Escalinata y en la Antesala.
+  Quien cae vuelve al último encendido, y quien sale sigue desde ahí. Guardar a mitad de una incursión es nuevo: hoy no existe.
+- Contra el jefe se reintenta desde la Antesala, con los guardianes ya vencidos.
+- El premio crece por el camino: cofre en cada barrio y uno escondido que solo abre la sombra.
+- Rendimiento: el mapa se carga por partes y solo viven los enemigos del tramo.
+- Los Pantanos de Éter Negro siguen la misma medida: 13 tramos o más, con otra forma (un laberinto de orillas que cambia al bajar el agua).
+
 ## Acertijos
 Hoy las pruebas de monolito son pelear, seguir una luz, perseguir o recoger. Estos se resuelven mirando y moviéndose: sin menús, sin texto y con el botón
 de usar. Menos de un minuto cada uno, sin castigo por fallar, y se pueden hacer a solas.
