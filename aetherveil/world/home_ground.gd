@@ -13,7 +13,7 @@ const PICTURE_CENTER := Vector2(360, 230)
 const FURNITURE: Array[Array] = [
 	[[&"fireplace", Vector2(0, -50)], [&"home_bed", Vector2(-76, -34)], [&"coffer", Vector2(72, -44)], [&"plant", Vector2(88, 44)], [&"table", Vector2(-66, 28)]],
 	[[&"fireplace", Vector2(0, -62)], [&"home_bed", Vector2(-112, -44)], [&"coffer", Vector2(58, -56)], [&"bookshelf", Vector2(-58, -62)], [&"table", Vector2(-98, 34)], [&"plant", Vector2(126, 56)], [&"plant", Vector2(-126, 58)], [&"stand", Vector2(104, -34)]],
-	[[&"fireplace", Vector2(0, -76)], [&"home_bed", Vector2(-150, -56)], [&"coffer", Vector2(60, -70)], [&"bookshelf", Vector2(-60, -76)], [&"bookshelf", Vector2(-102, -76)], [&"table", Vector2(-132, 30)], [&"table", Vector2(132, 30)], [&"plant", Vector2(164, 68)], [&"plant", Vector2(-164, 68)], [&"plant", Vector2(160, -72)], [&"stand", Vector2(116, -48)], [&"lantern", Vector2(-30, 66)], [&"lantern", Vector2(30, 66)]],
+	[[&"fireplace", Vector2(0, -76)], [&"home_bed", Vector2(-150, -56)], [&"coffer", Vector2(60, -70)], [&"bookshelf", Vector2(-60, -76)], [&"bookshelf", Vector2(-102, -76)], [&"table", Vector2(-132, 30)], [&"table", Vector2(132, 30)], [&"plant", Vector2(164, 68)], [&"plant", Vector2(-164, 68)], [&"plant", Vector2(160, -72)], [&"stand", Vector2(116, -48)], [&"candles_b", Vector2(-44, 74)], [&"candles_b", Vector2(44, 74)]],
 ]
 const BARN := Vector2(-500, -18)
 const TROUGH := Vector2(-452, 6)
@@ -390,6 +390,12 @@ func _furnish(level: int) -> void:
 	picture.position = -PICTURE_CENTER
 	picture.z_index = -2
 	_room.add_child(picture)
+	if _shown.room[0] == "":
+		var rug := Sprite2D.new()
+		rug.texture = load("res://assets/world/house_rug_%d.png" % level)
+		rug.position = Vector2(0, 14)
+		rug.z_index = -1
+		_room.add_child(rug)
 	var walls := StaticBody2D.new()
 	walls.collision_layer = PhysicsLayers.WORLD
 	walls.collision_mask = 0
@@ -439,7 +445,7 @@ func _hang(level: int, _half: Vector2) -> void:
 				piece.z_index = -1
 			elif int(Decor.ALL[StringName(id)].get("slots", 0)) > 0 and _link.is_mine():
 				_use(at + Vector2(0, 12), "Arcón", &"home_chest", _room, Callable(), 22.0)
-		elif _link.is_mine():
+		elif _link.is_mine() and Decor.ROOM[i] != &"rug":
 			_room.add_child(DecorSpot.create(at))
 		if _link.is_mine():
 			var feet := Vector2(at.x, -_half.y + 20.0) if Decor.ROOM[i] == &"wall" else at + Vector2(0, 30 if int(Decor.ALL[StringName(id)].get("slots", 0) if id != "" else 0) > 0 else 8)

@@ -4,6 +4,11 @@ extends GameWindow
 
 ## Bancal que se ha tocado; -1 si se abrió desde el camino.
 static var bed: int = -1
+## Lo que se está mirando: cultivos de diario, de caldo o raros (HomeState.CROPS.tier).
+static var _tier: int = 1
+
+const TIERS: Array[String] = ["De diario", "De caldo", "Raros"]
+const HINTS: Array[String] = ["Maduran al terminar cualquier incursión.", "Al recogerlos con lluvia, de noche o abonados de día, pueden mutar.", "Solo nacen de una semilla mutada."]
 
 var _area: HBoxContainer
 var _clocks: Array[Label] = []
@@ -108,14 +113,20 @@ func _show_seeds() -> VBoxContainer:
 	var free := _beds_where(func(i: int) -> bool: return profile.home.beds[i].is_empty()).size()
 	var seeds := VBoxContainer.new()
 	seeds.add_child(UiKit.label("Plantar" if free > 0 else "Todo plantado", UiKit.GOLD))
+	seeds.add_child(UiKit.tabs(TIERS, _tier - 1, func(i: int) -> void:
+		_tier = i + 1
+		refresh()))
+	seeds.add_child(UiKit.paragraph(HINTS[_tier - 1], 250))
 	for id: StringName in HomeState.CROPS:
 		var crop: Dictionary = HomeState.CROPS[id]
+		if int(crop.tier) != _tier:
+			continue
 		var cost := HomeState.seed_cost(id, profile)
 		var words := UiKit.label("%s\nTarda %s" % [crop.name, clock(profile.home.crop_time(id))], UiKit.TEXT if not cost.is_empty() else UiKit.DIM)
 		words.custom_minimum_size.x = 82
 		var line := UiKit.row([UiKit.icon(StringName("seed_%s" % id)), words])
 		if cost.is_empty():
-			line.add_child(UiKit.paragraph("Semillas: %s" % Biomes.ALL[crop.biome].name, 118, UiKit.DIM))
+			line.add_child(UiKit.paragraph(crop.how if crop.has("how") else "Semillas: %s" % Biomes.ALL[crop.biome].name, 150, UiKit.DIM))
 		else:
 			var one := UiKit.button("Plantar", _plant.bind(id, false))
 			one.disabled = free == 0
@@ -127,7 +138,8 @@ func _show_seeds() -> VBoxContainer:
 				line.add_child(child)
 		seeds.add_child(line)
 	seeds.add_child(UiKit.label("Vender", UiKit.GOLD))
-	var sell := HBoxContainer.new()
+	var sell := HFlowContainer.new()
+	sell.custom_minimum_size.x = 250
 	for id: StringName in HomeState.CROPS:
 		var amount := EconomyManager.amount(id)
 		if amount <= 0:

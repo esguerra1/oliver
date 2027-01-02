@@ -277,7 +277,7 @@ func _pets() -> void:
 		await press("Dar golosina")
 	check(profile.pet_level(&"pet_spore") == 5 and profile.treats == 0, "nivel 5 con 20 golosinas (%s, quedan %d)" % [profile.pets, profile.treats])
 	await wait(0.2)
-	check(me._pet.level == 5 and me._pet._sprite.scale.x > 1.3, "y crece")
+	check(me._pet.level == 5 and me._pet._form == 2, "y evoluciona a su forma plena")
 	main.ui.close()
 	var gap := 0.0
 	for i in 40:

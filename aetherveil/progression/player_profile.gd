@@ -48,7 +48,7 @@ var bag: Array[ItemInstance] = []
 ## Ampliaciones de la mochila ya compradas.
 var bag_more: int = 0
 ## Rachas de mala suerte con el botín (DropTables.DROUGHTS).
-var droughts: Dictionary = { &"epic": 0, &"gold": 0 }
+var droughts: Dictionary = { &"epic": 0, &"gold": 0, &"echo": 0 }
 var gear: Dictionary[StringName, ItemInstance] = {}
 var runes: Dictionary[StringName, int] = {}
 ## Lo recogido en las incursiones y en la huerta (EconomyManager.MATERIALS).
@@ -509,8 +509,19 @@ func hatch(id: StringName) -> bool:
 	return born(id)
 
 
+## Un Huevo de Eco, de la mochila al nido del establo.
+func warm_egg(id: StringName) -> bool:
+	if eggs.get(id, 0) <= 0 or not home.incubate(id):
+		return false
+	eggs[id] -= 1
+	changed.emit()
+	return true
+
+
 ## Nace; si ya la tenías, deja golosinas.
 func born(id: StringName) -> bool:
+	if not PetDB.ALL.has(id):
+		return false
 	if pets.has(id):
 		treats += 4
 	else:
@@ -586,6 +597,15 @@ func next_chapter() -> void:
 func add_material(id: StringName, amount: int) -> void:
 	materials[id] = ItemCatalog.stack(ItemCatalog.MATERIAL, materials.get(id, 0), amount)
 	changed.emit()
+
+
+## Materiales y monedas juntos, como los trae un ayudante.
+func receive(haul: Dictionary[StringName, int]) -> void:
+	for id in haul:
+		if EconomyManager.MATERIALS.has(id):
+			add_material(id, haul[id])
+		else:
+			EconomyManager.add(id, haul[id])
 
 
 ## Guarda la marca de una Grieta; devuelve true si es récord.

@@ -1,6 +1,6 @@
 """Pinta el interior de la cabaña, uno por nivel: pared de tablas o de yeso, ventanas al vacío estrellado, suelo de madera y alfombra.
 
-  python3 tools/world/build_house.py      assets/world/house_{1,2,3}.png
+  python3 tools/world/build_house.py      assets/world/house_{1,2,3}.png y su alfombra, house_rug_{1,2,3}.png
 
 Los muebles son WorldProp y los coloca HomeGround (HomeState.ROOMS tiene las mismas medidas que SIZES).
 """
@@ -15,6 +15,7 @@ W, H = 720, 420
 CX, CY = 360, 230                                                    # (0, 0): centro del suelo
 SIZES = ((200, 116), (276, 140), (356, 168))                          # ancho y alto del suelo
 WALL = 62
+WINDOWS = ((-66,), (52,), (60,))                                        # donde no cuelga nada (Decor.ROOM_SPOTS) ni hay mueble alto
 hx = lambda s: [tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in s.split()]
 INK = hx('#0d0a16 #17101f #241a30')
 WOOD = hx('#3e2830 #6a4440 #8a5c4a #a87a5a #d0a578')
@@ -65,10 +66,8 @@ for level, (w, h) in enumerate(SIZES):
         img[top:y0, x - 3] = WOOD[3]
         img[top:y0, x + 2] = WOOD[0]
     # ventanas con vistas al vacío
-    for i in range(2 + level):
-        x = x0 + int(w * (i + .5) / (2 + level)) - 13
-        if abs(x + 13 - CX) < 30:                                            # ahí va la chimenea
-            continue
+    for at in WINDOWS[level]:
+        x = CX + at - 13
         img[top + 10:top + 38, x - 2:x + 28] = WOOD[0]
         img[top + 11:top + 37, x - 1:x + 27] = WOOD[4]
         for yy in range(top + 13, top + 35):
@@ -90,10 +89,15 @@ for level, (w, h) in enumerate(SIZES):
     d = np.hypot((X - CX) / (w * .24), (Y - CY - 14) / (h * .27))
     a = np.arctan2((Y - CY - 14) / (h * .27), (X - CX) / (w * .24))
     rug = RUGS[level]
+    bare = img.copy()
     for limit, color in ((1.0, 0), (.95, 1), (.82, 3), (.77, 1), (.5, 2), (.44, 1)):
         img[d < limit] = rug[color]
     img[(d < .72) & (d > .55) & (np.abs(np.sin(a * 6)) > .86)] = rug[3]
     img[(d < .3) & (np.abs(np.sin(a * 2)) < .5 - d)] = rug[3]
+    # la alfombra va aparte: se quita al poner otra (Decor.ROOM)
+    x2, y2, x3, y3 = int(CX - w * .24) - 1, int(CY + 14 - h * .27) - 1, int(CX + w * .24) + 2, int(CY + 14 + h * .27) + 2
+    Image.fromarray(np.dstack([img, (d < 1.0) * np.uint8(255)])[y2:y3, x2:x3]).save(os.path.join(ROOT, 'assets', 'world', 'house_rug_%d.png' % (level + 1)), optimize=True)
+    img = bare
     # paredes laterales y frontal, vistas de canto
     img[top - 6:y1 + 10, x0 - 8:x0] = WOOD[1]
     img[top - 6:y1 + 10, x1:x1 + 8] = WOOD[1]

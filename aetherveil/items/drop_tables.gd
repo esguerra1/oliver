@@ -33,7 +33,7 @@ const RARE_SHARE: float = 0.5
 ## Sin mala suerte eterna: tras tantas piezas sin nada Épico, la siguiente lo es; tras tantos jefes sin nada dorado, uno lo da.
 const EPIC_AFTER: int = 30
 const GOLD_AFTER: int = 8
-const DROUGHTS: Dictionary[StringName, int] = { &"epic": EPIC_AFTER, &"gold": GOLD_AFTER }
+const DROUGHTS: Dictionary[StringName, int] = { &"epic": EPIC_AFTER, &"gold": GOLD_AFTER, &"echo": PetDB.ECHO_AFTER }
 
 
 ## Lo que multiplican la suerte, el Eco (0 a 4) y el botín de la dificultad (1, 1,5 y 2,5).
@@ -70,4 +70,13 @@ static func gold_due(droughts: Dictionary, rarities: Array) -> bool:
 	if droughts[&"gold"] < GOLD_AFTER:
 		return false
 	droughts[&"gold"] = 0
+	return true
+
+
+## Un jefe vencido: ¿deja un Huevo de Eco? Con suerte o porque ya toca.
+static func echo_due(droughts: Dictionary) -> bool:
+	droughts[&"echo"] = int(droughts.get(&"echo", 0)) + 1
+	if randf() >= PetDB.ECHO_CHANCE and droughts[&"echo"] < PetDB.ECHO_AFTER:
+		return false
+	droughts[&"echo"] = 0
 	return true

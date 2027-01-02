@@ -51,7 +51,10 @@ func refresh() -> void:
 		var eaten: bool = recipe.kind == "food" and profile.food == recipe.id
 		var make := UiKit.button("Comido" if eaten else "Hacer", _make.bind(recipe))
 		make.custom_minimum_size = Vector2(38, 20)
-		make.disabled = eaten or not EconomyManager.can_afford(recipe.craftRecipe)
+		var full: bool = recipe.kind == "consumable" and profile.consumables.get(recipe.id, 0) >= int(ItemCatalog.get_item(ItemCatalog.CONSUMABLE, recipe.id).maxStack)
+		if full:
+			make.text = "Lleno"
+		make.disabled = eaten or full or not EconomyManager.can_afford(recipe.craftRecipe)
 		var line := UiKit.row([UiKit.icon(recipe.iconKey), words, hint, UiKit.price(recipe.craftRecipe), make])
 		hint.size_flags_horizontal = SIZE_EXPAND_FILL
 		_list.add_child(line)

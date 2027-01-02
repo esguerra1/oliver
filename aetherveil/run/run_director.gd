@@ -747,6 +747,7 @@ func _victory_fx() -> void:
 		Seals.fresh = biome_id
 		RunTally.prizes = Seals.grant(SaveManager.profile)
 	SaveManager.profile.track(&"boss")
+	RunRewards.boss_fallen(self, biome_id)
 	RunTally.finish(true)
 	if RunTally.rank() == "S":
 		SaveManager.profile.track(&"rank_s")

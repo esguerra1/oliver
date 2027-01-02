@@ -24,11 +24,37 @@ static func tally(enemy: Enemy) -> void:
 	profile.track(&"kill")
 	if enemy.elite:
 		profile.track(&"elite")
+	note(enemy, &"elite" if enemy.elite else &"kill")
 	profile.track(StringName("kill_" + data.id))
 	RunTally.kills += 1
 	Album.note(profile, data.id)
 	var xp := int(data.xp * _worth(enemy) * (2.2 if enemy.elite else 1.0) * (1.0 + 0.05 * (enemy.enemy_level - 1)))
 	profile.add_run_xp(xp)
+
+
+## Lo apunta en el diario de caza (Diary), con la dureza de la zona.
+static func note(context: Node, goal: StringName) -> void:
+	var run := RunDirector.of(context)
+	var profile := SaveManager.profile
+	if run == null or not run.active or run.dreaming() or profile.home.levels[&"cabin"] == 0:
+		return
+	if Diary.write(profile.home, goal, Biomes.power(run.biome_id, run.difficulty)):
+		profile.track(&"diary")
+		context.get_tree().call_group(&"service_listener", &"notice", "Diario de caza lleno: tu ayudante puede llevárselo", UiKit.GOLD)
+
+
+## Un jefe vencido, en la pantalla de cada uno: el diario, la huerta, la mascota que venía contigo y, rara vez, un Huevo de Eco.
+static func boss_fallen(context: Node, zone: StringName) -> void:
+	var profile := SaveManager.profile
+	note(context, &"boss")
+	profile.pet_triumph()
+	RunTally.ripe = profile.home.run_done()
+	var egg := PetDB.echo_of(zone)
+	if PetDB.ALL.has(egg) and DropTables.echo_due(profile.droughts):
+		profile.add_egg(egg)
+		profile.track(&"echo_egg")
+		RunTally.egg = egg
+		context.get_tree().call_group(&"service_listener", &"notice", "¡Un Huevo de Eco! Algo de él quiere quedarse contigo", PetDB.ALL[egg].color)
 
 
 ## Lo que cae al suelo.

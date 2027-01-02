@@ -28,6 +28,10 @@ func build() -> void:
 			_rift_reward()
 		for id in RunTally.prizes:
 			_won(id)
+		if RunTally.egg != &"":
+			content.add_child(UiKit.row([UiKit.icon(PetDB.ALL[RunTally.egg].egg), UiKit.label("Huevo de Eco: llévalo al nido de tu isla", PetDB.ALL[RunTally.egg].color)]))
+		if RunTally.ripe > 0:
+			content.add_child(UiKit.row([UiKit.icon(&"crop_wheat"), UiKit.label("En tu huerta ha madurado la cosecha", UiKit.BETTER)]))
 		if RunTally.weekly:
 			content.add_child(UiKit.row([UiKit.label("¡Jefe de la semana!", UiKit.GOLD), UiKit.space(), UiKit.price(WeeklyBoss.PRIZE, false)]))
 		var record := profile.best_time <= 0.0 or RunTally.seconds < profile.best_time
@@ -45,6 +49,8 @@ func build() -> void:
 	RunTally.rift = false
 	RunTally.weekly = false
 	RunTally.prizes = []
+	RunTally.egg = &""
+	RunTally.ripe = 0
 	if win or not multiplayer.is_server():
 		content.add_child(UiKit.primary_button("Seguir", func() -> void: close_requested.emit()))
 		return
