@@ -14,6 +14,7 @@ const SIDE: Texture2D = preload("res://assets/world/props/rail_side.png")
 
 
 func _ready() -> void:
+	add_to_group(&"fences")
 	collision_layer = PhysicsLayers.WORLD
 	collision_mask = 0
 	var long := posts * STEP
@@ -28,6 +29,11 @@ func _ready() -> void:
 			if i < posts:
 				_piece(SIDE, Vector2(0, i * STEP + STEP * 0.5))
 			_piece(POST, Vector2(0, i * STEP))
+
+
+## Tinte del dueño de la isla (HomeStyle.DYES); vacío, su madera.
+func paint(dye: StringName) -> void:
+	modulate = HomeStyle.DYES[dye].color.lerp(Color.WHITE, 0.35) if HomeStyle.DYES.has(dye) else Color.WHITE
 
 
 func _piece(picture: Texture2D, at: Vector2) -> void:

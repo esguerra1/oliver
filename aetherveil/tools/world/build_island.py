@@ -159,7 +159,7 @@ PROPS = [('boat', 88, 420), ('lantern', -20, 316), ('lantern', 44, 316, True), (
          ('bush_round', -560, -292), ('bush_berry', -420, -300), ('bush_round', -210, -298), ('bush_berry', 160, -300), ('bush_round', 360, -300), ('bush_berry', 540, -298), ('bush_round', 300, 82), ('bush_berry', 460, 88), ('rock_b', 200, 110), ('tree_round', -640, 320), ('bush_round', -260, 348), ('bush_berry', 230, 96), ('mushroom_small', -230, -120), ('mushroom_small', 86, 82), ('rock_b', -30, 120)]
 
 # --- edificios a su tamaño mayor, para que nada les estorbe cuando crezcan
-SOLID = [(-20, -76, 'cabin_3'), (-500, -18, 'barn_3'), (606, -128, 'mill'), (600, -30, 'well'), (-176, 26, 'relic_dais'), (-452, 6, 'trough'),
+SOLID = [(-20, -76, 'cabin_3'), (-500, -18, 'barn_2'), (606, -128, 'mill'), (600, -30, 'well'), (-176, 26, 'relic_dais'), (-452, 6, 'trough'),
          (-262, 200, 'furnace'), (-192, 190, 'oven'), (-112, 190, 'alembic'), (-172, 244, 'anvil'), (-92, 250, 'workbench')]
 taken = [(x - 6, x + 6, y - 6, y + n * 24 + 4) if away else (x - 6, x + n * 24 + 6, y - 5, y + 3) for x, y, n, away in FENCES]
 taken += [(x - 53, x + 53, y - 49, y + 49) for x, y in BEDS] + [(-12, 36, 300, 430)]

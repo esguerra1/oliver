@@ -6,7 +6,7 @@ static var SERVICES: Dictionary[StringName, Array] = {
 	&"forge": [ForgeWindow, "La Forja de Ceniza"], &"shop": [ShopWindow, "Mercado del Velo"], &"tavern": [TavernWindow, "La Taberna del Nexo"], &"bazaar": [BazaarWindow, "El Bazar del Velo"],
 	&"contracts": [ContractsWindow, "Crónicas de Lyra"], &"travel": [TravelWindow, "La barca de Bram"], &"training": [TrainingWindow, "Jardín de Pruebas"],
 	&"build_cabin": [BuildWindow, "Cabaña"], &"build_farm": [BuildWindow, "Huerta"], &"build_craft": [BuildWindow, "Taller"], &"build_pen": [BuildWindow, "Establo"],
-	&"home_farm": [FarmWindow, "Huerta"], &"home_decor": [DecorWindow, "Adornos de la isla"], &"home_room": [DecorWindow, "Muebles de la cabaña"], &"home_island": [IslandWindow, "Tu isla"], &"home_craft": [CraftWindow, "Taller personal"], &"home_kitchen": [CraftWindow, "Cocina y Alquimia"], &"home_worker": [WorkerWindow, "Tu ayudante"], &"home_chest": [ChestWindow, "Cofre personal"], &"home_pen": [PenWindow, "Establo"], &"portal": [PortalWindow, "Portal del Velo"],
+	&"home_farm": [FarmWindow, "Huerta"], &"home_decor": [DecorWindow, "Adornos de la isla"], &"home_room": [DecorWindow, "Muebles de la cabaña"], &"home_island": [IslandWindow, "Tu isla"], &"home_style": [StyleWindow, "Tu casa"], &"home_craft": [CraftWindow, "Taller personal"], &"home_kitchen": [CraftWindow, "Cocina y Alquimia"], &"home_worker": [WorkerWindow, "Tu ayudante"], &"home_chest": [ChestWindow, "Cofre personal"], &"home_pen": [PenWindow, "Establo"], &"portal": [PortalWindow, "Portal del Velo"],
 	&"character": [CharacterWindow, "Personaje"], &"inventory": [InventoryWindow, "Mochila"], &"talents": [TalentsWindow, "Talentos"], &"pause": [PauseWindow, "Velo de Éter"],
 	&"trade": [TradeWindow, "Intercambio"], &"boon": [BoonWindow, "Bendición del Velo"], &"trouble": [RoomTrouble, "Sala"], &"daily": [DailyWindow, "Regalo diario"], &"results": [ResultsWindow, "Incursión"],
 	&"social": [SocialWindow, "Amigos"], &"chat": [ChatWindow, "Chat"], &"inspect": [InspectWindow, "Viajero"],
@@ -32,6 +32,7 @@ var coach: RunCoach
 var relics: RelicPicker
 var fishing: FishingGame
 var opening: Opening
+var editor: HomeEditor
 
 var _window: GameWindow
 var _backdrop: Backdrop
@@ -78,6 +79,9 @@ func _ready() -> void:
 	fishing = FishingGame.new()
 	fishing.ui = self
 	add_child(fishing)
+	editor = HomeEditor.new()
+	editor.ui = self
+	add_child(editor)
 	minimap = Minimap.new()
 	minimap.ui = self
 	add_child(minimap)
@@ -130,6 +134,8 @@ func _ready() -> void:
 	WebShell.back_pressed.connect(func() -> void:
 		if opening.playing:
 			opening.skip()
+		elif editor.active() and _window == null:
+			editor.stop()
 		elif busy():
 			close()
 		else:
@@ -189,6 +195,7 @@ func bind_arena(p_arena: Arena) -> void:
 		story.finish()
 		caption.clear()
 		fishing.stop()
+		editor.stop()
 		var tween := create_tween()
 		tween.tween_interval(Arena.TRAVEL_TIME - 0.25)
 		tween.tween_property(_curtain, ^"modulate:a", 1.0, 0.2))
@@ -380,7 +387,7 @@ func _on_level_up(level: int) -> void:
 # --- Ventanas ---------------------------------------------------------------------------------------
 
 func busy() -> bool:
-	return _window != null or fishing.active() or story.playing() or opening.playing
+	return _window != null or fishing.active() or editor.active() or story.playing() or opening.playing
 
 
 ## Tarjeta flotante (petición de comercio) que también necesita el dedo como puntero.
@@ -522,7 +529,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not is_instance_valid(player) or event.is_echo():
 		return
 	if event.is_action_pressed(&"pause"):
-		if busy():
+		if editor.active() and _window == null:
+			editor.stop()
+		elif busy():
 			close()
 		else:
 			toggle(&"pause")

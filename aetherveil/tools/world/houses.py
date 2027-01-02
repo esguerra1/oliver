@@ -9,7 +9,10 @@ manda y los demás (porche, torre, ala) se le arriman; todo se apoya en algo. Lu
 import math
 import os
 
-from garden import GRASS, INK, LEAF, ROOT, WOOD, Pix, hx
+import numpy as np
+from PIL import Image
+
+from garden import BELOW, GRASS, INK, LEAF, ROOT, WOOD, Pix, hx
 
 SLATE = hx('#23202c #3a3a42 #55574f #6f7262 #8b8d76 #a8a98c')
 CLAY = hx('#3a1a24 #6a2c30 #93443a #b55f45 #d2805a #ebaa7c')
@@ -22,6 +25,13 @@ SAND = hx('#4a4038 #7c6c58 #a8967a #cbb999 #e4d6b6 #f6ecd2')
 GLASS = hx('#7a3c1c #e08a2c #ffc24c #ffe48a #fff8d4')
 DARK = hx('#150e18 #251821 #36222a')
 GOLD = hx('#7a4a18 #c8882c #ffd35c #fff2b0')
+TRIM = list(LIME)                                                     # remates claros del establo: van con la madera
+PLANK = list(WOOD)                                                    # paredes de tabla
+ASHLAR = hx('#4a4664 #757094 #a09cbc #c6c2d8 #e4e0ee #faf8ff')
+CAP = hx('#3e1428 #7a2236 #b23a3e #d85c48 #f08a62 #ffc08c')
+FLESH = hx('#7c6456 #a88c72 #cfb594 #e8d6b2 #f8ecd0 #fffaea')
+# Parte que se tiñe: 1 tejado, 2 paredes, 3 madera.
+TAGS = {id(r): part for part, ramps in ((1, (SLATE, CLAY, DUSK, CAP)), (2, (LIME, BARN, PLANK, ASHLAR, FLESH)), (3, (WOOD, TRIM))) for r in ramps}
 
 
 def chip(*n):
@@ -32,8 +42,32 @@ def chip(*n):
     return (h >> 9) % 97 / 97
 
 
+class Build(Pix):
+    """Lienzo que recuerda de qué está hecho cada píxel (TAGS), para que el juego pueda teñir tejado, paredes y madera (HomePaint)."""
+    def __init__(s, w, h, seed=1):
+        super().__init__(w, h, seed)
+        s.tag = np.zeros((h, w), np.uint8)
+
+    def dot(s, x, y, c, tag=0):
+        x, y = int(round(x)), int(round(y))
+        if 0 <= x < s.w and 0 <= y < s.h:
+            s.a[y, x], s.tag[y, x] = (*c, 255), tag
+
+    def mask(s, below=BELOW):
+        """Dos bits para la parte (1 tejado, 2 paredes, 3 madera) y seis para lo claro que es."""
+        light = s.a[..., :3] @ np.array((.3, .59, .11))
+        out = np.zeros((s.h + below - 1, s.w), np.uint8)
+        for part in (1, 2, 3):
+            on = s.tag == part
+            if on.any():
+                lo, hi = np.percentile(light[on], (1, 99))
+                out[:s.h][on] = part * 64 + np.clip((light[on] - lo) / max(1, hi - lo) * 63, 0, 63).astype(np.uint8)
+        return Image.fromarray(out)
+
+
 def put(p, x, y, ramp, t):
-    p.dot(x, y, ramp[max(0, min(len(ramp) - 1, int(t)))])
+    c = ramp[max(0, min(len(ramp) - 1, int(t)))]
+    p.dot(x, y, c, TAGS.get(id(ramp), 0)) if isinstance(p, Build) else p.dot(x, y, c)
 
 
 def box(p, x0, y0, x1, y1, c):
@@ -332,10 +366,10 @@ def finial(p, cx, top):
 
 
 # ---------------------------------------------------------------- el cuerpo de una casa
-def body(p, x0, x1, base, wall, roof, ramp, over=7, plinth=11, bays=2, windows=()):
+def body(p, x0, x1, base, wall, roof, ramp, over=7, plinth=11, bays=2, windows=(), skin=None):
     """Cuerpo con el tejado mirando al frente. Devuelve la altura del alero."""
     top = base - plinth - wall
-    lime(p, x0, top, x1, base - plinth)
+    (skin or lime)(p, x0, top, x1, base - plinth)
     stones(p, x0 - 2, base - plinth, x1 + 2, base, tall=6, seed=x0)
     beam(p, x0 - 2, base - plinth - 2, x1 + 2, base - plinth + 3)
     for i in range(bays + 1):
@@ -383,7 +417,7 @@ def nook(p, x0, x1, y0, y1):
 # ---------------------------------------------------------------- las casas
 def cabin_1():
     """Refugio: una pieza, tejado de pizarra gastada y su porche."""
-    p = Pix(168, 142, 2)
+    p = Build(168, 142, 2)
     base = 128
     top = body(p, 28, 138, base, 27, 50, SLATE, windows=((50, 13, 9), (118, 13, 9)), bays=1)
     chimney(p, 130, 66, 14, 15)
@@ -398,12 +432,12 @@ def cabin_1():
     grass(p, 26, 54, base + 4), grass(p, 114, 142, base + 4)
     bloom(p, 118, base + 4, 20, 1.3)
     ivy(p, 31, base - 2, 26, 2)
-    return p.image()
+    return p
 
 
 def cabin_2():
     """Casa: dos ventanas por lado, buhardilla en el porche, chimenea de piedra hasta el suelo y jardinera."""
-    p = Pix(216, 172, 3)
+    p = Build(216, 172, 3)
     base = 158
     top = body(p, 28, 176, base, 30, 62, CLAY, bays=4, windows=((48, 12, 11), (157, 12, 11)))
     stones(p, 174, 92, 192, base, tall=8, seed=8), stones(p, 176, 82, 189, 92, tall=8, seed=8)
@@ -423,12 +457,12 @@ def cabin_2():
     barrel(p, 20, base + 6), barrel(p, 34, base + 8)
     grass(p, 44, 62, base + 8), grass(p, 142, 204, base + 12)
     ivy(p, 31, base - 4, 34, 2), ivy(p, 186, base - 6, 44, 5)
-    return p.image()
+    return p
 
 
 def cabin_3():
     """Casona: cuerpo grande, torre redonda de sillares con chapitel y un ala más baja. La torre sube; todo lo demás la acompaña."""
-    p = Pix(276, 214, 4)
+    p = Build(276, 214, 4)
     base = 200
     # ala derecha, por detrás y más baja
     body(p, 192, 250, base - 3, 26, 40, DUSK, bays=2, windows=((221, 20, 9),))
@@ -464,7 +498,7 @@ def cabin_3():
     barrel(p, 70, base + 8)
     grass(p, 8, 62, base + 8), grass(p, 176, 252, base + 12)
     ivy(p, 16, base, 58, 2), ivy(p, 247, base - 6, 34, 7), ivy(p, 52, base, 30, 9)
-    return p.image()
+    return p
 
 
 def barrel(p, cx, y):
@@ -492,12 +526,12 @@ def barn(level):
     rise = int(hw * .92)
     wing = (0, 0, 30)[level - 1]
     w, h = hw * 2 + 34 + wing * 2, rise + wall + deep + 34
-    p = Pix(w, h, 7 + level)
+    p = Build(w, h, 7 + level)
     cx, base = w // 2, h - 8
     eave = base - wall + 6
     f = gambrel(hw, eave - rise, eave)
     roof = (SLATE, SLATE, CLAY)[level - 1]
-    skin = (WOOD, BARN, BARN)[level - 1]
+    skin = (PLANK, BARN, BARN)[level - 1]
     for side in ((-1, 1) if wing else ()):                                                # cobertizos a los lados
         a = cx + side * (hw + wing // 2 + 2)
         boards(p, a - wing // 2 - 2, base - 26, a + wing // 2 + 2, base - 4, skin)
@@ -526,30 +560,30 @@ def barn(level):
         x = cx + side * (gate + gate // 2 + 2)
         a, b = x - gate // 2 - 2, x + gate // 2 + 2
         boards(p, a, base - tall, b, base, skin, 5, 0)
-        slant(p, (a + 1, base - 3), (b - 2, base - tall + 3), 4, LIME), slant(p, (b - 2, base - 3), (a + 1, base - tall + 3), 4, LIME)
+        slant(p, (a + 1, base - 3), (b - 2, base - tall + 3), 4, TRIM), slant(p, (b - 2, base - 3), (a + 1, base - tall + 3), 4, TRIM)
         for c in ((a, base - tall, b, base - tall + 4), (a, base - 4, b, base), (a, base - tall, a + 4, base), (b - 4, base - tall, b, base)):
-            beam(p, *c, LIME)
+            beam(p, *c, TRIM)
     loft = eave - rise // 2 + 2                                                           # henil, con su viga de polea
     lw = (6, 8, 10)[level - 1]
     box(p, cx - lw - 1, loft - 9, cx + lw + 2, loft + 7, INK), box(p, cx - lw + 1, loft - 7, cx + lw, loft + 5, DARK[1])
     for x in range(cx - lw + 1, cx + lw):
         for y in range(loft - int(2 + 4 * chip(x, 8)), loft + 6):
             put(p, x, y, STRAW, 2 + 3 * chip(x, y))
-    beam(p, cx - lw - 3, loft + 4, cx + lw + 4, loft + 9, LIME)
-    barge(p, cx, hw, f, 5, LIME if level > 1 else WOOD)
+    beam(p, cx - lw - 3, loft + 4, cx + lw + 4, loft + 9, TRIM)
+    barge(p, cx, hw, f, 5, TRIM if level > 1 else WOOD)
     if level > 1:
         lamp(p, cx - gate - 8, base - tall + 2 - 10), lamp(p, cx + gate + 8, base - tall + 2 - 10)
     if level > 2:                                                                         # linterna con veleta
         y = eave - rise - deep // 2
-        boards(p, cx - 7, y - 13, cx + 9, y + 4, LIME, 4, 2), box(p, cx - 7, y - 13, cx - 6, y + 4, INK), box(p, cx + 8, y - 13, cx + 9, y + 4, INK)
+        boards(p, cx - 7, y - 13, cx + 9, y + 4, TRIM, 4, 2), box(p, cx - 7, y - 13, cx - 6, y + 4, INK), box(p, cx + 8, y - 13, cx + 9, y + 4, INK)
         cone(p, cx + 1, y - 27, y - 14, 12, roof, (6, 5)), finial(p, cx + 1, y - 26)
     grass(p, cx - hw - wing, cx - gate * 2 - 4, base + 2), grass(p, cx + gate * 2 + 4, cx + hw + wing, base + 2)
-    return p.image()
+    return p
 
 
 def mill():
     """Molino: cuerpo de sillares claros que se estrecha, balconada y caperuza. Las aspas las mueve MillSails."""
-    p = Pix(104, 150, 9)
+    p = Build(104, 150, 9)
     cx, base = 52, 138
     round_wall(p, cx, base, 46, 32, 20, SAND, 6)
     for x in range(cx - 33, cx + 34):
@@ -574,12 +608,21 @@ def mill():
     finial(p, cx, 10)
     grass(p, cx - 32, cx - 12, base + 8), grass(p, cx + 12, cx + 32, base + 8)
     bloom(p, cx - 34, base + 7, 16, 1.2), bloom(p, cx + 18, base + 7, 16, 1.2)
-    return p.image()
+    return p
 
 
-ALL = dict(cabin_1=cabin_1, cabin_2=cabin_2, cabin_3=cabin_3, barn_1=lambda: barn(1), barn_2=lambda: barn(2), barn_3=lambda: barn(3), mill=mill)
-if __name__ == '__main__':
-    for name, draw in ALL.items():
-        im = draw()
+ALL = dict(cabin_1=cabin_1, cabin_2=cabin_2, cabin_3=cabin_3, barn_1=lambda: barn(1), barn_2=lambda: barn(2), mill=mill)
+
+
+def save(names):
+    """El dibujo y, al lado, su máscara para teñir (assets/world/masks)."""
+    for name, draw in names.items():
+        p = draw()
+        im = p.image()
         im.save(os.path.join(ROOT, 'assets', 'world', 'props', name + '.png'), optimize=True)
+        p.mask().save(os.path.join(ROOT, 'assets', 'world', 'masks', name + '.png'), optimize=True)
         print(name, im.size)
+
+
+if __name__ == '__main__':
+    save(ALL)

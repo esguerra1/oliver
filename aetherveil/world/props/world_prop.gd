@@ -105,12 +105,27 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 	&"trophy_cinder": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#6b3313"), "at": Vector2(0, -48), "size": 0.8 },
 	&"trophy_dunes": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#6b5b39"), "at": Vector2(0, -48), "size": 0.8 },
 	&"trophy_sunken": { "box": Vector2(38, 16), "shadow": 0.0, "glow": Color("#356066"), "at": Vector2(0, -48), "size": 0.8 },
-	&"cabin_1": { "radius": 16.0, "length": 44.0, "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -24), "size": 2.0 },
-	&"cabin_2": { "radius": 18.0, "length": 66.0, "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -24), "size": 2.4 },
-	&"cabin_3": { "radius": 20.0, "length": 92.0, "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.9 },
+	&"cabin_1": { "box": Vector2(112, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -24), "size": 2.0 },
+	&"cabin_2": { "box": Vector2(164, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -24), "size": 2.4 },
+	&"cabin_3": { "box": Vector2(240, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.9 },
+	&"cabin_arcane_1": { "box": Vector2(112, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.0 },
+	&"cabin_arcane_2": { "box": Vector2(186, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.4 },
+	&"cabin_arcane_3": { "box": Vector2(256, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -36), "size": 2.9 },
+	&"cabin_shroom_1": { "box": Vector2(86, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.0 },
+	&"cabin_shroom_2": { "box": Vector2(176, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.4 },
+	&"cabin_shroom_3": { "box": Vector2(264, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -36), "size": 2.9 },
+	&"cabin_north_1": { "box": Vector2(100, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.0 },
+	&"cabin_north_2": { "box": Vector2(186, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -28), "size": 2.4 },
+	&"cabin_north_3": { "box": Vector2(256, 34), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -36), "size": 2.9 },
+	&"barn_round_1": { "box": Vector2(86, 28), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -18), "size": 1.1 },
+	&"barn_round_2": { "box": Vector2(108, 28), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -18), "size": 1.4 },
+	&"barn_shroom_1": { "box": Vector2(74, 28), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -18), "size": 1.1 },
+	&"barn_shroom_2": { "box": Vector2(140, 28), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -18), "size": 1.4 },
+	&"barn_north_1": { "box": Vector2(94, 28), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -18), "size": 1.1 },
+	&"barn_north_2": { "box": Vector2(118, 28), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -18), "size": 1.4 },
 	&"well": { "radius": 18.0, "length": 6.0, "shadow": 22.0, "tall": true },
-	&"barn_1": { "radius": 13.0, "length": 26.0, "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -12), "size": 1.0 },
-	&"barn_2": { "radius": 14.0, "length": 34.0, "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -56), "size": 1.3 },
+	&"barn_1": { "box": Vector2(72, 28), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -12), "size": 1.0 },
+	&"barn_2": { "box": Vector2(96, 28), "shadow": 0.0, "tall": true, "glow": Color("#ffb04a"), "at": Vector2(0, -56), "size": 1.3 },
 	&"trough": { "radius": 6.0, "length": 12.0, "shadow": 16.0 },
 	&"trough_full": { "radius": 6.0, "length": 12.0, "shadow": 16.0 },
 	&"beehive": { "radius": 7.0, "shadow": 11.0 },
@@ -328,6 +343,12 @@ const KINDS: Dictionary[StringName, Dictionary] = {
 		flip = value
 		_rebuild()
 
+## Dibujo propio en vez del suyo: una casa teñida (HomePaint).
+var skin: Texture2D:
+	set(value):
+		skin = value
+		_rebuild()
+
 var _glow: Sprite2D
 ## Llamas, agua y humo del objeto.
 var _live: Array[Node2D] = []
@@ -355,7 +376,7 @@ func _rebuild() -> void:
 		return
 	var data := KINDS[kind]
 	var sprite: Sprite2D = $Sprite
-	sprite.texture = load(FOLDER % kind)
+	sprite.texture = skin if skin != null else load(FOLDER % kind)
 	sprite.offset.y = BELOW - sprite.texture.get_height() / 2.0
 	sprite.flip_h = flip
 	sprite.material = SWAY if data.get("sway", false) else null
@@ -367,6 +388,12 @@ func _rebuild() -> void:
 	if not Engine.is_editor_hint() and kind in BREAKABLE:
 		add_to_group(REACTIVE_GROUP)
 	queue_redraw()
+
+
+## Lo que ocupa el dibujo de un objeto, desde su base.
+static func art_rect(of: StringName) -> Rect2:
+	var size := (load(FOLDER % of) as Texture2D).get_size()
+	return Rect2(-size.x * 0.5, BELOW - size.y, size.x, size.y - BELOW)
 
 
 ## Lo que ocupa en pantalla, con su sombra y su halo.

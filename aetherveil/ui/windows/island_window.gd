@@ -35,6 +35,7 @@ func _show_choices() -> VBoxContainer:
 	var home := profile.home
 	var column := VBoxContainer.new()
 	column.custom_minimum_size.x = RIGHT
+	column.add_child(UiKit.primary_button("Decorar, estilo y colores", func() -> void: service_wanted.emit(&"home_style")))
 	column.add_child(UiKit.label("Quién puede venir", UiKit.GOLD))
 	var doors := HomeState.ACCESS.keys()
 	column.add_child(UiKit.tabs(HomeState.ACCESS.values() as Array[String], doors.find(home.access), func(i: int) -> void:

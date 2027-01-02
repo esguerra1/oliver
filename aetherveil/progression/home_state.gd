@@ -101,6 +101,10 @@ var owned_decor: Array[StringName] = []
 ## Muebles de dentro (Decor.ROOM) y la reliquia del pedestal: la zona de su jefe.
 var room: Array[String] = Decor.read(null, Decor.ROOM)
 var relic: StringName = &""
+## Cómo se ve (HomeStyle), lo comprado para ello y dónde se ha movido cada cosa (HomeLayout): &"1", &"2", &"3", la casa de cada nivel; &"y", la isla.
+var style: Dictionary = {}
+var owned_style: Array[StringName] = []
+var layout: Dictionary[StringName, Dictionary] = { &"1": {}, &"2": {}, &"3": {}, &"y": {} }
 ## Diarios (Diary): el que se escribe y los llenos.
 var diary: Dictionary = Diary.blank()
 var diaries: Array[int] = []
@@ -117,6 +121,7 @@ var nest: Dictionary = {}
 var unlucky: int = 0
 ## Último día en que la cama regaló su poción, qué amigos han regado hoy y cuántas veces me lo han agradecido: { day, by, thanks }.
 var bed_day: int = 0
+var guest_day: int = 0
 var favors: Dictionary = { "day": 0, "by": [], "thanks": 0 }
 
 
@@ -189,6 +194,15 @@ func widen_chest() -> void:
 	changed.emit()
 
 
+## Hueco libre para una pieza, dentro o fuera; -1 si no queda. Cada hueco admite una clase de cosa (Decor.ROOM).
+func decor_slot(id: StringName, inside: bool) -> int:
+	var list := room if inside else decor
+	for i in Decor.OPEN[levels[&"cabin"]] if inside else Decor.MEADOW.size():
+		if list[i] == "" and Decor.kind(id) == (Decor.ROOM[i] if inside else Decor.MEADOW[i]):
+			return i
+	return -1
+
+
 ## Pone un adorno propio en un rincón (o lo vacía); si estaba en otro, se muda.
 func place_decor(at: int, id: String, inside: bool = false) -> void:
 	var list := room if inside else decor
@@ -199,6 +213,40 @@ func place_decor(at: int, id: String, inside: bool = false) -> void:
 	if id != "" and old >= 0:
 		list[old] = ""
 	list[at] = id
+	for room_key: StringName in [&"1", &"2", &"3"] if inside else [&"y"]:
+		layout[room_key].erase("d%d" % at)
+	changed.emit()
+
+
+## Mueve una cosa. Quien llama ya ha comprobado que cabe (HomeLayout, HomeGround).
+func move(where: StringName, key: String, at: Vector2, flags: int = 0) -> void:
+	if layout[where].size() < HomeLayout.MOST or layout[where].has(key):
+		layout[where][key] = [int(at.x), int(at.y), flags]
+		changed.emit()
+
+
+## Devuelve una cosa, o todas, a su sitio de siempre.
+func put_back(where: StringName, key: String = "") -> void:
+	if key == "":
+		layout[where] = {}
+	else:
+		layout[where].erase(key)
+	changed.emit()
+
+
+## Compra un estilo o un tinte. Quien llama ya ha cobrado.
+func learn_style(token: StringName) -> void:
+	if token in HomeStyle.tokens() and token not in owned_style:
+		owned_style.append(token)
+
+
+## Elige arquitectura, pared o tinte de una parte; vacío, como venía.
+func set_style(part: StringName, id: StringName) -> void:
+	if id == &"":
+		style.erase(String(part))
+	else:
+		style[String(part)] = String(id)
+	style = HomeStyle.read(style)
 	changed.emit()
 
 
@@ -370,6 +418,15 @@ func bed_potion() -> bool:
 	return true
 
 
+## El detalle de la visita del día (HomeGuest), una vez.
+func guest_gift() -> bool:
+	if guest_day == Contracts.today():
+		return false
+	guest_day = Contracts.today()
+	changed.emit()
+	return true
+
+
 # --- Corral -------------------------------------------------------------------------------------------
 
 func gifts(animals: int) -> int:
@@ -451,6 +508,7 @@ func view(profile: PlayerProfile) -> Dictionary:
 	for id in loose(profile):
 		animals.append([String(id), profile.pet_level(id), profile.pet_form(id)])
 	return read_view({ "name": profile.player_name, "levels": levels, "beds": plants, "pets": animals, "mannequin": mannequin, "worker": String(Workers.at_home(self)), "decor": decor, "room": room, "relic": String(relic if profile.cleared.has(relic) else &""), "theme": String(theme), "trough": trough_full(), "nest": String(nest.get("id", "")), "happy": Happiness.of(self, profile),
+			"style": style, "layout": { "r": layout[StringName(str(maxi(1, levels[&"cabin"])))], "y": layout[&"y"] },
 			"trophies": profile.cleared.keys().map(func(id: StringName) -> String: return String(id)) })
 
 
@@ -458,6 +516,9 @@ func view(profile: PlayerProfile) -> Dictionary:
 static func read_view(raw: Dictionary) -> Dictionary:
 	var out := { "name": PlayerProfile.clean_name(str(raw.get("name", ""))), "levels": {}, "beds": [], "pets": [], "mannequin": {}, "trophies": [], "worker": "", "decor": Decor.read(raw.get("decor")), "room": Decor.read(raw.get("room"), Decor.ROOM),
 			"trough": raw.get("trough") is bool and raw.trough, "happy": clampi(int(raw.get("happy", 0)) if raw.get("happy") is int or raw.get("happy") is float else 0, 0, 100) }
+	var moved: Dictionary = raw.get("layout") if raw.get("layout") is Dictionary else {}
+	out.style = HomeStyle.read(raw.get("style"))
+	out.layout = { "r": HomeLayout.read(moved.get("r")), "y": HomeLayout.read(moved.get("y")) }
 	var boss := StringName(str(raw.get("relic", "")))
 	out.relic = String(boss) if Biomes.ALL.has(boss) else ""
 	var light := StringName(str(raw.get("theme", "")))
@@ -509,7 +570,15 @@ func to_dict() -> Dictionary:
 			"chest": chest.map(func(item: ItemInstance) -> Dictionary: return item.to_dict()), "mannequin": mannequin, "pen_since": pen_since,
 			"runes": PlayerProfile.counts(chest_runes), "chest_more": chest_more, "worker": Workers.save(worker), "decor": decor, "owned_decor": owned_decor.map(func(id: StringName) -> String: return String(id)),
 			"more": { "room": room, "relic": String(relic), "diary": diary, "diaries": diaries, "access": String(access), "theme": String(theme), "themes": themes.map(func(id: StringName) -> String: return String(id)),
-					"favorites": favorites.map(func(id: StringName) -> String: return String(id)), "trough": trough, "nest": {} if nest.is_empty() else { "id": String(nest.id), "since": nest.since }, "unlucky": unlucky, "bed_day": bed_day, "favors": favors } }
+					"favorites": favorites.map(func(id: StringName) -> String: return String(id)), "trough": trough, "nest": {} if nest.is_empty() else { "id": String(nest.id), "since": nest.since }, "unlucky": unlucky, "bed_day": bed_day, "guest_day": guest_day, "favors": favors,
+					"style": style, "owned_style": owned_style.map(func(id: StringName) -> String: return String(id)), "layout": _plain_layout() } }
+
+
+func _plain_layout() -> Dictionary:
+	var out := {}
+	for where in layout:
+		out[String(where)] = layout[where]
+	return out
 
 
 func load_dict(raw: Dictionary) -> void:
@@ -580,7 +649,20 @@ func _load_more(raw: Dictionary) -> void:
 	trough = maxi(0, int(raw.get("trough", 0)))
 	var egg: Dictionary = raw.get("nest") if raw.get("nest") is Dictionary else {}
 	nest = { "id": StringName(str(egg.id)), "since": int(egg.get("since", 0)) } if PetDB.needs_nest(StringName(str(egg.get("id", "")))) else {}
+	owned_style.clear()
+	if raw.get("owned_style") is Array:
+		for entry: Variant in raw.owned_style:
+			learn_style(StringName(str(entry)))
+	style = HomeStyle.read(raw.get("style"))
+	for key: String in style.keys():
+		var choice := StringName(key) if HomeStyle.CHOICES.has(StringName(key)) else &"dye"
+		if not HomeStyle.owns(self, choice, StringName(style[key])):
+			style.erase(key)
+	var places: Dictionary = raw.get("layout") if raw.get("layout") is Dictionary else {}
+	for where in layout:
+		layout[where] = HomeLayout.read(places.get(String(where)))
 	unlucky = clampi(int(raw.get("unlucky", 0)), 0, MUTATION_SURE)
 	bed_day = maxi(0, int(raw.get("bed_day", 0)))
+	guest_day = maxi(0, int(raw.get("guest_day", 0)))
 	var old: Dictionary = raw.get("favors") if raw.get("favors") is Dictionary else {}
 	favors = { "day": int(old.get("day", 0)), "by": (old.by as Array).slice(0, 64).map(func(tag: Variant) -> String: return str(tag)) if old.get("by") is Array else [], "thanks": maxi(0, int(old.get("thanks", 0))) }

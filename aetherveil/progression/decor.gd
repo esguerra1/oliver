@@ -1,7 +1,7 @@
 class_name Decor
 extends RefCounted
 ## Adornos de la isla: en qué gastar el ámbar para siempre. No dan fuerza; cuentan de dónde vienes. Los de una zona los vende Bram
-## cuando ya has liberado a su guardián. Cada uno se compra una vez y se pone en un rincón; moverlo es gratis.
+## cuando ya has liberado a su guardián. Cada uno se compra una vez; ponerlo, moverlo y guardarlo es gratis (HomeEditor).
 ## where: dónde va; sin él, al prado. slots: huecos que suma al cofre.
 
 ## Rincones libres del prado (tools/world/build_island.py).
@@ -10,10 +10,10 @@ const SPOTS: Array[Vector2] = [
 	Vector2(-330, -290), Vector2(-620, -60), Vector2(-500, 180), Vector2(200, 300),
 ]
 ## Lo que cabe en cada rincón: fuera, todo es prado; dentro, alfombra, pared y suelo. Una casa mayor abre más rincones (OPEN).
-const MEADOW: Array[StringName] = [&"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &""]
-const ROOM: Array[StringName] = [&"rug", &"wall", &"floor", &"wall", &"floor", &"floor", &"floor"]
-const OPEN: Array[int] = [0, 3, 5, 7]
-## Dónde cae cada uno en cada nivel de la cabaña, desde el centro del suelo.
+const MEADOW: Array[StringName] = [&"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &"", &""]
+const ROOM: Array[StringName] = [&"rug", &"wall", &"floor", &"wall", &"floor", &"floor", &"floor", &"wall", &"floor", &"floor", &"rug", &"floor", &"wall", &"floor", &"floor", &"floor", &"wall", &"floor", &"floor", &"floor"]
+const OPEN: Array[int] = [0, 5, 11, 20]
+## Dónde caen los primeros en cada nivel de la cabaña, desde el centro del suelo; los demás buscan sitio solos.
 const ROOM_SPOTS: Array[Array] = [
 	[Vector2(0, 8), Vector2(78, -76), Vector2(62, 30)],
 	[Vector2(0, 0), Vector2(-80, -106), Vector2(-88, 2), Vector2(80, -106), Vector2(72, 2)],

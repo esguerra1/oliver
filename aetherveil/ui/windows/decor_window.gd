@@ -1,20 +1,25 @@
 class_name DecorWindow
 extends GameWindow
-## Adornos de un rincón de la isla (home_decor) o de la cabaña (home_room): elegir, comprar una vez y ponerlo o moverlo.
+## Catálogo de la isla (home_decor) o de la casa (home_room): se compra una vez, se pone y se coloca con HomeEditor.
 
 const CARD := Vector2(60, 58)
 const LIST := Vector2(262, 178)
 const SIDE: float = 138.0
 
-## Rincón que se está tocando.
-static var spot: int = 0
+const SHELVES: Array[String] = ["Muebles", "Pared", "Alfombras"]
+const KIND: Array[StringName] = [&"floor", &"wall", &"rug"]
 
+static var shelf: int = 0
+
+var _top: VBoxContainer
 var _grid: GridContainer
 var _side: VBoxContainer
 var _picked: StringName = &""
 
 
 func build() -> void:
+	_top = VBoxContainer.new()
+	content.add_child(_top)
 	_grid = GridContainer.new()
 	_grid.columns = 4
 	var list := TouchScroll.create(_grid, LIST.y)
@@ -23,9 +28,6 @@ func build() -> void:
 	_side = VBoxContainer.new()
 	_side.custom_minimum_size.x = SIDE
 	content.add_child(UiKit.row([list, _side]))
-	_picked = StringName(_placed()[spot])
-	if _picked == &"":
-		_picked = _fitting()[0]
 
 
 func _inside() -> bool:
@@ -36,15 +38,21 @@ func _placed() -> Array[String]:
 	return profile.home.room if _inside() else profile.home.decor
 
 
-## Lo que cabe en este rincón.
 func _fitting() -> Array[StringName]:
-	var kind: StringName = Decor.ROOM[spot] if _inside() else &""
+	var kind: StringName = KIND[shelf] if _inside() else &""
 	return Decor.ALL.keys().filter(func(id: StringName) -> bool: return Decor.kind(id) == kind) as Array[StringName]
 
 
 func refresh() -> void:
 	UiKit.clear(_grid)
 	UiKit.clear(_side)
+	UiKit.clear(_top)
+	if _inside():
+		_top.add_child(UiKit.tabs(SHELVES, shelf, func(i: int) -> void:
+			shelf = i
+			refresh()))
+	if _picked not in _fitting():
+		_picked = _fitting()[0]
 	for id in _fitting():
 		var mine: bool = id in profile.home.owned_decor
 		var open := Decor.open(profile, id)
@@ -75,17 +83,23 @@ func _tell() -> void:
 	var lock := Decor.lock(profile, _picked)
 	if lock != "":
 		_side.add_child(UiKit.paragraph(lock, SIDE))
-	elif _placed()[spot] == String(_picked):
-		_side.add_child(UiKit.big_button("Quitar de aquí", func() -> void: _put("")))
+	elif String(_picked) in _placed():
+		_side.add_child(UiKit.primary_button("Moverlo", func() -> void: _carry("d%d" % _placed().find(String(_picked)))))
+		_side.add_child(UiKit.big_button("Guardarlo", func() -> void:
+			home.place_decor(_placed().find(String(_picked)), "", _inside())
+			Sfx.play(&"pickup", -4.0)
+			refresh()))
+	elif home.decor_slot(_picked, _inside()) < 0:
+		_side.add_child(UiKit.paragraph("No queda sitio para otro: guarda uno%s." % (" o agranda la casa" if _inside() and home.levels[&"cabin"] < 3 else ""), SIDE, UiKit.WORSE))
 	elif _picked in home.owned_decor:
-		_side.add_child(UiKit.primary_button("Poner aquí", func() -> void: _put(String(_picked))))
+		_side.add_child(UiKit.primary_button("Ponerlo", _put))
 	else:
 		var cost := { EconomyManager.AMBER: int(info.price) }
 		_side.add_child(UiKit.price(cost))
 		_side.add_child(UiKit.primary_button("Comprar y poner", func() -> void:
 			if _pay(cost):
 				home.owned_decor.append(_picked)
-				_put(String(_picked)), EconomyManager.can_afford(cost)))
+				_put(), EconomyManager.can_afford(cost)))
 		if not EconomyManager.can_afford(cost):
 			_side.add_child(UiKit.paragraph(EconomyManager.missing(cost), SIDE, UiKit.WORSE))
 	if info.has("slots"):
@@ -93,7 +107,25 @@ func _tell() -> void:
 	_side.add_child(UiKit.label("Adornos: %d de %d" % [home.owned_decor.size(), Decor.ALL.size()], UiKit.DIM))
 
 
-func _put(id: String) -> void:
-	profile.home.place_decor(spot, id, _inside())
+## Lo pone en un hueco y pasa a colocarlo.
+func _put() -> void:
+	var home := profile.home
+	var at := home.decor_slot(_picked, _inside())
+	if not _inside():
+		var ground := ui.get_tree().get_first_node_in_group(&"home_ground") as HomeGround
+		var spot := ground.yard_spot(_picked, ui.player.global_position) if ground != null else Vector2.INF
+		if spot == Vector2.INF:
+			ui.notice("Aquí no cabe: acércate a un claro")
+			return
+		home.place_decor(at, String(_picked))
+		home.move(&"y", "d%d" % at, spot)
+	else:
+		home.place_decor(at, String(_picked), true)
 	Sfx.play(&"wood", -2.0)
+	_carry("d%d" % at)
+
+
+func _carry(key: String) -> void:
+	ui.arena.home.refresh_mine()
 	close_requested.emit()
+	ui.editor.start(key)

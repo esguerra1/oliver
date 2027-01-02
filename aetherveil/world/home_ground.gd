@@ -5,32 +5,23 @@ extends Node2D
 
 ## El interior está lejos del terreno, en el mismo mapa: se entra y se sale por la puerta sin cambiar de escena.
 const ROOM_AT := Vector2(0, -1600)
-## Suelo de cada nivel, igual que SIZES en tools/world/build_house.py.
-const ROOMS: Array[Vector2] = [Vector2(220, 124), Vector2(440, 184), Vector2(560, 216)]
-## Alto de la pared del fondo.
-const WALL: float = 76.0
 const PICTURE_CENTER := Vector2(360, 230)
-## Muebles por nivel: objeto y sitio respecto al centro del suelo. La chimenea manda y los asientos la miran; lo alto va contra la pared,
-## cada zona (dormir, leer, cocinar) en su lado, y entre dos cosas siempre se pasa (lo comprueba la prueba v103).
-const FURNITURE: Array[Array] = [
-	[[&"fireplace", Vector2(0, -48)], [&"home_bed", Vector2(-80, -12)], [&"coffer", Vector2(80, -42)], [&"table", Vector2(-60, 44)], [&"plant", Vector2(96, 54)]],
-	[[&"fireplace", Vector2(0, -78)], [&"home_bed", Vector2(-192, -42)], [&"bookshelf", Vector2(-133, -78)], [&"coffer", Vector2(-80, -72)], [&"counter", Vector2(152, -78)], [&"table", Vector2(150, -8)], [&"stand", Vector2(-188, -2)], [&"plant", Vector2(88, -74)]],
-	[[&"fireplace", Vector2(0, -94)], [&"home_bed", Vector2(-250, -58)], [&"coffer", Vector2(-250, -14)], [&"stand", Vector2(-194, -82)], [&"bookshelf", Vector2(-138, -94)], [&"desk", Vector2(-170, 6)], [&"counter", Vector2(222, -94)], [&"table", Vector2(196, 2)], [&"plant", Vector2(264, 24)], [&"plant", Vector2(-264, 30)]],
-]
-## Trofeos: una fila frente a la puerta; en la casa grande, el de Maitehk va aparte, junto al fuego, y los que faltan dejan su pedestal vacío.
-const TROPHIES: Array[Array] = [
-	[],
-	[Vector2(-58, 84), Vector2(58, 84), Vector2(-114, 84), Vector2(114, 84), Vector2(-170, 84), Vector2(170, 84)],
-	[Vector2(-64, 100), Vector2(64, 100), Vector2(-120, 100), Vector2(120, 100), Vector2(-176, 100), Vector2(176, 100), Vector2(-234, 100), Vector2(234, 100), Vector2(142, -86)],
+## Lo que venía con la isla y se puede mover o guardar: todo menos lo que vive en el agua y la barca.
+const ROOTED: Array[StringName] = [&"boat", &"reeds", &"lilies", &"rowboat", &"sunflower_row"]
+## Sitios que no se tapan: la puerta, el pozo, el taller, el corral, el embarcadero y los bancales.
+const KEEP: Array[Rect2] = [
+	Rect2(-60, -64, 84, 40), Rect2(-292, 176, 250, 90), Rect2(-560, -14, 250, 66), Rect2(-370, -110, 60, 40), Rect2(-16, 290, 56, 140), Rect2(190, 170, 110, 60), Rect2(566, -50, 70, 50),
+	Rect2(140, -240, 380, 260), Rect2(-215, 20, 78, 40), Rect2(46, -74, 32, 40),
 ]
 const BARN := Vector2(-500, -18)
+## Cuánto baja el dibujo de una alfombra para quedar centrado en su sitio.
+const RUG_DROP: float = 38.0
+## Dónde se sienta uno, desde la base del asiento.
+const SEATS: Dictionary[StringName, Vector2] = { &"armchair": Vector2(0, 2), &"bench": Vector2(0, 2), &"log": Vector2(0, 2) }
 const TROUGH := Vector2(-452, 6)
 const NEST := Vector2(-340, -14)
 const MILL := Vector2(606, -128)
 const DAIS := Vector2(-176, 26)
-## Boca de la chimenea en cada nivel, desde la base de la cabaña.
-const CHIMNEYS: Array[Vector2] = [Vector2(46, -128), Vector2(73, -146), Vector2(38, -172)]
-const TROPHY_ORDER: Array[String] = ["grove", "cinder", "dunes", "sunken", "quartz", "eclipse", "mire", "peaks", "court"]
 
 var _link: HomeLink
 var _arena: Arena
@@ -45,9 +36,16 @@ var _inside: bool = false
 var _time: float = 0.0
 var _tick: float = 0.0
 var _helper: Helper
+## Lo que se puede mover ahora mismo: su clave y su nodo.
+var _movable: Dictionary[String, Node2D] = {}
+var _pieces: Array[HomeLayout.Piece] = []
+var _hearth: WorldProp
+var _sparks: Node2D
+var _cold: bool = false
 
 
 func _ready() -> void:
+	add_to_group(&"home_ground")
 	_arena = get_tree().get_first_node_in_group(&"arena") as Arena
 	if _arena == null:
 		return
@@ -79,21 +77,26 @@ func _refresh() -> void:
 		return
 	var before := _shown
 	_shown = _link.view.duplicate(true)
+	var restyled: bool = before.is_empty() or before.style != _shown.style
 	for id in HomeState.PLOTS:
 		var level: int = _shown.levels[String(id)]
-		if before.is_empty() or level != int(before.levels[String(id)]) or (id == &"pen" and (before.pets != _shown.pets or before.trough != _shown.trough or before.nest != _shown.nest)):
+		if before.is_empty() or level != int(before.levels[String(id)]) or (restyled and id in [&"cabin", &"pen"]) or (id == &"pen" and (before.pets != _shown.pets or before.trough != _shown.trough or before.nest != _shown.nest)):
 			_build(id, level)
-	if before.is_empty() or before.decor != _shown.decor:
+	if restyled:
+		get_tree().call_group(&"fences", &"paint", StringName(_shown.style.get("fence", "")))
+	if before.is_empty() or before.layout.y != _shown.layout.y:
+		_arrange()
+	if before.is_empty() or before.decor != _shown.decor or before.layout.y != _shown.layout.y:
 		_decorate(before)
 	if before.is_empty():
 		_use(Vector2(62, -58), "Tu isla" if _link.is_mine() else "Buzón", &"home_island" if _link.is_mine() else &"", self, _read_mail, 26.0)
-	if before.is_empty() or before.relic != _shown.relic or before.theme != _shown.theme:
+	if before.is_empty() or before.relic != _shown.relic or before.layout.y != _shown.layout.y or before.theme != _shown.theme:
 		_raise_relic()
 		DayCycle.place = HomeState.THEMES[StringName(_shown.theme)].hour
 	_plant()
 	if _shown.levels.cabin > 0 and (before.is_empty() or before.levels.cabin == 0 or before.worker != _shown.worker):
 		_place_helper(StringName(_shown.worker))
-	if before.is_empty() or before.levels.cabin != _shown.levels.cabin or before.mannequin != _shown.mannequin or before.trophies != _shown.trophies or before.room != _shown.room:
+	if before.is_empty() or before.levels.cabin != _shown.levels.cabin or before.mannequin != _shown.mannequin or before.trophies != _shown.trophies or before.room != _shown.room or before.layout.r != _shown.layout.r or restyled:
 		_furnish(_shown.levels.cabin)
 	GameMap.of(self).recollect()
 
@@ -105,6 +108,10 @@ func _prop(kind: StringName, at: Vector2, parent: Node = self, flip: bool = fals
 	prop.position = at
 	parent.add_child(prop)
 	return prop
+
+
+func _painted(kind: StringName, at: Vector2, parent: Node, of: StringName) -> void:
+	_prop(kind, at, parent).skin = HomePaint.prop(kind, HomeStyle.dyes(_shown.style, of))
 
 
 func _use(at: Vector2, prompt: String, service: StringName, parent: Node, action: Callable = Callable(), reach: float = 34.0, hold: float = 0.0) -> Interactable:
@@ -137,9 +144,11 @@ func _build(id: StringName, level: int) -> void:
 		return
 	match id:
 		&"cabin":
-			_prop(StringName("cabin_%d" % level), plot.at, root)
-			root.add_child(ChimneySmoke.create(plot.at + CHIMNEYS[level - 1]))
-			_use(plot.at + Vector2(0, 12), "Entrar", &"", root, func(player: PlayerController) -> void: _walk(player, true), 30.0)
+			var house := HomeStyle.HOUSES[StringName(_shown.style.get("house", "frame"))]
+			_painted(HomeStyle.house_kind(_shown.style, level), plot.at, root, &"house")
+			if not house.smoke.is_empty():
+				root.add_child(ChimneySmoke.create(plot.at + house.smoke[level - 1]))
+			_use(plot.at + Vector2(house.door[level - 1], 12), "Entrar", &"", root, func(player: PlayerController) -> void: _walk(player, true), 30.0)
 		&"farm":
 			_beds.clear()
 			for i in HomeState.BED_COUNT[level]:
@@ -168,7 +177,7 @@ func _build(id: StringName, level: int) -> void:
 				_prop(&"prism_lamp", plot.at + Vector2(-44, 34), root)
 			_use(plot.at + Vector2(0, 4), "Taller", &"home_craft", root, Callable(), 50.0)
 		&"pen":
-			_prop(StringName("barn_%d" % level), BARN, root)
+			_painted(HomeStyle.barn_kind(_shown.style, level), BARN, root, &"barn")
 			_prop(&"trough_full" if _shown.trough else &"trough", TROUGH, root)
 			if level > 1:
 				_prop(&"prism_lamp", Vector2(-316, -48), root)
@@ -190,10 +199,11 @@ func _raise_relic() -> void:
 	if is_instance_valid(_relic):
 		_relic.queue_free()
 	_relic = Node2D.new()
-	_relic.position = DAIS
+	_relic.position = _spot("dais", DAIS)
 	_relic.y_sort_enabled = true
 	add_child(_relic)
 	_prop(&"relic_dais", Vector2.ZERO, _relic)
+	_movable["dais"] = _relic
 	if _shown.relic != "":
 		_relic.add_child(FloatingRelic.create(StringName(_shown.relic)))
 		_use(Vector2(0, 26), "Tocar la reliquia", &"", _relic, _listen, 30.0)
@@ -202,9 +212,10 @@ func _raise_relic() -> void:
 
 
 func _listen(player: PlayerController) -> void:
+	var here := _relic.position
 	var zone := StringName(_shown.relic)
-	Fx.pulse(self, PulseFx.Kind.RING, DAIS - Vector2(0, 30), 50.0, Biomes.ALL[zone].color, 0.9, null, true)
-	Sfx.play(&"rare", -4.0, DAIS)
+	Fx.pulse(self, PulseFx.Kind.RING, here - Vector2(0, 30), 50.0, Biomes.ALL[zone].color, 0.9, null, true)
+	Sfx.play(&"rare", -4.0, here)
 	player.visual.play_action(&"use")
 	player.notice.emit("%s: «%s»" % [String(Biomes.ALL[zone].boss_name).get_slice(",", 0), VoiceLines.text(StringName("boss_%s_fall" % zone))])
 
@@ -218,24 +229,62 @@ func _help(player: PlayerController) -> void:
 			_pour(bed.global_position)
 
 
-## Los rincones del prado: su adorno o, en la propia, un cartel pequeño donde poner uno.
+## Dónde ha puesto el dueño una cosa de la isla, o su sitio de siempre.
+func _spot(key: String, usual: Vector2) -> Vector2:
+	var moved: Dictionary = _shown.layout.y
+	return Vector2(moved[key][0], moved[key][1]) if moved.has(key) else usual
+
+
+func _flags(key: String) -> int:
+	return int(_shown.layout.y[key][2]) if _shown.layout.y.has(key) else 0
+
+
+## Lo que venía con la isla: árboles, flores, faroles... Cada cosa se reconoce por lo que es y dónde nació.
+func _arrange() -> void:
+	for node in get_parent().get_children():
+		var prop := node as WorldProp
+		if prop == null or prop.kind in ROOTED or prop.kind == &"mailbox":
+			continue
+		if not prop.has_meta(&"born"):
+			prop.set_meta(&"born", prop.position)
+			prop.set_meta(&"faced", prop.flip)
+		var born: Vector2 = prop.get_meta(&"born")
+		var key := "%s:%d:%d" % [prop.kind, born.x, born.y]
+		var flags := _flags(key)
+		var at := _spot(key, born)
+		var flip: bool = prop.get_meta(&"faced") != ((flags & HomeLayout.FLIP) != 0)
+		if prop.position != at:
+			prop.position = at
+		if prop.flip != flip:
+			prop.flip = flip
+		var stored := (flags & HomeLayout.STORED) != 0
+		prop.process_mode = Node.PROCESS_MODE_DISABLED if stored else Node.PROCESS_MODE_INHERIT
+		prop.modulate.a = 0.0 if stored else 1.0
+		if stored:
+			_movable.erase(key)
+		else:
+			_movable[key] = prop
+
+
+## Los adornos del prado, cada uno en su sitio o donde los dejó el dueño.
 func _decorate(before: Dictionary) -> void:
 	if is_instance_valid(_decor):
 		_decor.queue_free()
 	_decor = Node2D.new()
 	_decor.y_sort_enabled = true
 	add_child(_decor)
-	for i in Decor.SPOTS.size():
+	for i in Decor.MEADOW.size():
+		var key := "d%d" % i
+		_movable.erase(key)
 		var id: String = _shown.decor[i]
-		var at := Decor.SPOTS[i]
-		if id != "":
-			_prop(StringName(id), at, _decor)
-			if not before.is_empty() and before.decor[i] != id:
-				_shine(at)
-		if _link.is_mine() and _shown.levels.cabin > 0:
-			if id == "":
-				_decor.add_child(DecorSpot.create(at))
-			_use(at + Vector2(0, 8), "Cambiar el adorno" if id != "" else "Poner un adorno", &"home_decor", _decor, func(_player: PlayerController) -> void: DecorWindow.spot = i, 30.0)
+		if id == "" or (i >= Decor.SPOTS.size() and not _shown.layout.y.has(key)):
+			continue
+		var at := _spot(key, Decor.SPOTS[i] if i < Decor.SPOTS.size() else Vector2.ZERO)
+		_movable[key] = _prop(StringName(id), at, _decor, (_flags(key) & HomeLayout.FLIP) != 0)
+		if SEATS.has(StringName(id)):
+			_seat(StringName(id), at, _decor)
+		if not before.is_empty() and before.decor[i] != id:
+			_shine(at)
 
 
 func _bed(i: int, root: Node2D, mine: bool) -> Node2D:
@@ -387,18 +436,22 @@ func _furnish(level: int) -> void:
 	_room = null
 	if level == 0:
 		return
-	var size := ROOMS[level - 1]
+	var size := HomeLayout.ROOMS[level - 1]
 	_room = Node2D.new()
 	_room.position = ROOM_AT
 	_room.y_sort_enabled = true
 	add_child(_room)
+	var file := "house_%d_%s" % [level, HomeStyle.wall(_shown.style, level)]
 	var picture := Sprite2D.new()
-	picture.texture = load("res://assets/world/house_%d.png" % level)
+	picture.texture = HomePaint.picture("res://assets/world/%s.png" % file, file, HomeStyle.dyes(_shown.style, &"room"))
 	picture.centered = false
 	picture.position = -PICTURE_CENTER
 	picture.z_index = -2
+	_room.add_child(HomeSky.create(level, false))
 	_room.add_child(picture)
-	if _shown.room[0] == "":
+	_room.add_child(HomeSky.create(level, true))
+	_pieces = HomeLayout.room(level, _shown.trophies, _shown.room, _shown.layout.r)
+	if not _pieces.any(func(piece: HomeLayout.Piece) -> bool: return piece.place == &"rug"):
 		var rug := Sprite2D.new()
 		rug.texture = load("res://assets/world/house_rug_%d.png" % level)
 		rug.position = Decor.ROOM_SPOTS[level - 1][0]
@@ -417,52 +470,183 @@ func _furnish(level: int) -> void:
 		shape.position = wall.get_center()
 		walls.add_child(shape)
 	NavGrid.of(self).rooms.assign([Rect2(ROOM_AT - half, size)])
-	for item: Array in FURNITURE[level - 1]:
-		_prop(item[0], item[1], _room)
-		if item[0] == &"coffer" and _link.is_mine():
-			_use(item[1] + Vector2(0, 14), "Cofre personal", &"home_chest", _room, Callable(), 30.0)
-		elif item[0] == &"stand":
-			_dress(item[1])
-		elif item[0] == &"home_bed" and _link.is_mine():
-			_use(item[1] + Vector2(38 if level == 1 else 36, -16), "Descansar", &"", _room, _sleep, 30.0)
-		elif item[0] == (&"table" if level == 1 else &"counter"):
-			_use(item[1] + Vector2(0, 12), "Cocinar", &"home_kitchen", _room, Callable(), 30.0)
-		elif item[0] == &"fireplace":
-			_room.add_child(HearthSparks.at(item[1] + Vector2(0, -12)))
-	_hang(level, half)
-	var spots: Array = TROPHIES[level - 1]
-	var won := TROPHY_ORDER.filter(func(id: String) -> bool: return id in _shown.trophies)
-	if level == 3:
-		for i in spots.size():
-			_prop(StringName("trophy_" + (TROPHY_ORDER[i] if TROPHY_ORDER[i] in won else "empty")), spots[i], _room)
-	else:
-		won = won.slice(-spots.size()) if not spots.is_empty() else []
-		for i in won.size():
-			_prop(StringName("trophy_" + won[i]), spots[i], _room)
+	for piece in _pieces:
+		_furnish_piece(piece, level)
 	_use(Vector2(0, half.y - 4), "Salir", &"", _room, func(player: PlayerController) -> void: _walk(player, false), 22.0)
 	if _link.is_mine():
-		_use(Vector2(0, -half.y + 30), "Mejorar la cabaña", &"build_cabin", _room, Callable(), 24.0)
+		_use(Vector2(0, -half.y + 30), "Tu casa", &"home_style", _room, Callable(), 24.0)
+	_keep_company(level)
 
 
-## Alfombra, paredes y suelo de dentro: lo puesto o, en la propia, la marca de un rincón libre.
-func _hang(level: int, _half: Vector2) -> void:
-	for i in Decor.OPEN[level]:
-		var id: String = _shown.room[i]
-		var at: Vector2 = Decor.ROOM_SPOTS[level - 1][i]
-		if id != "":
-			var piece := _prop(StringName(id), at, _room)
-			if Decor.ROOM[i] == &"rug":
-				piece.z_index = -1
-				piece.position.y += 38.0
-			elif Decor.ROOM[i] == &"wall":
-				piece.z_index = -1
-			elif int(Decor.ALL[StringName(id)].get("slots", 0)) > 0 and _link.is_mine():
-				_use(at + Vector2(0, 12), "Arcón", &"home_chest", _room, Callable(), 22.0)
-		elif _link.is_mine() and Decor.ROOM[i] != &"rug":
-			_room.add_child(DecorSpot.create(at))
-		if _link.is_mine():
-			var feet := Vector2(at.x + 30.0 * signf(at.x), -_half.y + 34.0) if Decor.ROOM[i] == &"wall" else at + Vector2(0, 30 if int(Decor.ALL[StringName(id)].get("slots", 0) if id != "" else 0) > 0 else 8)
-			_use(feet, {&"rug": "Alfombra", &"wall": "Pared", &"floor": "Mueble"}[Decor.ROOM[i]], &"home_room", _room, func(_player: PlayerController) -> void: DecorWindow.spot = i, 20.0)
+## Un mueble en su sitio y lo que se hace con él.
+func _furnish_piece(piece: HomeLayout.Piece, level: int) -> void:
+	var at := piece.at
+	var node := _prop(piece.kind, at, _room, piece.flip)
+	node.set_meta(&"piece", piece.key)
+	if piece.place != &"floor":
+		node.z_index = -1
+		# La imagen de una alfombra va centrada en su sitio.
+		if piece.place == &"rug":
+			node.position.y += RUG_DROP
+		return
+	var mine := _link.is_mine()
+	match piece.kind:
+		&"coffer" when mine:
+			_use(at + Vector2(0, 14), "Cofre personal", &"home_chest", _room, Callable(), 30.0)
+		&"arcon", &"arcon_gold" when mine:
+			_use(at + Vector2(0, 14), "Arcón", &"home_chest", _room, Callable(), 26.0)
+		&"stand":
+			_dress(at)
+		&"home_bed" when mine:
+			_use(at + Vector2(36 if at.x < 0 else -36, -12), "Descansar", &"", _room, _sleep, 30.0)
+		&"counter":
+			_use(at + Vector2(0, 12), "Cocinar", &"home_kitchen", _room, Callable(), 30.0)
+		&"table" when level == 1:
+			_use(at + Vector2(0, 12), "Cocinar", &"home_kitchen", _room, Callable(), 30.0)
+		&"fireplace":
+			_hearth = node
+			_sparks = HearthSparks.at(at + Vector2(0, -12))
+			_room.add_child(_sparks)
+			_use(at + Vector2(-34, 14), "Avivar el fuego" if _cold else "Dejar las brasas", &"", _room, _stoke, 22.0)
+			_warm()
+		_:
+			if SEATS.has(piece.kind):
+				_seat(piece.kind, at, _room)
+
+
+# --- Vivir en ella ------------------------------------------------------------------------------------
+
+func _seat(kind: StringName, at: Vector2, parent: Node) -> void:
+	_use(at + Vector2(0, 10), "Sentarse", &"", parent, func(player: PlayerController) -> void:
+		player.step_through(parent.to_global(at + SEATS[kind]))
+		player.visual.facing = Vector2.DOWN
+		player.play_emote(&"wait"), 24.0)
+
+
+## Fuego alto o solo brasas: la casa a media luz. Cosa de cada pantalla.
+func _stoke(player: PlayerController) -> void:
+	_cold = not _cold
+	player.visual.play_action(&"use")
+	Sfx.play(&"click", -4.0)
+	_warm()
+	for node in _room.get_children():
+		if node is Interactable and (node as Interactable).prompt in ["Avivar el fuego", "Dejar las brasas"]:
+			(node as Interactable).prompt = "Avivar el fuego" if _cold else "Dejar las brasas"
+
+
+func _warm() -> void:
+	_sparks.visible = not _cold
+	_hearth.set_lit(0.25 if _cold else 1.0)
+	_room.modulate = Color(0.62, 0.6, 0.82) if _cold else Color.WHITE
+
+
+## Quien hace compañía dentro: una mascota dormida al calor y, si se está a gusto, un vecino de visita distinto cada día.
+func _keep_company(level: int) -> void:
+	var fire := _pieces[0].at
+	if not _shown.pets.is_empty():
+		var entry: Array = _shown.pets[0]
+		_room.add_child(HearthPet.create(StringName(entry[0]), entry[2], fire + Vector2(40 if fire.x <= 0 else -40, 22)))
+	if level > 1 and int(_shown.happy) >= HomeGuest.HAPPY:
+		var guest := HomeGuest.create(_shown, _link.is_mine())
+		guest.position = HomeLayout.free_spot(_pieces, HomeGuest.seat(), level)
+		if guest.position != Vector2.INF:
+			_room.add_child(guest)
+
+
+# --- Decorar ------------------------------------------------------------------------------------------
+
+## Punto del mundo en las coordenadas en que se guardan las cosas.
+func local(at: Vector2) -> Vector2:
+	return at - ROOM_AT if _inside else to_local(at)
+
+
+## Aplica ya lo que acaba de cambiar el dueño, sin esperar al siguiente envío.
+func sync() -> void:
+	_link.refresh_mine()
+
+
+## Al terminar de decorar: si algo ha quedado encima de quien decora, se aparta.
+func make_room(player: PlayerController) -> void:
+	if _inside:
+		var at := local(player.global_position)
+		if _pieces.any(func(one: HomeLayout.Piece) -> bool: return one.place == &"floor" and one.foot().grow(6.0).has_point(at)):
+			player.step_through(ROOM_AT + Vector2(0, HomeLayout.ROOMS[_shown.levels.cabin - 1].y * 0.5 - 18))
+	elif yard_problem(&"plant", player.global_position, player) != "" and not NavGrid.of(self).is_open(player.global_position):
+		player.step_through(HomeState.PLOTS[&"cabin"].at + Vector2(0, 28))
+
+
+func is_inside() -> bool:
+	return _inside
+
+
+## Lo que se puede mover aquí: clave y nodo.
+func movable() -> Dictionary[String, Node2D]:
+	if not _inside:
+		return _movable
+	var out: Dictionary[String, Node2D] = {}
+	for node in _room.get_children():
+		if node.has_meta(&"piece"):
+			out[node.get_meta(&"piece")] = node
+	return out
+
+
+## Sitio de una cosa tal como se guarda (la alfombra se dibuja algo más abajo).
+func spot_of(key: String) -> Vector2:
+	var node := movable()[key]
+	return node.position - (Vector2(0, RUG_DROP) if _inside and piece(key).place == &"rug" else Vector2.ZERO)
+
+
+func show_at(key: String, at: Vector2) -> void:
+	movable()[key].position = at + (Vector2(0, RUG_DROP) if _inside and piece(key).place == &"rug" else Vector2.ZERO)
+
+
+func piece(key: String) -> HomeLayout.Piece:
+	for one in _pieces:
+		if one.key == key:
+			return one
+	return null
+
+
+static func kind_of(node: Node2D) -> StringName:
+	return (node as WorldProp).kind if node is WorldProp else &"relic_dais"
+
+
+## Por qué esa cosa no puede ir ahí; vacío si puede.
+func problem(key: String, at: Vector2) -> String:
+	if _inside:
+		return HomeLayout.problem(_pieces, piece(key), at, _shown.levels.cabin)
+	return yard_problem(kind_of(_movable[key]), at, _movable[key])
+
+
+## En la isla manda la física: ni sobre otra cosa, ni en el agua, ni fuera, ni donde estorbe.
+func yard_problem(kind: StringName, at: Vector2, itself: Node2D = null) -> String:
+	var base := HomeLayout.foot(kind, at)
+	if KEEP.any(func(area: Rect2) -> bool: return area.intersects(base)):
+		return "Aquí estorbaría"
+	if not NavGrid.of(self).is_inside(at) or not GameMap.of(self).bounds.has_point(at):
+		return "Fuera del prado"
+	var query := PhysicsShapeQueryParameters2D.new()
+	var box := RectangleShape2D.new()
+	box.size = base.size
+	query.shape = box
+	query.transform = Transform2D(0.0, base.get_center())
+	query.collision_mask = PhysicsLayers.WORLD
+	var own: Array[RID] = []
+	if itself != null:
+		for body: CollisionObject2D in ([itself] if itself is CollisionObject2D else []) + itself.find_children("*", "CollisionObject2D", true, false):
+			own.append(body.get_rid())
+	query.exclude = own
+	return "" if get_world_2d().direct_space_state.intersect_shape(query, 1).is_empty() else "Choca con otra cosa"
+
+
+## El primer sitio libre cerca de un punto de la isla; INF si no hay.
+func yard_spot(kind: StringName, near: Vector2) -> Vector2:
+	for ring in range(1, 16):
+		for i in 12:
+			var at := HomeLayout.snap(near + Vector2.from_angle(i / 12.0 * TAU) * ring * 22.0 * Vector2(1.0, 0.7))
+			if yard_problem(kind, at) == "":
+				return at
+	return Vector2.INF
 
 
 func _dress(at: Vector2) -> void:
@@ -490,7 +674,7 @@ func _walk(player: PlayerController, enter: bool) -> void:
 			return
 		_inside = enter
 		WeatherManager.indoors = enter
-		player.step_through(ROOM_AT + Vector2(0, ROOMS[_shown.levels.cabin - 1].y * 0.5 - 18) if enter else HomeState.PLOTS[&"cabin"].at + Vector2(0, 24))
+		player.step_through(ROOM_AT + Vector2(0, HomeLayout.ROOMS[_shown.levels.cabin - 1].y * 0.5 - 18) if enter else HomeState.PLOTS[&"cabin"].at + Vector2(0, 24))
 		_frame(player.camera)
 		player.camera.settle())
 
@@ -501,7 +685,7 @@ func _frame(camera: Camera2D) -> void:
 		return
 	# Si el cuarto cabe, la cámara se queda quieta en su centro; si no, acompaña sin salirse de él.
 	var view := camera.get_viewport_rect().size / camera.zoom
-	var room := Rect2(ROOM_AT - ROOMS[_shown.levels.cabin - 1] * 0.5 - Vector2(18, WALL + 14), ROOMS[_shown.levels.cabin - 1] + Vector2(36, WALL + 62))
+	var room := Rect2(ROOM_AT - HomeLayout.ROOMS[_shown.levels.cabin - 1] * 0.5 - Vector2(18, HomeLayout.WALL + 14), HomeLayout.ROOMS[_shown.levels.cabin - 1] + Vector2(36, HomeLayout.WALL + 62))
 	var size := room.size.max(view)
 	var corner := room.get_center() - size * 0.5
 	camera.limit_left = floori(corner.x)

@@ -31,6 +31,13 @@ func is_mine() -> bool:
 	return owner_peer != 0 and owner_peer == multiplayer.get_unique_id()
 
 
+## El dueño ve al momento lo que cambia; a los demás les llega con el siguiente envío.
+func refresh_mine() -> void:
+	if is_mine():
+		view = SaveManager.profile.home.view(SaveManager.profile)
+		changed.emit()
+
+
 func _process(delta: float) -> void:
 	if not is_mine():
 		return
