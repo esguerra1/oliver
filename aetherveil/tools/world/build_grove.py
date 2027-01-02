@@ -1,6 +1,6 @@
 """Pinta el terreno de las incursiones y calcula su colisión y la colocación de los objetos.
 
-  python3 tools/world/build_grove.py [grove|cinder|dunes|sunken|quartz]    Arboleda Susurrante (por defecto) o cualquiera de las otras incursiones
+  python3 tools/world/build_grove.py [grove|cinder|dunes|sunken|quartz|eclipse]    Arboleda Susurrante (por defecto) o cualquiera de las otras incursiones
   python3 tools/world/build_grove.py             suelo, agua y colisión
   python3 tools/world/build_grove.py --scene     además reescribe los objetos (whispering_grove_props.tscn);
                                                  borra lo que hayas movido a mano en el editor
@@ -21,12 +21,13 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..', '..')
 NORTH = 140                                    # lo que se añadió al norte para los Santuarios grandes
-W, H, OX, OY = 1440, 1300 + NORTH, 720, 1040 + NORTH      # tamaño y dónde cae el (0, 0) del juego: el Campamento
+SOUTH = 1120 if 'eclipse' in sys.argv else 0   # los mapas largos crecen hacia el sur: el Santuario no se mueve
+W, H, OX, OY = 1440, 1300 + NORTH + SOUTH, 720, 1040 + NORTH      # tamaño y dónde cae el (0, 0) del juego: el Campamento
 LEVEL = 30                                     # alto de un acantilado
-BIOME = next((q for q in sys.argv[1:] if q in ('grove', 'cinder', 'dunes', 'sunken', 'quartz')), 'grove')
-CINDER, DUNES, SUNKEN, QUARTZ = (BIOME == q for q in ('cinder', 'dunes', 'sunken', 'quartz'))
-FILE = dict(grove='whispering_grove', cinder='cinder_moor', dunes='lost_dunes', sunken='sunken_sanctuary', quartz='crystal_desert')[BIOME]
-SEED = dict(grove=0, cinder=100, dunes=200, sunken=300, quartz=400)[BIOME]
+BIOME = next((q for q in sys.argv[1:] if q in ('grove', 'cinder', 'dunes', 'sunken', 'quartz', 'eclipse')), 'grove')
+CINDER, DUNES, SUNKEN, QUARTZ, ECLIPSE = (BIOME == q for q in ('cinder', 'dunes', 'sunken', 'quartz', 'eclipse'))
+FILE = dict(grove='whispering_grove', cinder='cinder_moor', dunes='lost_dunes', sunken='sunken_sanctuary', quartz='crystal_desert', eclipse='eclipse_ruins')[BIOME]
+SEED = dict(grove=0, cinder=100, dunes=200, sunken=300, quartz=400, eclipse=500)[BIOME]
 rng = np.random.default_rng(7)
 RND = random.Random(7)
 
@@ -48,7 +49,12 @@ LAYOUT = dict(
         paths=(((720, 110), (545, 115), (290, 55), (20, -75)), ((20, -75), (-225, 110), (-500, -60)), ((-500, -60), (-330, -255), (-150, -300), (0, -335), (0, -470)), ((20, -75), (200, -165), (420, -225)), ((420, -225), (220, -330), (0, -335)), ((545, 115), (580, -60), (420, -225)))),
     quartz=dict(                                # un cañón en zigzag, como un rayo
         camp=(-560, 130), cross=(0, -340), ruins=(-385, -215), glade=(545, -70), rooms=((-560, 130, 135, 95), (0, -340, 130, 58), (-385, -215, 158, 142), (545, -70, 150, 130), (-120, 130, 112, 72), (115, -125, 105, 72), (325, 140, 105, 70)),
-        paths=(((-720, 130), (-560, 130), (-475, -40), (-385, -215)), ((-385, -215), (-250, -40), (-120, 130)), ((-120, 130), (0, 0), (115, -125)), ((115, -125), (220, 20), (325, 140)), ((325, 140), (440, 50), (545, -70)), ((545, -70), (470, -250), (260, -322), (0, -340), (0, -470)))))[BIOME]
+        paths=(((-720, 130), (-560, 130), (-475, -40), (-385, -215)), ((-385, -215), (-250, -40), (-120, 130)), ((-120, 130), (0, 0), (115, -125)), ((115, -125), (220, 20), (325, 140)), ((325, 140), (440, 50), (545, -70)), ((545, -70), (470, -250), (260, -322), (0, -340), (0, -470)))),
+    eclipse=dict(                               # una ciudad: calle, plaza, dos barrios en círculo y una avenida que sube al eclipse
+        camp=(0, 1270), cross=(0, -335), ruins=(-465, 190), glade=(470, 190),
+        rooms=((0, 1270, 150, 90), (0, 640, 215, 138), (-470, 650, 165, 110), (-520, 420, 80, 70), (-465, 190, 180, 128), (470, 650, 165, 120), (470, 190, 180, 130), (0, 305, 125, 62), (0, 150, 104, 110), (0, -55, 205, 122), (0, -335, 172, 78)),
+        paths=(((0, 1380), (0, 1270), (-62, 1130), (48, 985), (-30, 850), (0, 640)), ((0, 640), (-235, 660), (-470, 650)), ((-470, 650), (-570, 540), (-520, 420), (-440, 320), (-465, 190)), ((-465, 190), (-250, 270), (0, 305)),
+               ((0, 640), (235, 660), (470, 650)), ((470, 650), (480, 440), (470, 190)), ((470, 190), (250, 270), (0, 305)), ((0, 640), (0, 305), (0, -470)))))[BIOME]
 ROCKS = dict(dunes=((-215, -95, 92, 42), (120, -95, 84, 40), (-90, 35, 70, 30), (265, -215, 62, 30), (545, -95, 56, 26)), sunken=((-215, -95, 66, 30), (330, -60, 62, 28))).get(BIOME, ())
 CAMP, CROSS, RUINS, GLADE, REGIONS, PATHS = (LAYOUT[q] for q in ('camp', 'cross', 'ruins', 'glade', 'rooms', 'paths'))
 POND = (GLADE[0] + 62, GLADE[1] + 48, 66, 42) if BIOME == 'grove' else (5000, 5000, 88, 56)
@@ -58,7 +64,8 @@ TINTS = dict(
     cinder=((-170, 130, 250, 105, '#4a454c #5f595e #767072 #918a88 #b8b0a8'), (-320, -275, 215, 105, '#3a2018 #54301f #6e4226 #8d5a30 #c08a48')),
     dunes=((20, 130, 270, 112, '#8a4030 #a8523a #c46a48 #da8a5e #f0b488'), (180, -240, 210, 105, '#a89a88 #c4b6a0 #dccfb6 #eee4cc #fffaea')),
     sunken=((-225, 112, 170, 100, '#5a2f4a #7c4058 #a05a68 #c47e80 #f0b4a4'), (-320, -262, 200, 92, '#14263e #1c3450 #284862 #386078 #5a8a98')),
-    quartz=((-120, 95, 190, 140, '#3a3058 #4b3f6e #5f5284 #776a9a #9f94b8'), (325, 100, 180, 140, '#21464f #2d5d65 #40737a #5b8d8f #8fb8b2')))[BIOME]
+    quartz=((-120, 95, 190, 140, '#3a3058 #4b3f6e #5f5284 #776a9a #9f94b8'), (325, 100, 180, 140, '#21464f #2d5d65 #40737a #5b8d8f #8fb8b2')),
+    eclipse=((-520, 430, 230, 180, '#241634 #2f1d40 #3d284c #503658 #6d4a68'), (0, 1230, 420, 170, '#5a2c40 #70384a #8a4a4e #a86252 #d89458')))[BIOME]
 # Cada cosa, por algo: PATCH es lo que crece (x, y, radio, objetos, cuántos, dónde), ROWS lo que alguien construyó a los dos lados del
 # camino (puntos, objetos, cada cuánto) y SETS las escenas colocadas a mano.
 PATCH = dict(
@@ -66,28 +73,28 @@ PATCH = dict(
     cinder=((-150, 130, 220, ('rock_ash_b', 'rock_ash', 'crystal_ember'), 9, 'dry'), (430, -200, 190, ('crystal_obsidian', 'rock_ash_b', 'crystal_obsidian'), 10, 'dry')),
     dunes=((20, 125, 260, ('bones', 'bones', 'rock_sand_b'), 10, 'dry'), (-500, 30, 180, ('palm', 'dry_bush', 'palm_b'), 8, 'dry'), (20, -50, 260, ('rock_sand', 'dry_bush', 'rock_sand_b'), 9, 'dry')),
     sunken=((-225, 112, 130, ('coral_red', 'coral_gold', 'coral_violet', 'brain_coral'), 12, 'dry'), (-225, 90, 200, ('coral_red', 'coral_violet', 'kelp'), 9, 'wet'), (120, -20, 330, ('kelp', 'kelp_b', 'rock_sea_b', 'kelp'), 22, 'wet')),
-    quartz=((-120, 100, 180, ('crystal_violet', 'crystal_violet', 'rock_quartz_b'), 13, 'dry'), (325, 100, 180, ('crystal_cyan', 'crystal_cyan', 'rock_quartz_b'), 13, 'dry')))[BIOME]
+    quartz=((-120, 100, 180, ('crystal_violet', 'crystal_violet', 'rock_quartz_b'), 13, 'dry'), (325, 100, 180, ('crystal_cyan', 'crystal_cyan', 'rock_quartz_b'), 13, 'dry')), eclipse=())[BIOME]
 ROWS = dict(
     grove=((((-380, -285), (-210, -318), (-90, -323)), ('pillar_broken', 'pillar', 'pillar_broken'), 82),),
     cinder=(),
     dunes=((((350, -105), (170, -270), (70, -318)), ('pillar_sand_broken', 'pillar_sand', 'wall_sand', 'pillar_sand_broken', 'urn'), 58),),
     sunken=((((230, 25), (20, -75), (-120, 32)), ('pillar_sea_broken', 'pillar_sea', 'pillar_sea_broken'), 84), (((-350, -235), (-150, -300)), ('pillar_sea', 'wall_sea', 'pillar_sea_broken', 'urn'), 52)),
-    quartz=((((470, -250), (260, -322), (80, -338)), ('mirror', 'pillar_quartz_broken', 'mirror', 'pillar_quartz'), 70),))[BIOME]
+    quartz=((((470, -250), (260, -322), (80, -338)), ('mirror', 'pillar_quartz_broken', 'mirror', 'pillar_quartz'), 70),), eclipse=())[BIOME]
 SETS = dict(
     grove=(('fallen_tree', 70, 74), ('shrine_spore', 30, -146), ('log', -60, 92)),
     cinder=(('furnace', -352, -300), ('anvil', -306, -306), ('weapon_rack', -232, -232), ('crate', -268, -326), ('crate', -254, -318), ('brazier', -400, -262), ('anvil', -290, -226),
             ('geyser', -60, 70), ('geyser', -190, 74), ('geyser', -20, 176), ('geyser', -232, 172), ('brazier', -76, 24), ('brazier', 24, 24), ('brazier', -26, -214), ('brazier', 74, -214)),
     dunes=(('ribcage', 110, 66), ('faceless', 175, -196), ('faceless', 290, -222)),
     sunken=(('crate', 585, 60), ('crate', 600, 68), ('barrel', 612, 58), ('boat', 470, 168), ('wreck', 92, 48), ('sunken_bell', -250, -216)),
-    quartz=())[BIOME]
+    quartz=(), eclipse=())[BIOME]
 # Medio ancho del paso y lo mínimo que queda en el punto más estrecho: una esquiva recorre unos 55 px y un círculo rojo mide unos 40 de radio.
-WIDTH, NARROW = dict(quartz=(70, 54), grove=(76, 58), sunken=(56, 30)).get(BIOME, (60, 34))
+WIDTH, NARROW = dict(quartz=(70, 54), grove=(76, 58), sunken=(56, 30), eclipse=(54, 40)).get(BIOME, (60, 34))
 # Claros para pelear: suelo pisado y sin nada sólido, en los cruces y las curvas (x, y, medio ancho, medio alto).
 OPEN = dict(
     grove=((-250, 138, 76, 50), (290, 138, 84, 54), (-230, -80, 84, 52), (215, -98, 78, 50), (-400, -250, 66, 48)),
     quartz=((-462, -50, 66, 46), (-120, 118, 92, 58), (0, 0, 66, 46), (115, -112, 92, 58), (325, 126, 92, 58), (455, 40, 66, 46), (455, -250, 72, 46))).get(BIOME, ())
 # El Santuario: medio ancho, medio alto y forma (2 elipse, más alto más cuadrado, más bajo más en rombo). Ha de coincidir con «lair_size» en Biomes.
-ARENA_X, ARENA_R, ARENA_N = dict(grove=(285, 240, 2.0), cinder=(290, 240, 3.6), dunes=(350, 240, 2.1), sunken=(310, 240, 2.3), quartz=(330, 240, 1.55))[BIOME]
+ARENA_X, ARENA_R, ARENA_N = dict(grove=(285, 240, 2.0), cinder=(290, 240, 3.6), dunes=(350, 240, 2.1), sunken=(310, 240, 2.3), quartz=(330, 240, 1.55), eclipse=(340, 240, 2.0))[BIOME]
 STAIRS = (-46, 46, -462, -402)                 # x0, x1, y arriba, y abajo
 
 
@@ -186,6 +193,10 @@ elif QUARTZ:
     GRASS, SPORE, FROST = hx('#85583a #9a6c45 #ab8154 #bc9769 #d4b68c'), hx('#7c5044 #936551 #a67c63 #b8937a #d0b298'), hx('#82694e #98805f #aa9574 #bba98a #d4c6a8')
     DIRT, SLAB = hx('#8a5834 #c69458 #d6a96a #e2bb7e #f4d8a2'), hx('#7a5a6c #a07c80 #bc9a92 #d2b4a6 #f0dcc6')
     ROCK, WATER = hx('#2c1d38 #43304a #5d4655 #7c6263 #a88c7c'), hx('#453c70 #5a5290 #5d83a0 #8db4b8')
+elif ECLIPSE:
+    GRASS, SPORE, FROST = hx('#3e1e3c #4a2444 #5c2c4a #713a4e #8a4c52'), hx('#4a2030 #5c2a38 #743a40 #8c4c48 #b06a50'), hx('#2c2148 #382b56 #483866 #5c4a78 #7c6a98')
+    DIRT, SLAB = hx('#4a3048 #8f7886 #a38c94 #b9a3a2 #d8c8c0'), hx('#4a3048 #8f7886 #a38c94 #b9a3a2 #e6d6ca')
+    ROCK, WATER = hx('#1a0f26 #2b1a38 #43294a #5f3c58 #8f6c78'), hx('#120a20 #1e1232 #2c1c46 #6a4a78')
 img = np.zeros((H, W, 3), np.uint8)
 grid = lambda n: (at(X).astype(int) // n, at(Y).astype(int) // n)
 
@@ -260,6 +271,14 @@ if QUARTZ:                                                                      
         ground = np.where((np.abs(field) < wide)[..., None], tones[1], ground)
         ground = np.where(((field > 0) & (field < wide * .5))[..., None], tones[2], ground)
         ground = np.where(((field < -wide * .55) & (field > -wide))[..., None], tones[0], ground)
+# --- el Vacío: la ciudad partida. VOID se ve negro; donde además se cruza (SPAN), pisa el puente de sombras o el de piedra.
+VOID = np.zeros((H, W), bool)
+if ECLIPSE:
+    edge_v = 7 * np.sin(X * .045) + 6 * N16 + 4 * N8
+    VOID = ((Y > -252 + edge_v) & (Y < -182 + .7 * edge_v)) | (np.hypot((X - 480) / 260, (Y - 452) / 46) + .09 * N16 + .05 * N8 < 1)
+    SPAN = np.abs(X) < 33 - 2 * (N8 > .3)
+    LAID = SPAN & (Y < 0)                                                           # el Puente Partido sí tiene piedra
+    VOID &= ~LAID
 # --- suelo peligroso: grietas de lava o arenas movedizas, siempre lejos de lo que hay que pisar
 safe = np.minimum.reduce([np.hypot(X - q[0], (Y - q[1]) * 1.2) - r for q, r in ((CAMP, 105), (RUINS, 66), (GLADE, 66), (CROSS, 70), ((0, -470), 90))])
 hazard = np.zeros((H, W), bool)
@@ -285,9 +304,58 @@ elif SUNKEN:                                                                    
 elif QUARTZ:                                                                       # placas de cristal pulido: resbalan
     hazard = (N40 + .55 * N90 + .20 * N16 < -.36) & (safe > 0) & (trod > 40) & (arena > ARENA_R)
     hazard |= ((np.abs(np.abs(X) - 178) / 62 + np.abs(Y - SANCT[1] - 4) / 74) < 1 + .06 * N16)      # dos espejos a los lados del Santuario
+def cobbles(step, seed):
+    """Adoquines irregulares: distancia a la junta y qué piedra es."""
+    r = np.random.default_rng(seed)
+    gx_, gy_ = ((X + OX) / step).astype(int), ((Y + OY) / (step * .72)).astype(int)
+    px, py = (r.random((int(H / step / .72) + 5, W // step + 5)) * .7 + .15 for _ in range(2))
+    d1, d2, who = np.full((H, W), 9e9), np.full((H, W), 9e9), np.zeros((H, W), int)
+    for j in (-1, 0, 1):
+        for i in (-1, 0, 1):
+            a, b = gy_ + j + 1, gx_ + i + 1
+            d = np.hypot(X + OX - (gx_ + i + px[a, b]) * step, (Y + OY - (gy_ + j + py[a, b]) * step * .72) / .72)
+            k = d < d1
+            d2, who, d1 = np.where(k, d1, np.minimum(d2, d)), np.where(k, a * 97 + b * 31, who), np.where(k, d, d1)
+    return d2 - d1, who
+
+
+if ECLIPSE:                                                                        # la calle se deshace en losas sueltas al llegar a la hierba
+    PLAZAS = ((0, 640, 186, 116), (-470, 650, 128, 82), (-465, 190, 142, 96), (470, 650, 112, 76), (470, 190, 142, 98), (0, 305, 92, 44), (0, -55, 176, 108), (0, -335, 142, 60))
+    town = np.minimum(path - 33, np.minimum.reduce([ellipse(*q) for q in PLAZAS])) + 9 * N16 + 5 * N8
+    JOINT, STONE = cobbles(20, 5)
+    pave = ((town < 0) & ((STONE * 13) % 17 > 0) | (town < 9) & ((STONE * 31) % 7 < 3)) & (arena > ARENA_R - 14)
+    ground = np.where((town < 2)[..., None], hx('#5a4056')[0], ground)
+    ground = np.where(pave[..., None], DIRT[0], ground)
+    k_ = (STONE * 7919) % 11
+    tone_ = np.where(k_ < 3, 1, np.where(k_ < 8, 2, np.where(k_ < 10, 3, 4)))
+    low_side = np.roll(JOINT, 2, 0) > JOINT
+    ground = np.where((pave & (JOINT > 2.))[..., None], DIRT[np.where((JOINT < 4.4) & low_side, np.maximum(tone_ - 1, 1), tone_)], ground)
+    # el reloj de sol de la plaza: doce horas de mármol a ras de suelo; la aguja es un objeto y la sombra la pinta EclipseWay
+    dial, turn_ = np.hypot(X, (Y - 640) / .72), np.arctan2((Y - 640) / .72, X)
+    ground = np.where((dial < 92)[..., None], hx('#6b5a72')[0], ground)
+    ground = np.where((dial < 89)[..., None], hx('#d2c2c0')[0], ground)
+    ground = np.where(((dial < 89) & (N16 + N8 > .5))[..., None], hx('#c0aeb2')[0], ground)
+    ground = np.where((np.abs(dial - 62) < 1.3)[..., None], hx('#eab04a')[0], ground)
+    hour = np.abs(((turn_ / (2 * np.pi) * 12) % 1) - .5) > .5 - 3.2 / np.maximum(dial, 1) * 1.9
+    ground = np.where(((dial > 69) & (dial < 82) & hour)[..., None], hx('#3a1230')[0], ground)
+    ground = np.where(((dial > 70.5) & (dial < 80) & hour & (np.abs(((turn_ / (2 * np.pi) * 12) % 1) - .5) > .5 - 3.2 / np.maximum(dial, 1) * 1.1))[..., None], hx('#eab04a')[0], ground)
+    # la Escalinata del Ocaso: peldaños anchos, quemados por la luz
+    steps_ = (np.abs(X) < 62) & (Y > 62) & (Y < 246)
+    row_ = ((Y - 62) % 15).astype(int)
+    ground = np.where(steps_[..., None], DIRT[np.where(row_ < 3, 4, np.where(row_ > 11, 1, 3))], ground)
+    ground = np.where((steps_ & (np.abs(X) > 56))[..., None], hx('#e6d6ca')[0], ground)
+    # el Estanque del Eclipse: agua que no refleja este cielo. Ocupa todo el paso.
+    POOL = np.hypot(X / 212, (Y + 52) / 74)
+    wet_ = (POOL + .02 * N8 < 1) & (low < 0)
+    ground = np.where(((POOL < 1.06) & (low < 0))[..., None], hx('#8f7886')[0], ground)
+    ground = np.where(wet_[..., None], WATER[np.where(POOL < .55, 0, np.where(POOL < .85, 1, 2))], ground)
+    ground = np.where((wet_ & (np.abs(np.sin(Y * .55 + 2 * N16)) > .985) & (N40 > -.2))[..., None], WATER[3], ground)
+    ring_ = np.hypot(X, (Y + 52) / .72)
+    for r_, c_ in ((40, '#7d1a1c'), (35, '#c8361c'), (30, '#ff8a2a'), (26, '#ffe08a'), (22, '#080510')):
+        ground = np.where((ring_ + 3.4 * N8 * (r_ > 22) + 2.4 * N16 < r_)[..., None], hx(c_)[0], ground)
 # --- camino de tierra, con borde oscuro y piedrecitas
 p = np.minimum(path - (34 if OPEN else 25), trod - 32) + 9 * N40 + 5 * N16 + 2.6 * N8
-in_path = (p < 0) & (arena > ARENA_R - 24)
+in_path = (p < 0) & (arena > ARENA_R - 24) & (not ECLIPSE)
 d_tone = 1 + bands(N16 + .5 * N8 - p / 60, .1, .95)
 ground = np.where(in_path[..., None], DIRT[d_tone], ground)
 ground = np.where(((p >= -2.2) & in_path)[..., None], DIRT[0], ground)
@@ -401,12 +469,33 @@ def lair(ground):
         ground = put((second - near < 4.6) & (second - near >= 2.4) & (slope > 0), face_c[4])
         vein = np.abs(N40 + .3 * N16) < .028
         return put(vein, hx('#8ff0f4')[0])
+    if ECLIPSE:                                                                     # el ruedo del último día: un eclipse de mármol negro con doce rayos de oro
+        n_ = np.maximum(8, np.round(arena / 26) * 6)
+        i_ = np.floor(arena / 24).astype(int)
+        t_ = (ang / (2 * math.pi) + .5) * n_ + (i_ % 2) * .5
+        k2 = (i_ * 7 + np.floor(t_).astype(int) * 13) % 11
+        night, gold, white = hx('#171022 #241a30 #31243f #43344f #5c4a66'), hx('#6e3a1e #b06f2c #eab04a #fff0ae'), hx('#8f7886 #a38c94 #b9a3a2 #d2c2c0')
+        joint = ((arena % 24) < 1.5) | ((t_ % 1) * 6.28 * np.maximum(disc, 1) / n_ < 1.5)
+        ground = put(inside, white[np.where(k2 < 3, 0, np.where(k2 > 8, 2, 1))])
+        ground = put(joint, hx('#5a4056')[0])
+        black = arena < 168 + 3 * N8
+        ground = put(black, night[np.where(k2 < 2, 1, np.where(k2 > 8, 3, 2))])
+        ground = put(black & joint, night[0])
+        ray = np.abs(((ang / (2 * math.pi) * 12) % 1) - .5) * 2 < np.clip((222 - arena) / 54, 0, 1) * .34
+        ground = put((arena > 168) & (arena < 222) & ray, gold[1 + (k2 > 4)])
+        for r_, w_ in ((168, 3.4), (110, 2.2), (54, 2.2)):
+            ground = put((np.abs(arena - r_) < w_) & (N8 + N16 > -.95), gold[1])
+            ground = put((np.abs(arena - r_ + .6) < w_ * .4) & (N8 + N16 > -.95), gold[3])
+        ground = put(arena < 50, hx('#0c0716')[0])
+        ground = put((np.abs(N40 + .3 * N16) < .022) & black, hx('#c8361c')[0])      # grietas que aún arden
+        return put((np.abs(N40 + .3 * N16) < .008) & black, hx('#ffd060')[0])
     return slabs(ground, arena, ARENA_R - 16, .02, 19, *SANCT)[0]
 
 
 ground = lair(ground)
-ground, s2 = slabs(ground, np.maximum(np.abs(X - RUINS[0] + 6) - 100, np.abs(Y - RUINS[1] + 4) - 70) + 100 + 12 * N16, 100, .24, 0, *RUINS)
-ground, s3 = slabs(ground, np.hypot(X - GLADE[0], (Y - GLADE[1]) * 1.15), 66, .12, 17, *GLADE)
+if not ECLIPSE:
+    ground, s2 = slabs(ground, np.maximum(np.abs(X - RUINS[0] + 6) - 100, np.abs(Y - RUINS[1] + 4) - 70) + 100 + 12 * N16, 100, .24, 0, *RUINS)
+    ground, s3 = slabs(ground, np.hypot(X - GLADE[0], (Y - GLADE[1]) * 1.15), 66, .12, 17, *GLADE)
 sigil = np.zeros((H, W), bool)                                                      # sello del Coloso
 ang = np.arctan2(Y - SANCT[1], X - SANCT[0])
 disc = np.hypot(X - SANCT[0], Y - SANCT[1])
@@ -416,7 +505,7 @@ if not CINDER:
     sigil |= (np.abs(((ang * 8 / 6.2832) % 1) - .5) * 6.28 * disc / 8 < 1.4) & (disc > 88) & (disc < 120)
 petal = 44 + 18 * np.cos(ang * 4)
 sigil |= np.abs(disc - petal) < 1.8
-sigil &= N8 + N16 > -.9
+sigil &= (N8 + N16 > -.9) & (not ECLIPSE)
 ground = np.where(sigil[..., None], hx('#3fa7a0 #d8481c #2f9ea0 #3fd0c9 #7a55c8')[CINDER + 2 * DUNES + 3 * SUNKEN + 4 * QUARTZ], ground)
 ground = np.where((sigil & ~np.roll(sigil, 1, 0))[..., None], hx('#7fe0cf #ffb23c #9ff5e8 #d0fbff #9ff0f4')[CINDER + 2 * DUNES + 3 * SUNKEN + 4 * QUARTZ], ground)
 
@@ -473,6 +562,13 @@ if QUARTZ:                                                                      
     under = ~hazard & np.roll(hazard, 2, 0)
     ground = np.where(under[..., None], ROCK[1], ground)
     ground = np.where((DAIS < 0)[..., None], SLAB[np.where(DAIS > -4, 4, np.where((np.abs(X) % 23 < 1.5) | ((Y - DAIS_Y) % 17 < 1.5), 1, 3))], ground)
+if ECLIPSE:                                                                         # el Vacío se come el suelo: canto de mármol y, debajo, estrellas
+    ground = np.where(VOID[..., None], hx('#0c0716')[0], ground)
+    lip_ = ~VOID & (np.roll(VOID, -3, 0) | np.roll(VOID, 3, 0) | np.roll(VOID, 3, 1) | np.roll(VOID, -3, 1))
+    ground = np.where(lip_[..., None], hx('#8f7886')[0], ground)
+    for deep, c_ in ((15, '#1e1232'), (9, '#4a3048'), (3, '#6b5a72')):
+        ground = np.where((VOID & ~np.roll(VOID, deep, 0))[..., None], hx(c_)[0], ground)
+    ground = np.where((VOID & np.roll(VOID, 20, 0) & ((X * 13 + Y * 7).astype(int) % 211 == 0))[..., None], hx('#b8c4ff')[0], ground)
 # --- escalones: huella clara, canto oscuro
 st = np.where(stairs)
 ground[st] = SLAB[np.where((X[st].astype(int) + (tread[st] % 2).astype(int) * 11) % 23 == 0, 1, 3)]
@@ -531,7 +627,8 @@ jump = np.zeros((H, W), bool)
 for axis in (0, 1):
     for q in (-4, 4):
         jump |= np.abs(np.roll(seen, q, axis) - seen) > 8
-blocked = (face & ~at(stairs)) | wild | (jump & ~at(stairs)) | (top & at(pond < -3))
+blocked = at(VOID & ~((np.abs(X - 480) < 31) & (Y > 380))) if ECLIPSE else np.zeros((H, W), bool)
+blocked |= (face & ~at(stairs)) | wild | (jump & ~at(stairs)) | (top & at(pond < -3))
 walk_stairs = (np.abs(X) < 44) & (Y > STAIRS[2] - LEVEL - 4) & (Y < STAIRS[3] + 8)
 blocked &= ~walk_stairs
 blocked[:6], blocked[-6:], blocked[:, :6], blocked[:, -6:] = True, True, True, True
@@ -601,6 +698,22 @@ segments = contour(~reach)
 
 
 # ---------------------------------------------------------------- objetos
+CITY = '''
+s,-60,1300 S,64,1306 s,-76,1235 S,88,1232 s,-130,1160 S,10,1170 s,-10,1085 l,-58,1262 l,58,1262 w,-120,1290 W,126,1275 r,70,1190
+A,-118,1055 B,142,1040 C,-60,905 A,120,905 l,-22,1040 l,78,925 W,-150,985 r,20,1020 s,-120,930 f,150,970
+v,-112,540 v,112,540 c,-170,576 c,170,576 d,-168,722 d,168,722 l,-96,744 l,96,744 p,-150,640 p,150,640 g,0,640 r,-60,760 s,64,762
+B,-470,540 A,-610,640 C,-345,558 t,-520,670 t,-420,690 t,-470,620 l,-560,706 l,-380,720 d,-335,715 S,-560,745 W,-610,735 r,-400,610
+A,-630,470 B,-620,350 w,-585,300 e,-560,395 r,-490,470 R,-540,350 d,-400,350
+t,-530,160 t,-405,165 t,-530,230 t,-405,235 m,-465,146 c,-600,110 c,-330,110 l,-590,215 l,-345,235 W,-610,265 r,-380,110 e,-320,180
+v,395,640 v,545,640 S,380,700 s,560,705 v,470,572 l,420,735 l,530,735 e,345,600 d,600,600 r,600,690 w,610,740
+d,400,505 d,560,505 f,600,395 r,395,390 e,400,330 e,545,330
+T,370,140 T,565,145 m,470,146 p,345,220 p,600,220 l,385,265 l,555,265 d,325,130 d,615,135 R,420,95 W,600,290
+c,-90,262 c,90,262 c,-90,200 c,90,200 c,-90,138 c,90,138 c,-90,76 c,90,76 l,-112,330 l,112,330
+b,-70,-150 b,70,-150 v,-150,-140 v,150,-140 l,-182,40 l,182,40 d,-170,-120 d,170,-120
+c,-130,-285 c,130,-285 c,-130,-385 c,130,-385 l,-84,-300 l,84,-300 C,-215,-345 B,215,-345 s,-160,-330 S,160,-330 e,-60,-400 e,60,-400
+'''
+
+
 def free_at(x, y, margin=0):
     a, b = int(y + OY) // Q, int(x + OX) // Q
     m = max(1, margin // Q)
@@ -720,6 +833,36 @@ def place_new():
     return out
 
 
+def place_city():
+    """Ruinas del Eclipse: una ciudad se coloca a mano, calle a calle; solo los árboles de fuera se reparten."""
+    out = []
+    short = dict(c='marble_column', d='marble_column_broken', e='marble_stump', f='fallen_column', l='sun_lamp', b='sun_brazier', A='ruin_house_a', B='ruin_house_b', C='ruin_house_c', s='sunflowers', S='sunflowers_b', v='veiled_statue',
+                 t='feast_table', T='telescope', w='ruin_wall_a', W='ruin_wall_b', r='marble_rubble', R='marble_rubble_b', p='easel', m='monolith_hour', g='sundial', x='tree_dusk_a', y='tree_dusk_b', z='tree_dusk_c')
+    for spot in CITY.split():
+        kind, x, y = spot.split(',')[:3]
+        x, y = int(x), int(y)
+        if free_at(x, y) and kind not in 'mgsSlrRtpveb' and not aside(x, y, 30):
+            print('  en mitad del paso:', short[kind], x, y)
+        out.append((short[kind], x, y, spot.endswith('!')))
+    fixed = list(out)
+    for i, (px, py) in enumerate(columns()):
+        if abs(px) > 85 or py < SANCT[1]:
+            out.append((('marble_column', 'marble_column_broken', 'marble_column', 'marble_stump')[i % 4], int(px), int(py), False))
+    r = random.Random(17)
+    dark = at(VOID)
+    for ix, iy in scatter(60, 40000, 21 + SEED):
+        x, y = ix - OX, iy - OY
+        if not wild[iy, ix] or dark[iy, ix] or face[min(H - 1, iy + 5), ix] or abs(x) > OX - 14 or iy < 40 or any(math.hypot(x - q[1], y - q[2]) < (74 if 'house' in q[0] else 40) for q in fixed):
+            continue
+        crown = reach[max(0, (iy - 90) // Q):(iy - 26) // Q, max(0, (ix - 30) // Q):(ix + 30) // Q]
+        roomy = crown.mean() == 0 and abs(x) < 640 and not dark[max(0, iy - 60):iy + 6, max(0, ix - 60):ix + 60].any()
+        if roomy and r.random() < .3 and all(math.hypot(x - q[1], y - q[2]) > 150 for q in out if 'house' in q[0]):
+            out.append((r.choice(('ruin_house_a', 'ruin_house_b', 'ruin_house_c')), x, y, r.random() < .5))
+            continue
+        out.append((r.choice(('sunflowers', 'marble_rubble', 'ruin_wall_a', 'marble_rubble_b', 'sunflowers_b') if crown.mean() > .10 else ('tree_dusk_a', 'tree_dusk_b', 'tree_dusk_c', 'tree_dusk_a', 'tree_dusk_b', 'ruin_wall_b', 'marble_column_broken')), x, y, r.random() < .5))
+    return out
+
+
 def place():
     out = []
     add = lambda kind, x, y, flip=False: out.append((kind, int(x), int(y), flip))
@@ -788,7 +931,7 @@ def write_scenes():
         f.write('[gd_resource type="ConcavePolygonShape2D" format=3]\n\n[resource]\nsegments = PackedVector2Array(%s)\n' % v)
     if '--scene' not in sys.argv:
         return
-    props = place() if BIOME == 'grove' else place_new()
+    props = place() if BIOME == 'grove' else place_city() if ECLIPSE else place_new()
     with open(os.path.join(ROOT, 'world', 'maps', FILE + '_props.tscn'), 'w') as f:
         f.write('[gd_scene format=3]\n\n[ext_resource type="PackedScene" path="res://world/props/world_prop.tscn" id="1"]\n\n'
                 '[node name="Props" type="Node2D"]\ny_sort_enabled = true\n')
@@ -807,7 +950,7 @@ if BIOME == 'grove':
     wm = np.zeros((H, W, 4), np.uint8)
     wm[show] = (255, 255, 255, 255)
     Image.fromarray(wm).crop(box).save(os.path.join(ROOT, 'assets', 'world', 'whispering_grove_water.png'), optimize=True)
-else:
+elif not ECLIPSE:
     burns = at(hazard) & top
     if CINDER:                                                                      # margen de perdón: la lava quema 5 px más adentro de lo que se ve; en las grietas finas, 2
         lake_ = grow(~grow(~burns, 7), 9)

@@ -1,5 +1,4 @@
-"""Criaturas de las Ruinas del Eclipse (boceto): mármol, tela color vino y luz de un sol que no se pone. Mismo formato que foes_*.py."""
-import escena_base  # noqa: F401  (rutas)
+"""Criaturas de las Ruinas del Eclipse : mármol, tela color vino y luz de un sol que no se pone. Mismo formato que foes_*.py."""
 import math
 import numpy as np
 import build_characters as B, figure as F

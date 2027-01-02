@@ -1294,10 +1294,12 @@ PROPS = dict(
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
+    from props_eclipse import ECLIPSE  # noqa: E402  (usa este mismo guion)
     only = sys.argv[1:]
-    for name, make in PROPS.items():
+    for name, make in {**PROPS, **ECLIPSE}.items():
         if only and name not in only:
             continue
+        F.INK = (46, 24, 36) if name in ECLIPSE else (22, 22, 40)
         a = make()
         foot = int(F.FOOT)
         ys, xs = np.nonzero(a[..., 3])
@@ -1312,4 +1314,4 @@ if __name__ == '__main__':
     glow = np.zeros((128, 128, 4), np.uint8)
     glow[..., :3], glow[..., 3] = 255, np.select([d < .16, d < .32, d < .52, d < .75, d < 1], [150, 104, 64, 32, 13], 0)
     Image.fromarray(glow).save(os.path.join(OUT, '..', 'glow.png'), optimize=True)
-    print(len(PROPS), 'objetos')
+    print(len(PROPS) + len(ECLIPSE), 'objetos')

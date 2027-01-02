@@ -24,6 +24,7 @@ from atlas import halves, pack, trim
 from creature import CLIPS, Raster, dressed
 from foes_crystal import glass_wasp, prism_golem, quartz_scorpion, sun_beetle
 from foes_dunes import dune_scorpion, sand_djinn, sand_worm
+from foes_eclipse import blind_astronomer, dawnless_lamplighter, dusk_hound, gnomon_guard
 from foes_grove import ether_moth, frost_golem, sapro_beast, sporeling, thorn_shaman
 from foes_moor import bronze_guard, ember_salamander, magma_golem
 from foes_sanctuary import coral_sentinel, ether_medusa
@@ -43,6 +44,7 @@ ENEMIES = dict(
     sand_worm=(sand_worm, 96, 74, .92), dune_scorpion=(dune_scorpion, 112, 74, .82), sand_djinn=(sand_djinn, 80, 66, .80),
     coral_sentinel=(coral_sentinel, 96, 76, .84), ether_medusa=(ether_medusa, 80, 66, .84),
     quartz_scorpion=(quartz_scorpion, 112, 76, .82), prism_golem=(prism_golem, 112, 88, .86), glass_wasp=(glass_wasp, 96, 70, .92), sun_beetle=(sun_beetle, 80, 60, .80),
+    dusk_hound=(dusk_hound, 120, 90, .96), gnomon_guard=(gnomon_guard, 152, 120, .96), dawnless_lamplighter=(dawnless_lamplighter, 152, 124, .94), blind_astronomer=(blind_astronomer, 144, 112, .96),
     pet_ember=(flame_pet, 48, 38, .62), pet_drop=(drop_pet, 48, 36, .56), pet_shade=(dressed(ether_moth, wing='night', fungus='shade', cream='shade', plum='night', mustard='night', glow='red', aqua='red'), 48, 38, .42),
     pet_moth=(ether_moth, 48, 38, .40), pet_spore=(sporeling, 48, 36, .42), pet_beast=(sapro_beast, 56, 42, .42))
 
