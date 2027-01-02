@@ -99,7 +99,7 @@ func _offer(owned: int, placed: int) -> void:
 		_side.add_child(UiKit.primary_button("Moverlo", func() -> void: _carry("d%d" % _placed().find(String(_picked)))))
 		_side.add_child(UiKit.big_button("Guardarlo", func() -> void:
 			home.place_decor(_placed().rfind(String(_picked)), "", _inside())
-			Sfx.play(&"pickup", -4.0)
+			Sfx.play(&"wood", -4.0)
 			refresh()))
 	if not room:
 		_side.add_child(UiKit.paragraph("No queda sitio para más: guarda algo%s." % (" o agranda la casa" if _inside() and home.levels[&"cabin"] < 3 else ""), SIDE, UiKit.WORSE))
@@ -131,6 +131,13 @@ func _put() -> void:
 		home.move(&"y", "d%d" % at, spot)
 	else:
 		home.place_decor(at, String(_picked), true)
+		ui.arena.home.refresh_mine()
+		var ground := ui.get_tree().get_first_node_in_group(&"home_ground") as HomeGround
+		if ground != null and not ground.fits("d%d" % at):
+			home.place_decor(at, "", true)
+			ui.notice("No cabe: guarda o aparta algo antes")
+			refresh()
+			return
 	Sfx.play(&"wood", -2.0)
 	_carry("d%d" % at)
 

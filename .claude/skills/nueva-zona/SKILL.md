@@ -80,6 +80,8 @@ lista de `maps` y `biomes` en `run.sh`.
 - **Suelo pintado entero** (césped con matas, losas con junta y borde, tierra con piedras) y no un mosaico: se ve denso sin gastar objetos.
 - **Vida**: fuego, agua y luz con `LiveArt`; humo con `ChimneySmoke`; gente que va a algún sitio. Lo quieto de una hoguera se dibuja solo con las brasas: la llama va encima.
 - Una ciudad es de una sola hora (`DayCycle.CITY`): más clara que la noche, con la luz cálida en ventanas y faroles contra el violeta.
+- **Interiores**: fondo alto con lo que cuelga, muebles grandes contra la pared y el centro para andar. Ante la chimenea, la cama y los arcones queda sitio libre.
+  Una pieza nueva: dibujo, `WorldProp.KINDS` con la caja del ancho de su base (no de su copa), precio en `Decor` y nombre en la página de revisar. Busca antes que el nombre no exista.
 
 ## Arte ajeno
 Solo con licencia que lo permita; anota autoría y licencia junto a los créditos. Lo visto como referencia de pose no se copia.

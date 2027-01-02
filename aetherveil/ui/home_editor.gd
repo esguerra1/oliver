@@ -138,7 +138,7 @@ func _store() -> void:
 		home.move(&"y", key, _ground_spot(key), _flags(key) | HomeLayout.STORED)
 	else:
 		home.place_decor(int(key.substr(1)), "", _ground.is_inside())
-	Sfx.play(&"pickup", -4.0)
+	Sfx.play(&"wood", -4.0)
 
 
 func _ground_spot(key: String) -> Vector2:

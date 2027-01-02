@@ -100,6 +100,10 @@ que madura al ganar una incursión; de caldo, de una o dos horas; y raros, que s
 plato a la vez. **Ayudante** (`Workers`): de encargo por ámbar o con un **diario de caza** lleno (`Diary`), que se escribe al pelear. **Cabaña** con muebles, arcones y paredes
 (`Decor.ROOM`), y el pedestal con la reliquia de un jefe. Todo suma **felicidad** (`Happiness`): más fruto de los diarios, nunca fuerza.
 
+**Tu casa, a tu gusto** (`HomeStyle`, `HomeLayout`, `HomePaint`, `HomeEditor`): ocho casas y ocho establos, once paredes, nueve suelos, seis camas, cinco chimeneas, cinco vallas y doce
+tintes por partes. Cada dibujo teñible lleva su máscara en `assets/world/masks`. «Decorar» deja arrastrar, girar y guardar casi todo, dentro y en la isla; `HomeLayout.problem`
+impide que algo se pise, se salga o tape el paso. Hasta ocho copias de cada adorno (`Decor.COPIES`). Lo dibujan `tools/world/{styles,worlds,salon,parlor,build_house}.py`.
+
 **Mascotas** (`PetDB`, `Pet`, `HomePet`): quince criaturas con tres formas cada una (`tools/characters/build_pets.py`); crecen dentro de su especie con nivel y corazones. Comen
 golosinas y cosecha, y cuatro pasean por el establo. Los jefes dejan muy rara vez un **Huevo de Eco** (racha asegurada en `DropTables`) que se incuba en el nido.
 

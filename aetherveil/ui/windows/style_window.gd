@@ -195,6 +195,8 @@ func _wear(use: Callable) -> void:
 # --- Colores ------------------------------------------------------------------------------------------
 
 func _show_colors() -> void:
+	if not HomeStyle.DYES.has(_picked) and _picked != &"plain":
+		_picked = &""
 	var column := VBoxContainer.new()
 	column.custom_minimum_size = LIST
 	var flow := HFlowContainer.new()

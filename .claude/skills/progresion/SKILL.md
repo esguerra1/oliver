@@ -88,6 +88,7 @@ Nada de compras con dinero, prisas falsas ni castigos por no entrar.
 - La felicidad solo suma al fruto de los diarios (hasta un 40%). Ni daño ni vida.
 - Lo que llega por suerte (mutación, Huevo de Eco) tiene racha asegurada, y se cuenta en la pantalla de resultados.
 - Ayudar a un amigo cuenta una vez al día por persona y se agradece con tope: nadie gana regando sin parar.
+- **Lujo con historia**: los estilos caros piden ámbar, lágrimas, material de su tierra y haber vencido a su guardián. La casa cuenta dónde has estado, sin dar fuerza.
 
 ## Economía: que ganar cueste y gastar apetezca
 - **Entradas y salidas.** Cada moneda que entra (enemigos, cofres, reciclar) necesita una salida que siga siendo apetecible a nivel alto: templar,

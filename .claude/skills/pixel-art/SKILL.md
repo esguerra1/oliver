@@ -52,6 +52,8 @@ canta más que un mal color.
 - Un taller se entiende por lo que hace: boca encendida, fuelle, cubo de temple, virutas. `yard.py` para la isla, `town.py` para la ciudad.
 - Arquitectura de la ciudad: sillar malva con juntas, franjas doradas, cúpulas de vidrio con nervios, puertas de vidriera rosa, ventanas ámbar. Un solo lenguaje para todo.
 - Árboles llorones: ramas que salen del tronco, copa en racimos y tiras que cuelgan con punta clara. `dusk.py`.
+- Estilos de casa: cada uno es **otra arquitectura**, no otro color (cúpula, caracola, pagoda). Junto al dibujo va su máscara: 2 bits de parte y 6 de tono, para teñir
+  tejado, paredes y madera sin perder la sombra. `styles.py`, `worlds.py`, `salon.py`.
 
 ## Animar un golpe
 Referencia por dibujo, en milisegundos (preparar · estela ×3 · seguir · volver):

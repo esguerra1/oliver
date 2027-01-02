@@ -92,6 +92,7 @@ const ALL: Dictionary[StringName, Dictionary] = {
 	&"statue": { "name": "Estatua del Velo", "price": 9500, "needs": &"eclipse" },
 	&"willow": { "name": "Sauce", "price": 5000, "needs": &"mire" },
 	&"snow_golem": { "name": "Muñeco de nieve", "price": 4800, "needs": &"peaks" },
+	&"nightstand": { "name": "Mesilla con vela", "price": 650, "needs": &"", "where": &"floor" },
 	&"pet_bed": { "name": "Cesta de mascota", "price": 700, "needs": &"", "where": &"floor" },
 	&"tea_table": { "name": "Mesita de té", "price": 2200, "needs": &"", "where": &"floor" },
 	&"desk": { "name": "Escritorio", "price": 2400, "needs": &"", "where": &"floor" },

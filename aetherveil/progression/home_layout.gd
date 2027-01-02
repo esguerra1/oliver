@@ -21,9 +21,9 @@ const DOOR := Vector2(48, 26)
 ## Muebles por nivel: objeto y sitio respecto al centro del suelo. La chimenea manda y los asientos la miran; lo alto va contra la pared,
 ## cada zona (dormir, leer, cocinar) en su lado.
 const FURNITURE: Array[Array] = [
-	[[&"fireplace", Vector2(0, -48)], [&"home_bed", Vector2(-78, -12)], [&"coffer", Vector2(80, -42)], [&"table", Vector2(-60, 44)], [&"plant", Vector2(92, 52)]],
-	[[&"fireplace", Vector2(0, -78)], [&"home_bed", Vector2(-188, -42)], [&"bookshelf", Vector2(-130, -78)], [&"coffer", Vector2(-76, -72)], [&"counter", Vector2(156, -76)], [&"table", Vector2(150, -8)], [&"stand", Vector2(-184, -2)], [&"plant", Vector2(84, -74)]],
-	[[&"fireplace", Vector2(0, -94)], [&"home_bed", Vector2(-246, -58)], [&"coffer", Vector2(-246, -14)], [&"stand", Vector2(-190, -80)], [&"bookshelf", Vector2(-134, -94)], [&"desk", Vector2(-170, 6)], [&"counter", Vector2(228, -90)], [&"table", Vector2(196, 2)], [&"plant", Vector2(262, 30)], [&"plant", Vector2(-262, 30)]],
+	[[&"fireplace", Vector2(0, -48)], [&"home_bed", Vector2(-78, -12)], [&"coffer", Vector2(80, -42)], [&"table", Vector2(-66, 44)], [&"plant", Vector2(92, 52)]],
+	[[&"fireplace", Vector2(0, -78)], [&"home_bed", Vector2(-188, -42)], [&"bookshelf", Vector2(-130, -78)], [&"coffer", Vector2(-76, -72)], [&"counter", Vector2(156, -72)], [&"table", Vector2(150, -8)], [&"stand", Vector2(-184, -2)], [&"plant", Vector2(84, -74)]],
+	[[&"fireplace", Vector2(0, -94)], [&"home_bed", Vector2(-246, -58)], [&"coffer", Vector2(-246, -14)], [&"stand", Vector2(-190, -80)], [&"bookshelf", Vector2(-134, -94)], [&"desk", Vector2(-170, 6)], [&"counter", Vector2(228, -88)], [&"table", Vector2(196, 2)], [&"plant", Vector2(262, 30)], [&"plant", Vector2(-262, 30)]],
 ]
 ## Trofeos: una fila frente a la puerta; en la casa grande, el de Maitehk va aparte, junto al fuego, y los que faltan dejan su pedestal vacío.
 const TROPHIES: Array[Array] = [
@@ -120,7 +120,8 @@ static func room(level: int, style: Dictionary, trophies: Array, decor: Array, m
 			continue
 		var at: Variant = Decor.ROOM_SPOTS[level - 1][i] if i < Decor.ROOM_SPOTS[level - 1].size() else null
 		var piece := _place(_piece("d%d" % i, StringName(decor[i]), at if at != null else Vector2.ZERO, Decor.ROOM[i], false), moved)
-		if at == null and not moved.has(piece.key):
+		# Sin sitio de serie, o con una pieza que ahí no cabe, busca hueco.
+		if not moved.has(piece.key) and (at == null or problem(out, piece, piece.at, level) != ""):
 			homeless.append(piece)
 		else:
 			out.append(piece)
@@ -131,32 +132,31 @@ static func room(level: int, style: Dictionary, trophies: Array, decor: Array, m
 	return out
 
 
-## El primer hueco donde cabe, del fondo a la puerta; INF si no hay.
+## El primer hueco donde cabe, del fondo a la puerta: con aire alrededor si se puede. INF si no hay.
 static func free_spot(pieces: Array[Piece], piece: Piece, level: int) -> Vector2:
 	var half := ROOMS[level - 1] * 0.5
 	var from := Vector2(-half.x + 8, -half.y + 20)
 	var to := half
 	if piece.place == &"wall":
-		from.y = -half.y - 30
-		to.y = from.y + 1
+		from.y = -half.y - 36
+		to.y = -half.y
 	elif piece.place == &"rug":
-		from = Vector2(-half.x + 84, -half.y + 50)
-	var y := from.y
-	while y < to.y:
-		var x := from.x
-		while x < to.x:
-			if problem(pieces, piece, Vector2(x, y), level) == "" and (piece.place != &"floor" or _airy(pieces, piece.kind, Vector2(x, y))):
-				return Vector2(x, y)
-			x += 12.0
-		y += 12.0
+		from = Vector2(-half.x + 72, -half.y + 28)
+	for airy: bool in [true, false] if piece.place == &"floor" else [false]:
+		for y in range(int(from.y), int(to.y), 12):
+			for x in range(int(from.x), int(to.x), 12):
+				var at := Vector2(x, y)
+				if (piece.place != &"floor" or _airy(pieces, piece.kind, at, 8.0 if airy else 0.0)) and problem(pieces, piece, at, level) == "":
+					return at
 	return Vector2.INF
 
 
-## ¿Queda aire alrededor y no tapa lo que se usa?
-static func _airy(pieces: Array[Piece], kind: StringName, at: Vector2) -> bool:
+## ¿Queda aire alrededor y no tapa, tampoco con su altura, lo que se usa?
+static func _airy(pieces: Array[Piece], kind: StringName, at: Vector2, air: float) -> bool:
 	var base := foot(kind, at)
+	var tall := clampf(WorldProp.art_rect(kind).size.y - 20.0, 24.0, 80.0)
 	return pieces.all(func(other: Piece) -> bool:
-		return other.place != &"floor" or not (other.foot().grow_individual(0, 0, 0, 44) if other.role in USEFUL else other.foot().grow(8.0)).intersects(base))
+		return other.place != &"floor" or not (other.foot().grow_individual(0, 0, 0, tall) if other.role in USEFUL else other.foot().grow(air)).intersects(base))
 
 
 static func snap(at: Vector2) -> Vector2:
@@ -184,7 +184,7 @@ static func problem(pieces: Array[Piece], piece: Piece, at: Vector2, level: int)
 	if piece.place == &"rug":
 		return "" if Rect2(-half, half * 2.0).grow(6.0).encloses(Rect2(at - Vector2(70, 26), Vector2(140, 52))) else "No cabe entera"
 	var base := foot(piece.kind, at)
-	if not Rect2(-half + Vector2(2, 2), half * 2.0 - Vector2(4, 4)).encloses(base):
+	if not Rect2(-half + Vector2(2, 0), half * 2.0 - Vector2(4, 2)).encloses(base):
 		return "Se sale del suelo"
 	if Rect2(Vector2(-DOOR.x * 0.5, half.y - DOOR.y), DOOR).intersects(base):
 		return "Taparía la puerta"

@@ -607,6 +607,11 @@ func piece(key: String) -> HomeLayout.Piece:
 	return null
 
 
+## ¿Cabe dentro lo que se acaba de poner en ese hueco?
+func fits(key: String) -> bool:
+	return not _inside or piece(key) != null
+
+
 static func kind_of(node: Node2D) -> StringName:
 	return (node as WorldProp).kind if node is WorldProp else &"relic_dais"
 
